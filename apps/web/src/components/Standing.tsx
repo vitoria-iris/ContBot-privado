@@ -6,13 +6,11 @@ import {
   useApi,
   useAuthConfig,
   useClosingMe,
-  useComputerSetup,
   useRestoreAccount,
   useRestoreWorkspace,
   useServerUpdating,
 } from "@contobot/client";
 import { billingHoldOf } from "@contobot/client/lib/billing";
-import { computerEdition } from "@contobot/client/lib/computer";
 import {
   accountDeletingText,
   accountOutOfReach,
@@ -26,7 +24,6 @@ import {
 } from "@contobot/client/lib/deletion";
 import { errorText, holdText, sessionEnded, supportLineOf, suspendedText } from "@contobot/client/lib/errors";
 import { stepPermissions } from "@contobot/client/lib/home";
-import { planHoldOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { isRightHand, leadsWithPlan, rightHandOf } from "@contobot/client/lib/right-hand";
 import type { FirstRunPowers } from "@contobot/client/lib/setup-checklist";
@@ -86,7 +83,6 @@ const PAID_POLL_MS = 5000;
 export function useFirstRunPowers(): FirstRunPowers {
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
-  const setup = useComputerSetup(org.id);
   const may = stepPermissions(org, me.user.id, dir.agents);
   return {
     owner: org.role === "owner",
@@ -98,7 +94,7 @@ export function useFirstRunPowers(): FirstRunPowers {
     invite: may.invite,
     personal: isPersonal(org),
     // Waiting for its first plan (`usePlanHold`'s rule): a lapsed one keeps its rows, and this banner says the fix.
-    waitsForPlan: planHoldOf(computerEdition(setup.data), org.standing) === "payment",
+    waitsForPlan: billingHoldOf(org.standing) === "payment",
   };
 }
 

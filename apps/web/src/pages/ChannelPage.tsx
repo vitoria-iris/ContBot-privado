@@ -403,6 +403,7 @@ import { HandedTaskChips, IssueTakenLine, IssueWorkCard } from "@/components/Iss
 import { ArrivalCard, useArrival } from "@/components/invite/Arrival";
 import { useInviteDialog } from "@/components/invite/InviteDialog";
 import { useInviteOffer } from "@/components/invite/InviteOffer";
+import { KeptAnswers } from "@/components/KeptAnswers";
 import { useLeaveChannelWithUndo } from "@/components/LeaveChannelDialog";
 import { useUploadFailed } from "@/components/Limits";
 import { LiveCodeToggle } from "@/components/LiveCode";
@@ -3715,6 +3716,7 @@ function ChannelView({
                                       </EmptyState>
                                     </div>
                                   )}
+                                {isMember && <KeptAnswers messages={messages.data} />}
                                 <TimelineExchanges.Provider value={exchanges.ids}>
                                   <SeenMessagesContext.Provider value={loadedIds}>
                                     {adjustThreadId ? (

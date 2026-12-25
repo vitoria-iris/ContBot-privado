@@ -427,6 +427,7 @@ import { openRequestNudge, openRequestsOf, WITHDRAW_REQUEST_TOOL } from "./open-
 import { enqueue, PermanentJobError } from "./outbox";
 import { type OutsideMemo, personWords, runReadOutside } from "./outside";
 import { hiddenInPageRef } from "./page-ref";
+import { steeredFollow } from "./parallel-work";
 import { type LoadIssue, PartLoads } from "./part-loads";
 import { assertPersonUnderLimit } from "./person-usage";
 import { createProfiler, type StageTiming } from "./profile";
@@ -486,6 +487,7 @@ import {
 } from "./routine-script";
 import { type RunGoal, SET_GOAL_TOOL } from "./run-goal";
 import {
+  backToInboxSinceHold,
   personAmong,
   type ReleaseReason,
   releaseHeldInbox,
@@ -534,6 +536,7 @@ import {
   DISK_FULL,
   guardrailPausedRunError,
   isTerminal,
+  KEPT_ON_HOLD,
   keyRefused,
   NO_AI,
   OUR_ERROR,
@@ -2088,6 +2091,8 @@ async function executeRunInner(
       return null;
     });
   };
+  /** The run ends keeping its message for after a billing hold (`failNoAi`): its receipt says so. */
+  let keptOnHold = false;
   /** `outage`: parked on a provider outage (`parkOutage`), the apps say the provider is down, not that it asks. */
   const finished = async (
     status: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled",
@@ -2215,6 +2220,7 @@ async function executeRunInner(
       runId: run.id,
       status,
       ...(error === NO_AI ? { reason: NO_AI } : {}),
+      ...(error === NO_AI && keptOnHold ? { kept: true as const } : {}),
       ...(status === "failed" && error !== NO_AI ? runErrorDetail(error) : {}),
       ...(outage ? { outage, ...quotaWait() } : {}),
       ...(computer ? { computer } : {}),
@@ -2393,8 +2399,18 @@ async function executeRunInner(
     await publishChannelEvent(deps.pubsub, event("failed", reason));
     await finished("failed", reason);
     // An archived agent answers nobody, nor does a paused workspace or agent; any other failure leaves the
-    // waiting messages a run of their own.
-    if (reason !== "agent_archived" && !standingErrorDetail(reason)) await redispatchPending("failed");
+    // waiting messages a run of their own. On a billing hold too: that run keeps them for after it (`failNoAi`),
+    // with what people sent since the hold that this one had already read and will never answer.
+    if (reason === "agent_archived") return;
+    if (standingErrorDetail(reason)) {
+      if ((await billingHold(db, run.orgId).catch(() => null)) === null) return;
+      if (!run.background) await backToInboxSinceHold(db, run).catch(() => {});
+      const next = await redispatchPending("failed");
+      // Their receipts follow the run that keeps them, not the one that stopped.
+      if (next) await steeredFollow(db, run, next.runId).catch(() => {});
+      return;
+    }
+    await redispatchPending("failed");
   };
   /**
    * Nothing to think with (ADR 0061): the run fails with `no_ai`, and the conversation gets its agent's
@@ -2414,6 +2430,7 @@ async function executeRunInner(
         .catch((error) => addRunStep(db, run, "error", { reason: "no_ai_card", message: String(error) }))
         .catch(() => {});
     }
+    keptOnHold = why === KEPT_ON_HOLD;
     await fail(NO_AI, { code: NO_AI, detail: why });
   };
 

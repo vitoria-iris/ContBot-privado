@@ -5,7 +5,7 @@ import { audienceOf, editsAgent, managesAgent } from "@contobot/client/lib/audie
 import { firstName, NAMES_SHOWN, namesText, roleInSentence } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { aiStateOf, planHoldPhoneLine } from "@contobot/client/lib/no-ai";
-import { addsAgentsTo, can } from "@contobot/client/lib/permissions";
+import { addsAgentsTo } from "@contobot/client/lib/permissions";
 import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   askedLine,
@@ -22,15 +22,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn } from "react-native-reanimated";
-import { paysHere } from "@/lib/store";
 import { useOrg } from "@/providers/org";
 import { Button, Icon, IconButton, type IconName, MEDIA_ROW, MediaRow, Text, useReducedMotion } from "@/ui";
 import { GlassCard } from "@/ui/GlassCard";
 import { openConnectAi } from "../../ai/NoAiCard";
-import { usePlanHold } from "../../ai/parts";
+import { usePaysOnWeb, usePlanHold } from "../../ai/parts";
 import { resourceName, useConnectedById, usePersonalView } from "../../settings/hooks";
 import { AgentFace } from "../../shared/Face";
-import { useColors, useDirectory, useMeId } from "../../shared/hooks";
+import { useColors, useDirectory, useEdition, useMeId } from "../../shared/hooks";
 import { successHaptic, tapHaptic } from "../../shared/parts";
 import { openSetupStep } from "./SetupStepScreen";
 import { setupStepsInSight } from "./steps";
@@ -84,7 +83,7 @@ function useSetupProgress(agent: Agent) {
   const inChannels = (detail.data?.channels ?? []).filter((ch) => visibleIds.has(ch.id));
   const aiState = aiStateOf(status.data, agent.id);
   // On a billing hold nothing thinks, a saved key included: the AI row says where the plan is, in words.
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   // "Agora não" to apps on the right hand's card is for the team: its agents don't ask again (as on the web).
   const appsLater = dir.agents.find(isRightHand)?.setup?.done.includes("apps") ?? false;
   const done = agent.setup
@@ -174,6 +173,8 @@ export function AgentSetupCard({
 }) {
   const { t } = useTranslation();
   const { org, orgId } = useOrg();
+  const mayPay = usePaysOnWeb(org);
+  const edition = useEdition();
   const dir = useDirectory();
   const meId = useMeId();
   const { steps, done, doneHere, all, ready, held, connectors, granted, inChannels, visible } = useSetupProgress(agent);
@@ -251,7 +252,7 @@ export function AgentSetupCard({
             icon: STEP_ICON[s],
             done: false,
             dim: true,
-            title: planHoldPhoneLine(t, paysHere(can(org, "manage_billing"))),
+            title: planHoldPhoneLine(t, mayPay, "plan", edition),
           };
         }
         return {

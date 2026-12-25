@@ -326,7 +326,7 @@ function TeamCardView({ message: m, card }: { message: Message; card: TeamPropos
   const dir = useDirectory();
   const when = useWhen();
   const failed = useFailed();
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const team = useTeamCard(orgId, { channelId: m.channelId, messageId: m.id });
   // Made here and now, on a hold: when the new agents' wave started.
   const [waveFrom, setWaveFrom] = useState<number>();
@@ -779,7 +779,7 @@ export function TeamTemplatesSheet({
   const c = useColors();
   const failed = useFailed();
   const dir = useDirectory();
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const personal = isPersonal(org);
   const name = dir.agents.find(isRightHand)?.name ?? RIGHT_HAND_DEFAULT.name;
   const list = useTeamTemplates(orgId, i18n.language, open);

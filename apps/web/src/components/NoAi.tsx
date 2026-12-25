@@ -349,6 +349,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
   const billingUrl = useAuthConfig().data?.billingUrl;
   const paid = usePaidReturn(org.id, hold !== null);
   const billing = useOpenBilling(org.id, "hold");
+  const edition = useComputerEdition(org.id);
   const [templates, setTemplates] = useState(false);
   const agent = dir.agentById.get(card.agentId);
   const name = agent?.name ?? t("channel.unknownAgent");
@@ -406,6 +407,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
       </RequestNote>
     );
   }
+  // `hold` is there: without one the card is past the wall (`keptCardState`).
   const code = hold ?? "payment";
   const canPay = can(org, "manage_billing") && Boolean(billingUrl);
   // With no team yet, the way to one needs no model.
@@ -416,7 +418,8 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
       <RequestNote
         agent={agent}
         title={t("noAi.kept.title")}
-        hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}
+        // What the plan brings names the computer, which only a server that gives workspaces one has.
+        hint={t(code === "payment" && edition === "cloud" ? "noAi.kept.plan" : "standing.billing.sub")}
         actions={
           pays || noTeam ? (
             <>
@@ -439,7 +442,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
           ) : undefined
         }
       >
-        {state === "held" && !canPay ? t("noAi.kept.askAdmin") : t(`noAi.kept.wait.${code}`)}
+        {state === "held" && !can(org, "manage_billing") ? t("noAi.kept.askAdmin") : t(`noAi.kept.wait.${code}`)}
       </RequestNote>
       {noTeam && templates && (
         <Suspense fallback={null}>

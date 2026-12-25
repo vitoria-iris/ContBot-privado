@@ -7,6 +7,7 @@ import type {
   AiComputer,
   BrainKind,
   BrainMachine,
+  Edition,
   MachineAccountKind,
   Model,
   PlanUsage,
@@ -19,6 +20,7 @@ import {
   kindOf,
   PLAN_CHOICES,
   type PlanChoice,
+  planHoldKey,
   planLabel,
   planMark,
   planOfAccount,
@@ -213,6 +215,7 @@ export function brainPickOptions(
     accounts,
     ownerIsMe,
     held = false,
+    edition = null,
   }: {
     /** `modelChoices(…)`. */
     api: [string, ModelChoice[]][];
@@ -222,8 +225,9 @@ export function brainPickOptions(
     accounts: AiAccounts["accounts"];
     /** The new agent is the viewer's: only the owner of both the agent and an account chooses it. */
     ownerIsMe: boolean;
-    /** A billing hold stops the plans (`planHoldOf`): that, not the computers, is why they are off. */
+    /** A billing hold stops the plans (`billingHoldOf`): that, not the computers, is why they are off. */
     held?: boolean;
+    edition?: Edition | null;
   },
 ): BrainPickOption[] {
   const auto: BrainPickOption = {
@@ -349,7 +353,7 @@ export function brainPickOptions(
           group: name,
           mark: planMark(choice),
           description: held
-            ? t("connectAi.billing")
+            ? t(planHoldKey(edition))
             : machines.length === 0
               ? t("brain.foot.noComputer")
               : t("brain.foot.unavailable"),
