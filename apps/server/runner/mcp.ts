@@ -20,6 +20,7 @@ import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { PassThrough } from "node:stream";
+import { COMMAND_MAX_SECONDS, TOOL_CALL_TIMEOUT_MS, toolCallTimeoutMs } from "@contobot/adapters/call-time";
 import {
   ASK_AFTER_TASK,
   ASK_IN_CHAT,
@@ -722,8 +723,14 @@ export const PERSON_CARD_TOOLS = new Set<string>([
   "request_review",
 ]);
 
-/** How long a relayed call may take (an upload of a large file takes minutes). */
-export const MCP_CALL_TIMEOUT_MS = 6 * 60_000;
+/** What a CLI allows one call of our server: past the longest the relay and its local endpoint wait. */
+export const CLI_TOOL_TIMEOUT_MS = TOOL_CALL_TIMEOUT_MS + COMMAND_MAX_SECONDS * 1000 + 60_000;
+
+/** Claude Code's two limits on a call of our server: its whole time, and its silence (30 minutes by default). */
+export const CLAUDE_TOOL_TIMEOUT_ENV = {
+  MCP_TOOL_TIMEOUT: String(CLI_TOOL_TIMEOUT_MS),
+  CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT: String(CLI_TOOL_TIMEOUT_MS),
+};
 
 /** A call sent before the connection dropped whose answer never came: the server may have run it, in part. */
 export const MCP_CUT_OFF =
@@ -1020,7 +1027,10 @@ export class McpBridge {
       if (isPermissionTool) heldPermissionWait = true;
     }
     try {
-      const reply = await this.relayAndWait(callId, tool, frame, !info.runId || RESEND_SAFE.has(tool));
+      // A command answers when it ends: its own time comes on top of what any call gets.
+      const wrapped = tool === "tool_call";
+      const limitMs = toolCallTimeoutMs(effectiveTool, wrapped ? args.arguments : args, this.opts.callTimeoutMs);
+      const reply = await this.relayAndWait(callId, tool, frame, !info.runId || RESEND_SAFE.has(tool), limitMs);
       if (isPermissionTool) {
         let parsed: { status?: unknown; request_id?: unknown } | null = null;
         if (reply.ok) {
@@ -1056,9 +1066,11 @@ export class McpBridge {
     }
   }
 
-  private relayAndWait(callId: string, tool: string, frame: RunnerFrame, resend: boolean) {
+  private relayAndWait(callId: string, tool: string, frame: RunnerFrame, resend: boolean, limitMs?: number) {
+    const base = this.opts.callTimeoutMs ?? TOOL_CALL_TIMEOUT_MS;
+    const more = (limitMs ?? base) - base;
     return new Promise<IpcReply>((resolve) => {
-      const timer = setTimeout(() => {
+      const giveUp = () => {
         const cut = this.pending.get(callId)?.cut === true && !RESEND_SAFE.has(tool);
         const waited = this.waiting.has(callId);
         this.pending.delete(callId);
@@ -1074,7 +1086,14 @@ export class McpBridge {
                 }
               : { ok: false, error: "ContoBot did not answer in time." },
         );
-      }, this.opts.callTimeoutMs ?? MCP_CALL_TIMEOUT_MS);
+      };
+      const timer = setTimeout(() => {
+        const p = this.pending.get(callId);
+        // A command's own time is for one that runs: with no connection, the call waits no longer than any other.
+        if (!p || more <= 0 || this.waiting.has(callId)) return giveUp();
+        p.timer = setTimeout(giveUp, more);
+        p.timer.unref?.();
+      }, base);
       timer.unref?.();
       this.pending.set(callId, { resolve, timer, frame, tool, resend });
       this.relay(callId, frame);
@@ -1202,7 +1221,7 @@ export const IPC_RETRY_MS = 1500;
 export async function ipcCall(
   socketPath: string,
   req: IpcRequest,
-  timeoutMs = MCP_CALL_TIMEOUT_MS + 30_000,
+  timeoutMs = (req.kind === "list" ? TOOL_CALL_TIMEOUT_MS : toolCallTimeoutMs(req.tool, req.args)) + 30_000,
   retryMs = IPC_RETRY_MS,
 ) {
   const first = await ipcOnce(socketPath, req, timeoutMs);
@@ -2299,7 +2318,7 @@ export function codexMcpOverrides(input: { command: string[]; taskId: string }) 
     `${key}.env_vars=${toml(CODEX_MCP_ENV)}`,
     `${key}.default_tools_approval_mode="approve"`,
     `${key}.startup_timeout_sec=60`,
-    `${key}.tool_timeout_sec=300`,
+    `${key}.tool_timeout_sec=${CLI_TOOL_TIMEOUT_MS / 1000}`,
     `${key}.required=true`,
   ];
 }
