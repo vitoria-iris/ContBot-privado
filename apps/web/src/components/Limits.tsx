@@ -17,7 +17,7 @@ import { useToast } from "@/lib/toast";
  */
 
 /** Owners and admins, on a server with a billing service: they get the way to the plan's options. */
-function useBillingAccess() {
+export function useBillingAccess() {
   const { org } = useOrg();
   const billingUrl = useAuthConfig().data?.billingUrl;
   return can(org, "manage_billing") && Boolean(billingUrl);

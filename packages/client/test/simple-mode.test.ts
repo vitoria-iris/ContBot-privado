@@ -78,6 +78,7 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
       "governance",
       "connectors",
       "usage",
+      "billing",
       "devices",
       "account",
       "developer",
@@ -87,7 +88,16 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
 
   test("without Modo Dev the technical sections leave the list (they still open by their address)", () => {
     const { main, advanced } = settingsNav(sections(withLists(false)), short(false), SIMPLE_SETTINGS_PARTS);
-    expect(ids(main)).toEqual(["start", "members", "governance", "connectors", "usage", "devices", "account"]);
+    expect(ids(main)).toEqual([
+      "start",
+      "members",
+      "governance",
+      "connectors",
+      "usage",
+      "billing",
+      "devices",
+      "account",
+    ]);
     // Cofre, Armazenamento and Importar e exportar are tabs of Apps conectados, IA e plano and Pessoas e agentes.
     // Dispositivos stays on the list (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-21).
     expect(ids(advanced)).toEqual(["skills", "access", "audit"]);
@@ -105,7 +115,9 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
     expect(LIST_ENTRIES).toEqual(["start", "developer"]);
     expect(settingsEntry("general", new Set(open), short(true), SIMPLE_SETTINGS_PARTS)).toBe("start");
     expect(settingsEntry("audit", new Set(open), short(true), SIMPLE_SETTINGS_PARTS)).toBe("developer");
-    expect(settingsEntry("billing", new Set(open), short(true), SIMPLE_SETTINGS_PARTS)).toBe("usage");
+    // Plano e cobrança is an entry of its own, with no tabs (addendum 2026-12-25).
+    expect(settingsEntry("billing", new Set(open), short(true), SIMPLE_SETTINGS_PARTS)).toBe("billing");
+    expect(tabs("billing")).toEqual([]);
   });
 
   test("Governança holds no other section: its tabs are its own, and the audit and access keep their places", () => {
@@ -127,7 +139,16 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
 
   test("with the choice on, the team's usual list", () => {
     const { main } = settingsNav(sections(ALL), teamSettings(false), SETTINGS_PARTS);
-    expect(ids(main)).toEqual(["account", "general", "members", "roles", "governance", "usage", "connectors"]);
+    expect(ids(main)).toEqual([
+      "account",
+      "general",
+      "members",
+      "roles",
+      "governance",
+      "usage",
+      "billing",
+      "connectors",
+    ]);
     expect(teamSettings(true)).toEqual([...teamSettings(false), "devices"]);
   });
 });

@@ -4439,7 +4439,7 @@
       "support": "谁维护这套系统，以及如何联系他们。",
       "about": "开发者、许可证以及源代码的位置。",
       "generalPersonal": "你的智能体对你的了解，以及这个工作区的使用方式。",
-      "usagePersonal": "你的智能体用了多少 AI，以及你的套餐。",
+      "usagePersonal": "你的 AI，以及你的智能体用了多少。",
       "connectorsPersonal": "你的应用和 MCP 服务器，连接一次即可供智能体使用。",
       "membersPersonal": "谁和你一起在这里。",
       "rolesPersonal": "这里每个人可以做什么。所有者可以做任何事。",

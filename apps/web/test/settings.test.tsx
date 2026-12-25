@@ -732,9 +732,9 @@ describe("Configurações do workspace", () => {
     const state = seedState();
     state.authConfig = { ...state.authConfig, billingUrl: "https://billing.example.com" };
     await go(state, "settings/billing");
-    // Its own address opens it alone, on the entry that holds it.
-    expect(nav().queryByRole("link", { name: "Plano e cobrança" })).toBeNull();
-    expect(nav().getByRole("link", { name: "IA e plano" }).getAttribute("aria-current")).toBe("page");
+    // An entry of its own, which its address marks.
+    expect(nav().getByRole("link", { name: "Plano e cobrança" }).getAttribute("aria-current")).toBe("page");
+    expect(nav().getByRole("link", { name: "IA e plano" }).getAttribute("aria-current")).toBeNull();
     expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
     expect(document.body.textContent).toContain("O plano, o cartão e as faturas, numa página nossa fora do app.");
     await click(screen().getByRole("button", { name: "Abrir plano e cobrança" }));

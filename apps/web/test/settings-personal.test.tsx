@@ -118,13 +118,33 @@ describe("a personal workspace's settings list", () => {
     expect(screen().queryByRole("heading", { level: 2, name: "Habilidades" })).toBeNull();
   });
 
-  test("AI and usage holds Plan and billing where a billing service runs", async () => {
+  test("Plan and billing is a line right under AI and usage where a billing service runs, for who manages it", async () => {
     const state = personal();
     state.authConfig = { ...state.authConfig, billingUrl: "https://billing.example.com" };
     await go(state, "settings/usage");
     expect(marked()).toBe("IA e uso");
     expect(screen().getAllByRole("heading", { level: 2, name: "IA e uso" }).length).toBeGreaterThan(0);
-    expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
+    expect(screen().queryByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeNull();
+    expect(rows()).toEqual([
+      "Sua conta",
+      "Sobre você",
+      "Pessoas",
+      "IA e uso",
+      "Plano e cobrança",
+      "Apps conectados",
+      "Senhas e acessos",
+      "Dispositivos",
+      "Avançado",
+    ]);
+    // The page's line speaks of the AIs alone: the plan is the other entry's.
+    expect(document.body.textContent).toContain("As suas IAs, e quanto os seus agentes usam.");
+    cleanup();
+    await go(state, "settings/billing");
+    expect(marked()).toBe("Plano e cobrança");
+    expect(within(nav()).getByRole("button", { name: "Avançado" }).getAttribute("aria-expanded")).toBe("false");
+    cleanup();
+    if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
+    await go(state, "settings/usage");
     expect(rows()).not.toContain("Plano e cobrança");
   });
 
