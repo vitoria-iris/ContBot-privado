@@ -12,6 +12,7 @@ import {
   markdownReport,
   newKeys,
   packageOf,
+  run,
   tscErrors,
 } from "./verificar-pr";
 
@@ -167,4 +168,20 @@ test("markdown: aprovado, o que passou numa linha por checagem e falhas antigas 
   expect(md).toContain("| teste | `b.test.ts` | já falhava na main | 1 falharam |");
   expect(md).toContain("O que já falhava na main não foi corrigido aqui.");
   expect(md).not.toContain("### Regressões");
+});
+
+describe("o limite de tempo", () => {
+  test("vale também para quem ignora o SIGTERM, como o tsc nativo, e não deixa processo solto", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gate-limite-"));
+    try {
+      const stubborn = `trap '' TERM; echo $$; while :; do sleep 0.1; done`;
+      const started = performance.now();
+      const r = await run(dir, ["bash", "-c", stubborn], 1, dir, 1);
+      expect(performance.now() - started).toBeLessThan(10_000);
+      expect(r).toMatchObject({ timedOut: true, broken: true });
+      expect(() => process.kill(Number(r.out.trim().split("\n")[0]), 0)).toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

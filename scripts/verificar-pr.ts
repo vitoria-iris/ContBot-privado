@@ -286,10 +286,13 @@ export function affectedTests(
 const running = new Set<Bun.Subprocess>();
 let stopping = false;
 
-/** Roda um comando com limite de tempo. Os caminhos absolutos da árvore saem da saída, para a branch e a main baterem. */
-async function run(cwd: string, command: string[], seconds: number, root = cwd): Promise<Run> {
+/**
+ * Roda um comando com limite de tempo. O `tsc` nativo ignora o SIGTERM do `timeout` e, com a máquina na troca, seguia
+ * por dezenas de minutos; `-k` mata o grupo inteiro `grace` segundos depois do limite (ou de um Ctrl-C). Os caminhos absolutos da árvore saem da saída, para a branch e a main baterem. */
+export async function run(cwd: string, command: string[], seconds: number, root = cwd, grace = 10): Promise<Run> {
   if (stopping) throw new Error("interrompido");
-  const proc = Bun.spawn(["timeout", String(seconds), ...command], {
+  const started = performance.now();
+  const proc = Bun.spawn(["timeout", "-k", String(grace), String(seconds), ...command], {
     cwd,
     env: { ...process.env, CI: "true", FORCE_COLOR: "0", NO_COLOR: "1" },
     stdout: "pipe",
@@ -301,7 +304,9 @@ async function run(cwd: string, command: string[], seconds: number, root = cwd):
   running.delete(proc);
   const out = `${stdout}\n${stderr}`.replaceAll(`${root}/`, "");
   const killed = code === 137 || /terminated by signal SIG(KILL|SEGV|ABRT)/.test(out);
-  return { code, out, timedOut: code === 124, broken: code === 124 || killed };
+  // Morto pelo `-k`, o `timeout` sai com 137, como quem ficou sem memória: o relógio diz qual dos dois foi.
+  const timedOut = code === 124 || (killed && performance.now() - started >= seconds * 1000);
+  return { code, out, timedOut, broken: timedOut || killed };
 }
 
 /** Uma árvore onde os alvos rodam: a da branch e, sob demanda, a worktree temporária da main. */
@@ -598,12 +603,18 @@ async function main() {
         if (mine === null) return;
         if (!mine.failed)
           placed[at] = { check: t.check, target: t.target, status: "ok", detail: mine.detail, lines: [] };
-        else if (t.check === "teste") suspects.push({ t, at, mine });
+        // Quem morreu (tempo, memória) com outras checagens ao lado também espera: a culpa pode ser da companhia.
+        else if (t.check === "teste" || (mine.broken && opts.slots > 1)) suspects.push({ t, at, mine });
         else placed[at] = await judge(t, mine, false);
       },
       { slots: opts.slots },
     );
-    for (const { t, at, mine } of suspects.sort((a, b) => a.at - b.at)) placed[at] = await judge(t, mine, true);
+    for (const { t, at, mine } of suspects.sort((a, b) => a.at - b.at)) {
+      const solo = mine.broken && opts.slots > 1 ? ((await t.exec(tree)) ?? mine) : mine;
+      placed[at] = solo.failed
+        ? await judge(t, solo, true)
+        : { check: t.check, target: t.target, status: "ok", detail: solo.detail, lines: [] };
+    }
   } finally {
     await cleanup();
   }
@@ -724,15 +735,16 @@ function saveLog(logs: string, tree: Tree, name: string, out: string) {
 }
 
 /**
- * Memória de pico e peso (perto do tempo, em segundos) dos typechecks grandes, medidos no servidor em dez/2026, para a
- * fila. O resto dos pacotes é leve.
+ * Memória de pico (`/usr/bin/time`, dez/2026) e peso (perto do tempo, em segundos) dos typechecks grandes, para a fila:
+ * dois deles juntos não cabem no servidor de 16 GB, então só andam ao lado das checagens leves.
  */
 const TYPECHECK_COST: Record<string, { mb: number; weight: number }> = {
-  "apps/web": { mb: 3000, weight: 90 },
-  "apps/server": { mb: 3000, weight: 40 },
-  "packages/engine": { mb: 3000, weight: 35 },
+  "apps/web": { mb: 5800, weight: 90 },
+  "apps/server": { mb: 7000, weight: 40 },
+  "packages/engine": { mb: 5900, weight: 35 },
+  "apps/mobile": { mb: 3100, weight: 14 },
 };
-const typecheckCost = (dir: string) => TYPECHECK_COST[dir] ?? { mb: 1700, weight: 12 };
+const typecheckCost = (dir: string) => TYPECHECK_COST[dir] ?? { mb: 1800, weight: 12 };
 
 /** Quantos arquivos a branch mudou em cada pacote (e fora deles). */
 export function summarizeChanged(changed: string[], deleted: string[]): [string, number][] {

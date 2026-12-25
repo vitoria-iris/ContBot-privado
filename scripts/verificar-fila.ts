@@ -41,7 +41,7 @@ export async function runQueue<T, R>(
   items: T[],
   mb: (item: T) => number,
   run: (item: T, index: number) => Promise<R>,
-  { slots, freeMb = availableMb, warmupMs = 15_000, pollMs = 1_000 }: QueueOptions,
+  { slots, freeMb = availableMb, warmupMs = 30_000, pollMs = 1_000 }: QueueOptions,
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   const active = new Map<number, { mb: number; since: number; done: Promise<void> }>();
