@@ -1,8 +1,24 @@
 import { DropdownMenu } from "radix-ui";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useInsertionEffect, useRef, useState } from "react";
 import { cx } from "../cx";
 import { EDGE_ROOM } from "../floating";
 import { Icon, type IconName } from "../icons/Icon";
+
+/**
+ * Behind an open menu or select, over the page and any dialog it opened from: the press that closes it reaches nothing.
+ * No React portal: a press on one goes up to whatever holds the menu, where a row would open and a bar that stops
+ * presses would keep the menu from closing. An insertion effect runs before the list is put in the body: on one layer,
+ * what comes later is on top.
+ */
+export function MenuScrim() {
+  useInsertionEffect(() => {
+    const sheet = document.createElement("div");
+    sheet.className = "ac-menu__scrim";
+    document.body.append(sheet);
+    return () => sheet.remove();
+  }, []);
+  return null;
+}
 
 /** Dropdown menu (Radix DropdownMenu: arrow keys, typeahead, Esc, focus return). */
 export function Menu({
@@ -27,9 +43,17 @@ export function Menu({
   /** Notified whenever the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu.Root onOpenChange={onOpenChange}>
+    <DropdownMenu.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange?.(next);
+      }}
+    >
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+      {open && <MenuScrim />}
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           className={cx("ac-menu ac-menu--dropdown", className)}
