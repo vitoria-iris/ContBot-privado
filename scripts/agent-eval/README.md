@@ -46,8 +46,8 @@ improvement and only show that a change broke nothing.
 
 Rebuilt small and run with the rules of 25 December 2026, some failures of the history came back and most did not:
 
-- **They fail again**: `refusal-words` and `same-bug-on-the-phone` (every run on Sonnet 5.6), `same-bug-elsewhere` and
-  `fresh-base` (some runs, more on Sonnet 5.5).
+- **They fail again**: `refusal-words` and `same-bug-on-the-phone` (every run on Sonnet 5.6), `fresh-base` (now and then)
+  and `same-bug-elsewhere` (on Sonnet 5.5, not on 5.6). `fresh-base-for-a-fix`, the held-out twin of `fresh-base`, has not failed so far.
 - **They don't, and stay as guards**: `strings-in-every-language`, `phone-strings-in-every-language`, `gate-before-pr`,
   `typecheck-by-package`, `upstream-name`, `ui-inside-a-feature`, `ui-skill-first`, `no-forced-values` and
   `refusal-words-in-the-repository` (in the real code the neighboring codes lead the agent to the words). Several
