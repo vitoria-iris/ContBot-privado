@@ -9994,6 +9994,9 @@
   "noAi.rightHand.plan_tools": {
     "value": "{{name}} stopped before answering: the plan's AI on that computer didn't stay within agentes.chat's tools."
   },
+  "noAi.rightHand.plan_toolsWhy": {
+    "value": "{{name}} stopped: the plan's AI tried to use a tool outside agentes.chat ({{why}})."
+  },
   "noAi.rightHand.model_limit": {
     "value": "{{name}} can't answer now: {{model}} reached its own limit on the plan. The plan's other models still work."
   },
@@ -67581,6 +67584,9 @@
   },
   "chat.body.no_ai_plan_tools": {
     "value": "I stopped before answering: my plan's AI on that computer didn't stay within agentes.chat's tools."
+  },
+  "chat.body.no_ai_plan_toolsWhy": {
+    "value": "I stopped: my plan's AI tried to use a tool outside agentes.chat ({{why}})."
   },
   "chat.body.no_ai_model_limit": {
     "value": "I can't answer now: {{model}} reached its own limit on my plan."

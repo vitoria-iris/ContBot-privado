@@ -549,6 +549,7 @@ import {
   runErrorDetail,
   STUCK_ERROR,
   stopNote,
+  stoppedForTools,
   transitionRun,
 } from "./runs";
 import { SANDBOX_SCOPE, truncateOutput } from "./sandbox";
@@ -5856,7 +5857,11 @@ async function executeRunInner(
         options.failed?.(new BrainFailure(u.code, u.message, true));
       }
       const said =
-        line === "cli_failed" ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message) : "";
+        line === "cli_failed"
+          ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message)
+          : line === "plan_tools"
+            ? stoppedForTools(u.message)
+            : "";
       // A model "Automático" picked is never named: the card names "Automático" (docs/adr/doug-0122).
       const picked = autoBrain && ownModel !== null;
       const named = picked ? AUTOMATIC_PICK : ownModel?.label;

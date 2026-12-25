@@ -60,7 +60,7 @@ export interface NoAiCard {
   model?: string;
   /** With those: "Automático" picked the model, and the line names "Automático". */
   modelAuto?: true;
-  /** With `planLine` `cli_failed`: what the plan's CLI said, the cause its line names. */
+  /** The cause its line names: with `cli_failed` what the plan's CLI said, with `plan_tools` the tool it reached for. */
   why?: string;
   /** Not "no AI": its computer has no such CLI installed, or it has no computer at all. */
   missing?: "cli_missing" | "no_computer";
@@ -172,7 +172,9 @@ export function noAiCardOf(meta: Record<string, unknown> | null | undefined): No
       : {}),
     ...(typeof o.model === "string" && o.model ? { model: o.model } : {}),
     ...(o.modelAuto === true ? { modelAuto: true as const } : {}),
-    ...(o.reason === "cli_failed" && typeof o.why === "string" && o.why ? { why: o.why } : {}),
+    ...((o.reason === "cli_failed" || o.reason === "plan_tools") && typeof o.why === "string" && o.why
+      ? { why: o.why }
+      : {}),
     ...(o.reason === "cli_missing" || o.reason === "no_computer" ? { missing: o.reason } : {}),
     ...(o.reason === "plan_hold" ? { held: true } : {}),
     ...(o.reason === "plans_not_yours" && typeof o.owner === "string" && o.owner
@@ -218,8 +220,8 @@ export function keptCardState(s: { hold: BillingHold | null; paid: boolean; read
  * model's own refusal in "Automático"'s words, naming no model, where it picked the model.
  */
 export const planLineKey = (line: RightHandPlanLine, why?: string, modelAuto?: boolean) =>
-  line === "cli_failed" && why
-    ? ("noAi.rightHand.cli_failedWhy" as const)
+  why && (line === "cli_failed" || line === "plan_tools")
+    ? (`noAi.rightHand.${line}Why` as const)
     : modelAuto && (line === "model_limit" || line === "model_region" || line === "model_off")
       ? (`noAi.rightHand.${line}Auto` as const)
       : (`noAi.rightHand.${line}` as const);

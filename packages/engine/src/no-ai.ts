@@ -66,6 +66,8 @@ const REASON_TEXT: Partial<Record<NoAiCardReason, string>> = {
 };
 /** `cli_failed` with what the plan's CLI said (`NoAiCard.why`). */
 const cliFailedText = (why: string) => `I can't answer now: my plan's AI stopped with an error (${why}).`;
+/** `plan_tools` with the tool the plan's AI reached for (`NoAiCard.why`). */
+const planToolsText = (why: string) => `I stopped: my plan's AI tried to use a tool outside agentes.chat (${why}).`;
 
 /**
  * `plan_hold`: no word on its AI: a billing hold stopped the run, and the card keeps the message for after the plan.
@@ -89,7 +91,10 @@ export interface NoAiCard extends ConnectIntent {
   model?: string;
   /** With those: "Automático" picked that model, and the apps name "Automático" (`model` says the same). */
   modelAuto?: true;
-  /** With `cli_failed`: what the plan's CLI said (`cliWords`), the cause the line names. */
+  /**
+   * The cause the line names. With `cli_failed`: what the plan's CLI said (`cliWords`). With `plan_tools`: the tool it
+   * reached for (`stoppedForTools`).
+   */
   why?: string;
   /** With `plans_not_yours`: whose the workspace's plans are, and what they are ("Claude"). */
   owner?: string;
@@ -168,7 +173,7 @@ export async function postNoAiCard(
       ...(own ? { own } : {}),
       ...(model ? { model } : {}),
       ...(modelAuto ? { modelAuto: true as const } : {}),
-      ...(why && reason === "cli_failed" ? { why } : {}),
+      ...(why && (reason === "cli_failed" || reason === "plan_tools") ? { why } : {}),
       ...(reason === "plans_not_yours" && notYours?.owner ? { owner: notYours.owner, plan: notYours.plan } : {}),
       ...intent,
       runId: run.id,
@@ -181,7 +186,7 @@ export async function postNoAiCard(
       body: own
         ? noAiNotSignedInText(own)
         : noAi.why
-          ? cliFailedText(noAi.why)
+          ? (reason === "plan_tools" ? planToolsText : cliFailedText)(noAi.why)
           : (REASON_TEXT[reason] ?? (reason === "not_signed_in" ? NO_AI_SIGNED_OUT_TEXT : NO_AI_TEXT)),
       meta: { ...bodyCode(NO_AI), noAi },
     });
