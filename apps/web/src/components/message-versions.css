@@ -26,6 +26,13 @@
   max-width: none;
 }
 
+/* The pencil makes the bar a button wider than the 96px an own row keeps left of its bubble. */
+@media not ((hover: none) or (pointer: coarse)) {
+  .ac-msg--own:has(.msg-editable) {
+    padding-left: 128px;
+  }
+}
+
 .msg-versions {
   display: flex;
   align-items: center;

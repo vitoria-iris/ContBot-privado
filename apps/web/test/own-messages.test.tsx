@@ -222,7 +222,8 @@ describe("own message styles", () => {
         .getAllByRole("button")
         .filter((b) => b.closest(".ac-msg__actions"))
         .map((b) => b.getAttribute("aria-label"));
-    expect(names("w1")).toEqual(["Reagir", "Responder", "Mais ações da mensagem"]);
+    // My last message also has the pencil (doug-0223); its row keeps room for the fourth button.
+    expect(names("w1")).toEqual(["Reagir", "Editar e reenviar", "Responder", "Mais ações da mensagem"]);
     expect(names("j1")).toEqual(["Reagir", "Responder", "Mais ações da mensagem"]);
     const css = await Bun.file(`${ROOT}packages/ui/src/styles/components.css`).text();
     const blocks = css.split(/\n@media /).map((b) => b.split("\n}\n")[0] ?? "");

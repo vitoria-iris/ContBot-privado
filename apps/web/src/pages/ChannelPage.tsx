@@ -7038,6 +7038,7 @@ const TimelineRow = memo(function TimelineRow({
                   <LazyRoutineReportCard routineId={routine.id} name={routine.name} parts={routineParts} text={body} />
                 </Suspense>
               )}
+              {editable && <span className="msg-editable" hidden />}
               {editing && <EditMessageBox message={m} onDone={() => setEditing(false)} />}
               {bodyShown && !editing && (
                 <MessageText key="body" style={workOver ? { opacity: 0.6 } : undefined}>
