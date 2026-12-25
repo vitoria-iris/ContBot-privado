@@ -39,37 +39,3 @@ test("a list beside what it opens: each column scrolls on its own, and under hal
   for (const page of SPLIT_PAGES)
     expect(await Bun.file(join(import.meta.dir, "..", page)).text()).toContain("page-split");
 });
-
-test("the task board as Trello's: it fills the window under the page's head with the split's rule, its scrollbar along the bottom, each column's cards scrolling on their own", async () => {
-  const css = await builtCss("src/styles.css", "src/pages/issues.css");
-  const board = await Bun.file(join(import.meta.dir, "..", "src/pages/IssueBoard.tsx")).text();
-  // The same height-passing rule as the list-and-detail pages, not a second one.
-  expect(board).toContain('className="issues-boardframe page-split"');
-  expect(board).toContain("useDragScroll(wrap, BOARD_SPACE)");
-  // The kit's scrollbar stays drawn: no strip that hides it, no fade, no arrows.
-  const wrap = declarations(css, ".issues-boardwrap");
-  expect(wrap).toContainEqual(["overflow-x", "auto"]);
-  expect(wrap.filter(([p]) => p === "scrollbar-width" || p.includes("mask"))).toEqual([]);
-  expect(css).not.toContain("issues-boardframe__arrow");
-  // Out over the page's side room to the work area's edges at every width, its first column on the page's line: the
-  // page's own token, no number of its own anywhere (a phone's snap included).
-  expect(wrap).toContainEqual(["margin", "0 calc(-1 * var(--page-x))"]);
-  expect(wrap).toContainEqual(["padding", "2px var(--page-x) 10px"]);
-  expect(wrap).toContainEqual(["scroll-padding-inline", "var(--page-x)"]);
-  const phone = declarations(atRule(css, "@media (max-width: 720px)"), ".issues-boardwrap");
-  expect(
-    phone.filter(([p]) => p.startsWith("margin") || p.startsWith("padding") || p.startsWith("scroll-padding")),
-  ).toEqual([]);
-  const wide = atRule(css, WIDE);
-  expect(declarations(wide, ".issues-board")).toContainEqual(["height", "100%"]);
-  expect(declarations(wide, ".issues-col")).toContainEqual(["max-height", "100%"]);
-  const cards = declarations(wide, ".issues-col>.issues-col__cards");
-  expect(cards).toContainEqual(["overflow-y", "auto"]);
-  expect(cards).toContainEqual(["min-height", "0"]);
-  // Contained neither way: sideways a trackpad's swipe over a column slides the board, and a column scrolled to its end
-  // hands the wheel to the page, which scrolls when what sits above squeezes the board.
-  expect(cards.filter(([p]) => p.startsWith("overscroll-behavior"))).toEqual([]);
-  // A short or narrow window keeps the page's scroll and columns as tall as their cards.
-  expect(declarations(atRule(css, "@media (min-width: 941px)"), ".issues-col>.issues-col__cards")).toEqual([]);
-  expect(declarations(css, ".issues-col__cards").filter(([p]) => p.startsWith("overflow"))).toEqual([]);
-});

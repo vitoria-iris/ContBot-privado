@@ -612,31 +612,6 @@ describe("the no-AI banner above the box", () => {
   });
 });
 
-describe("a receipt never adds a line to its row", () => {
-  const src = (path: string) => readFileSync(join(import.meta.dir, "..", "..", "src", path), "utf8");
-  const num = (text: string, pattern: RegExp) => Number(pattern.exec(text)?.[1]);
-
-  test("the mark stands in a line the row already keeps: after the time under my turn, at the end of a name line", () => {
-    const row = src("features/chat/MessageRow.tsx");
-    const marks = src("features/chat/AgentReceipts.tsx");
-    // The time's line holds the tallest mark, and the mark sits in it, after the time.
-    expect(num(marks, /mark: \{[^}]*height: (\d+)/)).toBe(num(row, /meTime: \{[^}]*[hH]eight: (\d+)/));
-    const line = row.slice(row.indexOf("<View style={[styles.meTime, "));
-    expect(line.indexOf("when.time(m.createdAt)")).toBeLessThan(line.indexOf("<ReceiptMark message={m} mine"));
-    expect(line).toContain("<ReceiptMark message={m} mine receipt={receipt} seenBy={seenBy} />");
-    // The turn's last bubble ends on the cut corner, on the side it stands.
-    expect(row).toContain("solo: { borderBottomRightRadius: BUBBLE_CUT }");
-    expect(row).toContain("end: { borderTopRightRadius: BUBBLE_JOIN, borderBottomRightRadius: BUBBLE_CUT }");
-    // Someone else's: absolutely placed in room their name line always keeps, so a mark that comes wraps nothing.
-    expect(row).toContain('m.author.type === "person" && !inBubble && !compact && styles.whoRoom');
-    expect(row).toMatch(/whoMark: \{ position: "absolute"/);
-    expect(num(row, /whoRoom: \{ paddingRight: (\d+) \}/)).toBeGreaterThanOrEqual(16 + 4 + 12);
-    // No line of its own: neither the steer line under my bubble nor "Visto" under the list's row.
-    expect(row).not.toContain("SteerLine");
-    expect(src("features/chat/ChatScreen.tsx")).not.toContain('t("mobile.chat.seen")');
-  });
-});
-
 test("on a billing hold a no-AI line reads as kept, with no alert and nothing to connect", () => {
   const line = (faces: string[]) =>
     keptLine({

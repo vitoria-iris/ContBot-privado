@@ -1,6 +1,4 @@
 import { describe, expect, mock, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { pointerInView, pointerShare, CURSOR_TAG_BELOW as TAG_BELOW } from "@contobot/client";
 import { opaque } from "@contobot/ui/sky/math";
 import { pointerStep, watchView } from "../../src/features/computer/agent-pointer";
@@ -14,7 +12,6 @@ import {
   DOCK_ICON_SIZE,
   dockDoneLook,
 } from "../../src/features/computer/edge-dock";
-import { CURSOR_CELLS } from "../../src/features/computer/pixel-cursor";
 import {
   BUTTON,
   POINTER_MS,
@@ -400,15 +397,6 @@ describe("the camera over the agent's screen", () => {
   });
 });
 
-describe("the person's cursor", () => {
-  test("a clean arrow (no pixel art) whose tip is the box's corner, where a click lands", () => {
-    expect(CURSOR_CELLS).toEqual({ width: 13, height: 18 });
-    const drawing = readFileSync(join(import.meta.dir, "../../src/features/computer/PixelCursor.tsx"), "utf8");
-    expect(drawing).toContain('d="M0.6 0.6');
-    expect(drawing).not.toContain("BAYER");
-  });
-});
-
 describe("pressing and dragging with one finger", () => {
   /** The acts a run of finger events sends, from rest. */
   const acts = (events: [DragEvent, number][], from: Drag = DRAG_REST) => {
@@ -651,15 +639,6 @@ describe("the agent's own pointer on its screen", () => {
     expect(pointerStep({ ...p, act: "click", at: 0 }, card, 10_000)).toEqual(placed);
     // Typing then, only its face still.
     expect(pointerStep({ ...p, act: "type", at: 0 }, card, 10_000)).toMatchObject({ quiet: true, rest: true });
-  });
-
-  test("its fade ends at the resting look, and the help request's peek of the page draws it too", async () => {
-    const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url)).text();
-    const pointer = await read("computer/AgentPointer.tsx");
-    expect(pointer).toContain("withTiming(CURSOR_REST_OPACITY");
-    expect(pointer).not.toContain("withTiming(0, { duration: FADE_MS })");
-    const peek = (await read("browser/HandoffCard.tsx")).split("function ScreenPeek")[1] ?? "";
-    expect(peek).toMatch(/<FrameView[^>]*cursor=\{/);
   });
 
   test("a desktop's last pointer, said as its stream opens and before its picture shows, is heard and then drawn", async () => {

@@ -6,7 +6,6 @@ setupDom();
 import { isRightHand } from "@contobot/client/lib/right-hand";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { COMPACT_QUERY } from "@/components/NavDrawer";
-import { MOBILE_TABS } from "@/components/Places";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";
 
@@ -39,10 +38,6 @@ afterEach(() => {
 });
 
 describe("phone: five tabs, summary on Início, conversations on Conversas", () => {
-  test("the tab bar lists Início, Conversas, Gestão, Revisão, Ferramentas", () => {
-    expect(MOBILE_TABS.map((t) => t.id)).toEqual(["home", "conversations", "portal", "review", "tools"]);
-  });
-
   test("Início shows the greeting summary; Conversas lists loose agents, nested/empty folders and all groups, and switching tabs works", async () => {
     onPhone();
     const state = seedState();

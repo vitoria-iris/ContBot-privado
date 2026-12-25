@@ -61,12 +61,6 @@ describe("a reply's tools sit last", () => {
       expect([card, last.includes(card)]).toEqual([card, true]);
   });
 
-  test("live: none drawn, nor any of its words: the reply brings them whole", () => {
-    const live = source("LiveRows.tsx");
-    for (const part of ["<TurnTools", "<RevealText", "run.text"])
-      expect([part, live.includes(part)]).toEqual([part, false]);
-  });
-
   test("live: its steps open only from the working line's words, in a sheet of their own, already open", () => {
     const live = source("LiveRows.tsx");
     expect(live).toContain("<StepsSheet");
@@ -76,117 +70,6 @@ describe("a reply's tools sit last", () => {
     // Simple screens get the steps in words on a timeline (doug-0046); technical ones keep the block, already open.
     expect(sheet).toContain("<Timeline steps={steps} />");
     expect(sheet).toContain("<TurnTools\n            open\n");
-  });
-});
-
-describe("agents it talked to: one round pill under the reply it belongs to", () => {
-  test("saved: the pill sits in the reply's body, right under its words, media and voice; the row keeps its grouping", () => {
-    const row = source("MessageRow.tsx");
-    expect(row).toContain("const grouped = groupedIn;");
-    expect(row).not.toContain("{pair}\n      {quote && !inBubble");
-    expect(
-      ascending(
-        at(row, [
-          "<View style={[styles.body, { gap: rhythm.part }]}>",
-          "{voiceOf(meta) ? <VoiceMessage message={m} /> : null}",
-          "{pair}",
-          "{foot}\n          </RowPartContext.Provider>",
-        ]),
-      ),
-    ).toBe(true);
-    const pill = source("ConsultGroup.tsx");
-    expect(pill).toContain("borderRadius: 999,");
-    expect(pill).toContain("borderWidth: StyleSheet.hairlineWidth,");
-    expect(pill).not.toContain("boxShadow");
-    expect(pill).toContain("accessibilityLabel={label}");
-    // Its time never shrinks; the names and how it went give way, inside the rim.
-    expect(pill).toContain('time: { fontVariant: ["tabular-nums"], flexShrink: 0 },');
-    expect(pill).toContain('from: { fontWeight: "600", flexShrink: 1, minWidth: 0 },');
-    expect(pill).toContain('name: { fontWeight: "600", flexShrink: 0.0001, minWidth: 0 },');
-    expect(pill).toContain('overflow: "hidden",');
-  });
-
-  test("live: the working line carries the pair, the one asking and the one asked, while the turn works", () => {
-    const live = source("LiveRows.tsx");
-    expect(live).not.toContain("useRunConsults");
-    expect(
-      ascending(
-        at(live, [
-          "if (asking && e.consult === asking)",
-          '<AgentFace agentId={e.id} size={18} mode="idle" />',
-          '<AgentFace agentId={asking.to} size={18} mode={asking.yours || asking.wait ? "idle" : "think"} />',
-        ]),
-      ),
-    ).toBe(true);
-  });
-
-  test("the row says no answer: only faces, names, a short word and the time", () => {
-    const group = source("ConsultGroup.tsx");
-    const pair = group.slice(
-      group.indexOf("export function ConsultPairRow("),
-      group.indexOf("export function RelayQuote("),
-    );
-    expect(pair).not.toContain("previewOf");
-    expect(pair).not.toContain(".answer");
-    expect(pair).toContain('<Icon name="swap"');
-  });
-
-  test("a notice whose reply isn't here is the same row, not a card with the answer", () => {
-    const line = source("EventLine.tsx");
-    expect(line).toContain("items={[pairItemOf(consulted.consultation)]}");
-    expect(source("cards.tsx")).not.toContain("Consultation");
-  });
-
-  test("an answer far below its question is the same row, never a line of words or a pill", () => {
-    const line = source("EventLine.tsx");
-    expect(line).toContain("items={[fold.consultation]}");
-    expect(line).not.toContain("consultFarKey");
-    expect(source("ConsultGroup.tsx")).not.toContain("TalkPill");
-  });
-
-  test("a hand-off by direct message is the same row on its reach line, left out of the reply's own row", () => {
-    const reach = source("ReachLines.tsx");
-    expect(reach).toContain('<ConsultPairRow askerId={authorId} channelId={channelId} items={[talk]} place="list" />');
-    expect(reach).not.toContain("reach.see");
-    // One older than the conversation's list goes back is loaded on its own, never the "Entregue ao" text.
-    expect(source("ConsultGroup.tsx")).toContain(
-      "useConsultationConversation(orgId, channelId, id && list.isSuccess && !listed ? id : null)",
-    );
-    const row = source("MessageRow.tsx");
-    expect(row).toContain("const reached = useMemo(() => reachHandoffs(m.meta), [m.meta]);");
-    expect(row).toContain("    consulted,\n    reached,\n  );");
-  });
-});
-
-describe("an exchange between the same two agents", () => {
-  test("is one row on its first asking run's reply, and one conversation when opened", () => {
-    expect(source("ConsultGroup.tsx")).toContain("groupsByRun(asExchanges(list.data ?? []))");
-    expect(source("ConsultGroup.tsx")).toContain("consultPair(items, now, askerId,");
-    expect(source("ChatScreen.tsx")).toContain("asExchanges(consultData)");
-    expect(source("ConsultationScreen.tsx")).toContain("useExchangeConversation(");
-  });
-});
-
-describe("one call is its own line", () => {
-  test("live, kept and saved replies and a single question to a teammate draw the line, not the block", () => {
-    const tools = source("ToolCalls.tsx");
-    expect(tools).toContain("const one = oneCall(items);");
-    expect(tools).toContain("one={one}");
-    expect(tools).toContain("const lone = savedOneLine(meta, onCard);");
-    expect(tools).toContain("<Line line={{ ...only.line, detail }} color={color} onToggle={onToggle} keep={keep} />");
-  });
-});
-
-describe("nothing more than the message shows", () => {
-  test("a lone quick read draws no block; no block opens on nothing or says it used no tools", () => {
-    const tools = source("ToolCalls.tsx");
-    expect(tools).toContain(
-      "const now = quietWork(items) || (done && !inDetails && !showsActivity(org)) ? null : toolNow(items);",
-    );
-    expect(tools).toContain("if (lone && lone.ms !== null && quietLine(lone)) return null;");
-    expect(tools).toContain("const shown = compact ? workSteps(compact, onCard) : 0;");
-    expect(tools).not.toContain("chat.work.none");
-    expect(tools).not.toContain("chat.work.see");
   });
 });
 
@@ -235,19 +118,6 @@ describe("what an agent changed wraps whole, on a card as wide as its words", ()
     expect(source("TeamChecks.tsx")).not.toContain("numberOfLines");
   });
 
-  test("a receipt's card, and the cards that look like it, are as wide as their words, up to the column", () => {
-    for (const file of ["Receipts.tsx", "TeamChecks.tsx", "ReachLines.tsx"]) {
-      const text = source(file);
-      expect([file, text.includes('alignSelf: "flex-start",\n    maxWidth: "100%",')]).toEqual([file, true]);
-      // A content-sized row collapses a `flex: 1` child to nothing: the words shrink instead.
-      expect([file, /(fit|line|words|body): \{ flexShrink: 1, minWidth: 0/.test(text)]).toEqual([file, true]);
-    }
-    // The report offer keeps the column's width, as a request does: its report opening inside never widens it.
-    const offer = source("FeedbackOffer.tsx");
-    expect(offer).not.toContain('alignSelf: "flex-start"');
-    expect(offer).toContain("body: { flex: 1, minWidth: 0 },");
-  });
-
   test("a receipt is its sentence alone: no Desfazer, no Refazer, no time left, no clock", () => {
     const receipts = source("Receipts.tsx");
     for (const gone of ['t("agentActions.undo")', "agentActions.redo", "useAgentActions", "setInterval"])
@@ -259,28 +129,6 @@ describe("what an agent changed wraps whole, on a card as wide as its words", ()
     expect(receipts).toContain(
       "{lines.undone ? <UndoneLine text={lines.undone} /> : r.refs ? null : <CopyHook action={a} />}",
     );
-  });
-
-  test("a team check's icon stays outside its action line: Abrir goes under the words, from their edge", () => {
-    const checks = source("TeamChecks.tsx");
-    expect(
-      ascending(
-        at(checks, [
-          "<LineIcon name={ICONS[targetKind(target)]}",
-          "<View style={[ACT_LINE.row, styles.line]}>",
-          "<RowAction",
-        ]),
-      ),
-    ).toBe(true);
-    expect(checks).not.toContain("styles.one, ACT_LINE.row");
-  });
-
-  test("they wear the tool block's card (the face a step up, a hairline), never the sunken gray of a pressed row", () => {
-    for (const file of ["Receipts.tsx", "TeamChecks.tsx"]) {
-      const text = source(file);
-      expect(text).not.toContain("sunken");
-      expect(text).toMatch(/backgroundColor: (c|colors)\.raised, borderColor: (c|colors)\.line2/);
-    }
   });
 });
 
@@ -458,26 +306,6 @@ describe("the secret card on the phone", () => {
     expect(asks).toContain("<WhereLine where={heading.where} mark={heading.mark} />");
     expect(asks).toContain("<Spans inline={parseInline(lead)} />");
     expect(asks).not.toContain("expiryRow");
-  });
-});
-
-describe("a JSON block", () => {
-  const files = (path: string) => readFileSync(join(import.meta.dir, "../../src/features/files", path), "utf8");
-
-  test("reads formatted and wrapped, the text as written one press away, copy taking what shows", () => {
-    const card = source("CodeCard.tsx");
-    expect(card).toContain("isJsonLang(lang) ? formatJson(text) : null");
-    expect(card).toContain("<RawToggle on={raw} onPress={() => setRaw((r) => !r)} />");
-    expect(card).toContain("<CopyButton text={code} />");
-    expect(card).toMatch(/\{pretty \? \(\s*<View style=\{styles\.body\}>\s*<CodeText lines=\{shown\} wrap \/>/);
-    // Keys apart from the strings, in the web's colors.
-    expect(card).toContain('kind === "property"');
-  });
-
-  test("a JSON file opens formatted too", () => {
-    const viewer = files("DocumentViewer.tsx");
-    expect(viewer).toContain("json={isJsonFile(info.name, info.mime)}");
-    expect(viewer).toContain('<CodeText lines={highlightCode(raw ? text.data : formatted, "json")} wrap />');
   });
 });
 

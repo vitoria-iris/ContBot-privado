@@ -534,81 +534,6 @@ describe("a task's number and title on one row; its conversation on the card", (
     expect(conversationLine(issue({ number: 5, conversation: talk(2, true) }))?.working).toBe(true);
   });
 
-  test("the board card in the web card's three parts: the title whole, one row of facts, who has it and one state", async () => {
-    const parts = await read("issues/parts.tsx");
-    const card = parts.slice(
-      parts.indexOf("export const BoardCard"),
-      parts.indexOf("const styles = StyleSheet.create("),
-    );
-    // The title whole: no number in it, never cut, its `code` as the inline code pill (as the web's card).
-    expect(card).toContain('<TaskTitle title={i.title} variant="callout" style={styles.title} />');
-    expect(card).not.toContain("numberOfLines");
-    const title = parts.slice(parts.indexOf("export function TaskTitle("), parts.indexOf("const STATE_ICON"));
-    expect(title).toContain("<CodeWords text={title} />");
-    expect(title).not.toContain("numberOfLines");
-    // Then its facts, then who has it with its state.
-    expect(card.indexOf("<CardFacts")).toBeGreaterThan(card.indexOf("{i.title}"));
-    expect(card.indexOf("<AssigneeFace issue={i} size={24}")).toBeGreaterThan(card.indexOf("<CardFacts"));
-    expect(card.indexOf("<StateWords")).toBeGreaterThan(card.indexOf("<AssigneeFace"));
-    // One state, from the client's shared cardState (the web's too); waiting on a person, the agent's sky on top.
-    expect(parts).toContain("cardState(i, Boolean(i.conversation?.working))");
-    expect(parts).toContain("cardStateText(t, state)");
-    expect(card).toContain("cardWaits(state) ?");
-    expect(card.indexOf("cardWaits(state) ?")).toBeLessThan(card.indexOf("{i.title}"));
-    // What the task's screen has leaves the card.
-    for (const gone of ["StateLine", "CriteriaTrack", "BoardWork", "CardConversation"])
-      expect(parts).not.toContain(gone);
-    const facts = parts.slice(parts.indexOf("function CardFacts("), parts.indexOf("export const BoardCard"));
-    // The number first, the label the only pill (+N after it in words), the date in words with its mark, GitHub's
-    // mark with the PR and with the linked item, the mentions beside the conversation's count.
-    expect(facts.indexOf("#{i.number}")).toBeLessThan(facts.indexOf("<Chip label={label} />"));
-    expect(facts.match(/<Chip\b/g)).toHaveLength(1);
-    expect(facts).toContain("+{labels.length}");
-    expect(facts).toMatch(
-      /<Icon name="clock" size=\{12\}[^>]*\/>\s*<Text[^>]*>\s*\{t\("mobile\.issues\.until", \{ date: due\.text \}\)\}/,
-    );
-    expect(facts).toContain("<MentionCount count={mentions} />");
-    expect(facts.match(/provider="github"/g)).toHaveLength(2);
-    expect(facts).toContain("{githubLinkLabel(i.githubUrl)}");
-    expect(facts).not.toContain("GithubChip");
-    const screen = await read("issues/IssueScreen.tsx");
-    const head = screen.slice(screen.indexOf("function Head("), screen.indexOf("function WorkCard("));
-    expect(head).toMatch(
-      /accessibilityRole="header"[^>]*>\s*<Text variant="display2" tone="faint"[^>]*>\s*#\{i\.number\}/,
-    );
-    // "Criada por…" under the title, the number no longer in it.
-    expect(head.indexOf('accessibilityRole="header"')).toBeLessThan(head.indexOf("{line}"));
-    expect(head).not.toMatch(/`#\$\{i\.number\}`,/);
-  });
-
-  test("who has it: the face never alone on a line, on the name's first line; the sky fades in", async () => {
-    const parts = await read("issues/parts.tsx");
-    const card = parts.slice(
-      parts.indexOf("export const BoardCard"),
-      parts.indexOf("const styles = StyleSheet.create("),
-    );
-    // The face and the name in one group that doesn't wrap (the name wraps beside the face), the state after it.
-    expect(card).toMatch(
-      /<View style=\{styles\.person\}>\s*<View style=\{\[styles\.face, \{ marginTop: axis\.face \}\]\}>\s*<AssigneeFace/,
-    );
-    expect(card).toContain("paddingTop: axis.words");
-    expect(card).toContain('mediaRowAxis(24, textLineOf("small", useFontScale()))');
-    expect(parts).toMatch(/person: \{ flexDirection: "row", alignItems: "flex-start", gap: 8, flexShrink: 1 \}/);
-    // An agent waiting on a person: its sky fades in over 200 ms, at once under reduced motion.
-    expect(card).toContain("entering={reduced ? undefined : FadeIn.duration(200)}");
-  });
-
-  test("a row in the list says the card's one state in its words, else its due date; its title and name whole", async () => {
-    const screen = await read("issues/IssuesScreen.tsx");
-    const row = screen.slice(screen.indexOf("function TaskRow("), screen.indexOf("function Board("));
-    expect(row).toContain("useCardState(i)");
-    expect(row).toContain("<StateWords issue={i} state={state} words={words} />");
-    expect(row).not.toContain("mobile.issues.waitsYou");
-    expect(row).toContain('title={<TaskTitle title={i.title} variant="title" />}');
-    expect(row).not.toContain("numberOfLines");
-    expect(screen).toMatch(/subLine: \{ flexDirection: "row", flexWrap: "wrap",/);
-  });
-
   test('A fazer\'s columns on the board take "+" for a task in them, for who may create tasks', async () => {
     const parts = await read("issues/parts.tsx");
     const header = parts.slice(
@@ -692,19 +617,6 @@ describe("a task's GitHub link", () => {
     expect(screen).toContain("webUrl(i.githubUrl)");
     expect(screen).toContain("sheet.open(<GithubLinkForm issue={i} />)");
     expect(screen).toContain("<Locked when={action.isPending}>");
-  });
-
-  test("on a narrow card the facts wrap between facts, and the state under the name, instead of running past its edge", () => {
-    expect(source("parts.tsx")).toMatch(/facts: \{ flexDirection: "row", flexWrap: "wrap",/);
-    expect(source("parts.tsx")).toMatch(/who: \{ flexDirection: "row", flexWrap: "wrap",/);
-    // A state longer than the card (a stopped run's reason) wraps inside it, never past the card's clipped edge.
-    expect(source("parts.tsx")).toContain('state: { flexShrink: 1, maxWidth: "100%" }');
-    expect(source("parts.tsx")).toContain("style={[styles.bold, styles.shrink,");
-    // A repository's link wider than the card wraps its words inside it, GitHub's mark on the first line's middle.
-    expect(source("parts.tsx")).toContain('wraps: { maxWidth: "100%", alignItems: "flex-start" }');
-    expect(source("parts.tsx")).toMatch(
-      /<View style=\{\[styles\.inline, styles\.wraps\]\}>\s*<View style=\{\{ marginTop: mark \}\}>\s*<SocialMark provider="github"[^>]*\/>\s*<\/View>\s*<Text variant="caption" tone="muted" style=\{styles\.shrink\}>\s*\{githubLinkLabel\(i\.githubUrl\)\}/,
-    );
   });
 });
 

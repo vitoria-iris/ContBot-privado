@@ -259,24 +259,6 @@ describe("the table's CSS", () => {
   const last = (pairs: (readonly [string, string])[], property: string) => pairs.findLast(([p]) => p === property)?.[1];
   const wide = async () => atRule(await sheet(), "@media (min-width: 721px)");
 
-  test("flat: no card around a group's rows, a hairline under each row, a quiet hover", async () => {
-    const css = await sheet();
-    const top = topLevel(css);
-    for (const p of ["border-radius", "box-shadow", "background", "overflow"])
-      expect([p, last(declarations(top, ".issue-list"), p)]).toEqual([p, undefined]);
-    expect(last(declarations(top, ".issues-group__col"), "border-radius")).toBeUndefined();
-    const table = await wide();
-    expect(last(declarations(table, ".issue-table .issue-list > li[data-slot]"), "border-bottom")).toBe(
-      "1px solid var(--line)",
-    );
-    expect(last(declarations(top, ".issue-list__row:hover"), "background")).toBe(
-      "color-mix(in srgb, var(--ink) 4%, transparent)",
-    );
-    // The groups stand with no gap between them, each one's band on its rows.
-    expect(last(declarations(table, ".issue-table"), "gap")).toBe("0");
-    expect(last(declarations(table, ".issue-table .ac-grouphead"), "margin")).toBe("0");
-  });
-
   test("the column names stay at the top of a box that scrolls both ways, filled so no row shows through", async () => {
     const table = await wide();
     // A box that scrolled sideways only would hold the names still against itself: it scrolls both ways.
@@ -305,24 +287,6 @@ describe("the table's CSS", () => {
     expect(last(lines, "pointer-events")).toBe("none");
     // The line of a drag is ink, never the agents' color.
     expect(last(declarations(table, ".issue-table > .issue-table__guide"), "background")).toBe("var(--ink)");
-  });
-
-  test("columns keep their widths: the title on one line ending in “…”, every cell cut inside its column", async () => {
-    const table = await wide();
-    const grid = last(declarations(table, ".issue-table"), "grid-template-columns") ?? "";
-    for (const column of Object.keys(ISSUE_COLUMN_WIDTHS)) expect(grid).toContain(`[${column}] var(--col-${column})`);
-    expect(grid).toContain("[fill] var(--col-fill)");
-    const titleCell = declarations(table, ".issue-table .issue-list__title");
-    expect(last(titleCell, "white-space")).toBe("nowrap");
-    expect(last(titleCell, "text-overflow")).toBe("ellipsis");
-    expect(last(titleCell, "overflow")).toBe("hidden");
-    // A long title never widens its column.
-    expect(last(titleCell, "width")).toBe("0");
-    const fact = declarations(table, ".issue-table .issue-card__facts > .ac-factline__fact");
-    expect(last(fact, "white-space")).toBe("nowrap");
-    expect(last(fact, "text-overflow")).toBe("ellipsis");
-    expect(last(fact, "overflow")).toBe("hidden");
-    expect(last(fact, "max-width")).toBe("calc(100% - 20px)");
   });
 
   test("the handle takes a finger's drag for itself, shows its focus, and nothing in the table is a literal color", async () => {

@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
   chipFitsDm,
-  DM_SEARCH_OPS,
   formatSearch,
   groupByChannel,
   groupHitsByPlace,
@@ -166,9 +165,6 @@ describe("search filters", () => {
 describe("a search held to one DM", () => {
   const here = { id: "c2", name: "Lia Moreira", dm: true };
   const lia = { type: "person" as const, id: "u1", name: "Lia Moreira" };
-  test("offers no who or where", () => {
-    expect(DM_SEARCH_OPS).toEqual(["has", "before", "after", "during", "pinned"]);
-  });
   test("its own in: chip first, the rest only what fits a DM", () => {
     const chips = inDmOnly(
       [

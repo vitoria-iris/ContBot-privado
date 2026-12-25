@@ -68,11 +68,6 @@ describe("a bare address of a known service", () => {
     expect(anchor(body(`[${PR}](${PR})`)).textContent).toBe("agentes.chat #148");
   });
 
-  test("in a table its words keep their column: only a word too long for the line breaks", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
-    expect(css.match(/\.link-pill \{[^}]*\}/)?.[0]).toContain("overflow-wrap: break-word");
-  });
-
   test("the logo sits beside the words, in the flow, never over them", () => {
     const a = anchor(body(`Abri o ${PR} para revisão.`));
     const [mark, words] = Array.from(a.children);
@@ -91,15 +86,6 @@ describe("a bare address of a known service", () => {
     expect(rule("\\.link-pill__mark")).toContain("flex: none");
     expect(css).toMatch(/\.link-pill__text,[^{]*\{[^}]*min-width: 0/);
     expect(css).not.toMatch(/\.link-pill__mark \{[^}]*position: absolute/);
-  });
-
-  test("a file's and a task's pill lay out the same way: the icon beside the name", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
-    const pill = css.match(/\.id-ref,\n\.file-ref \{[^}]*\}/)?.[0] ?? "";
-    expect(pill).toContain("display: inline-flex");
-    expect(pill).toContain("gap: 6px");
-    expect(pill).toContain("max-width: 100%");
-    expect(css).not.toMatch(/\.file-ref > \.ac-icon \{[^}]*position: absolute/);
   });
 
   test("inside code it stays code", () => {

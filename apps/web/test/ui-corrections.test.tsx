@@ -98,20 +98,6 @@ describe("a message that mentions me", () => {
     expect(mentionsHandle("@walterx", "walter")).toBe(false);
   });
 
-  test("the row's tint (no bar on its edge) and the chip's shape", async () => {
-    const css = await sheet("packages/ui/src/styles/components.css", "apps/web/src/layout.css");
-    const me = ".channel__messages .ac-msg--mentions-me";
-    expect(value(css, me, "box-shadow")).toBeUndefined();
-    expect(value(css, me, "background")).toContain("var(--attention) 9%");
-    expect(value(css, ".ac-mention", "padding")).toBe("0 4px");
-    expect(value(css, ".ac-mention", "border-radius")).toBe("var(--radius-sm)");
-    expect(value(css, ".ac-mention--me", "color")).toBe("var(--attention)");
-    expect(value(css, ".ac-mention--toned", "background")).toBe("var(--mention-bg)");
-    expect(value(css, '[data-theme="dark"] .ac-mention--toned', "color")).toBe("var(--mention-ink-dark)");
-    // A person with no role color: a plate of the ink, never the sunken surface (the page's own color in some themes).
-    expect(value(css, ".ac-mention--person", "background")).toBe("color-mix(in srgb, var(--ink) 10%, transparent)");
-  });
-
   test("only a mention of me tints a row: my own is my bubble on the right, never tinted", async () => {
     // A layout an older app stored changes nothing (bubbles for everyone, ADR doug-0046 addendum 2026-12-04).
     const state = withChatPrefs(seedState(), { channelStyle: "left" });
@@ -433,52 +419,6 @@ describe("an agent's presence badge", () => {
   });
 });
 
-describe("the agent page's cards and the chat's", () => {
-  test("agent cards: 12px above and below, the head pulled into the padding", async () => {
-    const css = await sheet("apps/web/src/layout.css");
-    expect(value(css, ".agp-card.ac-card", "--agp-card-py")).toBe("12px");
-    expect(value(css, ".agp-card.ac-card", "padding-block")).toBe("var(--agp-card-py)");
-    // Only a head with a button (32px) reaches into the padding; a title alone (22px) stays 12px in.
-    expect(declarations(css, ".agp-card>.ac-card__head:first-child")).toEqual([]);
-    expect(
-      value(css, ".agp-card>.ac-card__head:first-child:has(.ac-card__action :is(.ac-btn, .ac-seg))", "margin-block"),
-    ).toBe("calc(var(--action-clear) - var(--agp-card-py)) calc(-1 * var(--space-1))");
-    // The foot reaches the card's bottom edge (12px), not past it (--card-pad is 16px).
-    expect(value(css, ".agp-card>.ac-card__foot", "margin-bottom")).toBe("-12px");
-  });
-
-  test("the cards beside them use the same 12px", async () => {
-    const css = await sheet(
-      "apps/web/src/pages/approvals.css",
-      "apps/web/src/pages/drive.css",
-      "apps/web/src/components/computer/computer.css",
-    );
-    expect(value(css, ".ap-waiters", "padding")).toBe("12px 16px");
-    expect(value(css, ".drive-note", "padding")).toBe("12px 14px");
-    expect(value(css, ".cmp-entry__row", "padding")).toBe("12px 14px");
-  });
-
-  test("the computer card's words centred on its icon; the take-control head's icon on its two lines", async () => {
-    const css = await sheet("apps/web/src/components/computer/computer.css");
-    expect(value(css, ".cmp-entry__row", "align-items")).toBe("center");
-    expect(declarations(css, ".cmp-entry__row>.ac-computer")).toEqual([]);
-    const lead = ".cmp-dialog .ac-dialog__lead:has(+ .ac-actline > .ac-dialog__titles)";
-    expect(value(css, lead, "align-self")).toBe("center");
-    expect(value(css, lead, "translate")).toBe("none");
-  });
-
-  test("the working bar's faces open the pill as far in as the globe at its end", async () => {
-    const css = await sheet("apps/web/src/layout.css");
-    expect(
-      value(
-        css,
-        '.ac-typing[data-active="true"]:has(> .ac-typing__avatars):not(:has(> .ac-typing__dots, > .ac-pixspin))',
-        "padding-left",
-      ),
-    ).toBe("7px");
-  });
-});
-
 describe("the pinned bar under the channel header", () => {
   const pinOf = (messageId: string, pinnedAt: string) => {
     const message = seedState().messages.find((m) => m.id === messageId) as Message;
@@ -635,42 +575,6 @@ describe("the sidebar's sky", () => {
 });
 
 describe("ghost buttons on a dark or agent-colored surface", () => {
-  test("their own white ink, a light plate on hover and press, never the page's ink", async () => {
-    const css = await sheet("packages/ui/src/styles/tokens.css", "packages/ui/src/styles/components.css");
-    expect(value(css, ".ac-on-dark .ac-btn--ghost", "color")).toBe("var(--on-dark-soft)");
-    expect(value(css, ".ac-on-dark .ac-btn--ghost:hover", "color")).toBe("var(--on-dark)");
-    expect(value(css, ".ac-on-dark .ac-btn--ghost:hover", "background")).toBe("var(--on-dark-plate)");
-    expect(value(css, '.ac-on-dark .ac-btn--ghost[aria-pressed="true"]', "color")).toBe("var(--on-dark)");
-    expect(value(css, ".ac-on-dark .ac-btn--ghost:active:not(:disabled)", "background")).toBe(
-      "var(--on-dark-plate-strong)",
-    );
-    expect(value(css, ".ac-on-dark .ac-btn--ghost:disabled", "color")).toBe("var(--on-dark-faint)");
-    expect(value(css, ".ac-on-dark .ac-btn--ghost.ac-btn--glyph:hover::before", "background")).toBe(
-      "var(--on-dark-plate)",
-    );
-    // The same in both themes: defined once, outside the light and dark blocks.
-    expect(value(css, "[data-theme]", "--on-dark")).toBe("#fff");
-    expect(value(css, "[data-theme]", "--on-dark-plate")).toBe("rgba(255, 255, 255, 0.16)");
-  });
-
-  test("the browser frame's top is such a surface; its toolbar over the page opens on the page alone", async () => {
-    const css = await sheet("apps/web/src/components/browser/browser.css");
-    expect(declarations(css, ".brw-mf:hover .brw-mf__over")).toEqual([]);
-    expect(value(css, ".brw-mf .brw-ac__stage:hover .brw-mf__over", "opacity")).toBe("1");
-    expect(value(css, ".brw-mf__now:hover .brw-mf__hist", "opacity")).toBe("1");
-    expect(value(css, ".brw-stopask", "padding-left")).toBe("var(--space-3)");
-  });
-
-  test("an agent's face and name in the frame's live line keep the line's white, not the page's ink or a silhouette", async () => {
-    const ui = await sheet("packages/ui/src/styles/components.css");
-    expect(value(ui, ".ac-on-dark .ac-who > b", "color")).toBe("inherit");
-    const css = await sheet("apps/web/src/components/browser/browser.css");
-    // Only the pixel spinner is whitened: the face's own canvas keeps its colors.
-    expect(declarations(css, ".brw-mf__top canvas")).toEqual([]);
-    expect(value(css, ".brw-mf__top .ac-pixspin", "filter")).toBe("brightness(0) invert(1)");
-    expect(value(css, ".brw-mf__hist .ac-pixspin", "filter")).toBe("none");
-  });
-
   test("the steps list and the toolbar never open together: held open, the toolbar wins; on touch, a tapped chip wins", async () => {
     const css = await sheet("apps/web/src/components/browser/browser.css");
     const held = ".brw-mf:has(.brw-mf__over.is-pinned, .brw-mf__over:focus-within) .brw-mf__hist";

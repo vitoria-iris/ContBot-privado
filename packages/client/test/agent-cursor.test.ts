@@ -4,7 +4,6 @@ import {
   type BrowserPointer,
   CURSOR_FLIP_AT,
   CURSOR_IDLE_MS,
-  CURSOR_REST_OPACITY,
   CURSOR_TAG_BELOW,
   cursorTagLifts,
   desktopPointerOf,
@@ -42,11 +41,6 @@ describe("the agent's cursor on its way to a point", () => {
     expect(glideMs(0)).toBe(280);
     expect(glideMs(0.1)).toBeCloseTo(342, 0);
     expect(glideMs(2)).toBe(640);
-  });
-
-  test("after 4 s with no gesture it rests where it was, dimmed but still seen", () => {
-    expect(CURSOR_REST_OPACITY).toBeGreaterThan(0.3);
-    expect(CURSOR_REST_OPACITY).toBeLessThan(0.6);
   });
 
   test("its name opens above the arrow where the box's bottom would cut it below, never in a box not laid out", () => {

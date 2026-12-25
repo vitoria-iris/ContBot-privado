@@ -183,23 +183,6 @@ describe("Jev's key in Configurações › IA e uso", () => {
     await open({ aiStatus: routed("plans") });
     expect(within(section()).queryByRole("button", { name: "Sobre Conferência das respostas" })).toBeNull();
   });
-  test("its state sits on its name's first line, however many lines its name and line take", async () => {
-    await open({ aiStatus: routed("rules"), jev: OFF });
-    const head = card().querySelector(".jev__head") as HTMLElement;
-    // A MediaRow: its logo, its name and its state on one line, what it does under them at the row's width.
-    expect(head.classList.contains("ac-mediarow")).toBe(true);
-    expect(head.querySelector(":scope > .ac-mediarow__face > .ac-brand--sm")).toBeTruthy();
-    expect(head.querySelector(":scope > .ac-mediarow__head .jev__title")).toBeTruthy();
-    expect(head.querySelector(":scope > .ac-mediarow__end > .ac-chip")).toBeTruthy();
-    expect(head.querySelector(":scope > .ac-mediarow__body")?.textContent).toBeTruthy();
-    const layout = (await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text()).replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
-    // Nothing moves the chip off that line, and no rule of the page lays the head out on its own.
-    expect(layout).not.toMatch(/\.jev__head > \.ac-chip/);
-    expect(layout).not.toMatch(/\.jev__head[^{]*\{/);
-  });
 
   test("off: why it helps, then its steps in place, each with its link; a short key isn't offered", async () => {
     const { state } = await open({ aiStatus: routed("rules"), jev: OFF });

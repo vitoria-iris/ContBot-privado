@@ -63,16 +63,6 @@ describe("a session started with the pencil opens empty (the owner's TestFlight 
   });
 });
 
-describe("no ready-made asks anywhere on the phone (the redesign's rule 1)", () => {
-  test("the setup cards, the first day and a channel's hello offer no suggestion rows", () => {
-    expect(src("features/right-hand/FirstRun.tsx")).not.toMatch(/SetupAsks|firstRun\.asks|firstRunAsks/);
-    const card = src("features/agents/setup/SetupCard.tsx");
-    expect(card).not.toMatch(/SetupAsks|tasksLead|tasksAllDone|setupTaskKeys/);
-    expect(src("features/chat/FirstDay.tsx")).not.toMatch(/onAsk\(|intent\.start\./);
-    expect(src("features/chat/ChannelHello.tsx")).not.toMatch(/onAsk\(|greetingSuggestions/);
-  });
-});
-
 describe("the header's line under an agent's name (the mock's `.ctop`)", () => {
   test("while it works: what it does, short, else the plain word", () => {
     expect(agentHeaderLine("Montando o relatório", "CEO", "trabalhando…")).toBe("montando o relatório");

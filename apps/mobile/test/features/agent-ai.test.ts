@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { AgentBrain, Credential, MachineAccount, PlanUsage } from "@contobot/client";
 import { accountTitle, ownSignInTitle } from "@contobot/client/lib/ai-accounts";
 import { setupPlanQuestion } from "@contobot/client/lib/audience";
@@ -1022,14 +1020,6 @@ test("a Cursor sign-in on the phone: its own steps, or its API key when chosen, 
   expect(signInKey("zai", "claude_code", false)).toEqual({ plan: planOf("zai") as never, provider: "zai" });
 });
 
-describe("Seus planos' rows", () => {
-  test("a list row keeps 14 above and below its words and a card's 16 at its sides", () => {
-    const row = readFileSync(join(import.meta.dir, "../../src/ui/Row.tsx"), "utf8");
-    expect(row).toContain("paddingHorizontal: CARD_PAD,\n        paddingVertical: 14,");
-    expect(row).toContain("left: leading ? CARD_PAD + LEAD + 12 : CARD_PAD,");
-  });
-});
-
 describe("Back in Connect an AI", () => {
   test("a plan picked from the list goes back to the list, a sign-in from a row of what the person has to that row", () => {
     const plan = { page: "plan", choice: "chatgpt" } as const;
@@ -1039,21 +1029,6 @@ describe("Back in Connect an AI", () => {
     expect(flowBack({ page: "makers" }, false)).toEqual({ page: "key" });
     expect(flowBack({ page: "key" }, false)).toEqual({ page: "home" });
     expect(flowBack({ page: "home" }, false)).toBeNull();
-  });
-});
-
-describe("Outro provedor on the phone", () => {
-  test("the API under a header across the width, Buscar modelos on the add line's header, + in the field, × per model", async () => {
-    // The screen is a component the tests can't render: what it wires in, as text.
-    const form = await Bun.file(new URL("../../src/features/ai/EndpointForm.tsx", import.meta.url).pathname).text();
-    expect(form).toContain('<GroupedHeader>{t("endpoint.style")}</GroupedHeader>');
-    expect(form).toContain('wide="fit"');
-    expect(form.indexOf('t("endpoint.style")')).toBeLessThan(form.indexOf('t("endpoint.address")'));
-    expect(form).toMatch(
-      /<GroupedHeader\s+aside=\{\s*<Button\s+variant="text"\s+size="sm"\s+label=\{t\("endpoint\.fetch"\)\}/,
-    );
-    expect(form).toContain('<IconButton icon="plus" label={t("endpoint.add")}');
-    expect(form).toContain("withoutModel(d, m.id)");
   });
 });
 

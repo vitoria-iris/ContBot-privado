@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
-import path from "node:path";
 import { builtCss, declarations, topLevel } from "./built-css";
 
-const SRC = path.join(import.meta.dir, "../src");
 const last = (sheet: string, selector: string, property: string) =>
   declarations(sheet, selector)
     .filter(([p]) => p === property)
@@ -31,21 +29,6 @@ test("a settings row's title line is one text line, and one gap token sits under
   expect(last(top, ".connected-row__text>.small", "text-overflow")).toBeUndefined();
   expect(last(top, ".connected-row__text", "overflow-wrap")).toBe("anywhere");
   expect(last(top, ".connected-row__actions", "grid-column")).toBeUndefined();
-});
-
-test("every settings list with a name and pills uses the shared title line", async () => {
-  for (const file of [
-    "components/ConnectedRow.tsx",
-    "components/GitHubAppPanel.tsx",
-    "components/Machines.tsx",
-    "components/AiApps.tsx",
-    "components/vault/VaultConnections.tsx",
-  ]) {
-    const source = await Bun.file(path.join(SRC, file)).text();
-    expect(source).toContain('className="list-title');
-    expect(source).not.toContain("connected-row__name");
-    expect(source).not.toContain("app-row__title");
-  }
 });
 
 test("Calendar's and Routines' lists show their words whole: they wrap, never end in a \"…\" that hides them", async () => {

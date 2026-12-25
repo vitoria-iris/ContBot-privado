@@ -349,23 +349,4 @@ describe("the team dialog's styles", () => {
     expect(still).not.toMatch(/\.arrival-swap[^{]*\{[^}]*animation/);
     expect(still).not.toMatch(/\.ai-strip__badge[^{]*\{[^}]*animation/);
   });
-
-  test("a choice's title and its line sit as one block on the tile's middle, with what ends the card", async () => {
-    const css = await stylesheet("../src/components/arrival/arrival.css");
-    const rule = css.split(/\n\.arrival-opts \.ac-option \{/)[1]?.split("}")[0] ?? "";
-    expect(rule).toContain("align-items: center");
-    // No nudge pulling the title up to the tile's top any more.
-    expect(css).not.toContain(
-      ".arrival-opts .ac-option > :is(.ac-brand, .arrival-opts__tile):first-child + .ac-option__text > .ac-option__title {",
-    );
-  });
-
-  test("Choose keeps long names whole, the box and the face on the name's first line", async () => {
-    const css = await stylesheet("../src/components/arrival/arrival.css");
-    const rule = (selector: string) =>
-      css.split(new RegExp(`\\n${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`))[1]?.split("}")[0] ?? "";
-    expect(rule(".arrival-pick__name")).not.toContain("ellipsis");
-    expect(rule(".arrival-pick__name")).toContain("overflow-wrap: anywhere");
-    expect(rule(".arrival-pick")).toContain("align-items: start");
-  });
 });

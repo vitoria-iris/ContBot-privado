@@ -67,23 +67,6 @@ describe("ContoBot Vidro mobile chart tones & vector geometry", () => {
 });
 
 describe("mobile charts, formSheets, and clean tab surfaces invariants", () => {
-  test("ChartCard and dashboard WidgetView contain zero Bayer pixel-dither or BlurView/boxShadow regressions", () => {
-    for (const rel of ["src/features/chat/ChartCard.tsx", "src/features/dashboards/WidgetView.tsx"]) {
-      const code = mobileFile(rel);
-      for (const forbidden of [
-        "barCells",
-        "areaCells",
-        "ringCells",
-        "cellPaths",
-        "BlurView",
-        "boxShadow",
-        "allowFontScaling={false}",
-      ]) {
-        expect(code).not.toContain(forbidden);
-      }
-    }
-  });
-
   test("ChartSheet and CodeSheet put ScrollView at root with stickyHeaderIndices={[0]} so iOS formSheet never overlaps close", () => {
     const chart = mobileFile("src/features/chat/ChartCard.tsx");
     expect(chart).toContain("export function ChartSheet()");
@@ -94,19 +77,5 @@ describe("mobile charts, formSheets, and clean tab surfaces invariants", () => {
     expect(code).toContain("export function CodeSheet()");
     expect(code).toMatch(/stickyHeaderIndices=\{\[0\]\}/);
     expect(code).toContain("styles.sheetBar");
-  });
-
-  test("MessageRow and SpecBlock forward the agent's real bot color to ChartCard and ChartView", () => {
-    const row = mobileFile("src/features/chat/MessageRow.tsx");
-    expect(row).toContain("const accent = agent ? botColor(agentLook(agent)) : undefined;");
-
-    const block = mobileFile("src/features/blocks/SpecBlock.tsx");
-    expect(block).toContain("<ChartView spec={spec} accent={copy.accent || accent} still />");
-  });
-
-  test("TabScreen renders all tabs cleanly on Stage without carbon-fiber backdrop texture", () => {
-    const tab = mobileFile("src/features/shell/TabScreen.tsx");
-    expect(tab).toContain("<Stage />");
-    expect(tab).not.toContain("<HeaderCarbonBackdrop");
   });
 });

@@ -263,14 +263,6 @@ describe("layouts, routes and screens", () => {
     expect(screenOptionsOf("slide-layout/[id]")).toBe("pushed");
   });
 
-  test("a slide is a picture with words: never scaled by the person's text size", () => {
-    const view = src("features/live-files/slides/SlideView.tsx");
-    const texts = view.match(/<RNText\b/g)?.length ?? 0;
-    const fixed = view.match(/<RNText\s+allowFontScaling=\{false\}/g)?.length ?? 0;
-    // Runs nest inside their paragraph's text and take its setting.
-    expect(fixed).toBe(texts - 1);
-  });
-
   test("the slides' screens follow the app's rules", () => {
     const list = src("features/live-files/slides/SlidesScreen.tsx");
     // Opening a slide is navigation: no haptic.

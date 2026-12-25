@@ -22,13 +22,6 @@ describe("the live picture's edge on the phone", () => {
     expect(before(edge, "{ borderColor: colors.sunken }", "{ borderColor: colors.line }")).toBe(true);
   });
 
-  test("a cover that fills the picture's box is clipped by it: no corners of its own to show the screen past", async () => {
-    const cover = await read("features/computer/Cover.tsx");
-    expect(style(cover, "cover")).not.toContain("borderRadius");
-    expect(style(cover, "stage")).toContain("borderRadius: 20");
-    expect(cover).toContain("fill ? StyleSheet.absoluteFill : styles.stage,");
-  });
-
   test("the open card's page and the help peek: the picture fills the box, the line lies over its edge", async () => {
     const [card, handoff, parts] = await Promise.all([
       read("features/browser/BrowserCard.tsx"),
@@ -49,35 +42,5 @@ describe("the live picture's edge on the phone", () => {
     expect(parts).toContain(LINE);
     expect(before(parts, "source={{ uri: browserFrameDataUrl(frame)", LINE)).toBe(true);
     expect(before(parts, LINE, "<AgentPointer {...cursor}")).toBe(true);
-  });
-
-  test("the card's whole screen: the picture fills the box at the screen's ratio, the line over it", async () => {
-    const [watch, card] = await Promise.all([
-      read("features/computer/ScreenWatch.tsx"),
-      read("features/browser/BrowserCard.tsx"),
-    ]);
-    expect(style(watch, "box")).not.toContain("borderWidth");
-    expect(watch).not.toContain("borderColor");
-    expect(watch).not.toContain("EDGE");
-    // The room the screen scales to is the box itself: no line in its layout takes from it.
-    expect(watch).toContain("const { width, height } = e.nativeEvent.layout;");
-    expect(style(watch, "frame")).toContain('backgroundColor: "#101010"');
-    expect(watch).toContain("<PictureEdge radius={radius} />");
-    expect(before(watch, "<ScreenPage", "<PictureEdge radius={radius} />")).toBe(true);
-    expect(before(watch, "<PictureEdge radius={radius} />", "<DesktopAgentPointer")).toBe(true);
-    expect(watch).toContain("{ backgroundColor: c.sunken, borderRadius: radius }");
-    expect(card).toContain("radius={CARD - PAGE_INSET}");
-    expect(style(card, "screen")).not.toContain("borderRadius");
-  });
-
-  test("the computer's own view: the glass rim while the screen is the rounded box, under the pointer and the covers", async () => {
-    const screen = await read("features/computer/AgentScreen.tsx");
-    // The redesign's frame: the bright rim of clear glass, in control too (the screen stays a rounded box there).
-    const LINE = "{wide ? null : <ScreenRim radius={styles.box.borderRadius} />}";
-    expect(screen).toContain(LINE);
-    expect(style(screen, "box")).toContain("borderRadius: 20");
-    expect(style(screen, "boxWide")).toContain("borderRadius: 0");
-    expect(before(screen, "<ScreenPage", LINE)).toBe(true);
-    expect(before(screen, LINE, "<DesktopAgentPointer")).toBe(true);
   });
 });

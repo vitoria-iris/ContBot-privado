@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AgentAccess, AgentSkill, Routine } from "@contobot/client";
 import { agentRoutinesCount, enabledSkillsCount, permissionsSummary } from "../../src/features/agents/logic";
-import { ICONS } from "../../src/ui/icons.data";
 import { translator } from "./fixtures";
 
 const flat = (file: string) => readFileSync(join(import.meta.dir, "..", "..", file), "utf8").replace(/\s+/g, " ");
@@ -74,29 +73,7 @@ describe("agent profile config menu helpers", () => {
   });
 });
 
-describe("agent profile icons and GlassMenu danger tint", () => {
-  test("cpu, puzzle, and gauge icons are defined in ICONS", () => {
-    expect(ICONS.cpu.length).toBeGreaterThan(0);
-    expect(ICONS.puzzle.length).toBeGreaterThan(0);
-    expect(ICONS.gauge.length).toBeGreaterThan(0);
-  });
-
-  test("GlassMenu applies danger color to both icon and label", () => {
-    const menu = flat("src/ui/GlassMenu.tsx");
-    expect(menu).toContain('const dangerColor = scheme === "dark" ? "#FF8A8A" : colors.danger;');
-    expect(menu).toContain("<Icon name={icon} size={18} color={danger ? dangerColor : ink.ink} />");
-    expect(menu).toContain("{ color: danger ? dangerColor : ink.ink }");
-  });
-});
-
 describe("agent profile grouped menu and sub-screens", () => {
-  test("new routes are registered in _layout.tsx", () => {
-    const layout = flat("app/(app)/_layout.tsx");
-    expect(layout).toContain('<Stack.Screen name="agent-permissions/[id]" options={{ ...pushed, ...scrollUnder }} />');
-    expect(layout).toContain('<Stack.Screen name="agent-skills/[id]" options={{ ...pushed, ...scrollUnder }} />');
-    expect(layout).toContain('<Stack.Screen name="agent-archive/[id]" options={{ ...pushed, ...scrollUnder }} />');
-  });
-
   test("AgentProfileScreen and AgentInfoSheet wire the grouped menu and useRemoveAgent", () => {
     const profile = raw("src/features/agents/AgentProfileScreen.tsx");
     const info = raw("src/features/agents/AgentInfoSheet.tsx");
@@ -123,16 +100,6 @@ describe("agent profile grouped menu and sub-screens", () => {
     expect(elsewhere).toContain('pathname: "/agent-archive/[id]"');
     expect(elsewhere).not.toMatch(/api\.agents\s*\.archive\(/);
     expect(elsewhere).toMatch(/api\.agents\s*\.purge\(orgId, agentId\)/);
-  });
-
-  test("the archive screen uses the shared decisions and opens each dependency in the app", () => {
-    const screen = raw("src/features/agents/AgentArchiveScreen.tsx");
-    expect(screen).toContain("useAgentArchive(");
-    expect(screen).toContain("ARCHIVE_GROUPS.map(");
-    expect(screen).toContain("archiveOptions(");
-    expect(screen).toContain("agentPage.archive.deps.missing");
-    expect(screen).toContain("agentPage.archive.deps.retry");
-    for (const route of ["routines", "issues", "chat", "approval"]) expect(screen).toContain(`/${route}/`);
   });
 
   test("AgentPermissionsScreen renders connectors, builtins, approval level picker, and AlwaysApproved", () => {

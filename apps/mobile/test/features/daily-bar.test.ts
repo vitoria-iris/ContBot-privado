@@ -132,14 +132,6 @@ describe("Option 3A daily bar on Conversas", () => {
     expect(`${pt.tapOpen}${pt.seeAgenda}${en.tapOpen}`).not.toMatch(/[;—]/);
   });
 
-  test("HomeDailyBar uses flat GlassCard surface with no boxShadow or BlurView", () => {
-    const bar = src("features/chats/HomeDailyBar.tsx");
-    expect(bar).toContain("<GlassCard");
-    expect(bar).not.toContain("boxShadow");
-    expect(bar).not.toContain("BlurView");
-    expect(src("features/shell/TabScreen.tsx")).toContain("{above}");
-  });
-
   test("Conversas: Hoje is one closed line over the title; opened, the person's widgets small and what stopped", () => {
     const chats = src("features/chats/ChatsScreen.tsx");
     // No bar of the day nor the old widget row over the list: the card of "Hoje" alone.

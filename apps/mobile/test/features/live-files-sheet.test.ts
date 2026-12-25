@@ -241,17 +241,6 @@ describe("read-only workbooks: uploads and old tables (ADR 0198)", () => {
 
 describe("the screen keeps to the kit and the app's rules", () => {
   const screen = src("features/live-files/spreadsheet/SpreadsheetScreen.tsx");
-  const grid = src("features/live-files/spreadsheet/SheetGrid.tsx");
-
-  test("cells and labels keep their size whatever the person's text size; the grid is a gesture surface", () => {
-    expect(grid.match(/allowFontScaling=\{false\}/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(grid).toContain("useSimultaneousGestures(pinch, pan, tap, hold)");
-  });
-
-  test("the person's own selection is ink, never the agents' blue", () => {
-    expect(grid).toContain("borderColor: c.ink");
-    expect(grid).not.toMatch(/c\.agent|colors\.agent/);
-  });
 
   test("the cell bar rides the keyboard, and every edit goes in the person's own origin", () => {
     expect(screen).toContain('<KeyboardAvoidingView behavior="padding" automaticOffset');

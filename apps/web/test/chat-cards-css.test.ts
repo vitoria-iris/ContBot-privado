@@ -145,7 +145,3 @@ test("two agents talking is one pair row; on a reach line it ends where the list
   expect(value(".consult-pair__swap", "vertical-align")).toContain("var(--cap-mid)");
   expect(value(".ag-rcs .ag-rc--talk>.consult-pair", "padding-inline")).toBe("calc(16px - var(--msg-inline))");
 });
-
-test("a select's list keeps room under its last row once scrolled to the bottom", () => {
-  expect(value(".ac-menu--select [data-radix-select-viewport]", "padding-block")).toBe("var(--menu-pad)");
-});

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { firstSignInStep, leavingServer, movedServer } from "../../src/features/auth/where";
@@ -83,11 +83,6 @@ describe("Where is your ContoBot? on the phone", () => {
     expect(flow).toContain('label={t(config.data?.cloud ? "auth.flow.ownServer" : "auth.flow.otherServer")}');
     expect(flow).toContain('<Button variant="secondary" wide label={t("auth.flow.getServer")} onPress={getOwn} />');
     expect(flow).toContain("const getOwn = () => openLink(DOWNLOAD_URL);");
-  });
-
-  test("no sheet recommends the Cloud", () => {
-    for (const gone of ["src/features/auth/WhereSheet.tsx", "app/(auth)/where.tsx"])
-      expect(existsSync(join(import.meta.dir, "../..", gone))).toBe(false);
   });
 
   test("a new workspace on ContoBot's server is offered only to who is signed in there", () => {

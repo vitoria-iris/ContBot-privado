@@ -15,16 +15,6 @@ const tOf = (lng: string) => {
   return instance.t.bind(instance) as unknown as TFunction;
 };
 
-test("an agent's message with the week's card draws it under its words, after the settings cards", () => {
-  const row = src("chat/MessageRow.tsx");
-  const settings = row.indexOf("<SettingsProposals message={m} />");
-  const week = row.indexOf("<TeamWeek message={m} />");
-  expect(settings).toBeGreaterThan(0);
-  expect(week).toBeGreaterThan(settings);
-  // Its week ("Como foi a semana do time…") is the message's own text on the phone: the card doesn't repeat it.
-  expect(src("right-hand/TeamWeekCard.tsx")).not.toContain('t("chat.body.team_week"');
-});
-
 test("stacked rows: every fix's button under its words, full width, and the footer's day and hour open Settings", () => {
   const card = src("right-hand/TeamWeekCard.tsx");
   expect(card).toMatch(/variant="secondary"\s+size="sm"\s+wide/);

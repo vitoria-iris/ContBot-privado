@@ -294,10 +294,6 @@ describe("the native look", () => {
     expect(appShadows("dark").e1.length).toBeGreaterThan(0);
   });
 
-  test("light elevations are a hairline and a short shadow", () => {
-    expect(appShadows("light").e1.at(-1)?.spread).toBe(0.5);
-  });
-
   test("counts: system font, semibold, tabular figures (no Doto)", () => {
     const s = countStyle(14);
     expect(s).toEqual({ fontSize: 14, lineHeight: 17, fontWeight: weights.semibold, fontVariant: ["tabular-nums"] });

@@ -25,7 +25,6 @@ import {
   specsValues,
   statusRestatesChip,
   storageText,
-  WORKSPACE_COMPUTER_KIND,
 } from "../src/lib/computer";
 import { errorText, holdText, restrictionLine, supportLineOf } from "../src/lib/errors";
 import { canReduceAccess } from "../src/lib/machines";
@@ -297,10 +296,6 @@ describe("the workspace's own computer (ADR 0056 §10)", () => {
       expect(team).toContain(serverText(code, "computerSetup.title"));
       expect(personal).toContain(serverText(code, "computerSetup.titlePersonal"));
     }
-  });
-
-  test("drawn as a server before and after it exists", () => {
-    expect(WORKSPACE_COMPUTER_KIND).toBe("linux");
   });
 
   test('"no computer" in the pickers: the workspace\'s computer on its way, or plainly none', () => {

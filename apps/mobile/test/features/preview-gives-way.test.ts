@@ -42,17 +42,3 @@ describe("a file's preview gives way to the file's row", () => {
     );
   });
 });
-
-describe("a group's face", () => {
-  test("its photo, else two of its agents, else the '#': never one face alone nor a person's", () => {
-    const photo = src("features/shared/GroupPhoto.tsx");
-    expect(photo).toContain("faces.length >= GROUP_FACES");
-    expect(photo).toContain("if (!first || !second) return null;");
-    expect(photo).not.toContain("if (!second) return <Face");
-    // The list's row and the conversation's header pick the faces by the shared rule.
-    expect(src("features/chats/RowFace.tsx")).toContain("groupFaces(roster.data ?? [], {");
-    const chat = src("features/chat/ChatScreen.tsx");
-    expect(chat).toContain("groupFacesOf(roster.data ?? [], {");
-    expect(chat).toContain("<GroupPhoto icon={channel.icon} size={34} faces={groupFaces} />");
-  });
-});

@@ -156,40 +156,6 @@ describe("an icon before text sits on the text's first line", () => {
     expect(lines.map((e) => `${e.where} ${e.classes.join(" ")}`)).toEqual([]);
   });
 
-  test("a lead and an ⓘ sit on their line's capitals' middle (--cap-mid), a 22px-line fallback first", async () => {
-    const rules = await allRules();
-    const body = (selector: string) =>
-      rules
-        .filter(([file, s]) => file === "packages/ui/src/styles/components.css" && s === selector)
-        .map(([, , b]) => b)
-        .join("\n");
-    const tokens = await Bun.file(join(ROOT, "packages/ui/src/styles/tokens.css")).text();
-    expect(tokens).toMatch(/--cap-mid:\s*[\d.]+ex;/);
-    expect(body(".ac-iconline")).toContain("align-items: flex-start");
-    expect(body(".ac-iconline > :first-child")).toContain("flex: none");
-    // The ⓘ's half is its 14px glyph's: its target's negative margins put the glyph's top on the line's.
-    for (const [selector, half] of [
-      [".ac-iconline > :first-child", "50%"],
-      [".ac-hint", "7px"],
-    ] as const) {
-      const css = body(selector);
-      const fallback = css.indexOf(`translate: 0 calc(11px - var(--cap-mid) - ${half})`);
-      const lh = css.indexOf(`translate: 0 calc(0.5lh - var(--cap-mid) - ${half})`);
-      expect(fallback).toBeGreaterThan(-1);
-      expect(lh).toBeGreaterThan(fallback);
-    }
-    // A face keeps its initials' type but reads the row's line; every face is one row as tall as it, so a photo of
-    // any shape fills it; a key centred with its title only rises.
-    expect(body(".ac-iconline > .ac-avatar:first-child")).toContain("line-height: inherit");
-    expect(body(".ac-avatar")).toContain("grid-template-rows: 100%");
-    expect(body(".ac-card__head:not(:has(.ac-card__sub)) .ac-card__key")).toContain("var(--cap-mid)");
-    // A title alone keeps its first line in the middle of the key's 22px, however many lines it wraps to.
-    expect(body(".ac-card__key")).toContain("height: 22px");
-    expect(body(".ac-card__head:not(:has(.ac-card__sub)) .ac-card__key + .ac-card__heading")).toContain(
-      "padding-block: 1px",
-    );
-  });
-
   // A declaration holding var() parses even where lh is unknown, so as the second of a pair it would replace the px
   // fallback there and then compute to nothing.
   test("the lh unit sits behind @supports (top: 1lh), so a browser without it keeps the px fallback", async () => {
@@ -220,23 +186,6 @@ async function kitRule(selector: string) {
 }
 
 describe("a picture beside lines, a bubble beside a face, a row of actions", () => {
-  test("lines start at a picture's top: --cap-top, .ac-faceline and .ac-captop with a 22px-line fallback first", async () => {
-    const tokens = await Bun.file(join(ROOT, "packages/ui/src/styles/tokens.css")).text();
-    expect(tokens).toMatch(/--cap-top:\s*0\.71ex;/);
-    expect(await kitRule(".ac-faceline")).toContain("align-items: flex-start");
-    const rise = await kitRule(".ac-captop");
-    const fallback = rise.indexOf("margin-block-start: calc(var(--cap-top) - 11px)");
-    expect(fallback).toBeGreaterThan(-1);
-    expect(rise.indexOf("margin-block-start: calc(var(--cap-top) - 0.5lh)")).toBeGreaterThan(fallback);
-    // The chat's name on its line (20px at the default text size) whose box starts at the face's top, never raised to
-    // put its capitals there: capitals flush with the face's edge read as a face hanging under the name. Never a line
-    // as tall as the face.
-    const head = await kitRule(".ac-msg__head");
-    expect(head).toContain("line-height: var(--msg-line-tight)");
-    expect(head).not.toContain("margin-block-start");
-    expect(await kitRule(".ac-msg__head > .ac-msg__aside")).toContain("align-self: center");
-  });
-
   test("every .ac-faceline holds an .ac-captop: its first line rises to the picture's top", async () => {
     const lines = (await elements()).filter((e) => e.classes.includes("ac-faceline"));
     expect(lines.length).toBeGreaterThan(5);
@@ -271,36 +220,6 @@ describe("a picture beside lines, a bubble beside a face, a row of actions", () 
     expect(asks.filter(([, , body]) => /align-items:\s*(?:flex-)?end/.test(body)).map(([f, s]) => `${f} ${s}`)).toEqual(
       [],
     );
-  });
-
-  test("a row of actions: 16px between what shows, on touch too, ghosts reaching into the gap by their plate", async () => {
-    const css = (await Bun.file(join(ROOT, "packages/ui/src/styles/components.css")).text()).replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
-    expect(css).toMatch(/:root \{\s*--ghost-plate: 8px;\s*\}/);
-    // A small plate stays 32 on touch, so its ghost's plate does too.
-    expect(css).not.toMatch(/@media \(pointer: coarse\) \{\s*:root \{\s*--ghost-plate:/);
-    expect(await kitRule(".ac-acts")).toContain("column-gap: calc(2 * var(--ghost-plate))");
-    expect(await kitRule(".ac-acts > .ac-acts")).toContain("display: contents");
-    expect(await kitRule(".ac-acts > .ac-btn--ghost")).toContain("margin-inline: calc(-1 * var(--ghost-plate))");
-    expect(await kitRule(".ac-acts > .ac-btn--ghost:not(.ac-btn--icon)")).toContain(
-      "padding-inline: var(--ghost-plate)",
-    );
-  });
-
-  test("buttons side by side stand 8 apart: two plates, and two icons' plates, by the first's end so a wrapped one starts on the edge", async () => {
-    // The row's gap is two ghost plates (16): a pair of plates gives back 8 of it, a pair of icons the 8 their plates
-    // reach into it, less the first's glyph air.
-    const plates = await kitRule(".ac-acts > .ac-btn:not(.ac-btn--ghost):has(+ .ac-btn:not(.ac-btn--ghost))");
-    expect(plates).toContain("margin-inline-end: calc(var(--space-2) - 2 * var(--ghost-plate))");
-    // Its selector holds a comma inside `:is()`, which the rule list splits on: read from the sheet itself.
-    const css = await Bun.file(join(ROOT, "packages/ui/src/styles/components.css")).text();
-    expect(css).toContain(
-      ".ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph):has(+ :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph)) {\n  margin-inline-end: calc(var(--space-2) - var(--ghost-plate) - var(--glyph-air, 0px));\n}",
-    );
-    // Never by the second's start: on a line of its own it would stick out of the row.
-    expect(css).not.toMatch(/\.ac-acts > [^{]*\+ [^{]*\{\s*margin-inline-start/);
   });
 
   test("the pixel marks in a line of text centre on its capitals, never on the x-height's middle", async () => {

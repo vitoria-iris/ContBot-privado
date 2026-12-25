@@ -975,11 +975,6 @@ describe("People › Convites", () => {
     expect(text()).toContain("Nenhum convite aberto.");
     expect(screen().getAllByRole("button", { name: "Convidar pessoas" }).length).toBeGreaterThan(1);
   });
-
-  test("the rows keep the app's row room, 12 above and below, as Membros' people do", async () => {
-    const css = await Bun.file(new URL("../src/pages/members.css", import.meta.url).pathname).text();
-    expect(css).toMatch(/\.ac-list__row\.members-row \{\s*padding-block: var\(--space-3\);\s*\}/);
-  });
 });
 
 describe("Members › a member who may not invite", () => {

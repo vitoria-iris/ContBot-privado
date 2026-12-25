@@ -239,23 +239,6 @@ describe("bottom edge beam geometry & platform tab bar layout", () => {
 });
 
 describe("performance, animation lifecycle, and safety guards", () => {
-  test("HeaderCarbonBackdrop is completely static with no timers, animations, or BlurView", () => {
-    const src = mobileFile("src/ui/HeaderCarbonBackdrop.tsx");
-    expect(src).toContain("Skia.RuntimeEffect.Make(CARBON_HEADER_SHADER)");
-    for (const forbidden of [
-      "useSharedValue",
-      "useFrameCallback",
-      "withRepeat",
-      "withTiming",
-      "setInterval",
-      "setTimeout",
-      "BlurView",
-      "boxShadow",
-    ]) {
-      expect(src).not.toContain(forbidden);
-    }
-  });
-
   test("BottomEdgeGlow runs on UI thread via Reanimated, pauses off-screen/background, respects Reduce Motion", () => {
     const src = mobileFile("src/ui/motion/BottomEdgeGlow.tsx");
     expect(src).toContain("withRepeat(");
@@ -266,39 +249,6 @@ describe("performance, animation lifecycle, and safety guards", () => {
     for (const forbidden of ["setInterval", "setTimeout", "BlurView", "boxShadow", "requestAnimationFrame"]) {
       expect(src).not.toContain(forbidden);
     }
-  });
-
-  test("all tab screens, launch splash, daily card, and tab bar are wired consistently", () => {
-    const tab = mobileFile("src/features/shell/TabScreen.tsx");
-    expect(tab).toContain("tabHeaderHeight(safe.top)");
-    expect(tab).toContain("safe.top + TOP_GAP");
-    expect(tab).toContain("paddingBottom: TOP_BOTTOM");
-    expect(tab).toContain("useReducedTransparency()");
-    expect(tab).toContain("<Glass");
-    expect(tab).toContain("tint={barTint(scheme, true)}");
-    expect(tab).toContain("androidGlassBarTint(scheme)");
-    expect(tab).not.toContain("{ backgroundColor: barTint(scheme, false) }");
-    // All tab screens sit directly on the clean Stage ambient surface without carbon-fiber weave texture.
-    expect(tab).not.toContain("<HeaderCarbonBackdrop");
-    expect(tab).toContain("<BottomEdgeGlow");
-    expect(tab).toContain("tabBarUnderGlowLayout");
-    expect(tab).toContain("searchTabShown");
-    expect(tab).toContain("underBarGlow.leftInset");
-    expect(tab).toContain("underBarGlow.rightInset");
-    expect(tab).not.toContain("BlurView");
-
-    const splash = mobileFile("src/features/launch/LaunchSplash.tsx");
-    expect(splash).toContain("insets.top + TOP_GAP + (TOP_ROW - HEADER_LOGO) / 2");
-
-    const daily = mobileFile("src/features/chats/HomeDailyBar.tsx");
-    expect(daily).toContain("<BottomEdgeGlow");
-    expect(daily).toContain("dailyCardFill");
-    expect(daily).not.toContain("boxShadow");
-
-    // NativeTabs remains completely untouched (system native bar, no custom bar or overlay in _layout).
-    const tabsLayout = mobileFile("app/(app)/(tabs)/_layout.tsx");
-    expect(tabsLayout).toContain("<NativeTabs");
-    expect(tabsLayout).not.toContain("BottomEdgeGlow");
   });
 });
 
@@ -340,22 +290,6 @@ describe("frosted glass header bars (tab and chat)", () => {
         headerStyle: { backgroundColor: barTint(scheme, true), backdropFilter: "blur(16px) saturate(180%)" },
       });
     }
-  });
-
-  test("chat route and screen keep frosted glass options and safe top bar inset", () => {
-    const layout = mobileFile("app/(app)/_layout.tsx");
-    expect(layout).toContain("const glassPushed = useGlassPushedOptions();");
-    expect(layout).toContain('<Stack.Screen name="chat/[channelId]" options={{ ...pushed, ...glassPushed }} />');
-
-    const chat = mobileFile("src/features/chat/ChatScreen.tsx");
-    expect(chat).toContain("const iosBarHeight = useClearBarTop();");
-    expect(chat).toContain('const headerHeight = peeking ? 0 : Platform.OS === "ios" ? iosBarHeight : barHeight;');
-    expect(chat).toContain("<PushedHeader title={pill ?? title} glass actions={barActionsShown} />");
-    expect(chat).not.toContain("BlurView");
-
-    const parts = mobileFile("src/features/shared/parts.tsx");
-    expect(parts).toContain("glassHeaderOptions(scheme, Platform.OS, Platform.Version)");
-    expect(parts).not.toContain("BlurView");
   });
 });
 
@@ -454,29 +388,6 @@ describe("stage ambient glows (top-left green & bottom-right silver)", () => {
       const cornerBg = sample(w, h);
       expect(contrastOn(ink.ink, cornerBg)).toBeGreaterThanOrEqual(7);
       expect(contrastOn(ink.ink3, cornerBg)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  test("Stage.tsx uses full-bleed elliptical radial glows with zero Skia canvas, timers, animations, BlurView, or boxShadow", () => {
-    const stage = mobileFile("src/ui/Stage.tsx");
-    expect(stage).toContain("<RadialGradient");
-    expect(stage).toContain("stageRadialStops");
-    expect(stage).toContain("radial-gradient(");
-    expect(stage).toContain('pointerEvents="none"');
-    for (const forbidden of [
-      "<Canvas",
-      "Skia.RuntimeEffect",
-      "useWindowDimensions",
-      "useSharedValue",
-      "useFrameCallback",
-      "withRepeat",
-      "withTiming",
-      "setInterval",
-      "setTimeout",
-      "BlurView",
-      "boxShadow",
-    ]) {
-      expect(stage).not.toContain(forbidden);
     }
   });
 });

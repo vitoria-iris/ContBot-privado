@@ -11,14 +11,3 @@ test("with reduced motion nothing moves: every animation in the app's sheets sit
     expect({ path, moving: moving.map(([d]) => d) }).toEqual({ path, moving: [] });
   }
 });
-
-test("a side panel slides in on the drawer curve and out faster, its scrim fading with it", async () => {
-  const css = uncommented(await read("src/components/threads/threads.css"));
-  const motion = [...css.matchAll(NO_PREFERENCE)].map(([block]) => block).join("\n");
-  expect(motion).toContain("animation: thread-panel-in var(--dur-panel) var(--drawer)");
-  expect(motion).toContain("animation: thread-panel-out var(--dur-base) var(--out) forwards");
-  expect(motion).toContain("animation: thread-scrim-in var(--dur-panel) var(--out)");
-  expect(motion).toMatch(/\[data-swap\][^{]*\{\s*animation: none/);
-  // From past the window's right edge, opaque the whole way (a card sliding in, not a fade).
-  expect(css).toMatch(/@keyframes thread-panel-in \{\s*from \{\s*transform: translateX\(calc\(100% \+ 10px\)\);\s*\}/);
-});

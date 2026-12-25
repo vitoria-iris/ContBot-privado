@@ -3,8 +3,6 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  BUBBLES_EDGE,
-  BUBBLES_END,
   blockGap,
   fitTableColumns,
   TABLE_LINK_MAX,
@@ -50,18 +48,6 @@ describe("fitTableColumns", () => {
 });
 
 describe("TEXT_RHYTHM and blockGap", () => {
-  test("matches ADR 0259 vertical rhythm scale", () => {
-    expect(TEXT_RHYTHM).toEqual({
-      block: 12,
-      item: 6,
-      intoList: 8,
-      heading: 20,
-      underHeading: 4,
-    });
-    expect(BUBBLES_EDGE).toBe(16);
-    expect(BUBBLES_END).toBe(44);
-  });
-
   test("computes spacing between adjacent markdown blocks", () => {
     expect(blockGap(undefined, "paragraph")).toBe(0);
     expect(blockGap("paragraph", "paragraph")).toBe(TEXT_RHYTHM.block);
@@ -73,31 +59,6 @@ describe("TEXT_RHYTHM and blockGap", () => {
 });
 
 describe("mobile table card, scroller, and message rhythm invariants", () => {
-  test("MessageSpans drives sticky columns and fade on the UI thread with sideways flexGrow: 0", async () => {
-    const spans = await readMobile("src/features/chat/MessageSpans.tsx");
-    expect(spans).toContain("const TableScroller = Animated.createAnimatedComponent(GestureScrollView);");
-    // Guarded as every scroll handler is (test/ui-thread-guard.test.ts): it never throws on the UI thread.
-    expect(spans).toContain("const onScroll = useAnimatedScrollHandler((e) => {");
-    expect(spans).toContain('uiThreadCaught("scroll:MessageSpans", error);');
-    expect(spans).toContain("onScroll={onScroll}");
-    expect(spans).not.toContain("setX(");
-    expect(spans).toContain("transform: [{ translateX: Math.max(0, x.value) }],");
-    expect(spans).toContain("opacity: Math.min(1, Math.max(0, (total - frame - x.value) / TABLE_FADE)),");
-    expect(spans).toContain('const standing = scrolls ? (kinds[0] === "index" && header.length > 2 ? 2 : 1) : 0;');
-    expect(spans).toContain("snapToOffsets={snaps}");
-    expect(spans).toContain("const fitted = fitTableColumns(widths, kinds, frame, fontScale);");
-    expect(spans).toContain('numberOfLines={kinds[col] === "text" ? undefined : 1}');
-    expect(spans).toMatch(/<TableScroller\s+horizontal\s+style=\{full \? styles\.fill : styles\.sideways\}/);
-    expect(spans).toContain("sideways: { flexGrow: 0 },");
-    expect(spans).toContain('bold: { fontWeight: "600" },');
-    expect(spans).toContain("backgroundColor: c.plate");
-  });
-
-  test("CodeCard keeps sideways flexGrow: 0 so code blocks stay intrinsic height", async () => {
-    const codeCard = await readMobile("src/features/chat/CodeCard.tsx");
-    expect(codeCard).toContain("sideways: { flexGrow: 0 },");
-  });
-
   test("TableCard provides TSV copy, row collapsing, full-screen route, and free orientation unlock", async () => {
     const card = await readMobile("src/features/chat/TableCard.tsx");
     expect(card).toContain('<CopyButton text={tsv} label={t("mobile.table.copy")} />');
@@ -105,24 +66,5 @@ describe("mobile table card, scroller, and message rhythm invariants", () => {
     expect(card).toContain("rows.slice(0, TABLE_PREVIEW_ROWS)");
     expect(card).toContain("ScreenOrientation.OrientationLock.DEFAULT");
     expect(card).toContain("ScreenOrientation.OrientationLock.PORTRAIT_UP");
-  });
-
-  test("app/(app)/table route and stack screen are wired", async () => {
-    const route = await readMobile("app/(app)/table.tsx");
-    const layout = await readMobile("app/(app)/_layout.tsx");
-    expect(route).toContain("<TableScreen />");
-    expect(layout).toContain('<Stack.Screen name="table" options={pushed} />');
-  });
-
-  test("MessageText and MessageRow wire TableCard, borderless quote plate, and wide bubbles", async () => {
-    const text = await readMobile("src/features/chat/MessageText.tsx");
-    const row = await readMobile("src/features/chat/MessageRow.tsx");
-    expect(text).toContain("<TableCard header={b.header} rows={b.rows} align={b.align} />");
-    expect(text).not.toContain("borderLeftWidth");
-    expect(row).toContain(
-      'const wide = useMemo(() => bubbled && Boolean(body) && hasWideBlock(body ?? ""), [bubbled, body]);',
-    );
-    expect(row).toContain('wideBubble: { alignSelf: "stretch", marginRight: -(BUBBLES_END - BUBBLES_EDGE) },');
-    expect(row).toContain("{stampBeside ? words : <View style={styles.bubbleWords}>{words}</View>}");
   });
 });

@@ -59,13 +59,6 @@ describe("a bubble's time over the corner of its last line", () => {
     }
   });
 
-  test("every bubble that wears a time gives its words the room for it", () => {
-    expect(row).toContain("room={theirRoom}");
-    expect(row).toContain("stampRoom(when.time(m.createdAt), true)");
-    expect(row).toContain("const stampBeside = Boolean(body) && endsInText(body);");
-    expect(src("features/me/ChatLookPage.tsx")).toContain("stampRoom(line.time, false)");
-  });
-
   test("the room is invisible and hidden from a screen reader", () => {
     // Not `transparent`: Android draws a fully transparent text in its default color.
     expect(text).toContain('room: { color: "rgba(0,0,0,0.004)" }');

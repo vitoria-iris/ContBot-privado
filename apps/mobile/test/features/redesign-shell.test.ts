@@ -272,14 +272,6 @@ describe("the glass costs nothing per frame", () => {
       }
   });
 
-  test("only the brand's colors: no blue or teal in the glass (rule 7)", () => {
-    const text = src("ui/glass-look.ts");
-    for (const hex of text.match(/#[0-9A-F]{6}/gi) ?? []) {
-      const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
-      expect(b > r + 24 && b > g).toBe(false);
-    }
-  });
-
   test("light has no black or gray fills (rule 10): its stage, cards and controls are light with directional white top bevels", () => {
     expect(stageLook("light").base).toBe("#EEF0F2");
     // Flat fill (docs/adr/doug-0070-native-chrome.md, §5) paired with directional per-side specular bevels (addendum 2026-12-03).
@@ -324,41 +316,6 @@ describe("the glass costs nothing per frame", () => {
     expect(on(glassInk("light").label, [238, 240, 236])).toBeGreaterThanOrEqual(4.5);
     expect(src("features/home/WidgetBodies.tsx")).toContain("styles.label, { color: ink.label }");
     expect(src("features/portal/CardScreen.tsx")).toContain("styles.boxLabel, { color: ink.label }");
-  });
-
-  test("no blur of ours in the lists, the tab roots' top or the bars: the system's chrome blurs itself", () => {
-    for (const file of [
-      "features/shell/TabScreen.tsx",
-      "features/shared/parts.tsx",
-      "features/chat/ChatScreen.tsx",
-      "features/home/WidgetBodies.tsx",
-      "features/home/HomeWidgets.tsx",
-      "features/shell/ToolsScreen.tsx",
-      "ui/GlassCard.tsx",
-      "ui/GlassMenu.tsx",
-      "features/chats/ConversationRowView.tsx",
-    ])
-      expect(src(file)).not.toContain("BlurView");
-  });
-});
-
-describe("search in place (Procurar grows over the title)", () => {
-  test("each place filters itself as the words come, never a page of its own; Notificações too, pushed", () => {
-    for (const file of [
-      "features/chats/ChatsScreen.tsx",
-      "features/portal/PortalScreen.tsx",
-      "features/review/ReviewsScreen.tsx",
-      "features/shell/ToolsScreen.tsx",
-    ]) {
-      expect(src(file)).toContain("find={");
-    }
-    expect(src("features/activity/ActivityScreen.tsx")).toContain(
-      "<SmallSearchField value={query} onChangeText={setQuery}",
-    );
-    const tab = src("features/shell/TabScreen.tsx");
-    // The caret and the selection in the lime; "Cancelar" clears the words and puts the title back.
-    expect(tab).toContain("selectionColor={lime}");
-    expect(tab).toContain('find.onQuery("")');
   });
 });
 

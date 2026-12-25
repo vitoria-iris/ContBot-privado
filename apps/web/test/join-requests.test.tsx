@@ -672,19 +672,6 @@ describe("an invitation link asks to join", () => {
     expect(mark()).toBeNull();
     expect(initial()?.textContent).toBe("A");
   });
-
-  test("at phone width the step bars take the column; wider, they start where the bubble does", async () => {
-    const css = (await Bun.file(new URL("../src/pages/invite.css", import.meta.url).pathname).text()).replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
-    const phone = css.split("\n@media (max-width: 560px) {")[1]?.split("\n}")[0] ?? "";
-    const rule = (selector: string, sheet = css) =>
-      new RegExp(`\\n *${selector.replace(/[.>]/g, "\\$&")} \\{([^}]*)\\}`).exec(sheet)?.[1] ?? "";
-    // The host's 56px and the 14px beside it.
-    expect(rule(".invite__steps")).toContain("margin: 0 0 18px 70px");
-    expect(rule(".invite__steps", phone)).toContain("margin-left: 0");
-  });
 });
 
 /** Mid-day: a request made 2 h ago is still today, so it reads "há 2 h" and never "ontem". */

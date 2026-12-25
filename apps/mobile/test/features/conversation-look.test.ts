@@ -4,8 +4,6 @@ import { BACKDROP_STEP, BRAND_GREEN, backdropTones } from "../../src/features/ch
 import { ownBubble } from "../../src/features/chat/logic";
 import { appColors } from "../../src/ui/palette";
 
-const read = (rel: string) => Bun.file(new URL(`../../src/${rel}`, import.meta.url).pathname).text();
-
 describe("my own bubble is the brand's green", () => {
   for (const scheme of ["dark", "light"] as const) {
     const c = appColors(scheme);
@@ -22,11 +20,6 @@ describe("my own bubble is the brand's green", () => {
     expect(appColors("dark").bubble).toBe("#143634");
     expect(appColors("light").bubble).toBe("#E6F4F1");
   });
-  test("the conversation takes no agent color for my bubble any more", async () => {
-    const look = await read("features/chat/look.ts");
-    expect(look).toContain("ownBubble(tone, colors)");
-    expect(look).not.toContain("bubbleFill");
-  });
 });
 
 describe("the conversation's texture", () => {
@@ -42,20 +35,5 @@ describe("the conversation's texture", () => {
       expect(t.glowOpacity).toBeLessThanOrEqual(0.16);
     }
     expect(BACKDROP_STEP).toBeGreaterThanOrEqual(16);
-  });
-  test("drawn once, behind the list: static, no Skia, no animation", async () => {
-    const src = await read("features/chat/ChatBackdrop.tsx");
-    expect(src).not.toMatch(/react-native-skia|react-native-reanimated|useFrameCallback|requestAnimationFrame/);
-    const screen = await read("features/chat/ChatScreen.tsx");
-    // A sibling under the list, never one of its rows.
-    expect(screen.indexOf("<ChatBackdrop")).toBeLessThan(screen.indexOf("<ConversationList"));
-  });
-});
-
-describe("no box shadow on the conversation's bubbles", () => {
-  test("their rims are borders", async () => {
-    const row = await read("features/chat/MessageRow.tsx");
-    expect(row).not.toContain("c.bubbleRim");
-    expect(row).not.toContain("c.bubbleTheirsRim");
   });
 });

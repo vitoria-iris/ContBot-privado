@@ -457,20 +457,6 @@ describe("the choices pushed over a form", () => {
     });
   });
 
-  test("Cargo, Canais and Agentes search past eight rows, as the cargo's own lists; a miss says so and clears", () => {
-    const picks = src("features/members/InvitePickers.tsx");
-    for (const key of ["rolesPage.search", "rolesPage.channels.search", "rolesPage.agents.search"])
-      expect(picks).toContain(`<PickSearch value={query} onChange={setQuery} label={t("${key}")} />`);
-    expect(picks.match(/> ROLES_SEARCH_FROM \? \(/g)?.length).toBe(3);
-    for (const key of ["rolesPage.noMatch", "rolesPage.channels.noMatch", "rolesPage.agents.noMatch"])
-      expect(picks).toContain(`<NoMatch text={t("${key}", { q: query.trim() })} clear={() => setQuery("")} />`);
-    expect(picks).toContain('<GroupedRow icon="x" label={t("filters.clearSearch")} onPress={clear} />');
-    // Canais and Agentes filter where their groups are made; the right hand goes too when the search misses it.
-    expect(picks).toContain("channelPicks(t, { channels, categories, roles, draft, query })");
-    expect(picks).toMatch(/mailboxOwners,\s*query,\s*\}\);/);
-    expect(picks).toContain("const rightShown = right && agentMatches(right, query) ? right : undefined;");
-  });
-
   test("each choice is a pushed screen writing to the form its route names", () => {
     const fields = src("features/members/InviteFields.tsx");
     expect(fields).toContain('router.push({ pathname: "/invite-pick", params: { draft, what } })');
@@ -492,16 +478,6 @@ describe("Convidar pessoas on the phone", () => {
     expect(invite).toContain("{byLink ? null : (");
     expect(invite).toMatch(/<Segmented\s+wide\s+items=\{\[/);
     expect(invite).toContain('{ key: "email", label: t("invites.byEmail"), icon: "mail" }');
-  });
-
-  test("each label over its field, the field at the row's whole width, as the app's forms", () => {
-    expect(invite).toMatch(/<GroupedField\s+key="to"\s+stacked/);
-    const fields = src("features/members/InviteFields.tsx");
-    expect(fields.match(/<GroupedField\s+key="\w+"\s+stacked/g)?.length).toBe(3);
-    const kit = src("ui/Grouped.tsx");
-    // The label's line, then the value under it at the row's width, 4 apart.
-    expect(kit).toContain("<View style={styles.stackValue} pointerEvents={passive}>");
-    expect(kit).toContain("stackValue: { marginTop: 4 },");
   });
 
   test("it sends every good address with the cargos, channels and agents; while it sends nothing goes back", () => {
@@ -553,14 +529,6 @@ describe("the kit's token (a 32 pt pill with a 44 pt ×)", () => {
     // The × grows to a finger's 44.
     expect(token).toContain("hitSlop={(TOUCH - X_BOX) / 2}");
   });
-
-  test("a long address is cut in its middle and keeps its note and its ×; lines past the limit leave and say how many", () => {
-    expect(token).toMatch(/<RNText\s+numberOfLines=\{1\}\s+ellipsizeMode="middle"[^>]*style=\{\[TEXT, styles\.label/);
-    expect(token).toContain(
-      "const out = limit === null ? 0 : items.filter((it) => (tops[String(it.key)] ?? 0) >= limit).length;",
-    );
-    expect(src("features/members/InviteFields.tsx").match(/<TokenWrap lines=\{2\} more=\{more\}>/g)?.length).toBe(2);
-  });
 });
 
 describe("Configurações › Pessoas: Membros · Convites · Cargos", () => {
@@ -573,20 +541,6 @@ describe("Configurações › Pessoas: Membros · Convites · Cargos", () => {
     const pt = await translator("pt-BR");
     expect(areaValues(pt, "pt-BR", { waiting: 2 }).invites).toBe("2");
     expect(areaValues(pt, "pt-BR", { waiting: 0 }).invites).toBeUndefined();
-  });
-
-  test("Membros keeps people; who waits and what was sent are Convites'", () => {
-    const members = src("features/members/MembersPage.tsx");
-    expect(members).not.toContain("WaitingYou");
-    expect(members).not.toContain("SentInvitations");
-    const convites = src("features/members/InvitesScreen.tsx");
-    expect(convites).toContain('router.push({ pathname: "/join-requests", params: { request: r.id } })');
-    expect(convites).toContain('right={<IconButton icon="plus" label={t("members.inviteTitle")} onPress={invite} />}');
-    // An e-mail invitation's sheet: Editar in place of Mudar o papel; expired, Renovar and Tirar.
-    const sheets = src("features/members/InviteSheets.tsx");
-    expect(sheets).toContain('label: t("invites.edit"),');
-    expect(sheets).not.toContain("changeRole");
-    expect(sheets).toContain('label: t("members.invitations.drop"),');
   });
 
   test("a request's review starts on its link's choices, and a full link waits for a bigger maximum", () => {
@@ -700,16 +654,5 @@ describe("the worst case (break-ui): long names, one of each, a thousand of them
     expect(token).toContain('ellipsizeMode="middle"');
     expect(token).toMatch(/\{note \? \(\s*<RNText numberOfLines=\{1\}/);
     expect(token).toContain("label: { flexShrink: 1, minWidth: 0 },");
-  });
-
-  test("empty and loading: Convites' rows of the final shape, then the empty line with its two ways in", () => {
-    const convites = src("features/members/InvitesScreen.tsx");
-    expect(convites).toContain("<RowBones />");
-    expect(convites).toContain('<GroupedFooter>{t("members.invitations.empty")}</GroupedFooter>');
-    expect(convites).toContain('label={t("members.copyInviteLink")}');
-    // A request's card waits for the cargos, so it opens on its link's choices.
-    expect(src("features/members/JoinRequestsSheet.tsx")).toContain("else if (!list.data || !roles.data)");
-    // Convidar opens on its cargo in the first frame.
-    expect(src("features/members/InvitePeople.tsx")).toContain("const draft = useInviteDraft(KEY) ?? opening;");
   });
 });

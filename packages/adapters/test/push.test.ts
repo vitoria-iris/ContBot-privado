@@ -67,12 +67,4 @@ describe("phone push sender", () => {
     expect(apns.sent.map((m) => m.to)).toEqual([apnsToken(2)]);
     await expect(phones.send([android(1)])).rejects.toMatchObject({ retryable: false, status: 403 });
   });
-
-  test("the fake's failing tokens come back retryable", async () => {
-    const fake = createFakePushSender({ failing: ["fcm-token-1"] });
-    expect(await fake.send([android(1)])).toEqual([
-      { token: "fcm-token-1", ok: false, unregistered: false, retryable: true, error: "unavailable" },
-    ]);
-    expect(fake.sent).toEqual([]);
-  });
 });

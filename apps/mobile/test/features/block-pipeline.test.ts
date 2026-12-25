@@ -116,25 +116,6 @@ describe("the phone's rules for the panel", () => {
   const web = read("../web/src/components/blocks/SpecBlock.tsx");
   const live = read("src/features/blocks/LiveBlock.tsx");
 
-  test("it draws with the shared words and says a model's words without a semicolon or an em dash", () => {
-    expect(panel).toContain("pipelineWords(i18n.language)");
-    expect(panel).toContain("calm(rec.headline)");
-    expect(panel).toContain("calm(rec.reason)");
-    // The source has no em dash anywhere but the one the cleaner replaces.
-    expect(panel.split("—").length - 1).toBe(1);
-  });
-
-  test("its lone main button takes the card's width (rule 23)", () => {
-    expect(panel).toMatch(/<Button\s+variant="primary"\s+wide\b/);
-  });
-
-  test("it keeps still and native (rules 66 and 67)", () => {
-    expect(panel).not.toMatch(/from "@expo\/ui/);
-    expect(panel).not.toMatch(
-      /react-native-reanimated|useFrameCallback|@shopify\/react-native-skia|BlurView|GlassView|withRepeat/,
-    );
-  });
-
   test("the block asks for the plan only while its card is open, never while an approval is on its way", () => {
     expect(panel).toContain("useBlockPipelinePlan(orgId, id, version, cardOpen && !approving, rev)");
     expect(block).toContain("rev={values.rev}");

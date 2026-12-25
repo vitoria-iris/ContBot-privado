@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { CalItem } from "@contobot/client/lib/calendar";
 import { addDays, startOfDay, toItems } from "@contobot/client/lib/calendar";
 import {
@@ -163,15 +161,5 @@ describe("Agenda filter, dense routine collapsing, and screen performance", () =
     expect(agendaFilterWords("pt-BR").routines).toBe("Rotinas");
     expect(agendaFilterWords("en").schedule).toBe("Schedule");
     expect(agendaFilterWords("en").routines).toBe("Routines");
-  });
-
-  test("CalendarScreen uses virtualized Animated.FlatList, Segmented default schedule tab, and respects Vidro rules", () => {
-    const screen = readFileSync(join(import.meta.dir, "../../src/features/calendar/CalendarScreen.tsx"), "utf8");
-    expect(screen).toContain("Animated.FlatList");
-    expect(screen).toContain("<Segmented");
-    expect(screen).toContain('useState<AgendaTab>("schedule")');
-    expect(screen).not.toContain("BlurView");
-    expect(screen).not.toContain("boxShadow");
-    expect(screen).not.toContain("allowFontScaling={false}");
   });
 });

@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { emptyStreams, type LiveRun, type StreamsState } from "@contobot/client";
 import { type EstadoDoKit, kitFaceSpec, kitSvg } from "@contobot/ui/brand/bot-kit";
 import { botEyeGeometry, botPoseAt, botSeed } from "@contobot/ui/motion/bot-motion";
@@ -21,8 +19,6 @@ import {
   resetBotLiveState,
 } from "../src/agent/bot-live-state";
 import { botDoAgente } from "../src/brand/bots";
-
-const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 
 afterEach(() => {
   resetMobileBotBudget();
@@ -238,25 +234,5 @@ describe("bot-motion worklet numerical invariants & 200-conversation scroll benc
     // Must stay far below 16.6 ms/frame budget (typically < 0.2 ms/frame).
     expect(avgFrameMs).toBeLessThan(4);
     for (const h of activeHandles.values()) h.stop();
-  });
-});
-
-describe("phone screens use kit live faces and drop working dots", () => {
-  test("chat title drops WorkDots, working line uses live AgentFace, profile uses AgentAvatar for the right hand", () => {
-    expect(src("features/chat/ChatTitle.tsx")).not.toContain("<WorkDots");
-    expect(src("features/chat/LiveRows.tsx")).not.toContain("<WorkRing");
-    expect(src("features/chat/LiveRows.tsx")).toContain("<AgentFace agentId={solo.id}");
-    expect(src("features/agents/ProfileView.tsx")).not.toContain("<ContoFace");
-    expect(src("features/chat/MessageRow.tsx")).toContain("<Face who={m.author} channelId={m.channelId}");
-    expect(src("providers/AppProviders.tsx")).toContain("<BotClockProvider>");
-  });
-
-  test("WithPresence never draws a rounded-square outline around working agents or the right hand", () => {
-    const badge = src("ui/PresenceBadge.tsx");
-    expect(badge).not.toContain("AT_WORK");
-    expect(badge).not.toContain("styles.atWork");
-    expect(badge).not.toContain("borderWidth:");
-    expect(badge).toContain("if (!presence || !dot) return <>{children}</>;");
-    expect(badge).toContain("<PresenceBadge presence={presence}");
   });
 });

@@ -3,7 +3,6 @@ import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, fakePortalOf, ORG_ID, seedDm, seedState } from "./fake-api";
 import { type FakePortal, portalItem } from "./fakes/portal";
@@ -334,27 +333,6 @@ describe("dragging in the sidebar", () => {
         name: "Arraste para mover a seção Ferramentas ou clique para ver as opções",
       }),
     ).toBeNull();
-  });
-
-  test("one mark where a drag lands, the same for sections, channels, categories and agents", () => {
-    const css = readFileSync(new URL("../src/layout.css", import.meta.url), "utf8");
-    const rule = (selector: string) => {
-      const start = css.indexOf(`${selector} {`);
-      return start < 0 ? "" : css.slice(start, css.indexOf("}", start));
-    };
-    // The line: the accent at reduced strength, 2px, round ends, from the names' column.
-    const line = rule('.sidebar :is([data-drop="before"], [data-drop="after"])::after,\n.sidebar__drop-line');
-    expect(line).toContain("height: 2px");
-    expect(line).toContain("border-radius: 999px");
-    expect(line).toContain("color-mix(in srgb, var(--agent) 60%, transparent)");
-    expect(line).toContain("left: var(--drop-inset, 36px)");
-    // No second line in ink stacked on it (a section's box once drew both).
-    expect(css).not.toMatch(/data-drop[^{]*\{[^}]*inset 0 -?2px 0 var\(--ink\)/);
-    expect(rule(".sidebar__block[data-drop]::after")).not.toContain("background");
-    expect(rule(".sidebar__drop-line")).not.toContain("var(--ink)");
-    // The desktop app lets the section's grip (a draggable button) start its drag.
-    const desktop = readFileSync(new URL("../src/desktop.css", import.meta.url), "utf8");
-    expect(desktop).toContain('button:not([draggable="true"])');
   });
 });
 

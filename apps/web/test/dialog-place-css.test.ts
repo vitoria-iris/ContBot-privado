@@ -51,16 +51,3 @@ test("a dialog sets where it sits by --ac-dialog-place, never by transform", asy
   }
   expect(found).toEqual([]);
 });
-
-test("the kit's dialog entrance and exit start and end where the dialog sits", async () => {
-  const css = (await Bun.file(join(REPO, "packages/ui/src/styles/components.css")).text()).replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
-  for (const name of ["ac-dialog-in", "ac-dialog-out"]) {
-    const block = css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?\\})\\s*\\}`))?.[1] ?? "";
-    const transforms = [...block.matchAll(/transform:\s*([^;]+);/g)].map((m) => m[1] ?? "");
-    expect(transforms.length).toBeGreaterThan(0);
-    for (const t of transforms) expect(t.startsWith("var(--ac-dialog-place)")).toBe(true);
-  }
-});

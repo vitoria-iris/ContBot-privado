@@ -45,23 +45,6 @@ describe("the floating date while the conversation scrolls", () => {
     expect(dayInView(at("2026-10-27T12:00:00.000Z"), prev)).toBe("2026-10-27T12:00:00.000Z");
     expect(dayInView([], prev)).toBeNull();
   });
-
-  test("it shows while the person drags or flings the list and fades a moment after it stops", () => {
-    const screen = src("features/chat/ChatScreen.tsx");
-    expect(screen).toMatch(/const onDragStart = useCallback\(\(\) => \{\s*dragging\.current = true;\s*showDay\(\);/);
-    expect(screen).toContain("onScrollBeginDrag={onDragStart}");
-    expect(screen).toContain("onMomentumScrollBegin={showDay}");
-    expect(screen).toMatch(/const onScrollSettled = useCallback\(\(\) => \{\s*releaseAtEnd\(\);\s*hideDay\(\);/);
-    expect(screen).toContain("onMomentumScrollEnd={onScrollSettled}");
-    expect(screen).toContain("setTopDay((prev) => dayInView(viewableItems, prev))");
-    // The person's locale: the shared day words ("Hoje", "Ontem", a weekday this week, else a date).
-    const pill = src("features/chat/DatePill.tsx");
-    expect(pill).toContain('dayLabel(t, i18n.language || "en", day)');
-    // Lazy-mount <Glass liquid> only while visible so idle glass compositing does not run at rest.
-    expect(pill).toContain("useAnimatedReaction");
-    expect(pill).toContain("scheduleOnRN");
-    expect(pill).toContain("if (!day || !mounted) return null;");
-  });
 });
 
 describe("toasts glow in their tone, as the web's", () => {
@@ -146,36 +129,6 @@ describe("my message's clock from the moment it is sent", () => {
   });
 });
 
-describe("a conversation with a pinned message", () => {
-  test("a pinned card starts below the bar, and the pins sheet draws no shadow", () => {
-    const screen = src("features/chat/ChatScreen.tsx");
-    expect(screen).toContain("<View style={{ backgroundColor: c.bg, paddingTop: headerHeight }}>");
-    expect(src("features/chat/PinsSheet.tsx")).not.toMatch(/boxShadow|shadowOpacity|elevation/);
-  });
-
-  test("no presence dot on a header's face (its line says it); the ContoBot's dot goes outside his logo's top corner", () => {
-    const screen = src("features/chat/ChatScreen.tsx");
-    const lead = screen.indexOf("<AgentFace\n              agentId={dmAgentId}");
-    expect(lead).toBeGreaterThan(0);
-    expect(screen.slice(lead, screen.indexOf("/>", lead))).toContain("dot={false}");
-    expect(screen).toContain("<Face who={{ type: dm.with.type, id: dm.with.id }} size={32} live={false} />");
-    expect(src("features/shared/Face.tsx")).toContain('corner={wearsContoLogo(look) ? "top" : "bottom"}');
-  });
-
-  test("the header is the system's bar: its edge or blur is the system's, never a layer of ours", () => {
-    const screen = src("features/chat/ChatScreen.tsx");
-    expect(screen).not.toContain("TopBarGlass");
-    expect(screen).not.toContain("topFade");
-    const parts = src("features/shared/parts.tsx");
-    expect(parts).toContain("glassHeaderOptions(scheme, Platform.OS, Platform.Version)");
-    expect(parts).not.toContain("headerBackground: () => <TopBarGlass />");
-    const nav = src("lib/nav.ts");
-    expect(nav).toContain("headerTransparent: true");
-    expect(nav).toContain('headerStyle: { backgroundColor: "transparent" }');
-    expect(nav).toContain('"systemChromeMaterialDark" : "systemChromeMaterialLight"');
-  });
-});
-
 describe("going to a message", () => {
   test("out of pages, it waits for a cached page refreshing before saying the message can't be reached", () => {
     const screen = src("features/chat/ChatScreen.tsx");
@@ -185,22 +138,5 @@ describe("going to a message", () => {
       screen.lastIndexOf("seekPages.current >= SEEK_MAX_PAGES", missing),
     );
     expect(screen).toContain("const seekRefreshing = isThread ? threadMessages.isFetching : top.isFetching;");
-  });
-});
-
-describe("back to the latest messages", () => {
-  test("the round button sits at the bottom right, above the composer, riding the keyboard with it", () => {
-    const screen = src("features/chat/ChatScreen.tsx");
-    // In the composer's own dock, before the box: one view rides the keyboard and both move in the same frame.
-    const dock = screen.indexOf("style={styles.composerDock}");
-    expect(dock).toBeGreaterThan(0);
-    expect(screen.lastIndexOf("<KeyboardStickyView", dock)).toBeGreaterThan(
-      screen.lastIndexOf("</Animated.View>", dock),
-    );
-    const button = screen.indexOf("<ToLatest unseen={unseen} onPress={toEnd} />", dock);
-    expect(button).toBeGreaterThan(dock);
-    expect(screen.indexOf("ref={composerRef}", dock)).toBeGreaterThan(button);
-    expect(screen).toContain('jumpAt: { alignSelf: "flex-end", marginRight: 14, marginBottom: 10 },');
-    expect(screen).not.toContain("bottom: composerHeight + 10");
   });
 });

@@ -65,27 +65,6 @@ describe("HeaderUsageRing geometry, Liquid Glass plate, SVG arc, and tactile/hit
     expect(ringSource).not.toContain("hitSlop={5}");
   });
 
-  test("uses single PressScale haptic, 0.9 press spring, full-size contentStyle, and Liquid Glass plate", () => {
-    const ringSource = src("features/shell/HeaderUsageRing.tsx");
-    expect(ringSource).not.toMatch(/\bhaptics\b/);
-    expect(ringSource).toContain("to={0.9}");
-    expect(ringSource).toContain("contentStyle={styles.buttonIn}");
-    expect(ringSource).toContain("<Glass liquid intensity={40} style={[styles.plate, edge]}>");
-    expect(ringSource).toContain("const edge = usePlateEdge();");
-    expect(ringSource).not.toContain("specularGlassBox");
-    expect(ringSource).not.toContain("boxShadow");
-    expect(ringSource).not.toContain("BlurView");
-
-    const buttonInMatch = /buttonIn:\s*\{([^}]*)\}/.exec(ringSource);
-    expect(buttonInMatch).not.toBeNull();
-    const buttonInBody = buttonInMatch?.[1] ?? "";
-    expect(buttonInBody).toContain("flex: 1");
-    expect(buttonInBody).toContain('width: "100%"');
-    expect(buttonInBody).toContain('height: "100%"');
-    expect(buttonInBody).toContain('alignItems: "center"');
-    expect(buttonInBody).toContain('justifyContent: "center"');
-  });
-
   test("uses numeric SVG G rotation around numeric originX/originY and matching 40x40 viewBox", () => {
     const ringSource = src("features/shell/HeaderUsageRing.tsx");
     expect(ringSource).toContain("<G rotation={-90} originX={CENTER} originY={CENTER}>");

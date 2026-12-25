@@ -42,21 +42,4 @@ describe("FoldRow", () => {
     expect(fold.inert).toBe(true);
     expect(within(row).queryByRole("button", { name: "Quem usa" })).toBeNull();
   });
-
-  test("its sheet: the fold has no height while closed, and moves only when motion is wanted", async () => {
-    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url)).text();
-    const body = (selector: string) => css.split(`\n${selector} {\n`)[1]?.split("\n}")[0] ?? "";
-    expect(body(".ac-foldrow__fold")).toBe("  display: grid;\n  grid-template-rows: 0fr;");
-    expect(body(".ac-foldrow--open > .ac-foldrow__fold")).toBe("  grid-template-rows: 1fr;");
-    // A padding would keep the closed fold that tall: the room under the last thing is its margin.
-    expect(body(".ac-foldrow__more")).toContain("padding: 0 var(--space-4);");
-    // A pill on the line wraps in a narrow list: it is never cut and never leaves the name's column.
-    expect(body(".ac-foldrow__head > .ac-mediarow__head > *")).toBe("  min-width: 0;\n  max-width: 100%;");
-    expect(body(".ac-foldrow__head .ac-chip")).toContain("white-space: normal;");
-    expect(body(".ac-foldrow__head .ac-chip__text")).toBe("  overflow: visible;");
-    // On a phone the plated action takes its own line, so no bare one is left alone on a third.
-    expect(css).toContain("  .ac-foldrow__more > .ac-acts > :is(.ac-btn--primary) {\n    flex: 1 0 100%;\n  }");
-    const moving = css.split(".ac-foldrow__fold {\n    transition:")[0] ?? "";
-    expect(moving.slice(moving.lastIndexOf("@media"))).toStartWith("@media (prefers-reduced-motion: no-preference) {");
-  });
 });

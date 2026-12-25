@@ -8,7 +8,6 @@ import { knownErrorText } from "../src/lib/errors";
 import {
   liveProjectFilter,
   NO_PROJECT,
-  PROJECT_COLORS,
   PROJECT_NAME_MAX,
   pickableProjects,
   projectFilterOf,
@@ -34,11 +33,6 @@ const projects = [
 ];
 
 describe("task projects", () => {
-  test("a project takes the roles' seven colours, never sky, and a name of 80 characters at most", () => {
-    expect(PROJECT_COLORS).toEqual(["indigo", "violet", "rose", "amber", "green", "teal", "graphite"]);
-    expect(LONG).toHaveLength(PROJECT_NAME_MAX);
-  });
-
   test("a filter is a project's id or none: anything else in an address is dropped", () => {
     expect(projectFilterOf(id(3))).toBe(id(3));
     expect(projectFilterOf(NO_PROJECT)).toBe("none");

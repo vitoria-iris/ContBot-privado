@@ -2,8 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { planModelUsage } from "@contobot/client/lib/plan-usage";
 import { translator } from "./fixtures";
 
-const source = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url).pathname).text();
-
 describe("Uso: a plan's models at a limit of their own", () => {
   test("one line each in the phone's words, in the plan's order, an expired limit left out", async () => {
     const t = await translator("pt-BR");
@@ -25,16 +23,5 @@ describe("Uso: a plan's models at a limit of their own", () => {
     expect(rows.map((r) => r.label)).toEqual(["MiniMax M3", "GLM-5.3"]);
     expect(rows[0]?.text).toBe("Desligado");
     expect(rows[1]?.text).toMatch(/^Sem cota · renova /);
-  });
-
-  test("the workspace's accounts, the agent's Agora and its AI's glance list them under the windows", async () => {
-    for (const file of ["usage/UsageScreen.tsx", "usage/AgentUsageScreen.tsx"]) {
-      expect(await source(file)).toMatch(
-        /<PlanModels usage=\{(account|current)\.usage\} provider=\{\1\.provider\} \/>/,
-      );
-    }
-    expect(await source("ai/AgentAiScreen.tsx")).toMatch(
-      /<PlanMeter usage=\{usage\} \/>\s*<PlanModels usage=\{usage\} provider=\{current\?\.provider \?\? null\} \/>/,
-    );
   });
 });

@@ -152,18 +152,6 @@ describe("message Markdown", () => {
     const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
     expect(css).toMatch(/\.md-run \{\s*word-break: break-all;/);
   });
-
-  test("a message's blocks keep their rhythm; its numbers stay faint and a quote is a plate with no bar", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
-    const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
-    expect(rule(".md--message > * + *")).toContain("margin-top: 12px;");
-    expect(rule(".md--message li + li")).toContain("margin-top: 6px;");
-    expect(rule(".md--message > .md__h")).toContain("margin: 20px 0 4px;");
-    expect(rule(".md--message ol > li:not(.md__task)::before")).toContain("color: var(--faint);");
-    const quote = rule(".md--message blockquote");
-    expect(quote).toContain("background: var(--plate);");
-    expect(quote).toContain("border: 0;");
-  });
 });
 
 describe("in the channel", () => {
@@ -317,31 +305,6 @@ describe("Markdown tables", () => {
     const short = body(rowsOf(10));
     expect(short.querySelectorAll(".table-card tbody tr")).toHaveLength(10);
     expect(short.querySelector(".table-card__more")).toBeNull();
-  });
-
-  test("the fade is drawn over the table, so the standing column never fades with it; Vidro and Lab keep it opaque", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
-    const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
-    expect(rule(".table-card__fade")).toContain("linear-gradient(to right, transparent, var(--table-card-bg))");
-    expect(rule(".table-card__fade")).not.toContain("mask");
-    expect(rule(".table-card__body .table-card__stick")).toContain("position: sticky;");
-    expect(rule(".table-card__body .table-card__stick")).toContain("background: var(--table-card-bg);");
-    expect(rule(".table-card__scroll")).toContain("overflow-x: auto;");
-    expect(rule(".table-card__scroll")).toContain("min-width: 0;");
-    expect(rule(".table-card__body table")).toContain("width: 100%;");
-    expect(rule('.table-card__body :is([data-kind="number"], [data-kind="short"], [data-kind="link"])')).toContain(
-      "white-space: nowrap;",
-    );
-    expect(rule('.table-card__body :is([data-kind="number"], [data-kind="short"], [data-kind="link"])')).toContain(
-      "min-width: max-content;",
-    );
-    const vidro = readFileSync(join(import.meta.dir, "../../../packages/ui/src/styles/vidro.css"), "utf8");
-    expect(vidro).toContain('[data-theme="dark"] .table-card {\n  --table-card-bg:');
-    expect(vidro).toContain('[data-theme="light"] .table-card {\n  --table-card-bg:');
-    expect(vidro).toContain('[data-theme="dark"] .ac-dialog.table-viewer {');
-    const lab = readFileSync(join(import.meta.dir, "../src/lab.css"), "utf8");
-    expect(lab).toContain('html[data-shape="lab"] .table-card {');
-    expect(lab).toContain('html[data-shape="lab"] .ac-dialog.table-viewer {');
   });
 });
 

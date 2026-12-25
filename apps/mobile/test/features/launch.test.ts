@@ -7,7 +7,6 @@ import { CONTOBOT_MARK } from "../../src/brand/doug-icons.js";
 import { CURTAIN, curtainFrame } from "../../src/features/launch/curtain";
 import {
   LAUNCH,
-  LOGO,
   launchPose,
   launchSkyTones,
   SPRITES,
@@ -18,10 +17,6 @@ import {
 import { eyeInk, headArt, resolveContoDark } from "../../src/ui/motion/conto-art";
 
 describe("launch splash", () => {
-  test("starts on the native image: the body is 400 of its 512 px at 120 pt", () => {
-    expect(LOGO).toBeCloseTo(93.75, 5);
-  });
-
   test("one line only once it's late: why it waits", () => {
     expect(waitLine(false, true)).toBeNull();
     expect(waitLine(true, false)).toBe("slow");

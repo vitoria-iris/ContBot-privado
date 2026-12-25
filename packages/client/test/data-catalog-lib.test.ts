@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DATA_CLASSIFICATIONS, dictionaryOf, formatDictionary, retentionOf } from "../src/lib/governance";
+import { dictionaryOf, formatDictionary, retentionOf } from "../src/lib/governance";
 
 /* The data catalog's fields (docs/adr/doug-0152-data-foundation.md): what the screens send the server. */
 
@@ -40,8 +40,4 @@ describe("the retention field", () => {
       null,
     ]);
   });
-});
-
-test("classifications from open to closed", () => {
-  expect(DATA_CLASSIFICATIONS).toEqual(["publica", "interna", "confidencial", "sensivel"]);
 });

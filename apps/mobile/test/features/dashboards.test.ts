@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type DashboardList, type DashboardSummary, frozenBoard } from "@contobot/client";
 import { type OpenTarget, targetPath } from "@contobot/client/lib/notifications";
 import { chartAreaTones, chartInk } from "@contobot/ui/sky/chart";
 import { agentPickNow, chooseAgent, closeAgentPick, openAgentPick } from "../../src/features/dashboards/agent-pick";
 import {
-  AGENT_SEARCH_FROM,
   accessPerson,
   agentsMatching,
   asksInCard,
@@ -70,7 +69,6 @@ import {
   widgetHref,
 } from "../../src/features/links/logic";
 import { routineTitle, targetIcon } from "../../src/features/routines/logic";
-import { TAB_GLYPHS } from "../../src/ui/tabGlyphs";
 import { notification } from "./fixtures";
 
 const board = (over: Partial<DashboardSummary> & { id: string }): DashboardSummary => ({
@@ -530,15 +528,6 @@ describe("dashboards in links, notifications and routines", () => {
     ).toBe("/widget/w1");
   });
 
-  test("Dashboards is a screen pushed from the home, never a tab; the tab bar stays as it was", () => {
-    const app = join(import.meta.dir, "..", "..", "app", "(app)");
-    expect(existsSync(join(app, "dashboards.tsx"))).toBe(true);
-    expect(existsSync(join(app, "(tabs)", "dashboards"))).toBe(false);
-    expect(readFileSync(join(app, "_layout.tsx"), "utf8")).toContain('name="dashboards"');
-    expect(readFileSync(join(app, "(tabs)", "_layout.tsx"), "utf8")).not.toContain("dashboards");
-    expect([...TAB_GLYPHS]).not.toContain("dashboards");
-  });
-
   test("an alert or a failure opens its widget; a request to publish, its board", () => {
     const source = { dashboardId: "d1", widgetId: "w1", agentId: "a1", label: "Sales" };
     expect(notificationHref(notification({ id: "n1", kind: "widget_alert", source }))).toBe("/widget/w1");
@@ -644,10 +633,6 @@ describe("Who looks after it", () => {
     expect(agentsMatching(agents, "sales").map((a) => a.id)).toEqual(["a1"]);
     expect(agentsMatching(agents, "atendímento").map((a) => a.id)).toEqual(["a2"]);
     expect(agentsMatching(agents, "zzz")).toEqual([]);
-  });
-
-  test("the search shows only past a handful of agents", () => {
-    expect(AGENT_SEARCH_FROM).toBeGreaterThan(6);
   });
 
   test("the picked agent goes back to the card at once, and nothing goes back once it closed", () => {

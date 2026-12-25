@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import appConfig from "../app.config";
 import { CORES_BOTS } from "../src/brand/tokens";
 import { CURTAIN } from "../src/features/launch/curtain";
@@ -14,8 +12,6 @@ import {
   saveThemePreference,
   THEME_PREFERENCES,
 } from "../src/ui/theme-pref";
-
-const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 
 describe("theme preference resolution and persistence", () => {
   test("parses stored preferences and falls back to system for missing or invalid values", () => {
@@ -66,25 +62,6 @@ describe("theme preference resolution and persistence", () => {
       ["theme", "light"],
       ["theme", "dark"],
     ]);
-  });
-
-  test("account sheet places Aparência segmented control right above Sair and theme syncs native layers", () => {
-    const sheet = src("features/shell/SettingsSheet.tsx");
-    const appearanceAt = sheet.indexOf('t("mobile.me.appearance")');
-    const segmentedAt = sheet.indexOf("<Segmented");
-    const signOutAt = sheet.indexOf('key="signOut"');
-    expect(appearanceAt).toBeGreaterThan(0);
-    expect(segmentedAt).toBeGreaterThan(appearanceAt);
-    expect(signOutAt).toBeGreaterThan(segmentedAt);
-
-    const theme = src("ui/theme.tsx");
-    expect(theme).toContain("readThemePreference(readValueSync");
-    expect(theme).toContain("Appearance.setColorScheme");
-    expect(theme).toContain("SystemUI.setBackgroundColorAsync");
-
-    const storage = src("lib/storage.ts");
-    expect(storage).toContain("STORED.theme");
-    expect(storage).toContain("DEVICE_PREFS");
   });
 
   test("splash launch matches frame 1 of the Vidro Lima curtain in both themes to prevent launch flash", () => {

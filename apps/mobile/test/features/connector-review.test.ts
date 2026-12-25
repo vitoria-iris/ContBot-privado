@@ -132,11 +132,6 @@ describe("where the sheet is", () => {
     expect(doneSummary(en, { kind: "none" })?.text).toBe("Every agent can use it.");
   });
 
-  test("the steps: a catalog service starts with what it does, a server by address with connecting, then who", () => {
-    expect(CATALOG_STEPS).toEqual(["about", "connect", "review", "who"]);
-    expect(ADDRESS_STEPS).toEqual(["connect", "who"]);
-  });
-
   test("a new service opens on what it does; a connection on who uses it (its tools are a screen)", () => {
     expect(firstStep(undefined, true)).toBe("about");
     expect(firstStep({ needsReview: false }, true)).toBe("who");

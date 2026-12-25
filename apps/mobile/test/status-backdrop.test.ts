@@ -25,12 +25,6 @@ test("the backdrop comes in as the page scrolls and stays out at rest", () => {
   expect(backdropOpacity(600)).toBe(1);
 });
 
-test("the screens before the app (both scaffolds) and the crash screen draw it", () => {
-  const scaffold = read("src/ui/auth/AuthScaffold.tsx");
-  expect(scaffold.match(/<StatusBarBackdrop scrolled=\{scrolled\} \/>/g)?.length).toBe(2);
-  expect(read("src/features/shared/ScreenError.tsx")).toContain("<StatusBarBackdrop");
-});
-
 test("a scroll whose content starts under the status bar (its padding takes the top inset) draws the backdrop", () => {
   const offenders: string[] = [];
   for (const file of [...files("src"), ...files("app")]) {

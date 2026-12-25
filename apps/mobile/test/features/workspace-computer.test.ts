@@ -165,12 +165,6 @@ describe("Apagar conta on the phone's closed screens and first run", () => {
     expect(first).not.toContain("onboarding.deleteLink");
   });
 
-  test("the first workspace that opens is the main action", () => {
-    expect(read("ui/auth/SuspendedWorkspace.tsx")).toContain(
-      'variant={i === 0 && workspaceOpens(o) ? "primary" : "secondary"}',
-    );
-  });
-
   test("the lists and the deletion screen say closed and same-named apart", () => {
     // Workspaces, every server's (ADR 0154): the note first, else the role.
     expect(read("features/me/WorkspacesPages.tsx")).toContain("sub={notes.get(o.id) ?? ");

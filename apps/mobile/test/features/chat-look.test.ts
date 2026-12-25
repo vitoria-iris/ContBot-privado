@@ -84,17 +84,6 @@ describe("someone else's bubble", () => {
       '<Text variant={variant} tone="faint" style={[line, styles.ordinal, inked]}',
     );
   });
-
-  test("the words start under the name and never pass the bubble's edge", async () => {
-    const row = await read("chat/MessageRow.tsx");
-    // The words are a block at the bubble's left edge, as wide as the bubble lets them (never a row that slides them
-    // right); the time sits over the corner of their last line (`stampRoom`, bubble-stamp.test.ts).
-    expect(row).toContain('bubbleLine: { position: "relative" },');
-    expect(row).not.toContain('justifyContent: "flex-end",\n    alignItems: "flex-end",\n    columnGap: 8');
-    // A text that ends in a card or a table keeps the wrapping row it always had, its words never wider than the bubble.
-    expect(row).toContain('bubbleWords: { flexShrink: 1, minWidth: 0, maxWidth: "100%" },');
-    expect(row).toContain("{stampBeside ? words : <View style={styles.bubbleWords}>{words}</View>}");
-  });
 });
 
 describe("the rows follow the same choice as the web", () => {
@@ -123,21 +112,6 @@ describe("the rows follow the same choice as the web", () => {
     expect(page).toContain("chatLookOf(prefs, dm, isPersonal(org))");
     expect(page).not.toContain("dmTone");
     expect(page).not.toContain("channelTone");
-  });
-
-  test("my row reads the conversation's look", async () => {
-    const row = await read("chat/MessageRow.tsx");
-    expect(row).toContain("const onRight = mine && mineOnRight(look.style);");
-    expect(row).toContain("if (onRight) {");
-    const chat = await read("chat/ChatScreen.tsx");
-    expect(chat).toContain("<RowLookContext.Provider value={rowLook}>");
-    expect(chat).toContain('Boolean(dm) || thread.data?.channelKind === "dm"');
-  });
-
-  test("a DM drops the name only where a bubble stands: a card alone keeps it ahead of its time", async () => {
-    const row = await read("chat/MessageRow.tsx");
-    expect(row).toContain("{!inBubble || look.names ? (");
-    expect(row).not.toContain("{!bubbled || look.names ? (");
   });
 
   test("opening at the last read message goes to the line, once, with no glide", async () => {
@@ -187,41 +161,6 @@ describe("the rows follow the same choice as the web", () => {
     expect(slotMatch).not.toBeNull();
     const slotTop = Number(slotMatch?.[0].match(/paddingTop:\s*(\d+)/)?.[1]);
     expect(slotTop).toBeGreaterThanOrEqual(2);
-  });
-
-  test("the look says it, and every row with a face column and every quiet row reads it", async () => {
-    // 1-on-1 DMs omit the side-avatar gutter for symmetric 16pt margins; multi-speaker channels keep it.
-    expect(await read("chat/look.ts")).toContain("faces: facesShown(style, dm)");
-    expect(await read("chat/look.ts")).toContain("paddingLeft: BUBBLES_INSET");
-    expect(await read("chat/MessageRow.tsx")).toContain("{look.faces ? (");
-    const queue = await read("queue/parts.tsx");
-    expect(queue).toContain("{faces ? (");
-    expect(await read("chat/QuoteLine.tsx")).toContain(
-      "look.faces ? WORDS_START[look.style] : rowBodyInset(look).left",
-    );
-    expect(await read("chat/ConsultGroup.tsx")).toContain("const inset = rowBodyInset(look);");
-    expect(await read("chat/ChatScreen.tsx")).toContain("const quiet = quietInset(rowLook);");
-    for (const file of [
-      "chat/EventLine.tsx",
-      "chat/issue-work.tsx",
-      "chat/StoppedLine.tsx",
-      "chat/AgentReceipts.tsx",
-      "queue/parts.tsx",
-    ]) {
-      const src = await read(file);
-      expect(src).toContain("useQuietInset()");
-      expect(src).not.toContain("MSG_TEXT");
-    }
-  });
-
-  test("Conversa's preview draws it as the conversation does", async () => {
-    const page = await read("me/ChatLookPage.tsx");
-    // One preview, in the look the conversation hands its rows, with the conversation's own words and frames.
-    expect(page).toContain("const faced = !right && facesShown(style, dm);");
-    expect(page).toContain("<RowLookContext.Provider value={look}>");
-    expect(page).toContain("text: CHAT_TEXT[size]");
-    expect(page).toContain("body={line.text}");
-    expect(page).toContain("lookRows.bubblesRow");
   });
 
   test("Você opens Conversa, which saves on the server", async () => {

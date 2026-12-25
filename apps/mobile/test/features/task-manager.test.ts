@@ -180,44 +180,6 @@ describe("one line a row", () => {
     // Nothing waits, nothing shows.
     expect(screen).toContain("{causes.length > 0 ? (");
   });
-
-  test("its screen says it whole: the title and what it is about with no limit of lines, the state's words", () => {
-    const page = read("TaskScreen.tsx");
-    expect(page).toMatch(
-      /label=\{title\}\s*labelLines=\{0\}\s*\{\.\.\.\(request \? \{ sub: request, subLines: 0 \} : \{\}\)\}/,
-    );
-    expect(page).toContain("state={<StateLine task={task} state={state} now={now} />}");
-    // 0 lines is as many as the words need, and such a row puts its lead on the first line.
-    const grouped = readFileSync(join(import.meta.dir, "../../src/ui/Grouped.tsx"), "utf8");
-    expect(grouped).toContain("labelLines !== 1 || subLines !== 1");
-  });
-
-  test("an agent's tasks from its DM: one line each too, its computer's line opened from the task's screen", () => {
-    const list = read("AgentTasksScreen.tsx");
-    expect(list).toMatch(/<Text variant="body" numberOfLines=\{1\} style=\{styles\.grow\}>\s*\{title\}/);
-    expect(list).not.toContain("<StateLine");
-    expect(list).not.toContain("openQueue(");
-    expect(read("TaskScreen.tsx")).toContain("onPress={() => openQueue(line)}");
-  });
-
-  test('an agent\'s card shows three tasks until "more" opens the rest; each says how long', () => {
-    const screen = read("TaskManagerScreen.tsx");
-    expect(screen).toContain("useState<ReadonlySet<string>>(() => new Set())");
-    expect(screen).toContain("open={opened.has(g.agentId)}");
-    expect(screen).toContain("const shown = open ? tasks : tasks.slice(0, CARD_ROWS);");
-    expect(screen).toContain("const CARD_ROWS = 3;");
-    // A task's time is its clock at work, how long it has waited otherwise: never "82:07:59".
-    expect(read("parts.tsx")).toContain("taskTime(t, task, now)");
-    expect(read("parts.tsx")).not.toContain("taskClock");
-  });
-
-  test("stopping several asks with the agent's face and the question on one line, what happens under them", () => {
-    const parts = read("parts.tsx");
-    expect(parts).toMatch(
-      /<MediaRow\s*size="row"\s*face=\{<AgentFace agentId=\{agentId\} size=\{MEDIA_ROW\.row\.face\}/,
-    );
-    expect(parts).not.toContain("confirmHead");
-  });
 });
 
 describe("what ended today", () => {

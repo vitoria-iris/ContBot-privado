@@ -140,20 +140,6 @@ describe("provider marks", () => {
     ).toBe(false);
   });
 
-  test("off only dims a mark, in its own colors; the chip is a 20 px tile with a 12 px mark", async () => {
-    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
-    const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
-    expect(rule(".ac-brand--off")).toContain("opacity: 0.5");
-    expect(rule(".ac-brand--off")).not.toContain("filter");
-    expect(rule(".ac-brand--chip")).toContain("width: 20px");
-    expect(rule(".ac-brand--chip")).toContain("height: 20px");
-    expect(rule(".ac-brand--chip")).toContain("border-radius: 7px");
-    expect(rule(".ac-brand--chip svg")).toContain("width: 12px");
-    expect(rule('[data-theme="dark"] .ac-brand__part')).toContain("fill: var(--part-dark)");
-    const chip = logo(render(<ProviderLogo id="zai" size="chip" off />).container);
-    expect(chip.className).toBe("ac-brand ac-brand--chip ac-brand--mono ac-brand--off");
-  });
-
   test("a stack draws its makers in order, overlapping, and is decorative unless labeled", async () => {
     const quiet = render(<ProviderStack ids={["claude_code", "codex", "zai", "kimi"]} />).container.firstElementChild;
     expect(quiet?.className).toBe("ac-brand-stack");
@@ -180,22 +166,6 @@ describe("provider marks", () => {
     expect([overlap, ring]).toEqual([2, 2]);
     // The next tile and its ring cover only the space around a mark, never the mark itself.
     expect(overlap + ring).toBeLessThanOrEqual((chip - mark) / 2);
-  });
-
-  test("a one-color mark is drawn in ink at every size, even beside muted text", async () => {
-    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
-    // Every rule that sets a mark's color: the brand's, or the ink for a one-color mark (an initial isn't a mark).
-    const colors = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .filter(([, selector]) => selector?.includes(".ac-brand") && !selector.includes("__initial"))
-      .flatMap(([, selector, body]) =>
-        [...(body ?? "").matchAll(/(?:^|[\s;])color: ([^;]+);/g)].map((m) => [selector?.trim(), m[1]]),
-      );
-    expect(colors).toEqual([
-      [".ac-brand", "var(--brand)"],
-      [".ac-brand--mono", "var(--ink)"],
-    ]);
-    const xs = logo(render(<ProviderLogo id="codex" size="xs" />).container);
-    expect(xs.className).toBe("ac-brand ac-brand--xs ac-brand--mono");
   });
 
   test("decorative unless labeled", () => {

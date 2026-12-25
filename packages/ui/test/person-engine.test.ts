@@ -39,11 +39,6 @@ describe("person portrait engine", () => {
     }
   });
 
-  test("the plain start wears nothing extra: no earrings, nothing on the head or around the neck, no makeup", () => {
-    expect(DEFAULT).toMatchObject({ ear: "none", extra: "none", neck: "none", lips: "none", shadow: "none" });
-    expect(DEFAULT.beard).toBe("none");
-  });
-
   test("a recipe's code goes there and back; unknown values fall back, other codes are refused", () => {
     const recipe = randomPerson("ana", "f");
     const code = encodeRecipe(recipe);

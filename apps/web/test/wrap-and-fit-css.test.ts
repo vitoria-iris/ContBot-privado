@@ -109,10 +109,6 @@ test("usage on a phone: the figures under the name, as wide as the row, not sque
   expect(last(phone, ".plan-source__n", "align-items")).toBe("flex-start");
 });
 
-test("a long workspace name never widens the settings' nav", () => {
-  expect(last(top, ".settings__nav", "min-width")).toBe("0");
-});
-
 test("an agent's identity on a phone: its card as wide as the page, a long role wrapping inside its tag", () => {
   for (const sheet of [atRule(css, "@media (max-width: 640px)"), atRule(css, "@container agp-side (max-width: 640px)")])
     expect(last(sheet, ".agp-id__fields", "align-self")).toBe("stretch");

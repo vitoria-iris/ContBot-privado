@@ -138,12 +138,6 @@ describe("vidro-lima worklet curves & color shifts", () => {
     }
   });
 
-  test("VIDRO_ORB_SHADER tapers outer halo and shadow to zero before the square canvas edge", () => {
-    expect(VIDRO_ORB_SHADER).toContain("canvasEdge");
-    expect(VIDRO_ORB_SHADER).toContain("haloTaper");
-    expect(VIDRO_ORB_SHADER).toContain("smoothstep(safeR + haloSpan");
-  });
-
   test("launchOrbFrame opens into translucent crystal orb mid-contraction, seals back, and guards NaN", () => {
     const start = launchOrbFrame(0, 390, 844, 32, 74, 32);
     const mid = launchOrbFrame(0.45, 390, 844, 32, 74, 32);

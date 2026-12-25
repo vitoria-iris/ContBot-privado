@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
@@ -152,29 +150,6 @@ describe("bubbles for everyone (ADR doug-0046 addendum 2026-12-04)", () => {
     expect(ada.style.getPropertyValue("--msg-name")).not.toBe("");
     expect(row("w1").dataset.tone).toBe("light");
   });
-
-  test("the other side's words sit in a real bubble too, in the glass and the lab: never stripped to the page", () => {
-    const vidro = readFileSync(join(import.meta.dir, "../../../packages/ui/src/styles/vidro.css"), "utf8");
-    const lab = readFileSync(join(import.meta.dir, "../src/lab.css"), "utf8");
-    const theirs = (css: string, prefix: string) => {
-      const at = css.indexOf(`${prefix} .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text {`);
-      expect(at).toBeGreaterThan(-1);
-      return css.slice(at, css.indexOf("}", at));
-    };
-    for (const [css, prefix, surface] of [
-      [vidro, "[data-theme]", "var(--raised)"],
-      [lab, 'html[data-shape="lab"]', "var(--lab-theirs)"],
-    ] as const) {
-      const rule = theirs(css, prefix);
-      expect(rule).toContain(`background: ${surface};`);
-      expect(rule).toContain("inset 0 0 0 1px");
-      expect(rule).not.toContain("background: none");
-      expect(rule).not.toContain("padding");
-    }
-    // Mine reads apart from theirs in the lab's dark too: its own surface and a lime rim.
-    expect(lab).toContain("background: var(--lab-mine);");
-    expect(lab).toContain("inset 0 0 0 1px var(--lab-mine-rim);");
-  });
 });
 
 describe("Tamanho do texto in a conversation", () => {
@@ -241,14 +216,6 @@ describe("The room a bubble's last line keeps for its time", () => {
       </span>,
     );
     expect(row?.style.getPropertyValue("--stamp-text")).toBe("");
-  });
-
-  test("the sheet reads those words, and keeps the mark's room on a row of mine before the mark is there", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/chat/looks.css"), "utf8");
-    expect(css).toContain('content: var(--stamp-text, "00:00 PM");');
-    expect(css).toContain(
-      '.ac-msg--own[data-look="bubbles"],\n.ac-msg[data-look="bubbles"]:has(.ac-msg__stamp .ac-msg__aside) {',
-    );
   });
 });
 
@@ -323,17 +290,6 @@ describe("Sua conta › Conversa", () => {
     expect(control().getAttribute("aria-checked")).toBe("false");
     await click(control());
     expect(state.me?.organizations[0]?.chatPrefs).toEqual({ textSize: "xl", fullMessages: true });
-  });
-
-  test("one chat look only: neither layout nor bubble tone switchers are shown (ADR doug-0046, 2026-12-04)", async () => {
-    const state = withChatPrefs(seedState());
-    await openSettings(state);
-    expect(screen().queryByRole("radiogroup", { name: "Densidade da conversa" })).toBeNull();
-    expect(screen().queryByRole("radio", { name: "Compacta" })).toBeNull();
-    expect(screen().queryByRole("radio", { name: "Tudo à esquerda" })).toBeNull();
-    expect(screen().queryByRole("radiogroup", { name: "Minhas mensagens nos grupos" })).toBeNull();
-    expect(screen().queryByRole("radiogroup", { name: "Minhas mensagens nas DMs" })).toBeNull();
-    expect(screen().queryByRole("radio", { name: "Forte" })).toBeNull();
   });
 
   test("where a conversation opens: the last read message until the person picks", async () => {

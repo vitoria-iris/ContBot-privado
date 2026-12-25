@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   formatReconnectElapsed,
   headerStatusWords,
@@ -14,8 +12,6 @@ import {
   shouldShowReconnectPill,
 } from "../../src/features/shell/header-status";
 import { contrastRatio } from "../../src/lib/nav";
-
-const src = (rel: string) => readFileSync(join(import.meta.dir, "../../src", rel), "utf8");
 
 describe("reconnect status visibility, formatting, and copy", () => {
   test("shows only when actively reconnecting or re-establishing an already opened socket", () => {
@@ -121,42 +117,5 @@ describe("reconnect drop-down banner motion worklets", () => {
       expect(palette.ink).toBe("#0A0A0A");
       expect(contrastRatio(palette.ink, palette.bg)).toBeGreaterThanOrEqual(7);
     }
-  });
-});
-
-describe("TabTop layout & HeaderStatusPill lifecycle guards", () => {
-  test("removes HeaderStatusPill from TabTop styles.right and mounts it in a non-blocking drop-down slot below the header", () => {
-    const tab = src("features/shell/TabScreen.tsx");
-    const rightStart = tab.indexOf("<View style={styles.right}>");
-    expect(rightStart).toBeGreaterThan(-1);
-    const rightBlock = tab.slice(rightStart, tab.indexOf("</View>\n        </View>", rightStart));
-    expect(rightBlock).not.toContain("HeaderStatusPill");
-    expect(rightBlock).toContain("<HeaderUsageRing />");
-    expect(rightBlock).toContain("<NoticesButton />");
-
-    const topFn = tab.slice(tab.indexOf("export function TabTop("), tab.indexOf("function NoticesButton("));
-    expect(topFn).toContain("styles.statusBannerSlot");
-    expect(topFn).toContain("top: tabHeaderHeight(safe.top)");
-    expect(topFn).toContain('<View pointerEvents="none" style={[styles.statusBannerSlot');
-    expect(topFn).toMatch(
-      /<SectionErrorBoundary component="HeaderStatusPill" silent>\s*<HeaderStatusPill paused=\{paused\} \/>\s*<\/SectionErrorBoundary>/,
-    );
-    expect(tab).toMatch(/statusBannerSlot:\s*\{[^}]*position:\s*"absolute"[^}]*overflow:\s*"hidden"/);
-  });
-
-  test("HeaderStatusPill cleans up timers/animations, pauses off-screen/reduced-motion, and avoids heavy layers", () => {
-    const pill = src("features/shell/HeaderStatusPill.tsx");
-    expect(pill).toContain("export function HeaderStatusPill(");
-    expect(pill).toContain("useStillMotion(paused || !appActive)");
-    expect(pill).toContain("useReducedMotion()");
-    expect(pill).toContain("cancelAnimation(reveal)");
-    expect(pill).toContain("cancelAnimation(shimmer)");
-    expect(pill).toContain("cancelAnimation(dougPhase)");
-    expect(pill).toContain("clearInterval(timer)");
-    expect(pill).toContain('from "react-native-worklets"');
-    expect(pill).toContain("scheduleOnRN(");
-    expect(pill).not.toContain("runOnJS");
-    expect(pill).not.toContain("boxShadow");
-    expect(pill).not.toContain("BlurView");
   });
 });

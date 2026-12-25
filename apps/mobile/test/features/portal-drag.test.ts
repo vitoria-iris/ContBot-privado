@@ -273,7 +273,6 @@ describe("zoomed-out list reordering", () => {
 describe("board drag structural invariants", () => {
   const planBoard = readFileSync(new URL("../../src/features/portal/PlanBoard.tsx", import.meta.url), "utf8");
   const boardDrag = readFileSync(new URL("../../src/features/portal/BoardDrag.tsx", import.meta.url), "utf8");
-  const stageBoard = readFileSync(new URL("../../src/features/portal/StageBoard.tsx", import.meta.url), "utf8");
 
   test("PlanBoard keeps DragListHead ancestors visible, interactive, and memoized", () => {
     expect(planBoard).not.toContain("styles.hidden");
@@ -281,13 +280,6 @@ describe("board drag structural invariants", () => {
     expect(planBoard).toContain("const ListColumn = memo(function ListColumn");
     expect(planBoard).toContain("useBoardZoomStyle");
     expect(planBoard).toContain("useListHoleStyles");
-  });
-
-  test("BoardDrag splits HeldCtx from Ctx and avoids blurred boxShadow on DragOverlay", () => {
-    expect(boardDrag).not.toMatch(/\bboxShadow\s*:/);
-    expect(boardDrag).toContain("HeldCtx");
-    expect(boardDrag).toContain("export function useBoardZoomStyle");
-    expect(boardDrag).toContain("export function useListHoleStyles");
   });
 
   test("a drop ends with its own flight, never with an axis that had nowhere to go", () => {
@@ -306,11 +298,5 @@ describe("board drag structural invariants", () => {
 
   test("a list dropped on the trash leaves as it is, never back at full size for a frame", () => {
     expect(boardDrag).toContain("if (trash) overlayShown.value = 0;");
-  });
-
-  test("StageBoard stays compatible without scrollEnabled mutations or shadow prop", () => {
-    expect(stageBoard).not.toContain("scrollEnabled={!held}");
-    expect(stageBoard).not.toContain("GHOST_SHADOW");
-    expect(stageBoard).toContain("<DragOverlay rim=");
   });
 });

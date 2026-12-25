@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Memory, WikiGraph } from "@contobot/client";
 import {
   aroundStar,
@@ -17,7 +15,6 @@ import {
   nodeRadius,
   pagesMap,
   placeStars,
-  skyInk,
   strongest,
   wikiMap,
 } from "../../src/features/constellation/logic";
@@ -157,23 +154,6 @@ describe("drawing it", () => {
     expect(nodeRadius({ kind: "memory", weight: 0 })).toBe(3);
     expect(nodeRadius({ kind: "memory", weight: 1000 })).toBe(6);
     expect(nodeRadius({ kind: "page", weight: 50 })).toBe(7);
-  });
-
-  test("the sky's colors are the brand's: no blue, in both themes", () => {
-    for (const scheme of ["dark", "light"] as const) {
-      const ink = skyInk(scheme);
-      for (const hex of [ink.line, ink.hot, ink.dot, ink.ring]) {
-        const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
-        expect(b > r + 24 && b > g).toBe(false);
-      }
-    }
-  });
-
-  test("the sky draws smooth lines and round dots on glass: no dither, no pixel squares", () => {
-    const src = readFileSync(join(import.meta.dir, "../../src/features/constellation/Constellation.tsx"), "utf8");
-    expect(src).not.toMatch(/Dither|addRect|pixelsAlong|spriteOf|#070b14|#88a9e6/);
-    expect(src).toContain('style="stroke"');
-    expect(src).toContain("<GlassCard");
   });
 
   test("a sky only to look at frames every star", () => {

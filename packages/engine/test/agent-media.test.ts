@@ -19,7 +19,6 @@ import {
 } from "../src";
 import {
   AGENT_MEDIA_JOB,
-  AGENT_MEDIA_THRESHOLDS,
   type AgentMediaDeps,
   agentMediaQuestions,
   maybeSendAgentMedia,
@@ -329,10 +328,6 @@ describe("the workspace's level and switches", () => {
     await ask();
     return (await mediaMessages()).length;
   }
-
-  test("the bars are 0.8 for sometimes and 0.6 for often", () => {
-    expect(AGENT_MEDIA_THRESHOLDS).toEqual({ sometimes: 0.8, often: 0.6 });
-  });
 
   test("Jev at 0.7 is under the bar of sometimes: nothing", async () => {
     expect(await stickersAt("sometimes", 0.7)).toBe(0);

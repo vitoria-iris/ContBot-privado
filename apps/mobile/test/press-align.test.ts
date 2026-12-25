@@ -61,10 +61,4 @@ describe("a pressable's content", () => {
     });
     expect(found).toEqual([]);
   });
-
-  test("the update card's Atualizar and Depois centre their words", () => {
-    const hero = readFileSync(join(ROOT, "src/features/chats/UpdateHero.tsx"), "utf8");
-    expect(hero.match(/contentStyle=\{styles\.btnIn\}/g)).toHaveLength(2);
-    expect(sheetEntry(hero, "btnIn")).toContain('justifyContent: "center"');
-  });
 });

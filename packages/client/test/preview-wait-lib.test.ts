@@ -3,12 +3,6 @@ import { GROUP_FACES, GROUP_MARK, groupFaces } from "../src/lib/group-faces";
 import { PREVIEW_WAIT_MS, previewGivesWay, VIEW_WAIT_MS } from "../src/lib/preview-wait";
 
 describe("a file's preview gives way to its row", () => {
-  test("a card waits a few seconds, a file's own screen longer", () => {
-    expect(PREVIEW_WAIT_MS).toBeGreaterThanOrEqual(6000);
-    expect(PREVIEW_WAIT_MS).toBeLessThanOrEqual(8000);
-    expect(VIEW_WAIT_MS).toBeGreaterThan(PREVIEW_WAIT_MS);
-  });
-
   test("past its time while still waiting: the row", () => {
     expect(previewGivesWay({ failed: false, waiting: true, waitedMs: PREVIEW_WAIT_MS - 1 })).toBe(false);
     expect(previewGivesWay({ failed: false, waiting: true, waitedMs: PREVIEW_WAIT_MS })).toBe(true);

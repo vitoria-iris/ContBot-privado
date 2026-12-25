@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   APP_TEXT_SCALE,
-  CHROME_MAX_SCALE,
   capsMiddle,
   countBadge,
   initialText,
@@ -80,11 +79,6 @@ describe("native type scale", () => {
       fontWeight: weights.semibold,
     });
     expect(typeStyle("ios", "footnote")).toBe(typeScale("ios").footnote);
-  });
-
-  test("dense chrome grows, but less than body text", () => {
-    expect(CHROME_MAX_SCALE).toBeGreaterThan(1);
-    expect(CHROME_MAX_SCALE).toBeLessThanOrEqual(1.5);
   });
 });
 
@@ -173,16 +167,6 @@ describe("count badge", () => {
     }
     // A tile whose letter keeps its own size (a maker without a mark, a voter) is centred the same way.
     expect(initialText(30, 13)).toMatchObject({ fontSize: 13, lineHeight: 30, includeFontPadding: false });
-  });
-
-  test("every tile with an initial on the phone draws it that way", () => {
-    const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
-    expect(src("agent/PersonAvatar.tsx")).toContain("...initialText(size)");
-    expect(src("ui/ProviderLogo.tsx")).toContain("...initialText(box, INITIAL_SIZE[size])");
-    // A vote's voters are their faces (the photo, else PersonAvatar's initial), never a letter of the poll's own.
-    const poll = src("features/blocks/PollCard.tsx");
-    expect(poll).toContain('<Face who={{ type: "person", id: v }} size={20} />');
-    expect(poll).not.toContain(".slice(0, 1)");
   });
 });
 

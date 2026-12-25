@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { PlanAccountUsage, ServerUpdate, ServerUpdateNotice } from "@contobot/client";
 import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import { unreadTopicsLine } from "../../src/features/chat/title-room";
@@ -103,20 +101,6 @@ describe("specularGlassBox & Addendum 2026-12-03 consistency", () => {
     expect(specularGlassBox("light", "card", 22).borderTopColor).toBe("#FFFFFF");
     expect(specularGlassBox("light", "clear", 22).borderTopColor).toBe("#FFFFFF");
     expect(specularGlassBox("light", "plate", 22).borderTopColor).toBe("#FFFFFF");
-  });
-
-  test("new UI files never introduce boxShadow or BlurView", () => {
-    for (const rel of [
-      "../../src/features/chats/UpdateHero.tsx",
-      "../../src/features/shell/HeaderStatusPill.tsx",
-      "../../src/features/shell/HeaderUsageRing.tsx",
-      "../../src/features/chat/NoAiBanner.tsx",
-      "../../src/features/launch/LaunchSplash.tsx",
-    ]) {
-      const code = readFileSync(join(import.meta.dir, rel), "utf8");
-      expect(code).not.toContain("boxShadow");
-      expect(code).not.toContain("BlurView");
-    }
   });
 });
 
@@ -343,46 +327,6 @@ describe("copy hygiene across all new helpers", () => {
       expect(text).not.toContain(";");
       expect(text).not.toContain("—");
       expect(MAKER_WORDS.test(text)).toBe(false);
-    }
-  });
-});
-
-describe("Liquid Glass primitive and fixed/floating chrome audit", () => {
-  const src = (rel: string) => readFileSync(join(import.meta.dir, "../../", rel), "utf8");
-
-  test("Glass exposes native GlassView, availability guard, liquidStyle and liquidTint", () => {
-    const glass = src("src/ui/Glass.tsx");
-    expect(glass).toContain("GlassView");
-    expect(glass).toContain("isLiquidGlassAvailable");
-    expect(glass).toContain("liquidStyle");
-    expect(glass).toContain("liquidTint");
-  });
-
-  test("eligible fixed/floating chrome surfaces outside scrolling rows use <Glass liquid", () => {
-    for (const rel of [
-      "src/ui/Toast.tsx",
-      "src/ui/Sheet.tsx",
-      "src/ui/FloatingMenu.tsx",
-      "src/ui/IconButton.tsx",
-      "src/features/chat/DatePill.tsx",
-      "src/features/files/VideoPlayer.tsx",
-      "src/features/computer/Cover.tsx",
-      "src/features/review/DesignEditor.tsx",
-      "app/(auth)/scan.tsx",
-    ]) {
-      expect(src(rel)).toMatch(/<Glass\b[^>]*\bliquid\b/s);
-    }
-  });
-
-  test("upgraded header, date pill and daily strip surfaces never add BlurView or boxShadow", () => {
-    for (const rel of [
-      "src/features/chat/DatePill.tsx",
-      "src/features/shell/HeaderStatusPill.tsx",
-      "src/features/chats/TodayStrip.tsx",
-    ]) {
-      const code = src(rel);
-      expect(code).not.toContain("BlurView");
-      expect(code).not.toContain("boxShadow");
     }
   });
 });

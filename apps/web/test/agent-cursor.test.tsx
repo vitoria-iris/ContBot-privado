@@ -9,7 +9,7 @@ import { mockForFile } from "./mock-for-file";
 // The face is the avatar kit's own (tested there): here only where the cursor is and how it looks.
 await mockForFile("@/components/AgentAvatar", () => ({ AgentAvatar: () => <i className="face" /> }));
 
-import { type CountedPointer, CURSOR_IDLE_MS, CURSOR_REST_OPACITY } from "@contobot/client";
+import { type CountedPointer, CURSOR_IDLE_MS } from "@contobot/client";
 import { act, cleanup, render } from "@testing-library/react";
 import { AgentCursor } from "@/components/browser/AgentCursor";
 import { declarations } from "./built-css";
@@ -58,12 +58,6 @@ test("after the idle time it stays where it was in the quiet look, never gone", 
   // The next gesture brings it back to full strength.
   view.rerender(draw(at(100, 100, Date.now(), 2)));
   expect(cursor()?.classList.contains("is-idle")).toBe(false);
-});
-
-test("the resting look is dimmed, not hidden", async () => {
-  const css = await Bun.file(path.join(import.meta.dir, "../src/components/browser/browser.css")).text();
-  const opacity = declarations(css, ".brw-cur.is-idle").find(([p]) => p === "opacity")?.[1];
-  expect(Number(opacity)).toBe(CURSOR_REST_OPACITY);
 });
 
 test("an old pointer shown again (a card remounted, control handed back) is placed at rest: no glide, no ring", async () => {

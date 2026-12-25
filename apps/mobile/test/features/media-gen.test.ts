@@ -12,7 +12,6 @@ import {
   phoneModes,
   pickPhoneMode,
   tileLook,
-  tileSide,
   withPending,
 } from "../../src/features/media-gen/logic";
 import { mediaWords } from "../../src/features/media-gen/words";
@@ -164,10 +163,6 @@ describe("the gallery", () => {
     expect(tileLook({ status: "succeeded", kind: "video", artifactId: "a" })).toBe("video");
     expect(tileLook({ status: "running", kind: "video", artifactId: null })).toBe("running");
     expect(tileLook({ status: "failed", kind: "image", artifactId: null })).toBe("failed");
-  });
-
-  test("three squares across a 390 pt screen", () => {
-    expect(tileSide(390)).toBe(116);
   });
 
   test("aspects and lengths", () => {

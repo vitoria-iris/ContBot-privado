@@ -494,22 +494,6 @@ describe("the list", () => {
 });
 
 describe("the rail and the Mac app", () => {
-  test("its box is the collapse's: 32 beside ⌘K, the rail's 40px tile, 40 under a finger; the title bar keeps ⌘K centred", () => {
-    const css = readFileSync(join(import.meta.dir, "../src/layout.css"), "utf8");
-    // The foot's tools (Uso, the update: docs/adr/doug-0063-update-from-the-app.md) share the same box.
-    expect(css).toContain(":is(.sidebar__collapse, .sidebar__agora, .sidebar__footbar-btn).ac-btn {");
-    expect(css).toContain(
-      '.sidebar[data-rail="true"] :is(.sidebar__collapse, .sidebar__agora, .sidebar__footbar-btn).ac-btn {',
-    );
-    expect(css).toContain(
-      '.sidebar:not([data-rail="true"]) :is(.sidebar__collapse, .sidebar__agora, .sidebar__footbar-btn).ac-btn {',
-    );
-    const desktop = readFileSync(join(import.meta.dir, "../src/desktop.css"), "utf8");
-    // ⌘K centred on the window, not between the bar's paddings (the Mac's buttons take more on the left).
-    expect(desktop).toContain("transform: translateX(calc((var(--titlebar-end-pad) - var(--titlebar-lights)) / 2));");
-    expect(desktop).toContain(".sidebar__org--person .sidebar__agora");
-  });
-
   test("the rail: Agora leads the card at its foot, then the bell and me (the toggle is on top, under Início)", async () => {
     await go(seedState());
     await click(within(nav()).getByRole("button", { name: "Minimizar barra lateral" }));

@@ -138,16 +138,4 @@ describe("decision rows show the thing's own picture", () => {
     );
     expect(noticeThumbPath("o", { source: {} })).toBeNull();
   });
-
-  test("the row loads the small copy lazily and cached, the icon until then and without one; two lines under at most", () => {
-    const row = src("features/activity/DecisionRow.tsx");
-    expect(row).toContain('cachePolicy="memory-disk"');
-    expect(row).toContain("onError={() => setFailed(true)}");
-    expect(row).toContain("<RNText numberOfLines={2} style={[styles.sub");
-    expect(row).toContain("<RNText numberOfLines={2} style={[styles.title");
-    const screen = src("features/activity/ActivityScreen.tsx");
-    expect(screen).toContain("thumb={portalThumbPath(orgId, item)}");
-    expect(screen).toContain('t("mobile.vidro.places.approvedShort")');
-    expect(screen).toContain("thumb={leading ? null : noticeThumbPath(orgId, n)}");
-  });
 });

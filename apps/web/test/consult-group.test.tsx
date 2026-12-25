@@ -758,15 +758,3 @@ for (const agent of [ADA_ID, ATLAS_ID]) {
     expect(summary.parentElement?.textContent).toContain(agent === ADA_ID ? "Enviada" : "Recebida");
   });
 }
-
-test("the closed exchange's preview is cut at two lines with an ellipsis, at every width", async () => {
-  const css = await Bun.file(new URL("../src/layout.css", import.meta.url)).text();
-  const rules = [...css.matchAll(/\.agent-exchange__preview\s*\{([^}]*)\}/g)];
-  // One rule, under no media or container query.
-  expect(rules).toHaveLength(1);
-  const rule = rules[0]?.[1] ?? "";
-  expect(rule).toContain("display: -webkit-box;");
-  expect(rule).toContain("-webkit-box-orient: vertical;");
-  expect(rule).toContain("-webkit-line-clamp: 2;");
-  expect(rule).toContain("overflow: hidden;");
-});

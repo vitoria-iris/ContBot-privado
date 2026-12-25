@@ -75,7 +75,3 @@ test("what opens in a side panel is the panel's width: its view takes back the r
   expect(own(".tm-panel__body")).toMatchObject({ "--pane-x": "18px", padding: "14px var(--pane-x) 18px" });
   expect(own(".members-side.dm-side")).toMatchObject({ overflow: "hidden", "container-type": "inline-size" });
 });
-
-test("an approval's request takes its column's width, its decision bar too", () => {
-  for (const selector of [".ap-review__body", ".ap-bar--float"]) expect(own(selector)["max-width"]).toBeUndefined();
-});

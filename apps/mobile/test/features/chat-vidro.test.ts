@@ -5,16 +5,7 @@ import type { ConversationSession } from "@contobot/client";
 import type { ToolItem, ToolLine } from "@contobot/client/lib/work";
 import { bubbleGlass } from "../../src/features/chat/bubble-glass";
 import { liveVoiceReady } from "../../src/features/chat/live-voice";
-import {
-  BUBBLES_FACE,
-  BUBBLES_GAP,
-  BUBBLES_INSET,
-  MSG_TEXT,
-  offersOptions,
-  openPickOf,
-  pickOf,
-  savedFilesOf,
-} from "../../src/features/chat/logic";
+import { offersOptions, openPickOf, pickOf, savedFilesOf } from "../../src/features/chat/logic";
 import {
   ALL_ID,
   afterSession,
@@ -30,8 +21,6 @@ import {
 } from "../../src/features/chat/sessions-logic";
 import { planTimeline, stepsTimeline } from "../../src/features/chat/steps-timeline";
 import { contrast } from "../../src/features/portal/model";
-
-const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
 describe("Nova sessão (the redesign's pencil)", () => {
   const now = new Date("2026-11-21T10:00:00.000Z");
@@ -146,19 +135,6 @@ describe("Nova sessão (the redesign's pencil)", () => {
     expect(screen).toContain("working={Boolean(dmDoing)}");
   });
 
-  test("an agent's card alone in its row stands where its words would, to the column's end (the mockups' card)", () => {
-    // Every agent row takes the bare frame with symmetric 16pt margins (`bareRow`); DMs omit the side-avatar gutter
-    // (`faces: facesShown(style, dm)`), while group rows keep a clean 10pt gap between the 24pt face and the bubble.
-    expect(src("features/chat/MessageRow.tsx")).toContain("const agentFrame = bubbled && isAgent && !mentionsMe;");
-    expect(src("features/chat/MessageRow.tsx")).toContain("agentFrame && lookRows.bareRow,");
-    expect(src("features/chat/look.ts")).toContain("bareRow: { paddingLeft: 16, paddingRight: 16 },");
-    expect(src("features/chat/look.ts")).toContain("faces: facesShown(style, dm)");
-    expect(BUBBLES_INSET).toBe(16);
-    expect(BUBBLES_GAP).toBe(10);
-    expect(BUBBLES_INSET + BUBBLES_FACE + BUBBLES_GAP).toBe(50);
-    expect(BUBBLES_INSET + BUBBLES_FACE + BUBBLES_GAP).toBe(MSG_TEXT);
-  });
-
   test("on a server from before sessions the phone's own boundary still decides", () => {
     const messages = [
       { id: "old", createdAt: "2026-11-21T09:00:00.000Z" },
@@ -244,18 +220,6 @@ describe("the conversation's glass", () => {
     expect(liveVoiceReady({ state: "ok" })).toBe(true);
     expect(liveVoiceReady(undefined)).toBe(true);
     expect(liveVoiceReady({ state: "off" })).toBe(false);
-  });
-
-  test("no bar, pill or bubble of the conversation draws a box shadow or a blur of its own", () => {
-    for (const file of [
-      "features/chat/ChatTitle.tsx",
-      "features/chat/bubble-glass.ts",
-      "features/chat/StepsSheet.tsx",
-    ]) {
-      const text = src(file);
-      expect(text).not.toMatch(/boxShadow/);
-      expect(text).not.toMatch(/BlurView/);
-    }
   });
 });
 

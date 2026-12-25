@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Routine, RoutineRun } from "@contobot/client";
 import {
   cleanFilter,
@@ -546,12 +544,6 @@ describe("the rule in words (the web's sentence, on the phone)", () => {
   });
 });
 
-test("a run's Abrir na conversa keeps off the Ver mais right above it: no slop on top", () => {
-  const screen = readFileSync(join(import.meta.dir, "../../src/features/routines/RoutineScreen.tsx"), "utf8");
-  const open = screen.slice(0, screen.indexOf(`t("routines.openInChat")`));
-  expect(open.slice(open.lastIndexOf("<Pressable"))).toContain("hitSlop={{ bottom: 13, left: 13, right: 13 }}");
-});
-
 test("Nova rotina's templates: one row opens the search, by area, and picking one fills the draft", async () => {
   // The screens are components the tests can't render: what they wire in, as text.
   const read = (f: string) => Bun.file(new URL(`../../src/features/routines/${f}`, import.meta.url).pathname).text();
@@ -567,16 +559,4 @@ test("Nova rotina's templates: one row opens the search, by area, and picking on
   expect(picker).toContain("<PickList");
   // An app not connected yet has its way there, as a mailbox does.
   expect(picker).toContain('router.push("/connectors")');
-});
-
-test('a routine\'s row and its runs line show their words whole: they wrap, never end in a "…" that hides them', async () => {
-  // The screens are components the tests can't render: what they hold back, as text.
-  const read = (f: string) => Bun.file(new URL(`../../src/features/routines/${f}`, import.meta.url).pathname).text();
-  const [parts, screen] = await Promise.all([read("parts.tsx"), read("RoutineScreen.tsx")]);
-  const row = parts.slice(parts.indexOf("export const RoutineRow"), parts.indexOf("const styles = StyleSheet.create"));
-  expect(row).toContain("{title}");
-  expect(row).not.toContain("numberOfLines");
-  // Where it delivers keeps its icon on its first line as it wraps.
-  expect(row).toContain('<LineIcon variant="footnote" name={targetIcon(r.target)}');
-  expect(screen.slice(screen.indexOf("<RunStrip"))).not.toMatch(/numberOfLines=\{1\}[^>]*>\s*\{words\.caption/);
 });

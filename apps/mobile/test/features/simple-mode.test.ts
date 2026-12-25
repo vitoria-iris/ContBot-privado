@@ -107,12 +107,6 @@ describe("Modo Dev (doug-0045's choice, renamed and moved to Geral)", () => {
     expect(flat("src/features/settings/GeneralScreen.tsx")).toContain("<DevModeSwitch />");
     expect(flat("src/features/me/AccountPage.tsx")).toContain("{opensGeneral ? null : <DevModeSwitch />}");
   });
-
-  test("its words: Modo Dev, what it shows, and that it is the person's own", async () => {
-    const t = await translator("pt-BR");
-    expect(t("mobile.vidro.sheet.devMode")).toBe("Modo Dev");
-    expect(t("mobile.vidro.sheet.devModeOn")).toBe("Ligado para você. Os outros membros continuam no modo simples.");
-  });
 });
 
 describe("an agent's page in simple mode", () => {

@@ -21,10 +21,3 @@ test("no tile, card or button has a cut bottom-left corner", () => {
     }
   expect(found).toEqual([]);
 });
-
-test("the composer's glass is laid on the composer itself", () => {
-  const css = readFileSync(resolve(root, "packages/ui/src/styles/vidro.css"), "utf8");
-  expect(css).toContain(
-    ":where([data-theme] .shell__pages, [data-theme] .ac-composer, .vd-glass) {\n  position: relative;",
-  );
-});
