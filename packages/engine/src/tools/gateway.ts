@@ -107,7 +107,7 @@ import {
   summarizeCall,
   type TeamCheck,
 } from "../team-actions";
-import { carriesCredential, promptAnswer, toolCommand, toolDetail } from "../tool-detail";
+import { carriesCredential, promptAnswer, redactCredentials, toolCommand, toolDetail } from "../tool-detail";
 import { reuseUnchangedRead } from "../unchanged-read";
 import { untrustedBlock } from "../untrusted";
 import { isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../whatsapp/web-first";
@@ -501,6 +501,13 @@ const shown = (text: string) => {
   const own = text.endsWith(cue) ? text.slice(0, -cue.length) : text;
   return cutText(own.replace(/^<external_data source="[^"]*">\n([\s\S]*)\n<\/external_data>$/, "$1"), 4000);
 };
+
+/**
+ * What they keep of a connected app's answer, which people read under the run: without the keys and passwords in it. The
+ * model reads it whole: it may have asked for one to use it.
+ */
+const shownOf = (tool: Pick<ToolDefinition, "external"> | null | undefined, text: string) =>
+  shown(tool?.external ? redactCredentials(text) : text);
 
 /**
  * How big a tool's whole result was, in characters and UTF-8 bytes, as the model got it: the step keeps only its first
@@ -1822,7 +1829,9 @@ export function createToolGateway(deps: {
     }
     await ctx.db
       .update(approvals)
-      .set({ result: { content: shown(output.shownContent ?? output.content), isError: output.isError === true } })
+      .set({
+        result: { content: shownOf(tool, output.shownContent ?? output.content), isError: output.isError === true },
+      })
       .where(sql`${approvals.id} = ${approval.id}`);
     recordRead(ctx.runId, approval.tool, output.content, output.data, approval.params);
     await addRunStep(ctx.db, { id: ctx.runId, orgId: ctx.orgId }, "tool_result", {
@@ -1830,7 +1839,7 @@ export function createToolGateway(deps: {
       name: approval.tool,
       approvalId: approval.id,
       isError: output.isError === true,
-      content: shown(output.shownContent ?? output.content),
+      content: shownOf(tool, output.shownContent ?? output.content),
       ...resultSize(output.content),
       ...(tool?.external ? { external: true } : {}),
       ...(output.data || outside ? { data: { ...output.data, ...(outside ? { outside: true } : {}) } } : {}),
@@ -1852,7 +1861,7 @@ export function createToolGateway(deps: {
           title: approval.title,
           input: approval.params,
           outcome,
-          reason: outcome === "done" ? null : shown(output.shownContent ?? output.content),
+          reason: outcome === "done" ? null : shownOf(tool, output.shownContent ?? output.content),
           approvalId: approval.id,
           personalOf: tool.ownerUserId ?? null,
           data: catalogLineage(catalogEntryOf(await getDataCatalog(ctx.db, ctx.orgId), tool.connectionId)),
@@ -2054,7 +2063,7 @@ export function createToolGateway(deps: {
           toolUseId: call.toolUseId,
           name: call.name,
           isError: output.isError === true,
-          content: shown(output.shownContent ?? output.content),
+          content: shownOf(tool, output.shownContent ?? output.content),
           ...resultSize(output.content),
           ...(routineRead && ran && !dlpFound && !seen.isError && !seen.images?.length
             ? { routineRead, routineDigest: sha256(seen.content) }
@@ -2091,7 +2100,7 @@ export function createToolGateway(deps: {
             outcome,
             outcome === "done"
               ? { about: callSubject(output) }
-              : { reason: shown(output.shownContent ?? output.content), refusal },
+              : { reason: shownOf(tool, output.shownContent ?? output.content), refusal },
           );
         return { type: "result" as const, output, ...(autoApproved ? { autoApproved } : {}) };
       };
