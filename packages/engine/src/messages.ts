@@ -78,6 +78,7 @@ import {
 import {
   computerWaitSql,
   KEPT_ON_HOLD,
+  keptRunSql,
   NO_AI,
   outageParkedSql,
   outageQuotaSql,
@@ -251,6 +252,8 @@ export interface Receipts {
     status: "queued" | "running" | "waiting_approval" | "waiting_input" | "done" | "failed" | "canceled";
     /** `no_ai`: it failed for want of an AI to think with. */
     reason?: typeof NO_AI;
+    /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+    kept?: true;
     /** `failed` for another reason: why, for the app to word (`runErrorDetail`). */
     errorCode?: string;
     errorParams?: Record<string, string>;
@@ -311,6 +314,7 @@ export async function receiptsFor(db: Database, orgId: string, list: Message[]):
     computer: computerWaitSql,
     usage: usageWaitSql,
     passed: passedSql,
+    kept: keptRunSql,
   };
   const [decisions, runs, steeredRuns, answeredRuns] = await Promise.all([
     db
@@ -376,6 +380,7 @@ export async function receiptsFor(db: Database, orgId: string, list: Message[]):
         // Asking its computer from the line it still waits, as `computer` says.
         status: r.computer === "queued" ? ("waiting_input" as const) : r.status,
         ...(r.error === NO_AI ? { reason: NO_AI } : {}),
+        ...(r.kept ? { kept: true as const } : {}),
         ...(r.status === "failed" && r.error !== NO_AI ? runErrorDetail(r.error) : {}),
         ...(r.outage ? { outage: true as const } : {}),
         ...(r.quota ? { quota: r.quota } : {}),

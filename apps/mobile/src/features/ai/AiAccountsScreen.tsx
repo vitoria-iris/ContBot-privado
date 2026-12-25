@@ -99,7 +99,7 @@ export function AiAccountsScreen() {
   const meId = useMeId();
   const models = useModels();
   const [again, setAgain] = useState<Account | null>(null);
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   // Looking at the plans: their usage is looked up again (it comes back as `machine.updated`).
   useEffect(() => {
     void api.machines.refreshAccountUsage(orgId).catch(() => undefined);
@@ -372,7 +372,7 @@ function WhoPicks() {
 function KeysSection({ locale }: { locale: string }) {
   const { t } = useTranslation();
   const { orgId, org } = useOrg();
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const api = useApi();
   const qc = useQueryClient();
   const toast = useToast();

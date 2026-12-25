@@ -124,7 +124,7 @@ function Profile({ id }: { id: string }) {
   const team = useTeam(orgId).data?.agents ?? [];
   const work = useWorkingNow().filter((w) => w.agentId === id);
   const status = useAgentProfileStatus(id, agent?.name ?? "");
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const aiStatus = useAiStatus(orgId).data;
   const noAi = !held && aiStateOf(aiStatus, id) === "no_ai";
   const meId = useMeId();

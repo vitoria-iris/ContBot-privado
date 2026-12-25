@@ -1,5 +1,5 @@
 import type { PubSub } from "@contobot/adapters";
-import { and, type Database, desc, type Executor, eq, gt, inArray, isNull, schema, sql } from "@contobot/db";
+import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, schema, sql } from "@contobot/db";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";
 import { type AgentAi, type AiStatusDeps, agentAiState, NO_AI_REASONS, orgHasAi } from "./ai-status";
@@ -16,11 +16,12 @@ import { publishChannelEvent, publishMessageCreated, publishRouted } from "./eve
 import type { Judge } from "./judge";
 import { getMessage, insertMessage, type Message, messageView } from "./messages";
 import { can, type Membership, requireActiveMembership } from "./organizations";
+import { steeredFollow, steeredInto } from "./parallel-work";
 import { type RightHandStandIn, type StandInWhy, standInWhy } from "./right-hand";
 import { type RouterDeps, routeMessage } from "./router";
 import { inChannelRun } from "./run-scope";
 import { bodyCode } from "./run-tools";
-import { type AgentRun, NO_AI, replyThreadOf, runErrorDetail } from "./runs";
+import { type AgentRun, KEPT_ON_HOLD, keptRunSql, NO_AI, replyThreadOf, runErrorDetail } from "./runs";
 import { assertCanWork, billingHold } from "./standing";
 import { continueStretch, stretchCardOf } from "./stretch";
 import { redactCredentials } from "./tool-detail";
@@ -127,10 +128,37 @@ async function cardsPosted(
 }
 
 /**
+ * This conversation has a kept message's card still waiting (ADR 0079 §7): its run is there until the message is
+ * answered (`restartFailedRun` deletes it). One card speaks for every message and agent of the hold, however long it
+ * lasts; a card that says there is no AI (from before the hold) says nothing of them.
+ */
+async function keptCardWaits(db: Executor, run: Pick<AgentRun, "orgId" | "channelId">, threadId: string | null) {
+  const [card] = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .innerJoin(
+      agentRuns,
+      and(eq(agentRuns.orgId, messages.orgId), sql`${agentRuns.id}::text = ${messages.meta}->'noAi'->>'runId'`),
+    )
+    .where(
+      and(
+        eq(messages.orgId, run.orgId),
+        eq(messages.channelId, run.channelId),
+        threadId ? eq(messages.threadId, threadId) : isNull(messages.threadId),
+        isNull(messages.deletedAt),
+        sql`${messages.meta}->'noAi'->>'reason' = ${KEPT_ON_HOLD}`,
+      ),
+    )
+    .limit(1);
+  return card !== undefined;
+}
+
+/**
  * The agent says it can't answer for want of an AI, where the run replies, with Connect (`meta.noAi`).
  * Once per agent and conversation every 6 hours, and once per conversation while the whole organization
- * has no AI. A person's message is read by Jev for the Connect step it asks for, outside the transaction
- * (a slow call must not hold its lock). Null when it wasn't repeated.
+ * has no AI; on a billing hold, once per conversation while a kept message waits (`keptCardWaits`). A
+ * person's message is read by Jev for the Connect step it asks for, outside the transaction (a slow call
+ * must not hold its lock). Null when it wasn't repeated.
  */
 export async function postNoAiCard(
   deps: AiStatusDeps & { db: Database; pubsub: PubSub; judge?: Judge | null },
@@ -144,23 +172,26 @@ export async function postNoAiCard(
 ): Promise<Message | null> {
   const { db } = deps;
   const threadId = replyThreadOf(run);
-  const posted = await cardsPosted(db, run, threadId);
-  if (posted.includes(run.agentId)) return null;
-  const orgHasNoAi = !(await orgHasAi(deps, run.orgId));
-  const repeated = (agentIds: (string | null)[]) =>
-    agentIds.includes(run.agentId) || (agentIds.length > 0 && orgHasNoAi);
-  if (repeated(posted)) return null;
+  const kept = reason === KEPT_ON_HOLD;
+  // Read before the transaction below: it asks the database on a connection of its own.
+  const orgHasNoAi = !kept && !(await orgHasAi(deps, run.orgId));
+  const repeated = async (tx: Executor) => {
+    if (kept) return keptCardWaits(tx, run, threadId);
+    const posted = await cardsPosted(tx, run, threadId);
+    return posted.includes(run.agentId) || (posted.length > 0 && orgHasNoAi);
+  };
+  if (await repeated(db)) return null;
   const trigger = await getMessage(db, run.orgId, run.triggerMessageId);
   const forUserId = trigger ? await requesterOf(db, trigger) : null;
   // On a billing hold nothing reads the message: no model call before a plan.
   const intent: ConnectIntent =
-    trigger?.authorType === "person" && reason !== "plan_hold"
+    trigger?.authorType === "person" && !kept
       ? await aiConnectIntent(deps.judge, { orgId: run.orgId, agentId: run.agentId, runId: run.id, text: trigger.body })
       : { intent: "task" };
   const card = await db.transaction(async (tx) => {
     // The agents of one message fail together: they take turns here, so the organization gets one card.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`no-ai-card:${run.channelId}:${threadId ?? ""}`}))`);
-    if (repeated(await cardsPosted(tx, run, threadId))) return null;
+    if (await repeated(tx)) return null;
     const noAi: NoAiCard = {
       agentId: run.agentId,
       forUserId,
@@ -187,7 +218,7 @@ export async function postNoAiCard(
     });
   });
   if (!card) return null;
-  if (reason === "plan_hold" && (await billingHold(db, run.orgId)) === "payment") await queuePlanWaiting(db, run.orgId);
+  if (kept && (await billingHold(db, run.orgId)) === "payment") await queuePlanWaiting(db, run.orgId);
   const [view] = await withWikiLinks(db, run.orgId, [messageView(card)]);
   if (view) await publishMessageCreated(deps.pubsub, view);
   return card;
@@ -278,18 +309,45 @@ type Answering = { agentId: string; runId: string }[];
 
 /**
  * The runs a "Responder agora" is about: for a card, its agent's newest run in that conversation; for a
- * person's message, the runs it started. A kept message's card: every run that message started.
+ * person's message, the runs it started. A message kept on a billing hold, or its card: every message that person has
+ * kept in that conversation, oldest first, since they share one card (`postNoAiCard`).
  */
 async function answeringRuns(db: Database, message: Message, card: NoAiCard | null) {
   const runs = () =>
     db
-      .select({ run: agentRuns, agent: agents, requester: runRequester })
+      .select({ run: agentRuns, agent: agents, requester: runRequester, kept: keptRunSql })
       .from(agentRuns)
       .innerJoin(agents, eq(agents.id, agentRuns.agentId))
       .leftJoin(messages, and(eq(messages.id, agentRuns.triggerMessageId), eq(messages.orgId, agentRuns.orgId)));
-  const started = (triggerId: string) =>
-    runs().where(and(eq(agentRuns.orgId, message.orgId), eq(agentRuns.triggerMessageId, triggerId)));
-  if (!card) return started(message.id);
+  // Where the message or the card is: its thread, or the main timeline (a run asked there has its trigger as its root).
+  const here = message.threadId ? eq(agentRuns.threadRootId, message.threadId) : inChannelRun(sql`${agentRuns}`);
+  const keptBy = (userId: string | null) =>
+    runs()
+      .where(
+        and(
+          eq(agentRuns.orgId, message.orgId),
+          eq(agentRuns.channelId, message.channelId),
+          eq(agentRuns.background, false),
+          here,
+          keptRunSql,
+          sql`${runRequester} is not distinct from ${userId}`,
+        ),
+      )
+      .orderBy(asc(messages.createdAt), asc(agentRuns.createdAt));
+  if (!card) {
+    const own = await runs()
+      .where(and(eq(agentRuns.orgId, message.orgId), eq(agentRuns.triggerMessageId, message.id)))
+      .orderBy(asc(agentRuns.createdAt));
+    if (message.authorType !== "person" || !own.some((r) => r.kept)) return own;
+    const kept = await keptBy(message.authorUserId);
+    // Its own too when it answers in a thread under it (`replyInThread`): that is no other message's conversation.
+    return [...kept, ...own.filter((r) => !kept.some((k) => k.run.id === r.run.id))];
+  }
+  const forKept = card.reason === KEPT_ON_HOLD;
+  if (forKept) {
+    const kept = await keptBy(card.forUserId);
+    if (kept.length > 0) return kept;
+  }
   const newest = await runs()
     .where(
       and(
@@ -297,14 +355,14 @@ async function answeringRuns(db: Database, message: Message, card: NoAiCard | nu
         eq(agentRuns.agentId, card.agentId),
         eq(agentRuns.channelId, message.channelId),
         eq(agentRuns.background, false),
-        // Where the card is: its thread, or the main timeline (a run asked there has its trigger as its root).
-        message.threadId ? eq(agentRuns.threadRootId, message.threadId) : inChannelRun(sql`${agentRuns}`),
+        here,
+        // Answered already: what answers that person there, never someone else's message.
+        forKept ? sql`${runRequester} is not distinct from ${card.forUserId}` : undefined,
       ),
     )
     .orderBy(desc(agentRuns.createdAt))
     .limit(1);
-  // A kept message's agents share one card (`postNoAiCard`): every one of them was asked, and answers after the plan.
-  return card.reason === "plan_hold" && newest[0] ? started(newest[0].run.triggerMessageId) : newest;
+  return newest;
 }
 
 type AnsweringRun = Awaited<ReturnType<typeof answeringRuns>>[number];
@@ -357,6 +415,9 @@ async function restartFailedRun(deps: AnswerNowDeps, userId: string, failed: Age
     });
     if (!next) return null;
     const runId = "created" in next ? next.created.id : next.joined;
+    // Into a task at work: its receipt follows that run after a reload too, as for any message sent into one.
+    if ("joined" in next) await steeredInto(tx, trigger, failed.id, runId);
+    await steeredFollow(tx, failed, runId);
     await recordAudit(tx, {
       orgId: failed.orgId,
       ...actingFor(userId),

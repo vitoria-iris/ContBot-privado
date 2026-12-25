@@ -73,7 +73,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
-import { paysHere } from "@/lib/store";
 import {
   Button,
   GroupedFooter,
@@ -111,6 +110,7 @@ import {
   PlanReplies,
   Step,
   StepsCard,
+  usePaysOnWeb,
   usePlanHold,
 } from "./parts";
 
@@ -1336,6 +1336,7 @@ function GateWait({
   const machines = useMachines(orgId, edition !== null);
   const pause = useMachinePause(orgId);
   const hold = holdText(t, org?.standing);
+  const mayPay = usePaysOnWeb(org);
   const row = machines.data?.find((m) => m.id === machineId);
   // Offline or unsupported: what's going on there and what comes next (on the Cloud, by itself: the page asks again).
   const whyLine = gateLine(t, { gate, edition, kind, computer, hold, machine: row });
@@ -1355,7 +1356,7 @@ function GateWait({
   if (gate.state === "loading") wait = <ActivityIndicator color={c.muted} style={styles.loading} />;
   else if (gate.state === "billing") {
     // A hold stops the Model Gateway for keys too, and paying happens on the web.
-    wait = <InfoCard icon="pause">{planHoldPhoneLine(t, org ? paysHere(can(org, "manage_billing")) : false)}</InfoCard>;
+    wait = <InfoCard icon="pause">{planHoldPhoneLine(t, mayPay, "plan", edition)}</InfoCard>;
   } else if (gate.state === "preparing") {
     const setup = gate.view;
     // A hold decides when anything runs there: it speaks alone. The wait is the app's own (its steps, the time left,
@@ -1510,7 +1511,7 @@ function KeyPage({
 }: ConnectAiFlowProps & { onMakers: () => void }) {
   const { t } = useTranslation();
   const { orgId, org } = useAiOrg();
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   const [touched, setTouched] = useState(false);
   const [opened, setOpened] = useState(false);
   const { custom } = form;

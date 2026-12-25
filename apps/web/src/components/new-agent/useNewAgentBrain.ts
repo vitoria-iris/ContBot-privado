@@ -22,6 +22,7 @@ import { useApi } from "@/api/context";
 import type { PlanChoice } from "@/components/AgentFields";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useOrg } from "@/components/org-context";
+import { useComputerEdition } from "@/components/WorkspaceComputer";
 
 /**
  * What a new agent made from its card thinks with (ADR 0164), as "Criar agente" starts it (ADR 0094): the last setup
@@ -41,6 +42,7 @@ export function useNewAgentBrain(accountId?: string) {
   const aiAccounts = useAiAccounts(org.id);
   const lastSetup = useNewAgentSetup(org.id);
   const held = usePlanHold() !== null;
+  const edition = useComputerEdition(org.id);
   const choices = useMemo(
     () => modelChoices(models.data?.models ?? [], credentials.data ?? [], platform.data ?? false),
     [models.data, credentials.data, platform.data],
@@ -60,8 +62,9 @@ export function useNewAgentBrain(accountId?: string) {
         accounts: aiAccounts.data?.accounts ?? [],
         ownerIsMe: true,
         held,
+        edition,
       }),
-    [t, i18n.language, choices, brainMachines.data, aiAccounts.data, held],
+    [t, i18n.language, choices, brainMachines.data, aiAccounts.data, held, edition],
   );
   const asked = accountId ? planAccountOptionOf(options, accountId)?.pick : undefined;
   const last = asked ? null : start;

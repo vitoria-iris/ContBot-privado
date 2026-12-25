@@ -2219,6 +2219,8 @@ export interface MessageReceipts {
     status: RunStatus | "waiting_input" | "canceled";
     /** `no_ai`: it couldn't answer, it has no AI connected. */
     reason?: string;
+    /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+    kept?: boolean;
     /** `failed` for another reason: why, as a run's error is worded (`runErrorText`). */
     errorCode?: string;
     errorParams?: Record<string, string>;
@@ -2821,6 +2823,8 @@ export type ChannelEvent =
        * up its platform AI for the month, so only a mention gets one.
        */
       reason?: string;
+      /** With `no_ai`: it came in on a billing hold, to be routed once the hold lifts. */
+      kept?: boolean;
       /** Who picked (ADR 0074). */
       decidedBy?: DecidedBy;
       /** With `no_ai`: the Connect step the message asked for, and whether it opens by itself (Jev ≥ 0.9). */
@@ -2840,6 +2844,8 @@ export type ChannelEvent =
       status?: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled";
       /** `no_ai`: the agent has no AI to think with. */
       reason?: string;
+      /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+      kept?: boolean;
       /** `failed`: why, as a run's error is worded (`runErrorText`). */
       errorCode?: string;
       errorParams?: Record<string, string>;

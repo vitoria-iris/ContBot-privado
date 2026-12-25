@@ -56,7 +56,7 @@ import {
   type PlanGate,
   planGate,
   planGateWithoutAgent,
-  planHoldOf,
+  planHoldKey,
   planHoldPhoneLine,
   planLineFix,
   planLineKey,
@@ -357,21 +357,24 @@ describe("the Cloud's plan gate tells the truth", () => {
       ).toEqual({ state: "billing", hold: "payment" });
     }
     expect(gateDims({ state: "billing", hold: "unpaid" })).toBe(true);
-    // A review hold isn't about money, and a self-hosted server has no plan to pay.
+    // A review hold isn't about money.
     expect(gate({ edition: "cloud", standing: { state: "hold", reason: "review" } }).state).not.toBe("billing");
-    expect(gate({ standing: { state: "hold", reason: "payment" } }).state).toBe("ready");
-    expect(planHoldOf("selfhost", { state: "hold", reason: "payment" })).toBeNull();
-    expect(planHoldOf("cloud", { state: "hold", reason: "ended" })).toBe("ended");
-    expect(planHoldOf("cloud", { state: "active", reason: null })).toBeNull();
-    // Before the edition is known a hold counts: no moment of Connect, and no answer started on a saved key.
-    expect(planHoldOf(null, { state: "hold", reason: "payment" })).toBe("payment");
-    expect(planHoldOf(null, { state: "active", reason: null })).toBeNull();
+    // The hold is the workspace's, on a server with no computer provisioner and before the edition is known too.
+    for (const edition of ["selfhost", "cloud", null] as const) {
+      for (const reason of ["payment", "unpaid", "ended"] as const) {
+        expect(gate({ edition, standing: { state: "hold", reason } })).toEqual({ state: "billing", hold: reason });
+      }
+      expect(gate({ edition, standing: { state: "active", reason: null } }).state).not.toBe("billing");
+    }
   });
 
   test("the phone's words for a hold: where to pay for whoever pays, who can for anyone else, never a link", () => {
     const t = ((key: string, o?: { a: string; b: string }) => (o ? `${o.a} ${o.b}` : key)) as unknown as TFunction;
     expect(planHoldPhoneLine(t, true)).toBe("connectAi.billing connectAi.billingWeb");
     expect(planHoldPhoneLine(t, false)).toBe("connectAi.billing standing.billing.askAdmin");
+    // The workspace's computer comes with the plan only where the server gives it one.
+    expect(planHoldKey("cloud")).toBe("connectAi.billing");
+    expect(planHoldPhoneLine(t, false, "plan", "selfhost")).toBe("standing.billing.sub standing.billing.askAdmin");
   });
 
   test("a kept message follows the hold first: a key saved earlier reads as ready and changes nothing", () => {

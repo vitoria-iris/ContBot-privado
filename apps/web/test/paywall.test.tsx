@@ -61,9 +61,10 @@ const wall = (agentId = ADA_ID, channelId = ENG_ID): Message => ({
   createdAt: NOW.toISOString(),
 });
 
-async function open(state: State, path = `c/${ENG_ID}`) {
+/** `selfhost`: a server with billing and no computer provisioner (`MACHINE_PROVISIONING` unset). */
+async function open(state: State, path = `c/${ENG_ID}`, edition: "cloud" | "selfhost" = "cloud") {
   const api = createFakeApi(state);
-  fakeMachinesOf.get(api)?.setSetup({ state: null });
+  if (edition === "cloud") fakeMachinesOf.get(api)?.setSetup({ state: null });
   const r = await renderApp(`/org/${ORG_ID}/${path}`, { api });
   await settle(8);
   const socket = r.sockets.last();
@@ -489,4 +490,124 @@ test("the receipt of a channel message nobody mentioned says it is kept, with th
   expect(receipt.textContent).toContain("Guardada. Os agentes respondem quando o workspace tiver um plano");
   expect(within(receipt).getByRole("button", { name: PLANS })).toBeTruthy();
   expect(within(receipt).queryByRole("button", { name: "Conectar" })).toBeNull();
+});
+
+describe("a server with billing and no computer provisioner", () => {
+  /** A DM message of mine to Ada, stopped by the hold (`kept`) or by having no AI. */
+  const mine = (id: string, runId: string, kept = true): Message => ({
+    id,
+    channelId: ENG_ID,
+    threadId: null,
+    author: { type: "person", id: "u-walter" },
+    body: "Testando",
+    mentionedAgentIds: [ADA_ID],
+    agentRunId: null,
+    meta: {},
+    createdAt: NOW.toISOString(),
+    receipts: {
+      seenBy: [ADA_ID],
+      pickedBy: [ADA_ID],
+      handled: [
+        { agentId: ADA_ID, runId, status: "failed", reason: "no_ai", ...(kept ? { kept: true as const } : {}) },
+      ],
+      blocked: [],
+    },
+  });
+  const rowOf = (text: string) =>
+    screen()
+      .getAllByRole("article")
+      .find((a) => a.textContent?.includes(text)) as HTMLElement;
+  const lift = async (socket: { push(frame: unknown): void }) => {
+    await act(async () =>
+      socket.push({ type: "event", scope: "org", event: { type: "org.standing", orgId: ORG_ID, state: "active" } }),
+    );
+    await settle(6);
+  };
+
+  for (const reason of ["payment", "unpaid", "ended"] as const)
+    test(`on \`${reason}\` the receipt says kept, never that an AI is missing, and nothing starts`, async () => {
+      const state = held(seedState({ aiStatus: ready(ADA_ID) }), { state: "hold", reason });
+      state.messages.push(mine("m-mine", "r-1"), wall());
+      await open(state, undefined, "selfhost");
+      const receipt = rowOf("Testando").querySelector(".ac-receipt") as HTMLElement;
+      expect(receipt.textContent).toContain("Guardada");
+      expect(document.body.textContent).not.toContain("falta uma IA");
+      expect(screen().queryByRole("button", { name: "Conectar" })).toBeNull();
+      expect(card().textContent).toContain(KEPT);
+      // The computer the plan brings is only where the server gives one.
+      expect(card().textContent).not.toContain("O plano traz o computador");
+      expect(calls(state, "chat.answerNow")).toHaveLength(0);
+    });
+
+  test("the hold lifts with the conversation open: the answer starts with no click", async () => {
+    const state = held(seedState({ aiStatus: ready(ADA_ID) }), { state: "hold", reason: "unpaid" });
+    state.messages.push(wall());
+    const { socket } = await open(state, undefined, "selfhost");
+    expect(calls(state, "chat.answerNow")).toHaveLength(0);
+    await lift(socket);
+    expect(calls(state, "chat.answerNow").map((c) => c.args)).toEqual([[ORG_ID, "m-kept"]]);
+  });
+
+  test("with no card in sight, my kept message starts it: open during the hold, or opened after", async () => {
+    const state = held(seedState({ aiStatus: ready(ADA_ID) }), { state: "hold", reason: "ended" });
+    state.messages.push(mine("m-mine", "r-1"));
+    const { socket } = await open(state, undefined, "selfhost");
+    expect(calls(state, "chat.answerNow")).toHaveLength(0);
+    await lift(socket);
+    expect(calls(state, "chat.answerNow").map((c) => c.args)).toEqual([[ORG_ID, "m-mine"]]);
+    expect(rowOf("Testando").textContent).not.toContain("falta uma IA");
+    cleanup();
+    const after = seedState({ aiStatus: ready(ADA_ID) });
+    after.messages.push(mine("m-mine", "r-1"));
+    await open(after, undefined, "selfhost");
+    expect(calls(after, "chat.answerNow").map((c) => c.args)).toEqual([[ORG_ID, "m-mine"]]);
+  });
+
+  test("a message sent during the hold with the conversation open starts when it lifts", async () => {
+    const state = held(seedState({ aiStatus: ready(ADA_ID) }), { state: "hold", reason: "unpaid" });
+    const sent = mine("m-live", "r-live");
+    delete (sent as { receipts?: unknown }).receipts;
+    state.messages.push(sent);
+    const { socket } = await open(state, undefined, "selfhost");
+    await act(async () =>
+      socket.push({
+        type: "event",
+        channelId: ENG_ID,
+        event: {
+          type: "message.handled",
+          channelId: ENG_ID,
+          messageId: "m-live",
+          agentId: ADA_ID,
+          runId: "r-live",
+          status: "failed",
+          reason: "no_ai",
+          kept: true,
+        },
+      }),
+    );
+    await settle(4);
+    expect(calls(state, "chat.answerNow")).toHaveLength(0);
+    await lift(socket);
+    expect(calls(state, "chat.answerNow").map((c) => c.args)).toEqual([[ORG_ID, "m-live"]]);
+  });
+
+  test("with no hold and no AI, a message still says so, with Conectar, and starts nothing", async () => {
+    const state = seedState({ aiStatus: noAi(ADA_ID) });
+    state.messages.push(mine("m-mine", "r-1", false));
+    await open(state, undefined, "selfhost");
+    expect(rowOf("Testando").textContent).toContain("falta uma IA");
+    expect(within(rowOf("Testando")).getByRole("button", { name: "Conectar" })).toBeTruthy();
+    expect(calls(state, "chat.answerNow")).toHaveLength(0);
+  });
+
+  test("with no billing service there is no plans button that would lead nowhere", async () => {
+    const state = held(seedState({ aiStatus: ready(ADA_ID) }), { state: "hold", reason: "payment" });
+    const routed = mine("m-routed", "r-0");
+    routed.mentionedAgentIds = [];
+    routed.receipts = { seenBy: [], pickedBy: [], handled: [], blocked: [], noAi: true, kept: true };
+    state.messages.push(routed);
+    await open(state, undefined, "selfhost");
+    expect(rowOf("Testando").textContent).toContain("Guardada");
+    expect(within(rowOf("Testando")).queryByRole("button", { name: PLANS })).toBeNull();
+  });
 });

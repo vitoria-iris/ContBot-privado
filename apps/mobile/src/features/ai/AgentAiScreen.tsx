@@ -116,7 +116,7 @@ function useSaveBrain(agentId: string, scope?: BrainScope) {
 export function AgentAiScreen({ agentId }: { agentId: string }) {
   const { t, i18n } = useTranslation();
   const { orgId, org } = useOrg();
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   const api = useApi();
   const c = useColors();
   const insets = useSafeAreaInsets();

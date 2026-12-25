@@ -295,7 +295,7 @@ const KEY = "key";
 function WorkspaceAi({ agent, dir }: { agent: Agent; dir: Directory }) {
   const { t } = useTranslation();
   const { orgId, org } = useOrg();
-  const hold = usePlanHold(orgId, org) !== null;
+  const hold = usePlanHold(org) !== null;
   const api = useApi();
   const qc = useQueryClient();
   const failed = useFailed();

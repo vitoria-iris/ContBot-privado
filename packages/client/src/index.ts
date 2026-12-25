@@ -45,6 +45,7 @@ export * from "./media/queries";
 export * from "./media/types";
 export * from "./realtime/connection";
 export * from "./realtime/consults";
+export * from "./realtime/kept-answers";
 export * from "./realtime/machines";
 export * from "./realtime/receipts";
 export * from "./realtime/steer";

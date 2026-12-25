@@ -1,8 +1,8 @@
 import type { OrgSummary } from "@contobot/client";
-import { useComputerSetup } from "@contobot/client";
-import { computerEdition } from "@contobot/client/lib/computer";
+import { useAuthConfig } from "@contobot/client";
+import { billingHoldOf } from "@contobot/client/lib/billing";
 import type { keyRefusal } from "@contobot/client/lib/errors";
-import { planHoldOf, planHoldPhoneLine } from "@contobot/client/lib/no-ai";
+import { planHoldPhoneLine } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { type CodingPlan, planReplies } from "@contobot/client/lib/plans";
 import * as Clipboard from "expo-clipboard";
@@ -30,24 +30,25 @@ import {
 } from "@/ui";
 import { BUTTON_SIZES } from "@/ui/Button";
 import { usePersonalView } from "../settings/hooks";
-import { useColors } from "../shared/hooks";
+import { useColors, useEdition } from "../shared/hooks";
 
 /**
  * The pieces the web's AI panels are made of (`SettingNote`, the numbered `Step`, `OpenPage`), on the phone.
  */
 
-/** The billing hold on this workspace that stops its plans (`planHoldOf`). */
-export const usePlanHold = (orgId: string, org: OrgSummary | null | undefined) =>
-  planHoldOf(computerEdition(useComputerSetup(orgId).data), org?.standing);
+/** The billing hold on this workspace, which stops its agents and plans on any server (`billingHoldOf`). */
+export const usePlanHold = (org: OrgSummary | null | undefined) => billingHoldOf(org?.standing);
+
+/** Whoever pays reads where only on a server with a billing service: without one there is nowhere to send them. */
+export const usePaysOnWeb = (org: OrgSummary | null | undefined) =>
+  Boolean(useAuthConfig().data?.billingUrl) && paysHere(can(org, "manage_billing"));
 
 /** A plan this workspace's billing hold stops, said where it would sign in (`planHoldPhoneLine`). */
 export function PlanHoldNote({ org, keys }: { org: OrgSummary | null | undefined; keys?: boolean }) {
   const { t } = useTranslation();
-  return (
-    <Note icon="pause">
-      {planHoldPhoneLine(t, org ? paysHere(can(org, "manage_billing")) : false, keys ? "keys" : "plan")}
-    </Note>
-  );
+  const mayPay = usePaysOnWeb(org);
+  const edition = useEdition();
+  return <Note icon="pause">{planHoldPhoneLine(t, mayPay, keys ? "keys" : "plan", edition)}</Note>;
 }
 
 /**

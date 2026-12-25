@@ -13,6 +13,7 @@ import {
   insertMessage,
   noAiCardOf,
   OrgPausedError,
+  openDm,
   postPersonMessage,
   type RouterStrategy,
   receiptsFor,
@@ -118,6 +119,199 @@ describe("the first send on a hold", () => {
     expect(await cards()).toHaveLength(0);
     const [run] = await f.db.select().from(schema.agentRuns);
     expect(run?.error).not.toBe("no_ai");
+  });
+});
+
+describe("every message of a hold is kept and answered once", () => {
+  const HOLDS = ["payment", "unpaid", "ended"] as const;
+  const dm = async () => (await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id })).id;
+  const say = (channelId: string, body: string, userId = f.owner.id) =>
+    postPersonMessage({ db: f.db, pubsub: f.pubsub }, userId, f.org.id, channelId, { body });
+  const drain = () => drainOutbox(f.db, f.handlers);
+  const keptCards = async () =>
+    (await cards()).filter((c) => (c.meta.noAi as { reason?: string }).reason === "plan_hold");
+  const runs = () => f.db.select().from(schema.agentRuns).orderBy(schema.agentRuns.createdAt);
+  const replies = async (channelId: string) =>
+    (await f.db.select().from(schema.messages).where(eq(schema.messages.channelId, channelId))).filter(
+      (m) => m.authorType === "agent" && !noAiCardOf({ authorType: m.authorType, meta: m.meta }),
+    );
+  const receipt = async (messageId: string) => {
+    const row = await getMessage(f.db, f.org.id, messageId);
+    return (await receiptsFor(f.db, f.org.id, row ? [row] : [])).get(messageId);
+  };
+  /** A card from before the hold: the workspace had no AI, then connected one. */
+  const oldCard = async (channelId: string) => {
+    const keys = (revokedAt: Date | null) =>
+      f.db.update(schema.providerCredentials).set({ revokedAt }).where(eq(schema.providerCredentials.orgId, f.org.id));
+    await keys(new Date());
+    await say(channelId, "before the hold");
+    await drain();
+    await keys(null);
+    expect(await cards()).toHaveLength(1);
+    expect(await keptCards()).toHaveLength(0);
+  };
+
+  for (const code of HOLDS)
+    test(`on \`${code}\`, an older no-AI card in the DM doesn't stop the kept one, and lifting it answers`, async () => {
+      f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+      const channelId = await dm();
+      await oldCard(channelId);
+      await hold(code);
+      const m = await say(channelId, "Testando");
+      await drain();
+      const [card, ...more] = await keptCards();
+      expect(more).toHaveLength(0);
+      expect(card?.meta.noAi).toMatchObject({ reason: "plan_hold", forUserId: f.owner.id });
+      expect((await receipt(m.id))?.handled).toMatchObject([{ status: "failed", reason: "no_ai", kept: true }]);
+
+      await hold(null);
+      expect((await answerNow(answerDeps(), f.owner.id, f.org.id, card?.id as string)).runs).toHaveLength(1);
+      await drain();
+      expect(await replies(channelId)).toHaveLength(1);
+      expect((await receipt(m.id))?.handled[0]?.kept).toBeUndefined();
+    });
+
+  test("a run that failed for want of an AI before the hold isn't kept", async () => {
+    f = await setup();
+    const channelId = await dm();
+    await oldCard(channelId);
+    const [before] = await f.db.select().from(schema.messages).where(eq(schema.messages.body, "before the hold"));
+    expect((await receipt(before?.id as string))?.handled).toMatchObject([{ reason: "no_ai" }]);
+    expect((await receipt(before?.id as string))?.handled[0]?.kept).toBeUndefined();
+  });
+
+  test("several messages share one card however long the hold, and all of them are answered", async () => {
+    f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+    const sent = [];
+    await hold("unpaid");
+    for (const body of ["@dev one", "@dev two", "@dev three"]) {
+      sent.push(await post(body));
+      await drain();
+      // The hold lasts past the card's 6 hours.
+      await f.db
+        .update(schema.messages)
+        .set({ createdAt: sql`${schema.messages.createdAt} - interval '7 hours'` })
+        .where(eq(schema.messages.orgId, f.org.id));
+    }
+    const [card, ...more] = await keptCards();
+    expect(more).toHaveLength(0);
+
+    await hold(null);
+    await answerNow(answerDeps(), f.owner.id, f.org.id, card?.id as string);
+    await drain();
+    for (const m of sent) {
+      const [handled] = (await receipt(m.id))?.handled ?? [];
+      expect(handled).toMatchObject({ status: "done" });
+    }
+    expect((await runs()).filter((r) => r.status === "failed")).toHaveLength(0);
+  });
+
+  test("in a DM, any of the kept messages starts them all, each read by the agent and none left behind", async () => {
+    f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+    const channelId = await dm();
+    await hold("ended");
+    const one = await say(channelId, "first ask");
+    await drain();
+    const two = await say(channelId, "second ask");
+    await drain();
+    await hold(null);
+    await answerNow(answerDeps(), f.owner.id, f.org.id, two.id);
+    await drain();
+    expect((await runs()).filter((r) => r.status === "failed")).toHaveLength(0);
+    const read = JSON.stringify(f.provider.calls);
+    expect(read).toContain("first ask");
+    expect(read).toContain("second ask");
+    for (const m of [one, two]) expect((await receipt(m.id))?.handled[0]?.status).toBe("done");
+  });
+
+  test("two tabs at once and a reload answer it once", async () => {
+    f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+    const channelId = await dm();
+    await hold("unpaid");
+    const m = await say(channelId, "Testando");
+    await drain();
+    const [card] = await keptCards();
+    await hold(null);
+    const ask = (id: string) => answerNow(answerDeps(), f.owner.id, f.org.id, id);
+    await Promise.all([ask(card?.id as string), ask(m.id), ask(card?.id as string), ask(m.id)]);
+    await drain();
+    await ask(card?.id as string);
+    await ask(m.id);
+    await drain();
+    expect(f.provider.calls).toHaveLength(1);
+    expect(await replies(channelId)).toHaveLength(1);
+    expect(await runs()).toHaveLength(1);
+  });
+
+  test("a hold after an answered one gets a card of its own", async () => {
+    f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+    const channelId = await dm();
+    for (const code of ["unpaid", "ended"] as const) {
+      await hold(code);
+      const m = await say(channelId, `on ${code}`);
+      await drain();
+      await hold(null);
+      await answerNow(answerDeps(), f.owner.id, f.org.id, m.id);
+      await drain();
+    }
+    expect(await keptCards()).toHaveLength(2);
+    expect(await replies(channelId)).toHaveLength(2);
+  });
+
+  test("a person's own opening answers theirs, not a teammate's", async () => {
+    f = await setup({ reply: () => ({ chunks: ["On it."] }) });
+    const bia = await addMember(f.db, f.org.id, "member");
+    await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId: bia.id });
+    await hold("unpaid");
+    const mine = await post("@dev mine");
+    await drain();
+    const theirs = await say(f.general.id, "@dev theirs", bia.id);
+    await drain();
+    expect(await keptCards()).toHaveLength(1);
+    await hold(null);
+    await answerNow(answerDeps(), bia.id, f.org.id, theirs.id);
+    await drain();
+    expect((await receipt(theirs.id))?.handled[0]?.status).toBe("done");
+    expect((await receipt(mine.id))?.handled[0]).toMatchObject({ status: "failed", kept: true });
+  });
+
+  test("a message sent into a task the hold stops midway is kept too", async () => {
+    let go = () => {};
+    const before = new Promise<void>((done) => {
+      go = done;
+    });
+    let calls = 0;
+    // Its first call ends asking for a tool, so there is a second one for the hold to refuse.
+    f = await setup({
+      contextTools: true,
+      reply: () =>
+        calls++ === 0
+          ? { chunks: [], before, toolUses: [{ name: "search_context", input: { query: "x" } }] }
+          : { chunks: ["On it."] },
+    });
+    const channelId = await dm();
+    await say(channelId, "long task");
+    const working = drain();
+    while (f.provider.calls.length === 0) await Bun.sleep(5);
+    await hold("unpaid");
+    const first = await say(channelId, "one more thing");
+    const m = await say(channelId, "and another");
+    go();
+    await working;
+    await drain();
+    expect(f.provider.calls).toHaveLength(1);
+    for (const x of [first, m])
+      expect((await receipt(x.id))?.handled[0]).toMatchObject({ status: "failed", kept: true });
+    expect(await keptCards()).toHaveLength(1);
+
+    await hold(null);
+    await answerNow(answerDeps(), f.owner.id, f.org.id, m.id);
+    await drain();
+    expect(await replies(channelId)).toHaveLength(1);
+    const read = JSON.stringify(f.provider.calls.at(-1));
+    expect(read).toContain("one more thing");
+    expect(read).toContain("and another");
+    for (const x of [first, m]) expect((await receipt(x.id))?.handled[0]?.status).toBe("done");
   });
 });
 
