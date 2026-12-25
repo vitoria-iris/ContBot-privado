@@ -126,8 +126,8 @@ describe("Pessoas", () => {
     await open();
     // This server sends no email, so its owner also makes a member's new-password link.
     const link = "Gerar link de senha novaPara quando a pessoa esqueceu a senha";
-    expect(await menuOf(personRow("Bia"))).toEqual(["Mensagem direta", "Cargos", link, "Remover do workspace"]);
-    expect(await menuOf(personRow(LONG_NAME))).toEqual(["Mensagem direta", "Cargos", link, "Remover do workspace"]);
+    expect(await menuOf(personRow("Bia"))).toEqual(["Mensagem direta", "Cargos", link, "Suspender", "Encerrar sessões", "Remover do workspace"]);
+    expect(await menuOf(personRow(LONG_NAME))).toEqual(["Mensagem direta", "Cargos", link, "Suspender", "Encerrar sessões", "Remover do workspace"]);
     expect(await menuOf(personRow("Walter"))).toEqual(["Cargos"]);
   });
 
