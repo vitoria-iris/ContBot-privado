@@ -2,6 +2,7 @@ import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
   ComposioActionError,
   type ComposioTool,
+  createComposioClient,
   createFakeComposioClient,
   createFakeMailConnector,
   FAKE_COMPOSIO_SIGNATURE,
@@ -698,6 +699,52 @@ describe("tools through Composio", () => {
       JSON.stringify({ type: "account.expired", connectedAccountId: code }),
     );
     expect(await row()).toMatchObject({ status: "needs_reconnect", lastError: "composio_expired" });
+  });
+
+  test("only a 401, Composio's own refusal or a failure with no status marks the account; an app's refusal doesn't", async () => {
+    const w = await world();
+    const { connection } = await w.connect("ana@acme.com");
+    // The real client over a fake Composio: what it makes of each answer is what's under test.
+    let answer: [number, unknown] = [200, {}];
+    const real = createComposioClient({
+      apiKey: "k",
+      fetch: (async () => Response.json(answer[1], { status: answer[0] })) as unknown as typeof fetch,
+    });
+    w.fake.client.executeTool = real.executeTool;
+    const source = createConnectorToolSource({ ...w.deps, artifacts: f.artifactDeps });
+    const gateway = createToolGateway({ sources: [source] });
+    const ctx = await runOf(f);
+    const ask = async () => {
+      const out = await call(gateway, ctx, "google_drive_find_file", { q: "x" });
+      if (out.type !== "result") throw new Error(`expected a result, got ${out.type}`);
+      return out.output;
+    };
+    const status = async () =>
+      (
+        await f.db.select().from(schema.connectorConnections).where(eq(schema.connectorConnections.id, connection.id))
+      )[0]?.status;
+
+    for (const code of [403, 400]) {
+      const said = "The connected account is not active for this file";
+      answer = [200, { successful: false, error: said, data: { status_code: code } }];
+      const refused = await ask();
+      expect(refused).toMatchObject({ isError: true, data: { code: "composio.action_failed" } });
+      expect(refused.content).toContain(said);
+      expect(await status()).toBe("active");
+    }
+
+    for (const lost of [
+      [200, { successful: false, error: "Forbidden", data: { status_code: 401 } }],
+      [200, { successful: false, error: "Auth refresh required", data: {} }],
+      [400, { error: { message: "Connected account is not active (status EXPIRED)" } }],
+    ] as [number, unknown][]) {
+      answer = lost;
+      expect(await ask()).toMatchObject({ isError: true, data: { code: "connector.needs_reconnect" } });
+      expect(await status()).toBe("needs_reconnect");
+      // Composio says the account works: the mark goes away on the next tick.
+      expect((await reconcileComposioConnectors(f.db, w.fake.client)).healed).toBe(1);
+      expect(await status()).toBe("active");
+    }
   });
 
   test("an account that ended with no webhook to say so is marked to reconnect, and only that one", async () => {
