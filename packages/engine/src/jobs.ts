@@ -659,12 +659,14 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       reason?: string,
       intent?: ConnectIntent,
       decidedBy?: DecidedBy,
+      kept?: boolean,
     ) =>
       publishRouted(deps.pubsub, message, {
         strategy,
         seenBy,
         runs,
         ...(reason ? { reason } : {}),
+        ...(kept ? { kept: true as const } : {}),
         ...(decidedBy ? { decidedBy } : {}),
         ...intent,
       });
@@ -691,7 +693,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       const intent = res.held
         ? undefined
         : await aiConnectIntent(deps.context?.judge, { orgId: message.orgId, text: message.body });
-      return routed("none", [], [], NO_AI, intent);
+      return routed("none", [], [], NO_AI, intent, undefined, res.held);
     }
     await routed(res.seenBy ? "router" : "none", res.seenBy ?? [], res.runs, res.reason, undefined, res.decidedBy);
   }

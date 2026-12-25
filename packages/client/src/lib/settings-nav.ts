@@ -4,7 +4,7 @@
  * (`/settings/{id}`), and every section keeps its own address, which opens its entry on that tab.
  */
 
-/** The section whose page shows each of these as a tab (billing: as a part under AI and usage's own tabs). */
+/** The section whose page shows each of these as a tab. */
 export const SETTINGS_PARTS: Readonly<Record<string, string>> = {
   invites: "members",
   notifications: "account",
@@ -15,7 +15,6 @@ export const SETTINGS_PARTS: Readonly<Record<string, string>> = {
   media: "general",
   privacy: "general",
   voice: "general",
-  billing: "usage",
   skills: "connectors",
   vault: "connectors",
   access: "connectors",
@@ -25,9 +24,18 @@ export const SETTINGS_PARTS: Readonly<Record<string, string>> = {
 
 /**
  * A team's entries, in order: Your account, Workspace, People, Roles, Governance (docs/adr/doug-0136, for who may open
- * it), AI and usage, Connectors.
+ * it), AI and usage, Plan and billing (only where a billing service runs, for who may open it), Connectors.
  */
-export const TEAM_SETTINGS = ["account", "general", "members", "roles", "governance", "usage", "connectors"] as const;
+export const TEAM_SETTINGS = [
+  "account",
+  "general",
+  "members",
+  "roles",
+  "governance",
+  "usage",
+  "billing",
+  "connectors",
+] as const;
 
 /**
  * A team's short list: its entries, and Devices where the workspace's computers are the product's (Cloud). Where
@@ -70,8 +78,8 @@ export function settingsNav<T extends { id: string }>(
 }
 
 /**
- * The tabs of `entry`'s page: itself first, then the sections it holds that the person may open. Billing is no tab:
- * it stands under AI and usage's own. One tab alone is no tab strip (an empty list).
+ * The tabs of `entry`'s page: itself first, then the sections it holds that the person may open. One tab alone is no
+ * tab strip (an empty list).
  */
 export function settingsTabs(
   entry: string,
@@ -80,6 +88,6 @@ export function settingsTabs(
   parts: SettingsParts = SETTINGS_PARTS,
 ): string[] {
   const ids = new Set(open);
-  const held = open.filter((id) => id !== entry && id !== "billing" && settingsEntry(id, ids, short, parts) === entry);
+  const held = open.filter((id) => id !== entry && settingsEntry(id, ids, short, parts) === entry);
   return held.length > 0 ? [entry, ...held] : [];
 }

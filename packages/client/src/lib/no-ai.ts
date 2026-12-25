@@ -503,13 +503,11 @@ export const PLAN_MARKS = ["claude", "openai", "zai", "kimi"] as const;
 export const KEY_MARKS = ["claude", "openai", "gemini", "openrouter"] as const;
 
 /**
- * The billing hold that stops a plan: only the Cloud has an agentes.chat plan, so a self-hosted server never has one.
- * Not known yet (`edition` null) it counts: no moment of Connect or "Plano ativo" on a workspace on hold.
+ * What a billing hold stops, said where a plan would sign in. Only the Cloud's plan brings the workspace's computer: a
+ * server with billing and no computer provisioner (ADR 0079 §6) says only that the agents come back with the plan.
  */
-export const planHoldOf = (
-  edition: Edition | null,
-  standing: Pick<OrgStanding, "state" | "reason"> | null | undefined,
-) => (edition === "selfhost" ? null : billingHoldOf(standing));
+export const planHoldKey = (edition: Edition | null) =>
+  edition === "selfhost" ? ("standing.billing.sub" as const) : ("connectAi.billing" as const);
 
 /** What a plan's panel can do now for one agent: sign in, or why not yet. */
 export type PlanGate =
@@ -528,7 +526,7 @@ export type PlanGate =
     }
   /** `owner`: the viewer doesn't own the agent; `computer`: only whoever connected it adds a sign-in there. */
   | { state: "locked"; who: "owner" | "computer" }
-  /** The Cloud's workspace is on a billing hold: it has no computer to sign in on until its agentes.chat plan is active. */
+  /** The workspace is on a billing hold (`billingHoldOf`), on any server: nothing thinks until its plan is active. */
   | { state: "billing"; hold: BillingHold }
   | { state: "ready" };
 
@@ -585,7 +583,7 @@ export function planGate({
   standing?: Pick<OrgStanding, "state" | "reason"> | null;
   now?: number;
 }): PlanGate {
-  const hold = planHoldOf(edition, standing);
+  const hold = billingHoldOf(standing);
   if (hold) return { state: "billing", hold };
   if (edition === "cloud" && setupPending(setup)) return { state: "preparing", view: setup };
   if (!brain || !edition) return { state: "loading" };
@@ -628,7 +626,7 @@ export function planGateWithoutAgent({
   standing?: Pick<OrgStanding, "state" | "reason"> | null;
   now?: number;
 }): { gate: PlanGate; computer?: AiComputer } {
-  const hold = planHoldOf(edition, standing);
+  const hold = billingHoldOf(standing);
   if (hold) return { gate: { state: "billing", hold } };
   if (edition === "cloud" && setupPending(setup)) return { gate: { state: "preparing", view: setup } };
   const computers = machineId === undefined ? available : available?.filter((c) => c.machineId === machineId);
@@ -906,13 +904,12 @@ export function dimmedLine(
     machine?: Partial<Pick<Machine, "lastSeenAt" | "kind">> | null;
   },
 ) {
-  if (gate.state === "billing") return t("connectAi.billing");
+  if (gate.state === "billing") return t(planHoldKey(where.edition));
   return gateLine(t, { gate, ...where })?.text ?? t("aiAccounts.connect.noComputer");
 }
 
 /** What a hold stops, said first on the phone: a plan's sign-in, the keys, or the team the onboarding just made. */
 const HOLD_LEAD = {
-  plan: "connectAi.billing",
   keys: "connectAi.key.closed",
   team: "standing.billing.teamReady",
 } as const;
@@ -921,9 +918,14 @@ const HOLD_LEAD = {
  * The phone's words for what a billing hold stops: paying has no button or link there (ADR 0079 §6, App Store 3.1.1),
  * so whoever pays reads where, and anyone else who can.
  */
-export const planHoldPhoneLine = (t: TFunction, mayPay: boolean, lead: keyof typeof HOLD_LEAD = "plan") =>
+export const planHoldPhoneLine = (
+  t: TFunction,
+  mayPay: boolean,
+  lead: "plan" | keyof typeof HOLD_LEAD = "plan",
+  edition: Edition | null = null,
+) =>
   t("common.joinSentences", {
-    a: t(HOLD_LEAD[lead]),
+    a: t(lead === "plan" ? planHoldKey(edition) : HOLD_LEAD[lead]),
     b: t(mayPay ? "connectAi.billingWeb" : "standing.billing.askAdmin"),
   });
 

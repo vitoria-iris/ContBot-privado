@@ -12,6 +12,7 @@ import type { ArtifactDeps } from "./artifacts";
 import { earlierSessionOf } from "./conversation-sessions";
 import { errorNumber } from "./errors";
 import { mediaOf } from "./media";
+import { holdReason, memberHold } from "./member-access";
 import { type PreviewMediaKind, previewMediaKind, voiceOf } from "./message-preview";
 import { NOTICE_KINDS, type NoticePrefs, noticeOn, readNoticePrefs } from "./notice-prefs";
 import type { NotificationActor, NotificationLatest, NotificationSource } from "./notifications";
@@ -120,6 +121,8 @@ export type PushDeviceInput =
       /** An iPhone development build: its token is the APNs sandbox's. */
       sandbox?: boolean;
       sharedWith?: readonly string[];
+      /** When the registering session signed in (docs/adr/doug-0226-suspend-a-member.md). */
+      signedInAt?: Date;
     }
   | {
       platform: "web";
@@ -279,8 +282,10 @@ export async function registerPushDevice(
     locale: device.locale,
     appId: device.appId,
     apnsSandbox: device.apnsSandbox,
+    ...(input.platform !== "web" && input.signedInAt ? { signedInAt: input.signedInAt } : {}),
     lastSeenAt: now,
   };
+  const signedInAt = input.platform !== "web" ? input.signedInAt : undefined;
   await db.transaction(async (tx) => {
     // The device changed hands: whoever isn't signed in on it any more stops hearing it.
     await tx.delete(pushDevices).where(and(eq(pushDevices.token, device.token), notInArray(pushDevices.userId, stays)));
@@ -292,14 +297,14 @@ export async function registerPushDevice(
     if (mine.length > 0) return;
     const made = await tx
       .insert(pushDevices)
-      .values({ userId, ...device, lastSeenAt: now })
+      .values({ userId, ...device, signedInAt, lastSeenAt: now })
       .onConflictDoNothing()
       .returning({ id: pushDevices.id });
     if (made.length > 0) return;
     // A database where a token is still one person's (its own unique constraint, until the migration that makes
     // it one row per account): the token moves to whoever registered last, as it always did.
     await tx.delete(pushDevices).where(eq(pushDevices.token, device.token));
-    await tx.insert(pushDevices).values({ userId, ...device, lastSeenAt: now });
+    await tx.insert(pushDevices).values({ userId, ...device, signedInAt, lastSeenAt: now });
   });
   const devices = await db
     .select({ id: pushDevices.id })
@@ -328,16 +333,27 @@ export async function listPushDevices(db: Database, userId: string) {
  * Where a person's pushes go: every phone, and each browser whose session is still on. `ended`: browsers
  * whose session is over (signed out elsewhere, run out), to forget; a sign-in again subscribes them anew.
  */
-async function pushTargets(db: Database, userId: string, now: Date) {
+async function pushTargets(db: Database, orgId: string, userId: string, now: Date) {
+  const hold = await memberHold(db, userId, orgId);
   const rows = await db
-    .select({ device: pushDevices, sessionEndsAt: sessions.expiresAt, userLocale: users.locale })
+    .select({
+      device: pushDevices,
+      sessionEndsAt: sessions.expiresAt,
+      sessionSignedInAt: sessions.createdAt,
+      userLocale: users.locale,
+    })
     .from(pushDevices)
     .leftJoin(sessions, eq(sessions.id, pushDevices.sessionId))
     .innerJoin(users, eq(users.id, pushDevices.userId))
     .where(eq(pushDevices.userId, userId))
     .orderBy(asc(pushDevices.createdAt));
   // The person's language (ADR 0122), else the one the device registered: a change in the app reaches every push.
+  // Nothing of a workspace goes to a suspended member, or to a device whose session it ended
+  // (docs/adr/doug-0226-suspend-a-member.md).
+  const reaches = (r: (typeof rows)[number]) =>
+    !holdReason(hold, r.sessionSignedInAt ?? r.device.signedInAt ?? r.device.createdAt);
   const phones = rows
+    .filter(reaches)
     .filter((r) => r.device.platform !== "web")
     .map((r) => ({ ...r.device, locale: r.userLocale ?? r.device.locale }));
   const web = rows.filter((r) => r.device.platform === "web");
@@ -345,7 +361,7 @@ async function pushTargets(db: Database, userId: string, now: Date) {
   return {
     phones,
     browsers: web
-      .filter((r) => on(r) && r.device.webKeys)
+      .filter((r) => on(r) && reaches(r) && r.device.webKeys)
       .map((r) => ({ ...r.device, locale: r.userLocale ?? r.device.locale })),
     ended: web.filter((r) => !on(r)).map((r) => r.device.token),
   };
@@ -546,7 +562,7 @@ export async function deliverPush(
   const [row] = await db.select().from(notifications).where(eq(notifications.id, notificationId));
   if (!row || !pushWorthy(row, now, await readNoticePrefs(db, row.orgId, row.userId))) return none;
   if (row.kind === "routine_waiting_plan" && !(await planPushDue(db, row, now))) return none;
-  const targets = await pushTargets(db, row.userId, now);
+  const targets = await pushTargets(db, row.orgId, row.userId, now);
   // A browser whose session is over hears nothing more (ADR 0071); signing in there again subscribes it anew.
   if (targets.ended.length > 0) {
     await db

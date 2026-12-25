@@ -1317,6 +1317,11 @@ export interface ApiClient {
     /** What removing them (or leaving) does; refused as the removal would be. */
     removal(orgId: string, userId: string): Promise<RemovalPreview>;
     removeMember(orgId: string, userId: string, via?: string): Promise<void>;
+    /** Pauses a member's access to this workspace, deleting nothing (docs/adr/doug-0226-suspend-a-member.md). */
+    suspendMember(orgId: string, userId: string): Promise<void>;
+    reactivateMember(orgId: string, userId: string): Promise<void>;
+    /** Ends their sessions in this workspace; their other workspaces stay signed in. */
+    signOutMember(orgId: string, userId: string): Promise<void>;
     /**
      * A one-time new-password link for a member, on a server that sends no email (owners only, ADR 0158): it works
      * once, for an hour, and ends the earlier one. Refused (403) for oneself, the server's owner and someone in a

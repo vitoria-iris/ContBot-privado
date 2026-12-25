@@ -61,7 +61,7 @@ Bytes count in GiB (1024³), the unit the apps print. The storage check takes no
 ### 6. What people see
 
 - The server's words name no plan, price or currency. A billing hold says its code's words, and owners and admins get the button that fixes it on the billing service; other members read that whoever runs the workspace can. Settings gets "Plan and billing" for owners and admins only where `billingUrl` is set.
-- A plan a hold stops says so where it would sign in, on every plan and every screen that offers one (`planGate`'s `billing`, `PlanHold`): owners and admins get the button, others read that whoever runs the workspace can. *Amended 2026-11-06:* no screen offers an API key on a hold, since a hold stops the Model Gateway, keys included: Connect shows `PlanHold` in place of its picker, wherever it was opened from, and Settings › keys says keys open with the plan (`connectAi.key.closed`). `createCredential` and `rotateCredential` refuse too (`credentials.plan_hold`, 403). A key saved before the hold stays listed, and can only be removed. A self-hosted server never gets this (`planHoldOf`, which counts a hold until the edition is known, so no moment of Connect shows first).
+- A plan a hold stops says so where it would sign in, on every plan and every screen that offers one (`planGate`'s `billing`, `PlanHold`): owners and admins get the button, others read that whoever runs the workspace can. *Amended 2026-11-06:* no screen offers an API key on a hold, since a hold stops the Model Gateway, keys included: Connect shows `PlanHold` in place of its picker, wherever it was opened from, and Settings › keys says keys open with the plan (`connectAi.key.closed`). `createCredential` and `rotateCredential` refuse too (`credentials.plan_hold`, 403). A key saved before the hold stays listed, and can only be removed. *Amended 2026-12-25:* the hold alone decides it, on any server (see the amendment of that day).
 - The phone app shows the words and never a button or a link to pay: the stores allow paying only through their own purchase flow. The desktop app loads the site and gets the site's buttons. A full workspace's note on the phone never names Plan and billing, a seat to add or a plan to change (App Store 3.1.1): on a server with a billing service it says only that every paid seat is taken and, to anyone but the payer, to talk to whoever pays (`membersFullWhoPhone`); without one, the words of every app.
 
 ### 7. The wall (2026-11-06)
@@ -69,7 +69,7 @@ Bytes count in GiB (1024³), the unit the apps print. The storage check takes no
 An unpaid workspace runs no agent and makes no model call, with or without a key. It meets the wall at the first send that would start an agent: a DM, an @mention, or a channel message in a channel with agents. Everything before it is open and costs no model call: Lodi's DM, the team templates, the team card, Criar o time, agents, channels, Drive, the wiki and setting up routines.
 
 - **The run.** On a billing hold `executeRun` ends with `no_ai` and the agent's card with `reason: plan_hold`, no judge read included (`postNoAiCard`). Trust holds end as before, saying why, and so does what has no person's message to keep: background work and one agent's call to another. The card is `KeptCard` on the web and the phone, and every no-AI card on a hold reads as it, so a Connect from before leads nowhere. On `unpaid` and `ended` it says the hold's own words and button.
-- **Keeping the message.** A `no_ai` run can be restarted, which is why the card goes down that path: after the plan and an AI, the same message is answered. `answerNow` refuses first while a workspace may not work (`assertCanWork`), since a key saved earlier reads as ready. A second message within the card's 6 hours gets no card, and its receipt reads "Guardada". A channel message nobody mentioned, on `payment` and with agents there, is stored as a `no_ai` decision (`routeMessage`, `held`), and its receipt says so with the plan's button (`kept`, from the decision's `strategy`). With no agent there nothing is stored, and on `unpaid` and `ended` the router skips as before.
+- **Keeping the message.** A `no_ai` run can be restarted, which is why the card goes down that path: after the plan and an AI, the same message is answered. `answerNow` refuses first while a workspace may not work (`assertCanWork`), since a key saved earlier reads as ready. A second message gets no card while the first one's waits (amended 2026-12-25), and its receipt reads "Guardada". A channel message nobody mentioned, on `payment` and with agents there, is stored as a `no_ai` decision (`routeMessage`, `held`), and its receipt says so with the plan's button (`kept`, from the decision's `strategy`). With no agent there nothing is stored, and on `unpaid` and `ended` the router skips as before.
 - **After paying.** `keptCardState`: the wall; back with `?paid=1` the button hides and the banner says the payment arrived, on every route (`usePaidReturn` reads the address itself and keeps it for the tab); with the hold lifted and no AI, Connect for the whole team; with an AI, connected from anywhere, opening the conversation starts the answer with no click, and if that start is refused "Responder agora" stays. Agents called together share a card, and every one of them answers (`answeringRuns`). A `kept` channel message is routed when its author opens the conversation. The `computer_ready` email's button opens the conversation with the newest kept message (`keptUrl`).
 - **Lodi's DM.** `introCards` and `offersTeamSetup` take `held`: no Connect, no style card and no "Montar o time". Amended 2026-11-07 (ADR 0155 §6): the owner's first-run checklist holds the setup. Rows 1 and 2 stay open on a hold (the context is saved and "Criar o time" makes a template's team at once, with no model call), the AI row leads to the plan (words only on the phone), apps and people read "Abre com o plano." with no button, and its asks wait for the plan. A saved key reads as ready, so the hold is checked first. The tap kept as a message (`meta.templateTap`) and the 30-day card are gone. Primeira tarefa shows a labelled example for the template's first agent (`params.example`), never posted.
 - **The banner.** On `payment`: none while the workspace has only its right hand, then one line with the plan's button. `unpaid` and `ended` keep theirs.
@@ -77,11 +77,11 @@ An unpaid workspace runs no agent and makes no model call, with or without a key
 - **Coming back.** `queuePlanWaiting`, on the first team or kept message (a channel's included), queues `plan.waiting` an hour and three days later, deduped per workspace and step. The job checks at send: still on `payment`, to whoever may `manage_billing`, at a confirmed address. Its link is `/org/<id>/settings/billing`, not an app link, so a phone opens the website, the one place it can pay.
 - **The phone** shows the same cards, in words only: "Choose one on the web" for whoever pays, who can for anyone else (§6).
 
-The words name no price (§6). A self-hosted server never gets any of it: holds don't exist without `BILLING_URL`, and the screens go through `planHoldOf`.
+The words name no price (§6). A server whose operator sets no hold never gets any of it (amended 2026-12-25).
 
 ## Consequences
 
-- A self-hosted server changes nothing: without `BILLING_URL` there is no billing anywhere, and without limits nothing is enforced.
+- A self-hosted server changes nothing: with no hold set through the operator API nothing stops, without `BILLING_URL` no button leads to a billing service, and without limits nothing is enforced.
 - A trust hold put over a billing hold, then lifted, leaves the workspace active until the billing service sets its hold again, so the operator's services re-sync billing whenever they lift a hold.
 - The link is a credential for five minutes. It is minted only on a click, carried only in the address bar, and used once by the billing service.
 - One secret signs every link, with no overlap when it changes.
@@ -93,3 +93,25 @@ ADR 0162: the billing link may carry `plan`, the billing service's own key for t
 passed on unread so the billing service opens that plan's Checkout. The plan's name and price come to the browser from
 the billing service's public `plans.json`, never from this server. On a hold, the hold's banner is the workspace's one
 way to the plan: the right hand's card and the first-task card offer none.
+
+## Amendment (2026-12-25): a hold on any server, and every kept message answered once (§6, §7)
+
+The screens took "no computer provisioner" for "no billing", but the operator API sets a hold on any server. There the
+message under a hold asked to connect an AI that was connected, and the kept message was never answered: an older
+"no AI" card, still within its 6 hours, kept the hold's card from being posted, and only that card started the answer.
+
+- **What counts as a hold.** The workspace's standing alone (`billingHoldOf`), whatever the edition or `BILLING_URL`.
+  A trust hold is still no billing hold. The edition only picks the words about the computer the plan brings
+  (`planHoldKey`), and a button to the plan needs `billingUrl`: without one, whoever pays reads the hold's words alone.
+- **One card while a message waits.** A hold's card (`plan_hold`) no longer follows the 6 hours: a conversation or
+  thread has one for as long as a kept message waits (`keptCardWaits`), whatever the number of messages or agents and
+  however long the hold. A card that says there is no AI, from before the hold, doesn't stand in for it.
+- **Every kept message is answered.** Receipts and events say which runs the hold stopped (`kept`). Once it lifts and
+  an AI is there, the open conversation asks for its author's kept messages, with no click and with no card needed
+  (`useKeptAnswers`), whether it was open already or is opened later. `answerNow` on any of them, or on the card,
+  answers everything that person has kept in that conversation or thread, oldest first, and never someone else's.
+- **Once.** The server decides: starting an answer replaces the stopped run in one transaction, so a second tab, a
+  reload or the card finds nothing left to start.
+- **A message sent into a task the hold then stops** is kept like any other, where it used to be dropped with the task.
+- **Unchanged.** A channel message nobody mentioned is kept only on `payment`; on `unpaid` and `ended` the router
+  skips it and nothing is stored (§7). DMs and @mentions are kept on all three.

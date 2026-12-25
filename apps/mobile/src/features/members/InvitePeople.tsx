@@ -36,7 +36,6 @@ import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Share, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
-import { paysHere } from "@/lib/store";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -56,7 +55,7 @@ import {
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
-import { usePlanHold } from "../ai/parts";
+import { usePaysOnWeb, usePlanHold } from "../ai/parts";
 import { Page } from "../me/parts";
 import { Gap } from "../settings/parts";
 import { useColors, useMeId } from "../shared/hooks";
@@ -100,8 +99,9 @@ const ADDRESS_PENDING = "…\n\u00a0\n\u00a0";
  */
 export function InvitePeopleScreen() {
   const { t } = useTranslation();
-  const { orgId, org } = useOrg();
-  const held = usePlanHold(orgId, org) !== null;
+  const { org } = useOrg();
+  const held = usePlanHold(org) !== null;
+  const mayPay = usePaysOnWeb(org);
   const allowed = can(org, "invite_people");
   const personal = isPersonal(org);
   // Family or friends, in a personal workspace: asked once each time this screen opens (ADR 0159 §4).
@@ -118,7 +118,7 @@ export function InvitePeopleScreen() {
         <GroupedFooter>
           {t("common.joinSentences", {
             a: t("standing.billing.invites"),
-            b: t(paysHere(can(org, "manage_billing")) ? "connectAi.billingWeb" : "standing.billing.askAdmin"),
+            b: t(mayPay ? "connectAi.billingWeb" : "standing.billing.askAdmin"),
           })}
         </GroupedFooter>
       </Page>

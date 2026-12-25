@@ -100,6 +100,7 @@ export const RUN_CODES = [
   "paused",
   "lost",
   "creator_left",
+  "creator_suspended",
   "creator_no_access",
   "audience",
   "agent_not_in_channel",

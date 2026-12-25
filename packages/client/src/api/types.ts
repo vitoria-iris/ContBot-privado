@@ -793,6 +793,11 @@ export interface OrgOnboarding {
 export interface Me {
   user: User;
   organizations: OrgSummary[];
+  /**
+   * Workspaces the person belongs to that this session can't open, left out of `organizations`: their access there is
+   * suspended, or the session was ended there (docs/adr/doug-0226-suspend-a-member.md). Absent: none.
+   */
+  heldWorkspaces?: { id: string; name: string; reason: "suspended" | "signed_out" }[];
   /** This installation's client code (`DOUG_CLIENT_CODE`), shown in Support; null or absent: none. Sign-in doesn't
    * carry it: only a signed-in person reads it. */
   clientCode?: string | null;
@@ -860,6 +865,8 @@ export interface Member {
   joinedAt: string;
   /** `@ana`: unique in the organization; mentions resolve by it. */
   handle: string;
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   /** IANA zone (the organization's if the person didn't pick one). */
   timezone: string;
 }
@@ -2212,6 +2219,8 @@ export interface MessageReceipts {
     status: RunStatus | "waiting_input" | "canceled";
     /** `no_ai`: it couldn't answer, it has no AI connected. */
     reason?: string;
+    /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+    kept?: boolean;
     /** `failed` for another reason: why, as a run's error is worded (`runErrorText`). */
     errorCode?: string;
     errorParams?: Record<string, string>;
@@ -2814,6 +2823,8 @@ export type ChannelEvent =
        * up its platform AI for the month, so only a mention gets one.
        */
       reason?: string;
+      /** With `no_ai`: it came in on a billing hold, to be routed once the hold lifts. */
+      kept?: boolean;
       /** Who picked (ADR 0074). */
       decidedBy?: DecidedBy;
       /** With `no_ai`: the Connect step the message asked for, and whether it opens by itself (Jev ≥ 0.9). */
@@ -2833,6 +2844,8 @@ export type ChannelEvent =
       status?: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled";
       /** `no_ai`: the agent has no AI to think with. */
       reason?: string;
+      /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+      kept?: boolean;
       /** `failed`: why, as a run's error is worded (`runErrorText`). */
       errorCode?: string;
       errorParams?: Record<string, string>;
@@ -3713,6 +3726,8 @@ export interface OrgOverview {
 }
 
 export interface Person {
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   userId: string;
   name: string;
   email: string;

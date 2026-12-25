@@ -5,6 +5,7 @@ import { actingFor } from "../audit-chain";
 import { sha256 } from "../crypto";
 import { emailLocale, modeStamp, queueEmail } from "../email";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
+import { memberHold } from "../member-access";
 import { getMembership, listMemberships } from "../organizations";
 import { accountClosed, workRefusal } from "../standing";
 import {
@@ -386,7 +387,9 @@ async function grantUsable(db: Database, grant: schema.AppGrant) {
   if (grant.revokedAt) return false;
   const membership = await getMembership(db, grant.userId, grant.orgId);
   if (membership) return true;
-  if (await accountClosed(db, grant.userId)) return null;
+  // Nor for a suspended member (docs/adr/doug-0226-suspend-a-member.md): it comes back with them.
+  if ((await accountClosed(db, grant.userId)) || (await memberHold(db, grant.userId, grant.orgId)).suspended)
+    return null;
   await db.transaction((tx) => revokeMemberApps(tx, grant.orgId, grant.userId));
   return false;
 }

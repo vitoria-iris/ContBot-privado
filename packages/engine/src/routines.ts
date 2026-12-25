@@ -69,6 +69,7 @@ import {
   watchesOf,
 } from "./mail/watches";
 import { getOrgSettings } from "./management";
+import { memberHold } from "./member-access";
 import { getMessage, insertMessageWithRuns, messageView, replyExcerpt } from "./messages";
 import { notifyRoutineFailed, resolveRoutinePaused } from "./notification-producers";
 import { deliverOnceExact, type OnceDelivery, type OnceRecipient } from "./once-tasks";
@@ -2924,6 +2925,10 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   const membership = creator ? await getMembership(db, creator, routine.orgId) : null;
   // Their account waits for its deletion and may come back: the slot passes, the routine keeps its schedule.
   if (creator && !membership && (await deletionPending(db, creator))) return skip("creator_left");
+  // The same for a suspended creator (docs/adr/doug-0226-suspend-a-member.md).
+  if (creator && !membership && (await memberHold(db, creator, routine.orgId)).suspended) {
+    return skip("creator_suspended");
+  }
   if (!creator || !membership) return paused("creator_left");
   const agent = await getAgent(db, routine.orgId, routine.agentId);
   if (!agent || agent.archivedAt) return paused("agent_archived");

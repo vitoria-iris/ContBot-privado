@@ -228,7 +228,7 @@ import { useDmStatusLine, usePresenceOf, usePresenceWord } from "../status/hooks
 import { PersonStatusCard } from "../status/StatusCard";
 import { retryVoice, type VoiceRefusal } from "../voice/outbox";
 import { type PreparedVoiceSend, useDictation } from "../voice/useDictation";
-import { AgentReceiptLine, EveryoneLine } from "./AgentReceipts";
+import { AgentReceiptLine, EveryoneLine, KeptAnswers } from "./AgentReceipts";
 import type { ReplyAnswers } from "./Answers";
 import { ApprovalSkipLine, useApprovalSkipAction } from "./ApprovalSkip";
 import { AttachmentStrip, MAX_PENDING, type PendingFile } from "./AttachmentStrip";
@@ -2589,7 +2589,7 @@ function Chat({
   const receipts: ReceiptsState = useMemo(() => Object.fromEntries(fanNow.filter(([, r]) => r)), [fanKey]);
   // Above the box: an agent here without an AI, or the whole workspace without one (as on the web).
   const aiStatus = useAiStatus(orgId);
-  const planHeld = usePlanHold(orgId, org) !== null;
+  const planHeld = usePlanHold(org) !== null;
   // The right hand's greeting says it itself (its Connect AI card).
   const banner =
     member && !rightHand && !planHeld && !setupIntro
@@ -3670,6 +3670,7 @@ function Chat({
     <AskStoreProvider store={asks}>
       <WorkLineContext.Provider value={workLine}>
         <AskProbes messages={shownMessages} />
+        {member ? <KeptAnswers messages={list} receipts={live.receipts} /> : null}
         <View style={[styles.screen, { backgroundColor: c.bg }]}>
           {/* The redesign's stage under everything: its soft lights, no texture. */}
           <ChatBackdrop accent={accent} />

@@ -5,6 +5,7 @@ import {
   useBlockedPeople,
   useBlockPerson,
   useCancelSuggestion,
+  useMemberAccess,
   useMySuggestions,
   usePeople,
   useRemoveMember,
@@ -34,6 +35,18 @@ import { useColors, useMeId } from "../shared/hooks";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
 import { invitersOf, memberActions, memberLine, membersByName, whenWords } from "./logic";
 
+const ACTION_WORDS = {
+  dm: "profile.dm",
+  roles: "rolesPage.rolesCta",
+  block: "safety.block",
+  unblock: "safety.unblock",
+  suspend: "members.hold.suspend",
+  reactivate: "members.hold.reactivate",
+  signOut: "members.hold.signOut",
+  leave: "members.remove.leave",
+  remove: "members.remove.item",
+} as const;
+
 /**
  * Membros (ADR 0090): whoever may invite gets "Convidar pessoas" on top (what waits on them, the links and the
  * invitations sent are Convites', its own screen beside this one); a member who may not invite suggests someone.
@@ -50,6 +63,7 @@ export function MembersPage() {
   const invites = can(org, "invite_people");
   const list = people.data;
   const remove = useRemoveFlow();
+  const hold = useAccessFlow();
   const openDm = useOpenDm();
   const toast = useToast();
   // "Bloquear" (docs/adr/doug-0120-report-and-block.md): no DM either way, nothing from them reaches the person.
@@ -110,7 +124,8 @@ export function MembersPage() {
           <GroupedList>
             {membersByName(list, i18n.language).map((m) => {
               const isBlocked = blocked ? blocked.some((b) => b.userId === m.userId) : null;
-              const acts = memberActions(m.userId === meId, Boolean(removable(m)), givesCargos(m), isBlocked);
+              const holds = !frozen && removes(viewer, m, roles) ? (m.suspended ? "reactivate" : "suspend") : null;
+              const acts = memberActions(m.userId === meId, Boolean(removable(m)), givesCargos(m), isBlocked, holds);
               const toggleBlock = (next: boolean) =>
                 setBlocked.mutate(
                   { userId: m.userId, blocked: next },
@@ -127,6 +142,9 @@ export function MembersPage() {
                 roles: () => router.push(rolesHref.person(m.userId)),
                 block: () => toggleBlock(true),
                 unblock: () => toggleBlock(false),
+                suspend: () => hold(m, "suspend"),
+                reactivate: () => hold(m, "reactivate"),
+                signOut: () => hold(m, "signOut"),
                 remove: () => void remove(m),
               };
               return (
@@ -144,20 +162,9 @@ export function MembersPage() {
                           chooseAction(
                             m.name,
                             acts.map((a) => ({
-                              label: t(
-                                a === "dm"
-                                  ? "profile.dm"
-                                  : a === "roles"
-                                    ? "rolesPage.rolesCta"
-                                    : a === "block"
-                                      ? "safety.block"
-                                      : a === "unblock"
-                                        ? "safety.unblock"
-                                        : a === "leave"
-                                          ? "members.remove.leave"
-                                          : "members.remove.item",
-                              ),
-                              destructive: a === "remove" || a === "leave" || a === "block",
+                              label: t(ACTION_WORDS[a]),
+                              destructive:
+                                a === "remove" || a === "leave" || a === "block" || a === "suspend" || a === "signOut",
                               onPress: run[a === "leave" ? "remove" : a],
                             })),
                             t("common.cancel"),
@@ -174,6 +181,44 @@ export function MembersPage() {
       )}
     </Page>
   );
+}
+
+/**
+ * Suspending and ending sessions ask first; reactivating only gives back, so it runs at once
+ * (docs/adr/doug-0226-suspend-a-member.md).
+ */
+function useAccessFlow() {
+  const { t, i18n } = useTranslation();
+  const { orgId } = useOrg();
+  const toast = useToast();
+  const access = useMemberAccess(orgId);
+  return ({ userId, name }: Pick<Person, "userId" | "name">, action: "suspend" | "reactivate" | "signOut") => {
+    const go = async () => {
+      try {
+        await access.mutateAsync({ userId, action });
+        successHaptic();
+        const done = { suspend: "suspendedToast", reactivate: "reactivatedToast", signOut: "signedOutToast" } as const;
+        toast({ title: t(`members.hold.${done[action]}`, { name }) });
+      } catch (e) {
+        errorHaptic();
+        toast({ title: knownErrorText(t, e, i18n.language) ?? t("mobile.app.failed"), icon: "x" });
+      }
+    };
+    if (action === "reactivate") return void go();
+    const suspend = action === "suspend";
+    Alert.alert(
+      t(suspend ? "members.hold.suspendTitle" : "members.hold.signOutTitle", { name }),
+      t(suspend ? "members.hold.suspendText" : "members.hold.signOutText", { name }),
+      [
+        { text: t("mobile.common.back"), style: "cancel" },
+        {
+          text: t(suspend ? "members.hold.suspend" : "members.hold.signOut"),
+          style: "destructive",
+          onPress: () => void go(),
+        },
+      ],
+    );
+  };
 }
 
 /**

@@ -9054,6 +9054,29 @@ export const enRest = {
     },
   },
   members: {
+    hold: {
+      suspended: "Suspended",
+      suspend: "Suspend",
+      reactivate: "Reactivate",
+      signOut: "End sessions",
+      suspendTitle: "Suspend {{name}}?",
+      suspendText:
+        "{{name}} loses access to this workspace until someone reactivates them. Nothing is deleted, and {{name}}'s other workspaces stay as they are.",
+      signOutTitle: "End {{name}}'s sessions?",
+      signOutText:
+        "{{name}} has to sign in again to open this workspace in the browser, on the phone and on the computer, and the AI apps connected to it are disconnected. Someone who is also in another workspace stays signed in there.",
+      suspendedToast: "{{name}}'s access is suspended",
+      reactivatedToast: "{{name}}'s access is back",
+      signedOutToast: "{{name}}'s sessions ended",
+      pausedTitle: "Your access to {{org}} is suspended",
+      pausedText: "Nothing was deleted. Whoever runs the workspace can reactivate you.",
+      endedTitle: "Your session in {{org}} was ended",
+      endedText: "Sign in again to come back.",
+      signIn: "Sign in again",
+      errorSuspended: "Your access to this workspace is suspended.",
+      errorSignedOut: "Your session in this workspace was ended. Sign in again.",
+      errorSelf: "You can't do this to your own account.",
+    },
     /** The channel's members column (and its sheet on a phone). */
     column: {
       label: "Members of #{{channel}}",
@@ -11239,6 +11262,7 @@ export const enRest = {
     pausedReason: {
       completed: "Finished: its goal was met",
       creator_left: "Paused: whoever created it left the workspace",
+      creator_suspended: "Paused: whoever created it is suspended",
       creator_no_access: "Paused: whoever created it can no longer post in that conversation",
       agent_archived: "Paused: the agent was archived",
       agent_not_in_channel: "Paused: the agent is no longer in the group",
@@ -11321,6 +11345,7 @@ export const enRest = {
       paused: "Stopped: the recurring task was paused",
       lost: "Got lost on the way and didn't finish",
       creator_left: "Stopped: whoever created it left the workspace",
+      creator_suspended: "Stopped: whoever created it is suspended",
       creator_no_access: "Couldn't tell: whoever created it can no longer post there",
       audience: "Didn't run: whoever created it can no longer talk to the agent",
       agent_not_in_channel: "Didn't run: the agent is no longer in the group",
@@ -19485,6 +19510,9 @@ export const enRest = {
         joined: "Joined the workspace",
         left: "Left the workspace",
         role_changed: "Changed a member's role",
+        suspended: "Suspended a member",
+        reactivated: "Reactivated a member",
+        signed_out: "Ended a member's sessions",
         password_link: "Made a new-password link for a member",
       },
       role: {
@@ -19800,7 +19828,7 @@ export const enRest = {
       support: "Who runs this installation, and how to reach them.",
       about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
-      usagePersonal: "How much AI your agents use, and your plan.",
+      usagePersonal: "Your AIs, and how much your agents use.",
       connectorsPersonal: "Your apps, connected once for your agents.",
       membersPersonal: "Who's here with you.",
       rolesPersonal: "What each person here can do. The owner can do everything.",
@@ -27441,6 +27469,7 @@ export const enRest = {
       waiting_plan: "{{name}}'s plan is at its limit.",
       waiting_budget: "{{name}}'s budget is at its limit.",
       creator_left: "Whoever set it up left the workspace.",
+      creator_suspended: "Whoever set it up is suspended.",
       creator_no_access: "Whoever set it up can no longer use it.",
       agent_archived: "{{name}} was archived.",
       audience: "Whoever set it up can no longer talk to {{name}}.",

@@ -1,17 +1,16 @@
 import { useAuthConfig, useComputerSetup } from "@contobot/client";
-import type { BillingHold } from "@contobot/client/lib/billing";
+import { type BillingHold, billingHoldOf } from "@contobot/client/lib/billing";
 import { computerEdition } from "@contobot/client/lib/computer";
-import { planHoldOf } from "@contobot/client/lib/no-ai";
+import { planHoldKey } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { SettingNote } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { useOrg } from "@/components/org-context";
 
-/** The billing hold on this workspace that stops its plans (`planHoldOf`). */
+/** The billing hold on this workspace, which stops its agents and plans on any server (`billingHoldOf`). */
 export function usePlanHold() {
-  const { org } = useOrg();
-  return planHoldOf(computerEdition(useComputerSetup(org.id).data), org.standing);
+  return billingHoldOf(useOrg().org.standing);
 }
 
 /**
@@ -23,10 +22,11 @@ export function PlanHold({ hold }: { hold: BillingHold }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const billingUrl = useAuthConfig().data?.billingUrl;
+  const edition = computerEdition(useComputerSetup(org.id).data);
   const canPay = can(org, "manage_billing") && Boolean(billingUrl);
   return (
     <>
-      <SettingNote icon="alert">{t("connectAi.billing")}</SettingNote>
+      <SettingNote icon="alert">{t(planHoldKey(edition))}</SettingNote>
       {canPay ? (
         <span className="ac-acts">
           <BillingLinkButton orgId={org.id} from="hold" size="sm" variant="primary">

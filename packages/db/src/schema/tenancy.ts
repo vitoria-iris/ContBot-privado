@@ -144,6 +144,14 @@ export const organizationMembers = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     role: memberRoleEnum().notNull(),
+    /**
+     * Set while an admin paused this person's access to this workspace (docs/adr/doug-0226-suspend-a-member.md):
+     * they read as no member (`getMembership`), nothing of theirs is deleted. Added by `EXTRA_COLUMNS`.
+     */
+    suspendedAt: timestamp({ withTimezone: true }),
+    suspendedByUserId: text().references(() => users.id, { onDelete: "set null" }),
+    /** Sessions that signed in at or before this can't open this workspace any more (same ADR). */
+    sessionsEndedAt: timestamp({ withTimezone: true }),
     /** Last time a WebSocket connection of this person to this organization closed (or opened). */
     lastSeenAt: timestamp({ withTimezone: true }),
     /** `@ana` in this organization: unique per org, from the name without accents, editable. */

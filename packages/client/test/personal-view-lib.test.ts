@@ -23,7 +23,7 @@ const team = { mode: "team" as const };
 const sections = (ids: string[]) => ids.map((id) => ({ id }));
 
 describe("a personal workspace's settings list", () => {
-  test("the six first in their order, then every other section the person may open, in its usual order", () => {
+  test("the short list first in its order, then every other section the person may open, in its usual order", () => {
     const open = sections([
       "account",
       "notifications",
@@ -45,7 +45,7 @@ describe("a personal workspace's settings list", () => {
       "account",
       "computers",
     ]);
-    // Billing is on AI and usage's page, not listed again.
+    // Plan and billing is a line right under AI and usage, so it isn't under Advanced.
     expect(advanced.map((s) => s.id)).toEqual(["notifications", "members", "roles", "skills", "storage"]);
   });
 
@@ -65,18 +65,17 @@ describe("a personal workspace's settings list", () => {
     expect(personalSettingsNav(open).advanced.map((s) => s.id)).toEqual(["members", "roles"]);
   });
 
-  test("a section the person can't open is left out; a part whose page they can't open stays under Advanced", () => {
+  test("a section the person can't open is left out; billing keeps its line without AI and usage", () => {
     const { main, advanced } = personalSettingsNav(sections(["account", "vault", "billing", "skills"]));
-    expect(main.map((s) => s.id)).toEqual(["account", "vault"]);
-    expect(advanced.map((s) => s.id)).toEqual(["billing", "skills"]);
+    expect(main.map((s) => s.id)).toEqual(["account", "billing", "vault"]);
+    expect(advanced.map((s) => s.id)).toEqual(["skills"]);
   });
 
-  test("a part's page: AI and usage for billing, when it opens", () => {
+  test("no section stands on another one's page: billing has its own line", () => {
     const open = new Set(["connectors", "usage"]);
-    expect(personalSettingsHost("billing", open)).toBe("usage");
+    expect(personalSettingsHost("billing", open)).toBeNull();
     expect(personalSettingsHost("skills", open)).toBeNull();
     expect(personalSettingsHost("vault", open)).toBeNull();
-    expect(personalSettingsHost("billing", new Set(["connectors"]))).toBeNull();
   });
 
   test("names and lines: a personal workspace's own for the sections it renames, the usual ones elsewhere", () => {

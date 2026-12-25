@@ -334,6 +334,10 @@ export const Member = z
     joinedAt: z.string(),
     handle: z.string(),
     timezone: z.string(),
+    suspended: z
+      .boolean()
+      .optional()
+      .openapi({ description: "Their access here is paused; only said to who has `manage_members`." }),
   })
   .openapi("Member");
 
@@ -1049,6 +1053,9 @@ const MessageBase = z.object({
             .literal("no_ai")
             .optional()
             .openapi({ description: "It couldn't answer: the agent has no AI connected." }),
+          kept: z.literal(true).optional().openapi({
+            description: "With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts.",
+          }),
           outage: z
             .literal(true)
             .optional()

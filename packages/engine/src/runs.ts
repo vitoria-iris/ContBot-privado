@@ -133,8 +133,15 @@ export const RUN_TRANSITIONS: Record<RunStatus, readonly RunStatus[]> = {
 
 /** A run's error (and a routing decision's) when nobody could think: no AI connected. */
 export const NO_AI = "no_ai" as const;
-/** The `strategy` of a `no_ai` decision made on a billing hold: its receipt says `kept`, and it is answered after the plan. */
+/**
+ * What keeps a person's message on a billing hold, to be answered once it lifts (its receipt says `kept`): the
+ * `strategy` of a `no_ai` routing decision, and the code of a `no_ai` run's error step (`keptRunSql`).
+ */
 export const KEPT_ON_HOLD = "plan_hold";
+/** For a select over `agent_runs`: it failed on a billing hold, and its message waits for the hold to lift. */
+export const keptRunSql = sql<boolean>`(${agentRuns.status} = 'failed' and ${agentRuns.error} = ${NO_AI}
+  and exists (select 1 from ${agentRunSteps} ks where ks.run_id = agent_runs.id and ks.kind = 'error'
+    and ks.data->>'code' = ${KEPT_ON_HOLD}))`;
 /** A run's error when the person behind it is at their monthly AI limit (ADR 0141): its card says so. */
 export const PERSON_LIMIT = "person_limit" as const;
 /** A run's error when a workspace or agent daily/monthly usage cap blocked new work. */

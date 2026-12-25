@@ -707,7 +707,14 @@ export async function notify(deps: NotificationDeps, input: NotifyInput): Promis
   const members = await deps.db
     .select({ userId: organizationMembers.userId, prefs: organizationMembers.noticePrefs })
     .from(organizationMembers)
-    .where(and(eq(organizationMembers.orgId, input.orgId), inArray(organizationMembers.userId, wanted)));
+    .where(
+      and(
+        eq(organizationMembers.orgId, input.orgId),
+        inArray(organizationMembers.userId, wanted),
+        // A suspended member hears nothing of the workspace (docs/adr/doug-0226-suspend-a-member.md).
+        isNull(organizationMembers.suspendedAt),
+      ),
+    );
   const out: NotificationView[] = [];
   for (const member of members) {
     const { userId } = member;

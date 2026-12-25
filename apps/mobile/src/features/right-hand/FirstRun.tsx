@@ -48,16 +48,15 @@ import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { paysHere } from "@/lib/store";
 import { useOrg } from "@/providers/org";
 import { Button, type IconName } from "@/ui";
 import { router } from "@/ui/navigation";
 import { SetupCardView, useDoneSay } from "../agents/setup/SetupCard";
 import { openSetupStep } from "../agents/setup/SetupStepScreen";
 import { openConnectAi } from "../ai/NoAiCard";
-import { usePlanHold } from "../ai/parts";
+import { usePaysOnWeb, usePlanHold } from "../ai/parts";
 import { useFailed } from "../routines/hooks";
-import { useDirectory, useMeId } from "../shared/hooks";
+import { useDirectory, useEdition, useMeId } from "../shared/hooks";
 import { successHaptic, tapHaptic } from "../shared/parts";
 import { ChoiceChip, TeamTemplatesSheet } from "./TeamCard";
 
@@ -93,7 +92,7 @@ export function useFirstRun(agent: Agent | undefined, channelId: string | null =
   const dir = useDirectory();
   const meId = useMeId();
   const may = stepPermissions(org, meId, dir.agents);
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   const held = hold !== null;
   const steps = !agent
     ? []
@@ -148,6 +147,8 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
   const { t } = useTranslation();
   const { orgId, org } = useOrg();
   const confirm = useConfirmSetup(orgId, agent.id);
+  const mayPay = usePaysOnWeb(org);
+  const edition = useEdition();
   const run = useFirstRun(agent, channelId);
   const catalog = useCatalog();
   const dir = useDirectory();
@@ -214,7 +215,6 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
     apps: () => openSetupStep(agent.id, "apps"),
     people: () => router.push("/invite-people"),
   };
-  const mayPay = paysHere(can(org, "manage_billing"));
   const rows = steps.map((s) => {
     const state = stateOf(s);
     const words = firstRunRow(
@@ -240,7 +240,7 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
       key: s,
       icon: ROW_ICON[s],
       done: state === "done",
-      title: holdLine ? planHoldPhoneLine(t, mayPay) : words.title,
+      title: holdLine ? planHoldPhoneLine(t, mayPay, "plan", edition) : words.title,
       desc: holdLine
         ? undefined
         : s === "plan"
