@@ -3084,6 +3084,38 @@ export function useUpdateSettings(orgId: string) {
   });
 }
 
+/** "Skip approvals" in your direct message with an agent (docs/adr/doug-0223-skip-approvals-in-a-conversation.md). */
+export function useApprovalSkip(orgId: string, channelId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.approvalSkip(orgId, channelId ?? ""),
+    queryFn: () => api.orgs.approvalSkip(orgId, channelId ?? ""),
+    enabled: Boolean(channelId),
+    retry: false,
+  });
+}
+
+export function useSetApprovalSkip(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (on: boolean) => api.orgs.setApprovalSkip(orgId, channelId, on),
+    onSuccess: (state) => qc.setQueryData(keys.approvalSkip(orgId, channelId), state),
+  });
+}
+
+export function useSetSkipApprovalsAllowed(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (allowed: boolean) => api.orgs.setSkipApprovalsAllowed(orgId, allowed),
+    onSuccess: ({ allowed }) => {
+      qc.setQueryData<OrgSettings>(keys.settings(orgId), (s) => (s ? { ...s, skipApprovals: allowed } : s));
+      void qc.invalidateQueries({ queryKey: keys.approvalSkips(orgId) });
+    },
+  });
+}
+
 /** Sets the workspace's approvals level: the settings and every agent's level show it at once. */
 export function useSetWorkspaceApprovalsLevel(orgId: string) {
   const api = useApi();

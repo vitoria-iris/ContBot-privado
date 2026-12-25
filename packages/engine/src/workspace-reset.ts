@@ -189,6 +189,7 @@ export const RESET_ERASES = [
   "brain_sessions",
   "approval_grants",
   "approval_rules",
+  "approval_skips",
   "approvals",
   "artifact_uploads",
   "artifact_versions",

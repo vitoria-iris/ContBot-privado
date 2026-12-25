@@ -15,6 +15,7 @@ import { ChannelSkeleton } from "@/chat/ChannelSkeleton";
 import { AudienceChip } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentDoingLine } from "@/components/AgentDoingLine";
+import { ApprovalSkipBanner, ApprovalSkipShield } from "@/components/ApprovalSkip";
 import { useAgentPanelShown, useOpenAgentPanel } from "@/components/agent-panel-context";
 import { LabModelPickerButton } from "@/components/ai/LabModelPicker";
 import { ModelPickerButton } from "@/components/ai/ModelPicker";
@@ -148,6 +149,7 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
             {/* The model picker stays in calm chat too (docs/adr/doug-0046, addendum 2026-12-09): which AI answers is
                 a choice the person makes, not a trace of the work. */}
             {talkableAgent && agent && <LabModelPickerButton agent={agent} className="lab-head__brain" />}
+            {talkableAgent && agent && <ApprovalSkipShield channelId={dm.data.channelId} agentName={name} />}
             {side && (
               <Button
                 size="sm"
@@ -213,6 +215,7 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
             {/* Doug: the header leaves how it thinks to the side panel's Como pensa while that panel says it (open
               beside the chat, or one tap away on a phone), so the line of glyphs keeps to one row. */}
             {agent && !rightHand && !sideSays && <ModelPickerButton agent={agent} className="channel__brain" />}
+            {talkableAgent && agent && <ApprovalSkipShield channelId={dm.data.channelId} agentName={name} />}
             {agent && !rightHand && <ComputerButton agent={agent} queueOnly={side?.docked && seesDetails(agent)} />}
             {/* The same field as a channel's, held to this DM. */}
             <HeaderSearch channelId={dm.data.channelId} onOpen={onSearch} searching={searching} dm />
@@ -280,6 +283,7 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
                 introAfterLoad: true,
               }
             : {}),
+        ...(agent ? { composerBanner: <ApprovalSkipBanner channelId={dm.data.channelId} /> } : {}),
         dmAgentId: agent?.id,
         dmPersonId: person?.userId,
         locked:

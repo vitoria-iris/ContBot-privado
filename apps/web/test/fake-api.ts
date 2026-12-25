@@ -2719,6 +2719,15 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.channelLead = { ...now, mode };
         return structuredClone(state.channelLead);
       },
+      approvalSkip: async () => ({ on: false, available: false, reason: "not_direct" as const, agentId: null }),
+      setApprovalSkip: async (orgId, channelId, on) => {
+        log("orgs.setApprovalSkip", orgId, { channelId, on });
+        return { on, available: true, reason: null, agentId: null };
+      },
+      setSkipApprovalsAllowed: async (orgId, allowed) => {
+        log("orgs.setSkipApprovalsAllowed", orgId, { allowed });
+        return { allowed };
+      },
       setApprovalsLevel: async (orgId, { level, everyAgent, neverAskReason }) => {
         log("orgs.setApprovalsLevel", orgId, {
           level,

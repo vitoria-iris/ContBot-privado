@@ -49,6 +49,11 @@ export interface ToolContext {
   threadRootId: string;
   triggerMessageId: string;
   replyInThread?: boolean;
+  /**
+   * The run's row as whoever made this context for one list or one call just read it. Its trigger and `background`
+   * never change; anything else a permission rests on is read again.
+   */
+  readRun?: AgentRun;
   /** The model's id of this tool call (set by the gateway): live output events refer to it. */
   toolUseId?: string;
   /** Aborted when a person cancels the run: long tools (running code) stop early. */
@@ -168,6 +173,11 @@ export interface ToolDefinition {
    * level, and never kept by "Aprovar sempre" (docs/adr/doug-0140-post-draft-cards.md). Set with `sensitive`.
    */
   drafts?: true;
+  /**
+   * An admin set this connected tool to ask a person every time: "skip approvals" never lifts it
+   * (docs/adr/doug-0223-skip-approvals-in-a-conversation.md).
+   */
+  alwaysAsk?: true;
   /**
    * Set by the gateway's listing, never by a source: this agent never asks (ADR 0173), so a call of this tool opens
    * no card whatever its name or marks say.

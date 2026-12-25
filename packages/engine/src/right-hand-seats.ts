@@ -8,6 +8,7 @@ import type { MachineCaller } from "./machine-hub";
 import { personBehindCall } from "./requester";
 import { isRightHand, isRightHandId, RIGHT_HAND, soleReader } from "./right-hand";
 import { SANDBOX_SCOPE } from "./sandbox-scope";
+import { onceInListing } from "./tools/listing-memo";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext } from "./tools/types";
 
@@ -412,6 +413,9 @@ export async function screenPersonOf(
 export type ScopeContext = Pick<ToolContext, "orgId" | "agentId"> &
   Partial<Pick<ToolContext, "channelId" | "runId" | "triggerMessageId">> & { db: Database };
 
+/** Found once a listing, whose sources all ask; a call finds it again. */
+const homeOf = (db: Executor, orgId: string) => onceInListing(`home:${orgId}`, () => workspaceHomeId(db, orgId));
+
 /**
  * The computer an agent's tools act on: its own, or for the right hand, which is on none (ADR 0137 §1), the
  * workspace's own.
@@ -421,7 +425,7 @@ export async function toolMachineId(
   agent: { orgId: string; machineId: string | null; builtin?: string | null } | null | undefined,
 ): Promise<string | null> {
   if (!agent) return null;
-  return agent.machineId ?? (isRightHand(agent) ? workspaceHomeId(db, agent.orgId) : null);
+  return agent.machineId ?? (isRightHand(agent) ? homeOf(db, agent.orgId) : null);
 }
 
 /**

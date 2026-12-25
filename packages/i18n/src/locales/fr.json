@@ -30029,5 +30029,27 @@
     "linksFrom": "De {{workspace}}",
     "linksFailed": "Impossible de le modifier. Réessayez.",
     "sameWorkspace": "Cet ordinateur fait déjà partie de cet espace de travail."
+  },
+  "approvalSkip": {
+    "title": "Ignorer les approbations",
+    "lead": "{{name}} agit sans vous demander votre accord dans cette conversation, jusqu’à ce que vous désactiviez cette option. Cela ne couvre que ce que vous demandez ici.",
+    "passesTitle": "Passe directement :",
+    "passes": "l’envoi de messages et de publications, et la création ou la modification d’éléments dans les applications connectées.",
+    "staysTitle": "Demande toujours :",
+    "stays": "la suppression, le paiement, les identifiants de connexion, les réglages de sécurité, les merges et déploiements, les outils réglés pour toujours demander et ce que les règles de votre espace de travail réservent à une personne.",
+    "turnOn": "Ignorer les approbations",
+    "turnOff": "Désactiver",
+    "on": "Les approbations sont ignorées dans cette conversation.",
+    "allowed": "Autorisé : les approbations ont été ignorées",
+    "failed": "Modification impossible. Réessayez.",
+    "admin": {
+      "label": "Ignorer les approbations",
+      "help": "Permet à la personne qui décide des approbations d’un agent de les ignorer dans sa propre conversation avec lui. La suppression, le paiement, les identifiants et les réglages de sécurité sont toujours demandés."
+    },
+    "audit": {
+      "on": "A ignoré les approbations dans une conversation",
+      "off": "A réactivé les approbations dans une conversation",
+      "setting": "A modifié la possibilité d’ignorer les approbations"
+    }
   }
 }
