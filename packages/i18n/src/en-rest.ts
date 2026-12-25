@@ -18854,7 +18854,7 @@ export const enRest = {
         openXcode: "Open Xcode",
         opened: "Xcode opened on {{mac}}. Look in the iPhone's Settings again, then close Xcode.",
         unlock: "Turned it on and the iPhone restarted? Unlock it. The alert with Turn On shows only after that.",
-        /** A Terminal command (`agentes-runner update`) shows under it. */
+        /** A Terminal command (`dougbot-runner update`) shows under it. */
         outdated:
           "The DougBot app on {{mac}} is out of date. Update the app, or run this in Terminal if you installed it there.",
       },
@@ -27124,6 +27124,13 @@ export const enRest = {
         "{{brain}} is turned off on my computer. I'll answer once whoever looks after it turns it on.",
       brain_unavailable_outdated:
         "The program on my computer needs an update before {{brain}} can answer. I'll answer once it's updated.",
+      /** Under the line above, how to update it: in the app's own Updates there, or by a command (keep it as it is). */
+      brain_update_app:
+        "The new version of the agentes.chat app fixes this. To update it, open the app's settings on {{computer}} and go to Updates.",
+      brain_update_command:
+        "The new version of the agentes.chat program fixes this. To update it, run `dougbot-runner update` on {{computer}}.",
+      brain_update_installer:
+        "The new version of the agentes.chat program fixes this. To update it, run the install command on {{computer}} again, as root.",
       brain_unavailable_plan_owner:
         "{{brain}} is on an account that only serves the agents of whoever connected it. Pick another account on my page.",
       provider_unavailable: "My AI provider isn't answering right now. I'll answer as soon as it's back.",

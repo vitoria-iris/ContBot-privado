@@ -307,6 +307,13 @@ const DEVIN_CLI: CliBrainSpec = {
 };
 
 /**
+ * What a Windows runner from before #3440 answers when its check of Codex's sandbox gives none, whole and always the
+ * same: it asks a Codex on the PATH only, never the copy it fetched itself. A later runner goes on with why, and that
+ * one is shown as it is.
+ */
+const OLD_WINDOWS_CHECK_MESSAGE = "Couldn't check whether Windows can isolate Codex's commands on this computer.";
+
+/**
  * A ChatGPT sign-in offers Codex its own list of models, not the API's (catalog rows a plan may not have, or not yet),
  * and refuses any other: "The '<model>' model is not supported when using Codex with a ChatGPT account." It refuses
  * before the model runs, so the executor takes the turn again with no model, in a fresh session: a Codex thread keeps
@@ -576,7 +583,19 @@ export class CodexBrain implements Brain {
           yield { type: "done", text: event.text, session: { id: session.id } };
           continue;
         }
-        if (event.type === "error") ended = true;
+        if (event.type === "error") {
+          ended = true;
+          // An update of that computer's program is the way out, not another try: the run says so and waits for it.
+          if (event.code === "codex_failed" && event.message === OLD_WINDOWS_CHECK_MESSAGE) {
+            yield {
+              type: "error",
+              code: "runner_outdated",
+              message: `The agentes.chat program on the computer is too old to check whether Windows can isolate ${name}'s commands. Its new version fixes this. ${runnerUpdateWay(status)}`,
+              retryable: true,
+            };
+            continue;
+          }
+        }
         // A runner from before the Grok Build CLI's "usage balance exhausted" was read as a limit sends it as a
         // failure of the CLI: here it is the plan's limit too, so the run waits or goes on with a reserve.
         if (

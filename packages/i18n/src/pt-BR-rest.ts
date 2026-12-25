@@ -26874,6 +26874,12 @@ export const ptBRRest = {
         "O {{brain}} está desligado no meu computador. Respondo quando quem cuida dele ligar.",
       brain_unavailable_outdated:
         "O programa no meu computador precisa ser atualizado para o {{brain}} responder. Respondo assim que ele for atualizado.",
+      brain_update_app:
+        "A versão nova do app do agentes.chat resolve isto. Para atualizar, abra as configurações do app em {{computer}} e vá em Atualizações.",
+      brain_update_command:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode `dougbot-runner update` em {{computer}}.",
+      brain_update_installer:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode de novo o comando de instalação em {{computer}}, como root.",
       brain_unavailable_plan_owner:
         "O {{brain}} está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
       provider_unavailable: "Meu provedor de IA não está respondendo agora. Respondo assim que ele voltar.",
