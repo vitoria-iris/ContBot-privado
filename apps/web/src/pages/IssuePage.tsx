@@ -63,6 +63,7 @@ import { GitHubMark } from "@/components/GitHubMark";
 import { IssueFiles, useIssueFileEntries } from "@/components/IssueFiles";
 import { useOrg } from "@/components/org-context";
 import { SidePanel } from "@/components/SidePanel";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { TaskConversationButton, TaskConversationPanel, TaskConversationSummary } from "@/components/TaskConversation";
 import { TaskVideoDelivery } from "@/components/video-review/TaskVideoDelivery";
 import { IssueWhoSeesDialog, WhoSeesButton } from "@/components/WhoSees";
@@ -134,6 +135,7 @@ export function IssuePage({ number }: { number: number }) {
 /** Where an issue came from: "a partir de uma mensagem no #eng" (a link), an agent, a webhook, a card of the Portal. */
 function useIssueSource(i: Issue) {
   const { t } = useTranslation();
+  const portalPlaced = usePortalPlaced();
   const { org } = useOrg();
   const channels = useChannels(org.id);
   switch (i.source.type) {
@@ -155,6 +157,8 @@ function useIssueSource(i: Issue) {
     case "webhook":
       return t("issues.fromWebhook", { provider: i.source.provider });
     case "portal": {
+      // No approval portal on this server: the task stays, with no board to point to.
+      if (!portalPlaced) return null;
       // A card of the approval portal's board (ADR 9001): the link opens that client's board, on the card.
       const { client, cardId } = i.source;
       return (

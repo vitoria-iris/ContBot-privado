@@ -1008,7 +1008,7 @@ export const envVars = {
   APPROVAL_PORTAL_URL: {
     schema: z.url().optional(),
     description:
-      "Address of your own approval portal's bridge, optional: a small HTTP service you run next to a portal where your clients approve what the team made for them. With it and `APPROVAL_PORTAL_TOKEN`, the workspace gets the Portal page (each client's board: to do, in production, waiting for approval, adjustments, ready, posted) and agents get `send_for_approval`, which sends Drive files to the portal with no model in the way. It may be on your own network: only this server calls it. Unset (default): the installation gets its own portal kept in this server's database, served at `<PUBLIC_URL>/p/<token>` (docs/adr/doug-0031-embedded-approval-portal.md), and every client's own page works with no extra service.",
+      "Address of your own approval portal's bridge, optional: a small HTTP service you run next to a portal where your clients approve what the team made for them. With it and `APPROVAL_PORTAL_TOKEN`, the workspace gets the Portal page (each client's board: to do, in production, waiting for approval, adjustments, ready, posted) and agents get `send_for_approval`, which sends Drive files to the portal with no model in the way. It may be on your own network: only this server calls it. Unset (default): no portal, unless `APPROVAL_PORTAL_EMBEDDED` turns on the one kept in this server's own database.",
     section: "Connectors",
     example: "http://127.0.0.1:8978",
   },
@@ -1018,6 +1018,12 @@ export const envVars = {
       "The bearer token your approval portal's bridge expects. Goes with `APPROVAL_PORTAL_URL`; it never leaves this server.",
     section: "Connectors",
     secret: true,
+  },
+  APPROVAL_PORTAL_EMBEDDED: {
+    schema: z.stringbool().default(false),
+    description:
+      "Off by default. Turns on this server's own approval portal, kept in its database with no extra service (docs/adr/doug-0031-embedded-approval-portal.md): Gestão de projetos, Settings › the portal's clients, each client's page at `<PUBLIC_URL>/p/<token>`, the agents' portal tools and the notices to clients. Off, none of them show and the clients' links answer not found; what the portal already kept stays in the database and is back when it is turned on again. `APPROVAL_PORTAL_URL` with `APPROVAL_PORTAL_TOKEN` (a portal of yours elsewhere) works whatever this says, and wins over it.",
+    section: "Connectors",
   },
   BACKUP_GOOGLE_DRIVE_FOLDER_ID: {
     schema: z
@@ -2295,17 +2301,23 @@ export const envVars = {
       "Whether `/` shows ContoBot's own landing page (the waiting list and the company request) to whoever isn't signed in. Unset: on only where `GOOGLE_RELAY_SERVE` is on, since only ContoBot's public site serves that relay; elsewhere `/` opens sign-in, as a company's own server should. `true` or `false` decides it outright.",
     section: "Operator",
   },
+  COMPANY_REQUESTS: {
+    schema: z.stringbool().default(false),
+    description:
+      "Off by default. Turns on the company requests (docs/adr/doug-0033-company-requests.md): the public routes that take, confirm and erase one (`/api/companies`) and the installation owner's list under Configurações › Pedidos de empresas (`/api/app/companies`). Off, the routes answer not found and the list doesn't show. The requests already kept stay until `COMPANY_REQUESTS_RETENTION_DAYS` deletes them, on or off. The waiting list and `LANDING_PAGE` don't depend on it.",
+    section: "Operator",
+  },
   COMPANY_REQUESTS_NOTIFY_EMAIL: {
     schema: z.email().optional(),
     description:
-      "Where a company's request from the page (`/empresas`, \"Quero o ContoBot na minha empresa\") is emailed once its address is confirmed, to whoever runs this server. The installation's owner sees the same in the app, under Configurações › Pedidos de empresas. Needs email (`MILLIONSEND_API_KEY` or `SMTP_URL`); unset (default): only the app's notice.",
+      "Where a company's request from the page (`/empresas`, \"Quero o ContoBot na minha empresa\") is emailed once its address is confirmed, to whoever runs this server. The installation's owner sees the same in the app, under Configurações › Pedidos de empresas. Needs `COMPANY_REQUESTS` on and email (`MILLIONSEND_API_KEY` or `SMTP_URL`); unset (default): only the app's notice.",
     section: "Operator",
     example: "you@example.com",
   },
   COMPANY_REQUESTS_RETENTION_DAYS: {
     schema: z.coerce.number().int().min(1).default(365),
     description:
-      "Days a company's request from the page (`/empresas`) is kept after the team last moved it, while it is new, discarded or talking and never became a client (LGPD). After that it is deleted with everything it holds, the consent included; a request marked a client (`deployed`) and one already invited are kept, and so is one the person never confirmed past its link's expiry plus a week. At least 1: a value of 0 promised no retention at all, so the Policy's section 12 is left out. The form is self-hosting's own: ContoBot's Cloud serves none, and the Policy says nothing of it there.",
+      "Days a company's request from the page (`/empresas`) is kept after the team last moved it, while it is new, discarded or talking and never became a client (LGPD). After that it is deleted with everything it holds, the consent included; a request marked a client (`deployed`) and one already invited are kept, and so is one the person never confirmed past its link's expiry plus a week. The deletion runs whether `COMPANY_REQUESTS` is on or off. At least 1: a value of 0 promised no retention at all, so the Policy's section 12 is left out. The form is self-hosting's own: ContoBot's Cloud serves none, and the Policy says nothing of it there.",
     section: "Operator",
   },
   OUTBOX_RETENTION_DAYS: {

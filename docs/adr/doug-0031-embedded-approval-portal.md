@@ -167,3 +167,26 @@ its own address, so a team can send a client a link and a client can approve wit
   A workspace closed to work closes it too.
 - A bridge's clients live at that service; the embedded portal's live here, with their links, and leave with the
   workspace.
+
+## Addendum 2026-12-25: Off by default
+
+Few installations send work to clients through a page of their own, and every one of them had the portal's place, its
+tools and its words. The embedded portal is now a choice.
+
+- **The switch.** `APPROVAL_PORTAL_EMBEDDED` (`false` by default). Off, and with no bridge, `approvalPortalAdapters`
+  answers `approvalPortal: null` and no `approvalPortalEmbedded`. A bridge (`APPROVAL_PORTAL_URL` with
+  `APPROVAL_PORTAL_TOKEN`) wins as before and doesn't read the switch. An address with no token stays a logged mistake.
+- **Nothing is deleted.** The tables, the clients, the posts, the files and the links' hashes stay. Turned on again,
+  the same links open the same posts. An installation that used the embedded portal before this change must set
+  `APPROVAL_PORTAL_EMBEDDED=true` when it updates.
+- **What goes away with it.** The clients' settings, Gestão's place in the sidebar, the phone's tabs and the search,
+  its page (`portalPlaced` in `packages/client/src/lib/sidebar-items.ts`: a server that says it has no portal has no
+  place for it, where a workspace that is only not the portal's own keeps its "Em breve"), the routine events and
+  templates that wait for it, the blocks' step and button that put work on the board, the agents' portal tools, the
+  workers' portal passes and the WhatsApp notices.
+- **Old links.** `/p/<token>` and `/p/api/*` answer 404 with `no-store`, whatever the token, and the page shown is the
+  app's own not-found page (`refusePortalLinks` in `apps/server/src/routes/portal-public.ts`).
+- **What agents read.** `packages/engine/src/approval-portal-switch.ts` holds the server's answer for the parts of the
+  prompt, the tool descriptions and the manuals written far from the adapter. Without a portal none of them names the
+  portal or Gestão, a task that came from a card is a plain task, and an agent whose own material still mentions the
+  portal is told there is none here (`NO_PORTAL_BLOCK`).

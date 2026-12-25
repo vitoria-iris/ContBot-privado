@@ -2,10 +2,12 @@ import type { PlanCard, PortalJob } from "@contobot/client";
 import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@contobot/client";
 import { can } from "@contobot/client/lib/permissions";
 import { portalClientName, portalErrorText } from "@contobot/client/lib/portal";
-import { portalHere } from "@contobot/client/lib/sidebar-items";
-import { useCallback, useMemo } from "react";
+import { portalHere, portalPlaced } from "@contobot/client/lib/sidebar-items";
+import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
+import { serverUrl } from "@/lib/server";
+import { readValueSync, STORED, writeValueSync } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import { useToast } from "@/ui";
 import { useOrgId } from "../shared/hooks";
@@ -20,6 +22,22 @@ import { type PortalWords, portalWords } from "./words";
 export function usePortalOn(): boolean {
   const { org } = useOrg();
   return portalHere(org, useAuthConfig().data?.approvalPortal);
+}
+
+/**
+ * Whether Gestão has a place here (`portalPlaced`): false on a server with no approval portal at all. The system's tab
+ * bar starts over when its tabs change, so what the server said last time answers until it says it again.
+ */
+export function usePortalPlaced(): boolean {
+  const said = useAuthConfig().data?.approvalPortal;
+  const server = serverUrl();
+  useEffect(() => {
+    if (said === undefined) return;
+    const kept = readValueSync(STORED.noPortalServer);
+    if (!said && kept !== server) writeValueSync(STORED.noPortalServer, server);
+    else if (said && kept === server) writeValueSync(STORED.noPortalServer, "");
+  }, [said, server]);
+  return said === undefined ? readValueSync(STORED.noPortalServer) !== server : portalPlaced(said);
 }
 
 /** Whether the server answered whether it has a portal (false while it is being asked). */

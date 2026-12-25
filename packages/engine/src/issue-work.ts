@@ -1,6 +1,7 @@
 import { and, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
 import { serverText } from "@contobot/i18n";
 import type { AppLocale } from "@contobot/i18n/locale";
+import { approvalPortalOn } from "./approval-portal-switch";
 
 const { issues, artifacts } = schema;
 
@@ -88,7 +89,7 @@ function portalPost(
       };
     };
   };
-  if (s?.type !== "portal" || !s.client || !s.cardId) return "";
+  if (!approvalPortalOn() || s?.type !== "portal" || !s.client || !s.cardId) return "";
   const card = s.synced?.card;
   const stage = card?.stage;
   const post = card?.item;

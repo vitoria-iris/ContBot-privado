@@ -23,6 +23,7 @@ import type { Agent } from "./agents";
 import { readerOf, readerOfMessage } from "./agents-dm-reads";
 import type { AiStatusDeps } from "./ai-status";
 import { portalNamesBlock } from "./approval-portal-names";
+import { approvalPortalOn, NO_PORTAL_BLOCK } from "./approval-portal-switch";
 import { findsAgent, NO_PERSON, speakerFor, viaAgent } from "./audience";
 import { runAuthority, UUID } from "./authority";
 import { type BlockSpecReader, blockStateNotes } from "./block-state";
@@ -1612,6 +1613,7 @@ export async function buildRunContext(
             agent.instructions.trim() ? `# Your own instructions\n${demoteEmbeddedH1(agent.instructions.trim())}` : "",
             WHO_GIVES_WORK,
             houseMaterialHere ? HOUSE_SECRECY : INSTRUCTIONS_PRIVATE,
+            houseMaterialHere && !approvalPortalOn() ? NO_PORTAL_BLOCK : "",
             houseAway,
             whatsappDirections,
           ]
@@ -1626,6 +1628,7 @@ export async function buildRunContext(
             // What it is for and when its work is done (docs/adr/doug-0162-agent-goal.md).
             agentGoalBlock(agentGoalOf(agent.goal)),
             houseMaterialHere ? HOUSE_SECRECY : INSTRUCTIONS_PRIVATE,
+            houseMaterialHere && !approvalPortalOn() ? NO_PORTAL_BLOCK : "",
             houseAway,
             whatsappDirections,
             !isRightHand(agent) && options.t3Code && isT3CoderAgent(agent) ? T3_CODER_PLAYBOOK : "",

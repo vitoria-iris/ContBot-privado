@@ -688,7 +688,7 @@ export function instagramCaptionFold(text: string): InstagramFold {
  * Words for CHESS's creative studio blocks in the reader's language (Portuguese or English). Kept free of semicolons
  * and em dashes (`ui-polish` rule 21).
  */
-export function copyStudioWords(locale: string): CopyStudioWords {
+export function copyStudioWords(locale: string, board = true): CopyStudioWords {
   const pt = locale.toLowerCase().startsWith("pt");
   const joinIdeas = (items: { format: string; title: string; owner: string }[]) =>
     items.map((x) => `[${x.format}] "${x.title}"${x.owner ? ` (${x.owner})` : ""}`).join(" | ");
@@ -754,15 +754,20 @@ export function copyStudioWords(locale: string): CopyStudioWords {
     moveDay: pt ? "Mover dia" : "Shift day",
     selectedCountSimple: (count) => (pt ? `${count} selecionados` : `${count} selected`),
     scheduleCommitDefault: (count) =>
-      pt
-        ? count === 1
-          ? "Jogar 1 post no Cronograma"
-          : `Jogar ${count} posts no Cronograma`
-        : count === 1
-          ? "Add 1 post to Schedule"
-          : `Add ${count} posts to Schedule`,
+      !board
+        ? pt
+          ? "Aprovar grade da semana"
+          : "Approve weekly lineup"
+        : pt
+          ? count === 1
+            ? "Jogar 1 post no Cronograma"
+            : `Jogar ${count} posts no Cronograma`
+          : count === 1
+            ? "Add 1 post to Schedule"
+            : `Add ${count} posts to Schedule`,
     scheduleCommitSay: (items) => {
       const list = items.map((x) => `[${x.day}] ${x.format ? `${x.format}: ` : ""}"${x.title}"`).join(" | ");
+      if (!board) return pt ? `Aprovar grade da semana: ${list}` : `Approve weekly lineup: ${list}`;
       return pt ? `Agendar grade da semana no Cronograma: ${list}` : `Schedule weekly lineup in Calendar: ${list}`;
     },
     newCoverTag: pt ? "NOVA" : "NEW",
@@ -833,7 +838,9 @@ export function copyStudioWords(locale: string): CopyStudioWords {
     noTaskSelected: pt ? "Marque ao menos 1 ação" : "Select at least 1 action",
     meetingCommitSay: (items) => {
       const list = items.map((x) => `${x.text} (${x.owner || "?"}, ${x.due || "?"})`).join(" | ");
-      return pt ? `Criar tarefas no Gestão e enviar follow-up: ${list}` : `Create tasks and send follow-up: ${list}`;
+      return pt
+        ? `Criar tarefas ${board ? "no Gestão " : ""}e enviar follow-up: ${list}`
+        : `Create tasks and send follow-up: ${list}`;
     },
     subtotalLabel: pt ? "Subtotal selecionado" : "Selected subtotal",
     includedModules: (count) =>
@@ -2282,6 +2289,8 @@ export interface BlockWords {
   locale: string;
   /** How "thousand" is written after a `mil` value ("mil", "k"). */
   thousand: string;
+  /** False on a server with no approval portal: there is no board to put anything on. */
+  board?: boolean;
 }
 
 /** A value written for a person: the formats of the kit, and "–" for nothing. */
@@ -2947,7 +2956,7 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
   const fill = (text: string) =>
     text.replace(FILL, (_, name: string, f?: string) => formatBlockValue(values[name], f, undefined, words));
 
-  const studio = copyStudioWords(words.locale);
+  const studio = copyStudioWords(words.locale, words.board !== false);
   const edits: string[] = [];
   const stateKeyOf = (prefix: string, key: string, name?: string) => name ?? `${prefix}_${key.replace(/\./g, "_")}`;
   const stateOf = (prefix: string, key: string, name?: string) => {
@@ -3254,7 +3263,8 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
           selectedCount: chosen.length,
           showActions: p.actions !== false,
           developLabel: p.developLabel || studio.developButton(chosen.length),
-          scheduleLabel: p.scheduleLabel === false ? null : p.scheduleLabel || studio.scheduleButton,
+          scheduleLabel:
+            p.scheduleLabel === false || words.board === false ? null : p.scheduleLabel || studio.scheduleButton,
           developSay,
           scheduleSay,
           words: {

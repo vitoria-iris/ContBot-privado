@@ -34,6 +34,7 @@ import { useTranslation } from "react-i18next";
 import { ChartAccent, ChartView } from "@/components/ChartBlock";
 import { useOrg } from "@/components/org-context";
 import { chartColorOf } from "@/components/Sky";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useReveal } from "@/hooks/useReveal";
 import { copyText } from "@/lib/context-menu";
@@ -138,7 +139,11 @@ export function SpecBlock({
   const acting = useBlockAct(org.id, id);
   const navigate = useNavigate();
   const thousand = t("blocks.thousand");
-  const words = useMemo<BlockWords>(() => ({ locale: i18n.language, thousand }), [i18n.language, thousand]);
+  const board = usePortalPlaced();
+  const words = useMemo<BlockWords>(
+    () => ({ locale: i18n.language, thousand, board }),
+    [i18n.language, thousand, board],
+  );
   const view = useMemo(
     () => (compiled ? viewBlock(compiled, values.state, words) : null),
     [compiled, values.state, words],
