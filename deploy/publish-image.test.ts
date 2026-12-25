@@ -269,6 +269,16 @@ describe("Dockerfile for every platform", () => {
     expect(installs[0]).not.toContain("--production");
     expect(installs.at(-1)).toMatch(/--production --filter '@contobot\/server'$/);
   });
+
+  test("no layer keeps the development packages nor what Bun downloaded", () => {
+    // Each RUN with its continued lines: what is still there when one ends is a layer, exported to the build cache.
+    const steps = build.match(/^RUN (?:.*\\\n)*.*$/gm) ?? [];
+    const installs = steps.filter((s) => s.includes("bun install"));
+    expect(installs).toHaveLength(2);
+    expect(build).toContain("ENV BUN_INSTALL_CACHE_DIR=/bun-cache\n");
+    for (const s of installs) expect(s).toContain("--mount=type=cache,id=contobot-bun,target=/bun-cache");
+    expect(installs[0]).toMatch(/&& find \. -name node_modules -type d -prune -exec rm -rf \{\} \+$/);
+  });
 });
 
 describe("deploy/check-app-size.sh", () => {
