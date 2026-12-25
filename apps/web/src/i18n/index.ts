@@ -307,7 +307,13 @@ export function translateTabTitle(instance: I18n, { title = true }: { title?: bo
   let writing = title;
   if (title) document.title = shown;
   const swap = () => {
-    for (const was of earlier) if (document.title.includes(was)) document.title = document.title.replace(was, shown);
+    // The longest name first, the one shown now among them: a name that holds another ("ContoBot Padaria") is read
+    // whole and stays as it is, so writing the title never gives the observer below one more name to swap.
+    const names = [shown, ...earlier]
+      .sort((a, b) => b.length - a.length)
+      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const next = document.title.replace(new RegExp(names.join("|"), "g"), () => shown);
+    if (next !== document.title) document.title = next;
   };
   instance.on("languageChanged", () => {
     earlier.add(shown);
