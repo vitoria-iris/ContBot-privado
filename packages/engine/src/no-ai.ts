@@ -18,6 +18,7 @@ import { getMessage, insertMessage, type Message, messageView } from "./messages
 import { can, type Membership, requireActiveMembership } from "./organizations";
 import { type RightHandStandIn, type StandInWhy, standInWhy } from "./right-hand";
 import { type RouterDeps, routeMessage } from "./router";
+import { routineBriefOf } from "./routine-brief";
 import { inChannelRun } from "./run-scope";
 import { bodyCode } from "./run-tools";
 import { type AgentRun, NO_AI, replyThreadOf, runErrorDetail } from "./runs";
@@ -134,12 +135,14 @@ async function cardsPosted(
 /**
  * The agent says it can't answer for want of an AI, where the run replies, with Connect (`meta.noAi`).
  * Once per agent and conversation every 6 hours, and once per conversation while the whole organization
- * has no AI. A person's message is read by Jev for the Connect step it asks for, outside the transaction
- * (a slow call must not hold its lock). Null when it wasn't repeated.
+ * has no AI. A routine's run is said where the routine reports, every time when a person started it by hand
+ * (they wait for its answer), and never for a widget's (its widget says it). A person's
+ * message is read by Jev for the Connect step it asks for, outside the transaction (a slow call must not hold
+ * its lock). Null when it wasn't repeated.
  */
 export async function postNoAiCard(
   deps: AiStatusDeps & { db: Database; pubsub: PubSub; judge?: Judge | null },
-  run: AgentRun,
+  given: AgentRun,
   reason: NoAiCardReason,
   own?: AgentAi["own"],
   model?: string,
@@ -148,18 +151,32 @@ export async function postNoAiCard(
   modelAuto?: boolean,
 ): Promise<Message | null> {
   const { db } = deps;
+  const brief = given.background
+    ? routineBriefOf((await getMessage(db, given.orgId, given.triggerMessageId))?.meta)
+    : null;
+  if (given.background && (!brief || brief.widget)) return null;
+  // A routine works in its room, which no person reads: the card goes where it reports.
+  const run: AgentRun = brief
+    ? {
+        ...given,
+        channelId: brief.deliverTo.channelId,
+        threadRootId: brief.deliverTo.threadId ?? given.triggerMessageId,
+        replyInThread: false,
+      }
+    : given;
   const threadId = replyThreadOf(run);
-  const posted = await cardsPosted(db, run, threadId);
+  const everyTime = brief?.trigger === "manual";
+  const posted = everyTime ? [] : await cardsPosted(db, run, threadId);
   if (posted.includes(run.agentId)) return null;
-  const orgHasNoAi = !(await orgHasAi(deps, run.orgId));
+  const orgHasNoAi = !everyTime && !(await orgHasAi(deps, run.orgId));
   const repeated = (agentIds: (string | null)[]) =>
-    agentIds.includes(run.agentId) || (agentIds.length > 0 && orgHasNoAi);
+    !everyTime && (agentIds.includes(run.agentId) || (agentIds.length > 0 && orgHasNoAi));
   if (repeated(posted)) return null;
   const trigger = await getMessage(db, run.orgId, run.triggerMessageId);
   const forUserId = trigger ? await requesterOf(db, trigger) : null;
   // On a billing hold nothing reads the message: no model call before a plan.
   const intent: ConnectIntent =
-    trigger?.authorType === "person" && reason !== "plan_hold"
+    trigger?.authorType === "person" && reason !== "plan_hold" && !brief
       ? await aiConnectIntent(deps.judge, { orgId: run.orgId, agentId: run.agentId, runId: run.id, text: trigger.body })
       : { intent: "task" };
   const card = await db.transaction(async (tx) => {

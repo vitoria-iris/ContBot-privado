@@ -212,7 +212,9 @@ export async function routineRunWaitingForComputer(
  *   (`superseded`; its approvals expire); a newer wait keeps it and the slot is `previous_waiting`;
  * - handed off already: its report is out, so the turn left of it holds nothing, and neither does a
  *   run that stopped moving (`ROUTINE_STALL_MS`: it is let go as `stalled`).
- * An event run never replaces another: it waits for the one working to end (gathered again).
+ * An event run never replaces another: it waits for the one working to end (gathered again). It only
+ * waits on its own line (`event.line`, ADR 0106's grouped calls): other lines run beside it.
+ * A slot that replaces a run a person started by hand becomes one itself (`run.trigger`): its answer is still owed.
  * Returns null when the run may start, else the code it was skipped with (or `gathered`).
  */
 export async function makeWayForRun(
@@ -242,6 +244,19 @@ export async function makeWayForRun(
     await deferEventRun(deps, run);
     return "gathered";
   };
+  // A run a person started by hand still owes its answer: the one it gives way to answers for it (a widget's refresh
+  // says nothing in a conversation). Kept on the row, so it passes on again if that one gives way too.
+  const giveWay = async (rr: RunRow, ar: AgentRunRow, code: string) => {
+    if (
+      rr.trigger === "manual" &&
+      run.trigger !== "manual" &&
+      (routine.target as { type?: unknown } | null)?.type !== "widget"
+    ) {
+      await db.update(routineRuns).set({ trigger: "manual" }).where(eq(routineRuns.id, run.id));
+      run.trigger = "manual";
+    }
+    await endWithRun(deps, rr, ar, { status: "superseded", code });
+  };
   for (const { rr, ar, alive, work } of earlier) {
     if (rr.status === "queued") {
       // Waiting to start has no job on purpose; a queued run whose job died is the reaper's.
@@ -270,16 +285,13 @@ export async function makeWayForRun(
       ar.status === "waiting_input" &&
       (usageCode === "plan_limit" || usageCode === "plan" || usageCode === "budget")
     ) {
-      await endWithRun(deps, rr, ar, {
-        status: "superseded",
-        code: usageCode === "budget" ? "waiting_budget" : "waiting_plan",
-      });
+      await giveWay(rr, ar, usageCode === "budget" ? "waiting_budget" : "waiting_plan");
       continue;
     }
     // In line for room on an online computer: it keeps its place and this slot gives way.
     if (ar.status === "waiting_input" && usageWait?.code === "busy") return blocked("previous_waiting");
     if (ar.status === "waiting_input" && ar.waitingMachineId) {
-      await endWithRun(deps, rr, ar, { status: "superseded", code: "waiting_computer" });
+      await giveWay(rr, ar, "waiting_computer");
       await stalled(deps, routine.id, routine.orgId, ar.waitingMachineId);
       continue;
     }
@@ -291,7 +303,7 @@ export async function makeWayForRun(
       .orderBy(desc(routineRuns.at))
       .limit(1);
     if (previousSlot && ar.updatedAt.getTime() < previousSlot.at.getTime()) {
-      await endWithRun(deps, rr, ar, { status: "superseded", code: "superseded" });
+      await giveWay(rr, ar, "superseded");
       continue;
     }
     return blocked("previous_waiting");

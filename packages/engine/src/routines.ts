@@ -3107,6 +3107,9 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       : rondaModel.model
         ? "model"
         : brainOf(agent.brain);
+  const ownReport = routineReportOf(routine.report);
+  // A widget speaks only through `update_widget`: a report asked of it would be a stray message.
+  const report = run.trigger === "manual" && !widget ? "always" : ownReport;
   const brief: RoutineBrief = {
     routineId: routine.id,
     routineRunId: run.id,
@@ -3115,7 +3118,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     deliverTo,
     ...(target.type === "artifact" ? { toDrive: true } : {}),
     access: routineAccessOf(routine.access),
-    report: routineReportOf(routine.report),
+    report,
     trigger: run.trigger,
     dueAt: run.at.toISOString(),
     ...(widget ? { widget } : {}),
@@ -3123,7 +3126,14 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     // The day's opening thinks with the agent's own AI, not the ronda's or routine's lighter model (ADR 9005 §4, doug-0085).
     ...(opening ? {} : ownBrain ? { brain: ownBrain } : rondaModel),
   };
-  if (routine.triggerType === "schedule" && !widget && !isRondaTarget(routine.target) && !run.event) {
+  // Never where this firing must speak and the routine's own needn't: its proved script knows the routine's own rule.
+  if (
+    report === ownReport &&
+    routine.triggerType === "schedule" &&
+    !widget &&
+    !isRondaTarget(routine.target) &&
+    !run.event
+  ) {
     brief.scriptKey = scriptKey(routine, brief);
   }
   // The widget shows it is being redone (its last data stays on screen).

@@ -20,6 +20,7 @@ import {
   setPersonLimits,
 } from "../src";
 import { addMember, adminRoleId, type Fixture, setup } from "./fixtures";
+import { channelRoutine, fire } from "./routine-fixtures";
 
 let f: Fixture | undefined;
 afterEach(async () => {
@@ -142,6 +143,36 @@ test("a plan's turn counts for the person at what it would cost through the API"
   expect(report.people.find((p) => p.userId === member.id)).toMatchObject({ estimated: true });
   // Their drawer says the same of their month.
   expect((await personUsageDetail(f.db, f.owner.id, f.org.id, member.id)).estimated).toBe(true);
+});
+
+test("a routine's run at its person's limit posts the card where it reports only when started by hand", async () => {
+  f = await setup({ reply: () => ({ chunks: ["ok"], usage }) });
+  const member = await addMember(f.db, f.org.id, "admin", "Mateus");
+  await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId: member.id });
+  const routine = await channelRoutine(f, {}, member.id);
+  await setPersonLimits(f.db, f.owner.id, f.org.id, { ...noLimits, default: 1 });
+  await f.db.insert(schema.personUsageMonths).values({
+    orgId: f.org.id,
+    personId: member.id,
+    periodStart: `${new Date().toISOString().slice(0, 8)}01`,
+    spentNanoUsd: 5,
+  });
+  const cards = async () => (await f?.db.select().from(schema.messages))?.filter((m) => m.meta.actionCard) ?? [];
+  await fire(f, routine.id, new Date(), "schedule");
+  await drainOutbox(f.db, f.handlers);
+  expect(await cards()).toEqual([]);
+  await fire(f, routine.id, new Date(), "manual");
+  await drainOutbox(f.db, f.handlers);
+  const runs = await f.db.select().from(schema.agentRuns);
+  expect(runs.map((r) => r.error)).toEqual([PERSON_LIMIT, PERSON_LIMIT]);
+  const posted = await cards();
+  expect(posted).toHaveLength(1);
+  expect(posted[0]).toMatchObject({
+    channelId: f.general.id,
+    threadId: null,
+    authorAgentId: f.agent.id,
+    meta: { actionCard: { kind: "person_limit", state: "limited", userId: member.id } },
+  });
 });
 
 test("at the limit the agent posts the card instead of answering, and a raise turns it into go on", async () => {

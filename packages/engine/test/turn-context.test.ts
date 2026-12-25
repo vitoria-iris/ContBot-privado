@@ -687,19 +687,11 @@ describe("a routine's background run", () => {
     expect(text).toContain("(UTC), 5 h 10 min late; cover everything since your last run at ");
   });
 
-  test("its first run, asked for now, speaks even without news (a routine made on connecting an app, ADR 0242)", async () => {
+  test("a run started by hand says it speaks this time; one on its schedule, the first too, only with news", async () => {
     f = await setup();
-    const { text } = await routineRun({ first: true, trigger: "manual" });
+    const { text } = await routineRun({ trigger: "manual", report: "always" });
     expect(text).toContain("When it speaks: this run. Call hand_off once, even when nothing changed, with `message`");
-    expect(text).toContain("set nothing_new in the report, with its headline, so nobody is notified");
-    expect(text).not.toContain("routine record");
-  });
-
-  test("asked for again once it ran, or on its schedule the first time: it speaks only with news", async () => {
-    f = await setup();
-    expect((await routineRun({ trigger: "manual" })).text).toContain(
-      "When it speaks: only when what needs a person changed: call hand_off once with the new `alerts` list.",
-    );
+    expect(text).not.toContain("set nothing_new");
     await f.close();
     f = await setup();
     expect((await routineRun({ first: true })).text).toContain(
