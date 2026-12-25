@@ -2779,7 +2779,7 @@ export async function fireRoutineEvent(
     payloadFor?: (routine: { agentId: string | null }) => Promise<{ summary: string; [key: string]: unknown }>;
     /** The routine whose own work made the event: it never starts itself. */
     exceptRoutineId?: string | null;
-    /** At most this many runs a day of each routine from it (`queueEventRun`'s `dailyCap`). */
+    /** Another routine's work made it: at most this many runs a day of each routine from such events (`queueEventRun`). */
     dailyCap?: number;
   } = {},
 ) {
@@ -2803,8 +2803,9 @@ export async function fireRoutineEvent(
     const { outcome } = await queueEventRun(deps, r, {
       event: { ...own, type: event },
       dedupeKey: options.dedupeKey ?? null,
+      dailyCap: options.dailyCap,
     });
-    if (outcome !== "duplicate") fired++;
+    if (outcome !== "duplicate" && outcome !== "capped") fired++;
   }
   return fired;
 }
