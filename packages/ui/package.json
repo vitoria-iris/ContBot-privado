@@ -81,6 +81,7 @@
     "./clip": "./src/clip.ts",
     "./diff": "./src/diff.ts",
     "./format": "./src/format.ts",
+    "./handle-end": "./src/handle-end.ts",
     "./markdown": "./src/markdown.ts",
     "./mcp-apps": "./src/mcp-apps/index.ts",
     "./media-grid": "./src/media-grid.ts",

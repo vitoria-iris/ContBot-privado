@@ -18,6 +18,7 @@ import {
   sql,
 } from "@contobot/db";
 import { mentionsEveryone, unquoted } from "@contobot/i18n/everyone";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { CHANNEL_REF } from "@contobot/ui/channel-refs";
 import { clipWhole } from "@contobot/ui/clip";
@@ -407,7 +408,7 @@ function decisionOf(strategy: string | undefined, authorUserId: string | null): 
 }
 
 /** An `@handle` token: its handle is the second group. */
-const MENTION_TOKEN = /(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g;
+const MENTION_TOKEN = new RegExp(`(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})${HANDLE_END}`, "g");
 
 /** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) and quoted lines (`> …`) are not mentions. */
 export function parseMentionHandles(body: string): string[] {

@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./channel-refs": "./src/channel-refs.ts",
+    "./handle-end": "./src/handle-end.ts",
     "./look": "./src/look.ts",
     "./message-links": "./src/message-links.ts",
     "./names": "./src/names.ts",
