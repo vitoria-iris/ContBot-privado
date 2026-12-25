@@ -342,6 +342,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "导出工作区",
         blocks: [
+          "生成文件前，先选择要包含的内容：技能、群组、例行任务、记忆以及哪些智能体。默认全部选中。",
           "**设置 › 导入和导出 › 导出** 会下载一个 .json 文件，用来把智能体带到另一个工作区，或留一份备份。文件中包括：",
           {
             list: [

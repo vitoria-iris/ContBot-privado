@@ -347,6 +347,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Exportar un espacio de trabajo",
         blocks: [
+          "Antes de generar el archivo, eliges qué va: habilidades, grupos, rutinas, memoria y qué agentes. Todo empieza marcado.",
           "**Configuración › Importar y exportar › Exportar** descarga un archivo .json, para llevar a tus agentes a otro espacio de trabajo o guardar una copia. En el archivo:",
           {
             list: [

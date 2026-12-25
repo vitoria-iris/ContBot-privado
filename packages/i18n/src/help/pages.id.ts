@@ -346,6 +346,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Ekspor ruang kerja",
         blocks: [
+          "Sebelum file dibuat, kamu memilih apa yang ikut: keahlian, grup, rutinitas, memori, dan agen mana saja. Awalnya semuanya terpilih.",
           "**Pengaturan › Impor dan ekspor › Ekspor** mengunduh file .json, untuk membawa agen-agenmu ke ruang kerja lain atau menyimpan salinannya. Isi filenya:",
           {
             list: [

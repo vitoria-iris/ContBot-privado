@@ -346,6 +346,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Bir çalışma alanını dışa aktarın",
         blocks: [
+          "Dosya oluşturulmadan önce nelerin gideceğini seçersiniz: beceriler, gruplar, rutinler, hafıza ve hangi ajanlar. Başlangıçta hepsi seçilidir.",
           "**Ayarlar › İçe ve dışa aktarma › Dışa aktar**, ajanlarınızı başka bir çalışma alanına götürmek ya da bir kopyasını saklamak için bir .json dosyası indirir. Dosyada şunlar var:",
           {
             list: [

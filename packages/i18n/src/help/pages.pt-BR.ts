@@ -343,6 +343,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "export",
         heading: "Exportar um workspace",
         blocks: [
+          "Antes de gerar o arquivo, você escolhe o que vai: habilidades, grupos, rotinas, memória e quais agentes. Tudo começa marcado.",
           "**Configurações\u00a0›\u00a0Importar e exportar\u00a0›\u00a0Exportar** baixa um arquivo .json, para levar os agentes a outro workspace ou guardar uma cópia. Vai no arquivo:",
           {
             list: [

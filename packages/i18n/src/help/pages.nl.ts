@@ -346,6 +346,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Een werkruimte exporteren",
         blocks: [
+          "Voordat het bestand wordt gemaakt, kies je wat erin gaat: vaardigheden, groepen, routines, geheugen en welke agents. Alles staat eerst aan.",
           "**Instellingen › Importeren en exporteren › Exporteren** downloadt een .json-bestand, om je agents mee te nemen naar een andere werkruimte of om een kopie te bewaren. In het bestand:",
           {
             list: [

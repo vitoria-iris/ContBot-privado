@@ -344,6 +344,7 @@ export const helpPl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Eksport przestrzeni roboczej",
         blocks: [
+          "Zanim powstanie plik, wybierasz, co do niego trafi: umiejętności, grupy, rutyny, pamięć i którzy agenci. Na początku wszystko jest zaznaczone.",
           "**Ustawienia › Import i eksport › Eksportuj** pobiera plik .json, żeby przenieść agentów do innej przestrzeni roboczej albo zachować kopię. W pliku są:",
           {
             list: [
