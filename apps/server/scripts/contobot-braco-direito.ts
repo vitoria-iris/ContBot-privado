@@ -16,7 +16,7 @@ import { createMemoryPubSub } from "@contobot/adapters";
 import { and, createDatabase, eq, isNull, schema } from "@contobot/db";
 import { makeRightHand, RIGHT_HAND } from "@contobot/engine";
 
-const [workspace = "Estúdio Farol", handle = "doug"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const [workspace = "Estúdio Farol", handle = "conti"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const dry = process.argv.includes("--dry");
 const db = createDatabase({ url: process.env.DATABASE_URL ?? "", poolMax: 1 });
 await db.ping();

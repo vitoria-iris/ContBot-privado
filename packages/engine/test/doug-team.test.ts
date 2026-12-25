@@ -169,7 +169,7 @@ describe("making it", () => {
     // One right hand, no second ContoBot.
     const builtin = [...agents.values()].filter((a) => a.builtin === RIGHT_HAND);
     expect(builtin).toHaveLength(1);
-    expect([...agents.keys()].filter((h) => h.startsWith("doug"))).toEqual([builtin[0]?.handle ?? ""]);
+    expect([...agents.keys()].filter((h) => h.startsWith("conti"))).toEqual([builtin[0]?.handle ?? ""]);
     const rosa = agents.get("rosa");
     // The template's text stays the house's (docs/adr/doug-0063-protected-house-material.md): the agent keeps its
     // reference and nothing of the text, which only the prompt reads.

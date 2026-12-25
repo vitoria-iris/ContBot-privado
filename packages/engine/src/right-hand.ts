@@ -1,5 +1,5 @@
 import { LOCKED_BRAIN_PROTOCOL } from "@contobot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@contobot/db";
+import { and, type Database, type Executor, eq, inArray, isNull, rowsOf, type SQL, schema, sql } from "@contobot/db";
 import { serverText } from "@contobot/i18n";
 import { appLocale } from "@contobot/i18n/locale";
 import { AUTO_MODEL } from "@contobot/providers";
@@ -12,6 +12,7 @@ import { ForbiddenError } from "./errors";
 import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
 import type { NoAiCardReason } from "./no-ai";
+import { PRINCIPAL, PRINCIPAL_OLD_HANDLE, type PrincipalName } from "./principal-name";
 import { personBehindCall } from "./requester";
 import { type RoutineBrief, routineRoomKey } from "./routine-brief";
 import { runnerUpdateWay } from "./runner-update";
@@ -43,9 +44,8 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
-  // ContoBot: the right hand carries the product's name (its handle stays `doug`, an identifier other code reads).
-  name: "ContoBot",
-  handle: "doug",
+  name: PRINCIPAL.name,
+  handle: PRINCIPAL.handle,
   model: AUTO_MODEL,
   appearance: { color: "teal", eyes: "happy", accessory: "headset" },
 } as const;
@@ -114,7 +114,7 @@ export async function followOwner(db: Executor, orgId: string) {
 
 /**
  * Gives the workspace its right hand unless it has one (idempotent: the partial unique index decides between two at
- * once). The handle is `lodi`, or the first free one after it. Its budget is the workspace's default. No audit row: it
+ * once). The handle is `conti`, or the first free one after it, and `@doug` reaches it too where nobody holds that one. Its budget is the workspace's default. No audit row: it
  * comes with the workspace, as the workspace itself does.
  */
 export async function ensureRightHand(db: Executor, orgId: string): Promise<string | null> {
@@ -145,6 +145,7 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
       builtin: RIGHT_HAND,
       name: RIGHT_HAND_DEFAULTS.name,
       handle,
+      previousHandles: taken.has(PRINCIPAL_OLD_HANDLE) ? [] : [PRINCIPAL_OLD_HANDLE],
       model: RIGHT_HAND_DEFAULTS.model,
       brainModel: AUTO_MODEL,
       brainEffort: AUTO_MODEL,
@@ -187,6 +188,24 @@ async function readRightHandId(db: Executor, orgId: string): Promise<string | nu
       and(eq(agents.orgId, orgId), eq(agents.builtin, RIGHT_HAND), isNull(agents.archivedAt), isNull(agents.deletedAt)),
     );
   return row?.id ?? null;
+}
+
+/**
+ * The main agent that old text naming `Doug` means, as it is called now (`principalText`). Null where that could be
+ * someone else: no right hand, or a person or another agent who holds `@doug` or is called Doug.
+ */
+export function principalRenameOf(db: Executor, orgId: string): Promise<PrincipalName | null> {
+  return onceInListing(`principal-name:${orgId}`, async () => {
+    const [row] = rowsOf<PrincipalName>(
+      await db.execute(sql`select a.name, a.handle from ${agents} a
+        where a.org_id = ${orgId}::uuid and a.builtin = ${RIGHT_HAND} and a.deleted_at is null
+          and not exists (select 1 from ${agents} o where o.org_id = a.org_id and o.id <> a.id
+            and o.deleted_at is null and (o.handle = ${PRINCIPAL_OLD_HANDLE} or o.name ~* ${"\\mdoug\\M"}))
+          and not exists (select 1 from ${organizationMembers} om join ${users} u on u.id = om.user_id
+            where om.org_id = a.org_id and (om.handle = ${PRINCIPAL_OLD_HANDLE} or u.name ~* ${"\\mdoug\\M"}))`),
+    );
+    return row ?? null;
+  });
 }
 
 /**

@@ -80,7 +80,7 @@ describe("propose_remove_agents", () => {
     expect(out.isError).toBeFalsy();
     expect(out.content).toContain("Nothing has changed yet");
     expect(out.content).toContain("you can't remove yourself");
-    expect(out.content).toContain("@doug is the workspace's assistant");
+    expect(out.content).toContain("@conti is the workspace's assistant");
     expect(out.content).toContain("propose_agent");
     const { rows } = await cardRows(f, f.owner.id);
     expect(rows.map((r) => r.agentId).sort()).toEqual([ana, bruno, caio].map((a) => a?.id ?? "").sort());
