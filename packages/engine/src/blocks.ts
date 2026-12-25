@@ -648,7 +648,10 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
           content: { kind: "choices", questions },
         });
         return {
-          content: "The card is in your reply. Their pick reaches you as their next message: end your turn now.",
+          // What it wrote before this call is narration, never in the message: with work done, a reply about the card
+          // alone leaves the person not knowing of it.
+          content:
+            "The card is in your reply. Their pick reaches you as their next message: write that reply now and end your turn. They haven't seen anything you wrote before this card. If you did something for them in this turn, the reply tells all of it, as it would without the card, then at most one line about the card. If you did nothing yet, one short line is enough.",
           data: { artifact: { id: a.id, version: a.version, title: a.title } },
         };
       } catch (error) {

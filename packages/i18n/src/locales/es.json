@@ -12114,6 +12114,7 @@
         "provider_unreachable": "Falló la conexión de nuestro servidor con {{provider}}. Pide de nuevo en un rato.",
         "provider_failed": "{{provider}} respondió con un error. Pide de nuevo en un rato.",
         "provider_said": "La respuesta de {{provider}}: {{detail}}",
+        "provider_said_small_context": "El servidor de modelos en {{provider}} le da a este modelo muy poco contexto para un agente. Aumenta ahí el tamaño del contexto (recomendamos al menos 32,000 tokens) o elige otro modelo.",
         "canceled": "Alguien detuvo la tarea.",
         "interrupted": "Interrumpida por un reinicio del servidor.",
         "missing_credential": "El espacio de trabajo no tiene clave de {{provider}}.",
@@ -15624,6 +15625,7 @@
       "stopped": "Alguien la detuvo",
       "stoppedBy": "Detenida por {{name}}",
       "stalled": "Liberada: nada avanzó en ella durante 20 minutos",
+      "ahead_lapsed": "Una acción aprobada para esta hora no se ejecutó",
       "no_report": "Terminó sin contar el resultado",
       "handoff_blocked": "No pudo contarlo: la rutina se pausó o quien la creó ya no puede publicar allí",
       "deleted": "Detenida: la rutina se eliminó",
@@ -20210,6 +20212,7 @@
       "sendAgain": "El archivo no llegó completo. Envíalo de nuevo.",
       "serverKey": "Esta clave está en la configuración del servidor.",
       "input": "No funcionó. Revisa lo que completaste e inténtalo de nuevo.",
+      "card": "Esta tarjeta no se puede aplicar tal como está. Pídele una nueva al agente.",
       "conflict": "Eso no se puede hacer ahora. Actualiza e inténtalo de nuevo.",
       "computer": "La computadora no pudo hacer esto ahora. Revisa que esté encendida e inténtalo de nuevo.",
       "versionOthers": "Otra persona escribió después de este mensaje, así que se queda como está.",
@@ -21047,6 +21050,13 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_one": "{{count}} agente no puede ejecutar nada en {{computer}}",
+      "title_many": "{{count}} de agentes no pueden ejecutar nada en {{computer}}",
+      "title_other": "{{count}} agentes no pueden ejecutar nada en {{computer}}",
+      "next": "Los comandos, las tareas y el navegador no se inician allí. Reinicia el equipo y, si sigue pasando, actualiza ContoBot en él.",
+      "said": "Lo que dijo: {{error}}"
+    },
     "permission": {
       "title": "Esperando {{permission}} en {{computer}}",
       "next": "Permítelo en la app DougBot de ese equipo.",
@@ -21177,7 +21187,8 @@
       "paused": "{{host}} está en pausa, así que el control espera hasta que se reanude.",
       "held": "Este espacio de trabajo está en pausa, así que el control espera hasta que vuelva a estar activo.",
       "lost": "El control terminó. Vuelves a mirar {{name}}.",
-      "typeLabel": "Escribir en {{name}}"
+      "typeLabel": "Escribir en {{name}}",
+      "plainOnly": "Desde aquí solo llegan a {{name}} las letras de la A a la Z sin acentos, números y símbolos comunes. Escribe lo demás en el propio teléfono."
     },
     "status": {
       "ready": "Listo",
@@ -21238,6 +21249,7 @@
       "wifi_asleep": "El iPhone no respondió por Wi-Fi",
       "tunnel_down": "Se cortó la conexión Wi-Fi con el iPhone",
       "wifi_untrusted": "El iPhone no confía en esta Mac",
+      "work_failed": "Los agentes no pueden ejecutar nada allí",
       "other": "Necesita algo en el dispositivo",
       "iosTooOld": "Usa iOS {{version}}, los agentes necesitan iOS 17 o posterior"
     },
@@ -21267,6 +21279,7 @@
       "wifi_asleep": "Activa y desbloquea el iPhone",
       "tunnel_down": "Déjalo cerca de la Mac o conecta el cable",
       "wifi_untrusted": "Conéctalo una vez y toca Confiar",
+      "work_failed": "Reinicia el equipo",
       "other": "Mira qué necesita"
     },
     "facts": {
@@ -23217,6 +23230,7 @@
       "addSiteHint": "ejemplo.com o *.ejemplo.com",
       "removeSite": "Quitar {{site}}",
       "badSite": "Eso no parece un sitio. Usa ejemplo.com o *.ejemplo.com.",
+      "sitesEmpty": "Agrega al menos un sitio.",
       "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
       "signedIn": "{{name}} mantiene la sesión iniciada en los sitios donde entra, en esta computadora.",
       "signedIn_female": "{{name}} mantiene la sesión iniciada en los sitios donde entra, en esta computadora."
@@ -23492,6 +23506,10 @@
       "goNotAllowed": "Eso está fuera de los sitios que {{name}} puede abrir.",
       "goBadAddress": "Eso no parece una dirección. Prueba ejemplo.com.",
       "goFailed": "El sitio no se abrió. Revisa la dirección.",
+      "chromeMissing": "{{computer}} no tiene Google Chrome, que es lo que usa el navegador. Instálalo allí y vuelve a intentarlo.",
+      "chromeMissingAdmin": "{{computer}} no tiene Google Chrome, que es lo que usa el navegador. Quien la administra debe volver a ejecutar en ella el instalador de ContoBot.",
+      "chromeMissingCloud": "A {{computer}} le falta Google Chrome, y eso lo resuelve ContoBot. Vuelve a intentarlo más tarde.",
+      "chromeOutdated": "Google Chrome en {{computer}} es más antiguo que el último con el que funcionó este navegador. Actualízalo allí y vuelve a intentarlo.",
       "backTitle": "Devolverle el control a {{name}}",
       "backLabel": "Nota para {{name}}",
       "backPlaceholder": "Opcional: ¿algo que {{name}} deba saber?",
@@ -23553,9 +23571,9 @@
       "title": "Reiniciar espacio de trabajo",
       "text": "Borra todo lo que se hizo en él y empieza de cero, con las mismas personas."
     },
-    "goes": "Agentes, conversaciones, mensajes directos, archivos, tareas, rutinas y memoria",
+    "goes": "Conti y los demás agentes, conversaciones, mensajes directos, archivos, tareas, rutinas y memoria",
     "stays": "Personas, roles, invitaciones, cuentas de IA, computadoras y conectores",
-    "fresh": "Después se abre como un espacio de trabajo nuevo, con la configuración inicial",
+    "fresh": "Después se abre la configuración inicial. Un Conti nuevo, sin historial, aparece cuando la terminas",
     "plan": "El plan sigue igual, sin cobros nuevos",
     "now": "Ocurre al instante y no se puede deshacer.",
     "title": "¿Reiniciar {{name}}?",

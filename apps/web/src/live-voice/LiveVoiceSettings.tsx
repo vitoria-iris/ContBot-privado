@@ -24,6 +24,7 @@ import {
   VOICE_FIELD,
   voiceLabelOf as voiceLabel,
 } from "@contobot/client/lib/live-voices";
+import { parseAmount } from "@contobot/client/lib/text";
 import {
   Button,
   Card,
@@ -343,7 +344,7 @@ function MonthlyLimitRow({ limit, spent, editable }: { limit: number | null; spe
   const [draft, setDraft] = useState(limit === null ? "" : String(limit));
   const [error, setError] = useState<string | null>(null);
   const id = useId();
-  const value = draft.trim() === "" ? null : Number(draft);
+  const value = draft.trim() === "" ? null : parseAmount(draft);
   const valid = value === null || (Number.isInteger(value) && value >= 0);
   const changed = value !== limit;
   return (

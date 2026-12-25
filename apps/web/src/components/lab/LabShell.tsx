@@ -212,7 +212,7 @@ export function LabSidebar() {
   const listArrived = useAfterSkeleton(listLoading);
   const prefetch = usePrefetchMessages(orgId);
   const booted = useAfterBoot();
-  usePrefetchRecent(orgId, inDesktopApp() ? 14 : RECENT_PREFETCH, { enabled: booted || inDesktopApp() });
+  usePrefetchRecent(orgId, RECENT_PREFETCH, { enabled: booted || inDesktopApp() });
   const hidden = useMemo(() => hiddenAgentIds(org, dir.agents), [org, dir.agents]);
   useUnreadTitle(orgId, hidden);
   const drawer = useNavDrawer();

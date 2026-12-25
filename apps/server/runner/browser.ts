@@ -642,8 +642,11 @@ export const CHROME_ARGS = [
   "--disable-features=SigninPromoOnAvatarPill,MacAppCodeSignClone",
   "--restore-last-session",
 ];
-/** `--screen-info`: without it a headless page's `screen` is 800x600, smaller than its own window. */
-const HEADLESS_ARGS = ["--headless=new", "--window-size=1280,800", "--screen-info={1280x800}"];
+/**
+ * `--screen-info`: without it a headless page's `screen` is 800x600, smaller than its own window. `--mute-audio`: a
+ * headless Chrome still plays its pages' sound on the computer's speakers, and people watch it in pictures only.
+ */
+const HEADLESS_ARGS = ["--headless=new", "--window-size=1280,800", "--screen-info={1280x800}", "--mute-audio"];
 /**
  * On the agent's desktop: maximized; X11 even when the runner itself runs in a
  * Wayland session. A headed Chrome shows a bar about the automation flag above
@@ -782,6 +785,9 @@ const OLD_START_PAGE_ID = "mbgkclemiokgppkieijlfaoehgdjlhbl";
  *   check and its address and card autofill are off (ADR 0144): passwords
  *   reach an agent's pages only through the runner's typing, which checks
  *   where it types, and nothing an agent typed is saved in its profile.
+ * - Chrome's offer to translate a page is off: its bubble would cover part of
+ *   the page for people watching the agent's screen. The setting does it, and
+ *   `--disable-features=Translate` doesn't (Chrome 159).
  * A Preferences file that isn't JSON is Chrome's to deal with, and neither is
  * worth failing a start for.
  */
@@ -795,6 +801,7 @@ export function prepareProfile(profile: string) {
     const ntp = isRecord(prefs.NewTabPage) ? prefs.NewTabPage : {};
     const profilePrefs = isRecord(prefs.profile) ? prefs.profile : {};
     const autofill = isRecord(prefs.autofill) ? prefs.autofill : {};
+    const translate = isRecord(prefs.translate) ? prefs.translate : {};
     const next: Record<string, unknown> = {
       ...prefs,
       browser: { ...browser, custom_chrome_frame: true },
@@ -804,6 +811,7 @@ export function prepareProfile(profile: string) {
       credentials_enable_autosignin: false,
       profile: { ...profilePrefs, password_manager_enabled: false, password_manager_leak_detection: false },
       autofill: { ...autofill, profile_enabled: false, credit_card_enabled: false },
+      translate: { ...translate, enabled: false },
     };
     const extensions = isRecord(prefs.extensions) ? prefs.extensions : null;
     const overrides = isRecord(extensions?.chrome_url_overrides) ? extensions.chrome_url_overrides : null;

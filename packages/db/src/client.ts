@@ -764,9 +764,10 @@ export const EXTRA_COLUMNS = [
   // The delete link the confirmation email carries (the person's own erasure, apart from the team's token).
   `ALTER TABLE "company_requests" ADD COLUMN IF NOT EXISTS "delete_token_hash" text`,
   `ALTER TABLE "company_requests" ADD COLUMN IF NOT EXISTS "delete_token_at" timestamp with time zone`,
-  // A request written before the confirmation existed counts as confirmed at its own date.
+  // A request written before the confirmation existed counts as confirmed at its own date. One whose confirmation email
+  // went out (`confirm_sent_at`) is waiting for its person's answer, and this runs at every start: it stays pending.
   `UPDATE "company_requests" SET "confirmed_at" = "created_at", "confirmed_updated_at" = "created_at"
-     WHERE "confirmed_at" IS NULL`,
+     WHERE "confirmed_at" IS NULL AND "confirm_sent_at" IS NULL`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "company_requests_email" ON "company_requests" ("email")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "company_requests_client_code"
      ON "company_requests" ("client_code") WHERE "client_code" IS NOT NULL`,
@@ -2526,6 +2527,8 @@ export const EXTRA_COLUMNS = [
   // marks its hold taken, and the charges' rows are found by when they were taken.
   `ALTER TABLE "wallet_relay_holds" ADD COLUMN IF NOT EXISTS "taken_at" timestamp with time zone`,
   `CREATE INDEX IF NOT EXISTS "wallet_charges_sent_index" ON "wallet_charges" ("wallet", "sent_at")`,
+  // A batch marked sent, found by its key instead of by reading every charge.
+  `CREATE INDEX IF NOT EXISTS "wallet_charges_batch_index" ON "wallet_charges" ("batch_id") WHERE "batch_id" IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS "wallet_relay_ai_charges_charged_index" ON "wallet_relay_ai_charges" ("wallet", "charged_at")`,
   // A voice session's heartbeat, so the sweep picks up one a restart lost at its next tick, and a session whose charge
   // the wallet service refused for good, parked and holding nothing (docs/adr/doug-0135-doug-wallet.md §6, §8.2, §8.3).

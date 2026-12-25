@@ -18,9 +18,16 @@ import {
   useDesktopPicture,
   useMachines,
 } from "@contobot/client";
+import { computerName } from "@contobot/client/lib/computer";
 import { agentGrammar } from "@contobot/client/lib/grammar";
-import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@contobot/client/lib/machines";
-import { isBlankPage } from "@contobot/client/lib/sites";
+import {
+  browserNoAnswerMessage,
+  browserOffMessage,
+  profileRefusalLine,
+  toolOneClick,
+} from "@contobot/client/lib/machines";
+import { browserBlockedKey, isBlankPage } from "@contobot/client/lib/sites";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -34,6 +41,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useAppActive } from "@/lib/useAppActive";
+import { useOrg } from "@/providers/org";
 import { Sky } from "@/sky/Sky";
 import { Button, Icon, PixelOrbit, Text, useToast } from "@/ui";
 import { spokenActions } from "@/ui/a11y";
@@ -103,6 +111,7 @@ export function BrowserCard({
   const { t } = useTranslation();
   const orgId = useOrgId();
   const meId = useMeId();
+  const { org } = useOrg();
   const dir = useDirectory();
   const c = useColors();
   const toast = useToast();
@@ -172,8 +181,15 @@ export function BrowserCard({
   // A profile whose browser is off on its computer: the switch in the page's place (ADR 0036 §8).
   const offHere = Boolean(profile) && live.unavailable === "unavailable" && browserOffMessage(live.message);
   const noAnswer = Boolean(profile) && live.unavailable === "unavailable" && browserNoAnswerMessage(live.message);
-  const machines = useMachines(orgId, offHere);
-  const profileMachine = offHere ? machines.data?.find((m) => m.id === profile?.machineId) : undefined;
+  // Its computer can't open it until someone acts there: said at once, and kept while the view retries.
+  const blocked = !profile && !onScreen && browserBlockedKey(live.refusal) !== null;
+  const machines = useMachines(orgId, offHere || blocked);
+  // The computer the browser runs on: the one that was asked, else the request's, else the agent's own.
+  const machineId = profile ? profile.machineId : (live.refusal?.machineId ?? handoff?.machineId);
+  const machine = machines.data?.find((m) =>
+    profile || machineId ? m.id === machineId : m.agents.some((a) => a.id === agentId),
+  );
+  const switchHere = offHere || (blocked && browserOffMessage(live.refusal?.message) && toolOneClick(machine, meId));
   // Closed on the agent's screen: a recent picture of it, never a stream.
   const shot = useDesktopPicture(orgId, agentId, {
     enabled: onScreen && active && asksPicture(!open && working, screen.status.data ?? null),
@@ -208,10 +224,12 @@ export function BrowserCard({
     watching &&
     live.online &&
     !live.hidden &&
+    !blocked &&
     waitsForPage(live.unavailable) &&
     !(live.frame && !live.unavailable);
   const stuck = useBrowserStuck(waitingForPage, attempt);
-  const note = pageNoteOf(live.unavailable, live.hidden, mine, stuck, noAnswer);
+  const note = pageNoteOf(blocked ? "blocked" : live.unavailable, live.hidden, mine, stuck, noAnswer);
+  const blockedKey = note.say === "blocked" && browserBlockedKey(live.refusal, cloud && machine?.kind !== "connected");
   // biome-ignore lint/correctness/useExhaustiveDependencies: said each time, also when a try that failed fails again
   useEffect(() => {
     if (mine && live.lost) toast({ title: t(live.lost.words), icon: "x" });
@@ -510,22 +528,32 @@ export function BrowserCard({
                     <Text variant="small" tone="ink" style={[styles.semibold, styles.centerText]}>
                       {offHere
                         ? t("browser.profiles.toolOff")
-                        : note.say === "starting" && profile
-                          ? t("browser.profiles.opening", { name: profile.name })
-                          : note.say === "starting"
-                            ? t(`mobile.browser.card.starting${g}`, { name })
-                            : note.say === "hidden"
-                              ? hiddenNote
-                              : t(pageGapKey(note.say, g, cloud), { name })}
+                        : blockedKey
+                          ? t(blockedKey, {
+                              ...agentGrammar(name),
+                              computer: computerName(t, org?.name ?? "", machine, isPersonal(org)),
+                            })
+                          : note.say === "starting" && profile
+                            ? t("browser.profiles.opening", { name: profile.name })
+                            : note.say === "starting"
+                              ? t(`mobile.browser.card.starting${g}`, { name })
+                              : note.say === "hidden"
+                                ? hiddenNote
+                                : note.say === "blocked"
+                                  ? ""
+                                  : t(pageGapKey(note.say, g, cloud), { name })}
                     </Text>
                     {note.help && (note.help !== "stuckHelp" || mayDrive) ? (
                       <Text variant="caption" tone="muted" style={styles.centerText}>
                         {t(`mobile.browser.live.${note.help}${g}`, { name })}
                       </Text>
                     ) : null}
-                    {offHere && profileMachine ? (
-                      <MachineToolButton machine={profileMachine} tool="browser" onAllowed={retry} />
-                    ) : note.say === "stuck" || note.say === "noAnswer" || (note.say === "unavailable" && profile) ? (
+                    {switchHere && machine ? (
+                      <MachineToolButton machine={machine} tool="browser" onAllowed={retry} />
+                    ) : note.say === "stuck" ||
+                      note.say === "noAnswer" ||
+                      note.say === "blocked" ||
+                      (note.say === "unavailable" && profile) ? (
                       <Button variant="secondary" size="sm" label={t("mobile.common.retry")} onPress={retry} />
                     ) : null}
                   </View>

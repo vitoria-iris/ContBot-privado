@@ -13,6 +13,7 @@ import {
   type RunnerInfo,
   type RunnerToolchains,
   type RunnerTools,
+  type WorkerFailure,
 } from "@contobot/adapters";
 import { and, type Database, eq, isNull, schema, sql } from "@contobot/db";
 import { BRAND_NAME } from "@contobot/i18n/brand";
@@ -148,6 +149,19 @@ export async function storeMachineToolchains(deps: AccessDeps, machineId: string
     .where(eq(machines.id, machineId))
     .returning({ orgId: machines.orgId });
   if (row) await publishMachineUpdated(deps.pubsub, row.orgId, machineId, { toolchains: true });
+}
+
+/** `workers.changed`: the agents whose worker can't start there, replaced whole; the rest of `executors` stays. */
+export async function storeMachineWorkers(deps: AccessDeps, machineId: string, failed: WorkerFailure[]) {
+  const [row] = await deps.db
+    .update(machines)
+    .set({
+      executors: sql`coalesce(${machines.executors}, '{}'::jsonb) || jsonb_build_object('workersFailed', ${JSON.stringify(failed)}::jsonb)`,
+      updatedAt: new Date(),
+    })
+    .where(eq(machines.id, machineId))
+    .returning({ orgId: machines.orgId });
+  if (row) await publishMachineUpdated(deps.pubsub, row.orgId, machineId, { workers: true });
 }
 
 /** `permissions.changed`: the OS permissions the computer waits on, replaced whole; the rest of `executors` stays. */

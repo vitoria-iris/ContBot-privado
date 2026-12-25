@@ -28,6 +28,7 @@ import {
   seatOf,
   type ToolContext,
   type ToolDefinition,
+  updateSandboxSettings,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { fakeRunner, pairMachine } from "./machine-fixtures";
@@ -105,6 +106,73 @@ async function makeRunCtx(
 }
 
 describe("Fase 5B: Direct VPS -> Mac bridge", () => {
+  test("desktop_do: a kept yes is for the agent's own desktop, and a Mac's screen still asks every time", async () => {
+    const status = (id: string, name: string, os: string): MachineStatus => ({
+      id,
+      orgId: f.org.id,
+      name,
+      kind: "connected",
+      online: true,
+      execAllowed: true,
+      os,
+      protocol: MAC_DESKTOP_PROTOCOL,
+      executors: { desktop: { available: true }, desktopUse: { available: true } },
+      paused: null,
+      access: MAC_ACCESS,
+    });
+    const statuses = new Map<string, MachineStatus>();
+    const hub: MachineCaller = {
+      status: async (id) => statuses.get(id) ?? null,
+      call: async () => {
+        throw new Error("nothing runs");
+      },
+    };
+    f = await setup({ toolSources: [createDesktopToolSource({ machines: { hub } })] });
+    await grantScopes(f.db, f.org.id, f.agent.id, [
+      { connectionId: null, scope: DESKTOP_SCOPE },
+      { connectionId: null, scope: SANDBOX_SCOPE },
+    ]);
+    await updateSandboxSettings(f.db, f.owner.id, f.org.id, { enabled: true, requireApproval: true });
+    for (const [name, os] of [
+      ["Box", "linux"],
+      ["Studio Mac", "darwin"],
+    ] as const) {
+      const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name });
+      await f.db
+        .update(schema.machines)
+        .set({ kind: "connected", os, access: MAC_ACCESS as never })
+        .where(eq(schema.machines.id, machineId));
+      if (os === "linux") await f.db.update(schema.agents).set({ machineId }).where(eq(schema.agents.id, f.agent.id));
+      statuses.set(machineId, status(machineId, name, os));
+    }
+    const tools = f.tools as NonNullable<Fixture["tools"]>;
+    const ctx = await makeRunCtx(f.agent.id, f.owner.id);
+    const tool = (await tools.list(ctx)).find((t) => t.name === "desktop_do") as ToolDefinition;
+    const steps = [{ do: "click", target: "e1" }];
+    const kept = (input: Record<string, unknown>) =>
+      rememberKinds(tool, input, { kind: "person", personId: f.owner.id }, "risky");
+    expect(await kept({ steps })).toEqual([{ tool: "desktop_do", actions: [] }]);
+    expect(await kept({ steps, computer: "Studio Mac" })).toEqual([]);
+    await f.db.insert(schema.approvalRules).values({
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      connectionId: null,
+      tool: "desktop_do",
+      action: "",
+      createdByUserId: f.owner.id,
+    });
+    const why = "Press the Save button of the draft the person asked me to finish on their computer.";
+    const own = await tools.invoke(ctx, { toolUseId: "tu-own", name: "desktop_do", input: { steps, why } });
+    expect(own.type).toBe("result");
+    expect(
+      await tools.invoke(ctx, {
+        toolUseId: "tu-mac",
+        name: "desktop_do",
+        input: { steps, computer: "Studio Mac", why },
+      }),
+    ).toMatchObject({ type: "approval", approval: { approveAlways: null } });
+  });
+
   test("Right Hand (@doug) is unlocked on connected Mac for authorized personal seats and blocks SHARED_SEAT & unauthorized users", async () => {
     f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
     const hub = f.machineHub as MachineHub;
@@ -290,7 +358,7 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
     });
     expect(clipWrite).toMatchObject({ type: "approval" });
 
-    // 4. mac_applescript requires approval and remembers strictly per target app.
+    // 4. mac_applescript asks for each script: its card keeps nothing, and an earlier rule for the app covers none.
     const asDef = listed.find((t) => t.name === "mac_applescript") as ToolDefinition;
     expect(asDef.sensitive).toBe(true);
     const kinds = await rememberKinds(
@@ -299,7 +367,15 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
       { kind: "person", personId: f.owner.id },
       "risky",
     );
-    expect(kinds).toEqual([{ tool: "mac_applescript", actions: ["app:mail"] }]);
+    expect(kinds).toEqual([]);
+    await f.db.insert(schema.approvalRules).values({
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      connectionId: null,
+      tool: "mac_applescript",
+      action: "app:mail",
+      createdByUserId: f.owner.id,
+    });
 
     const asApproval = await tools.invoke(ownerCtx, {
       toolUseId: "tu-as",
@@ -311,7 +387,8 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
         why: "Count unread messages in Apple Mail on Studio Mac so I can summarize today's inbox.",
       },
     });
-    expect(asApproval).toMatchObject({ type: "approval" });
+    expect(asApproval).toMatchObject({ type: "approval", approval: { approveAlways: null } });
+    expect(sent.some((r) => r.op === "mac.applescript")).toBe(false);
 
     // Directly executing mac_applescript after approval wraps output in untrustedBlock & audits.
     const asOut = await asDef.execute(
@@ -581,5 +658,96 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
       expect(interrupted.output.isError).toBe(true);
       expect(interrupted.output.content).toContain("Paused immediately");
     }
+  });
+
+  test("desktop_* on a named computer that isn't a Mac follows who may use that device, and its owner is asked and told", async () => {
+    const ids = new Map<string, string>();
+    const calls: { machineId: string; op: string }[] = [];
+    const hub: MachineCaller = {
+      async status(id) {
+        const name = ids.get(id);
+        if (!name) return null;
+        const status: MachineStatus = {
+          id,
+          orgId: f.org.id,
+          name,
+          kind: "connected",
+          online: true,
+          execAllowed: true,
+          os: "linux",
+          protocol: MAC_DESKTOP_PROTOCOL,
+          executors: { desktop: { available: true }, desktopUse: { available: true } },
+          paused: null,
+          access: MAC_ACCESS,
+        };
+        return status;
+      },
+      async call(id, req) {
+        calls.push({ machineId: id, op: (req as MachineRequest).op });
+        const look = {
+          snapshot: '- button "Save" [ref=e1]',
+          refs: {},
+          address: "desktop://notes/main",
+          title: "Notes",
+          screen: { width: 1280, height: 800 },
+        };
+        return ((req as MachineRequest).op === "desktop.act" ? { look, settled: true } : look) as never;
+      },
+    };
+    f = await setup({ toolSources: [createDesktopToolSource({ machines: { hub } })] });
+    await grantScopes(f.db, f.org.id, f.agent.id, [
+      { connectionId: null, scope: DESKTOP_SCOPE },
+      { connectionId: null, scope: SANDBOX_SCOPE },
+    ]);
+    const bia = await addMember(f.db, f.org.id, "member", "Bia");
+    const pair = async (name: string, own = false) => {
+      const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name });
+      await f.db
+        .update(schema.machines)
+        .set({ kind: "connected", os: "linux", audienceMode: "owner", access: MAC_ACCESS as never })
+        .where(eq(schema.machines.id, machineId));
+      if (own) await f.db.update(schema.agents).set({ machineId }).where(eq(schema.agents.id, f.agent.id));
+      ids.set(machineId, name);
+      return machineId;
+    };
+    await pair("Box", true);
+    const server = await pair("Servidor");
+
+    const tools = f.tools as NonNullable<Fixture["tools"]>;
+    const biaCtx = await makeRunCtx(f.agent.id, bia.id);
+    let n = 0;
+    const call = async (ctx: ToolContext, name: string, input: Record<string, unknown>) => {
+      const r = await tools.invoke(ctx, { toolUseId: `tu-${++n}`, name, input });
+      if (r.type !== "result") throw new Error("expected a result");
+      return r.output;
+    };
+    const requests = () => f.db.select().from(schema.deviceAccessRequests);
+    for (const [name, input] of [
+      ["desktop_read", {}],
+      ["desktop_screenshot", {}],
+      ["desktop_do", { steps: [{ do: "click", target: "e1" }] }],
+    ] as const) {
+      const out = await call(biaCtx, name, { ...input, computer: "Servidor" });
+      expect(out.isError).toBe(true);
+      expect(out.content).toContain("was asked to let you");
+    }
+    expect(calls).toEqual([]);
+    expect(await requests()).toMatchObject([{ requesterUserId: bia.id, machineId: server, status: "pending" }]);
+
+    // The agent's own computer and the owner's own request go on as before.
+    expect((await call(biaCtx, "desktop_read", {})).isError).toBeUndefined();
+    const ownerCtx = await makeRunCtx(f.agent.id, f.owner.id);
+    expect((await call(ownerCtx, "desktop_read", { computer: "Servidor" })).isError).toBeUndefined();
+    const told = () => f.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "device.in_use"));
+    expect(await told()).toEqual([]);
+
+    // Shared with Bia: her run uses it, and its owner is told.
+    await f.db
+      .update(schema.machines)
+      .set({ audienceMode: "people", audienceUserIds: [bia.id] })
+      .where(eq(schema.machines.id, server));
+    expect((await call(biaCtx, "desktop_read", { computer: "Servidor" })).isError).toBeUndefined();
+    expect(calls.at(-1)).toEqual({ machineId: server, op: "desktop.look" });
+    expect(await told()).toMatchObject([{ userId: f.owner.id }]);
   });
 });

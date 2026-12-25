@@ -5,13 +5,16 @@ import {
   activeMeetingContextLine,
   asksByChoice,
   buildMapReduceMinutesPrompt,
+  createChannel,
   createMeetingToolSource,
   dedupeOverlap,
   ensureRightHand,
   extractMeetingUrls,
   getMeetingSessionView,
   leaveMeetingSession,
+  listMeetingSessions,
   MEETING_JOIN_TOOL,
+  MEETING_START_LOST_MS,
   MEETING_WORKER_LOST_MS,
   type MeetingDeps,
   meetingSettingsView,
@@ -25,7 +28,8 @@ import {
   unaskedAtNever,
   updateMeetingSettings,
 } from "../src";
-import { setup as setupWorkspace } from "./fixtures";
+import { addMember, setup as setupWorkspace } from "./fixtures";
+import { runContext } from "./mail-fixtures";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -129,7 +133,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
       artifacts: f.artifactDeps,
       fixedIpAvailable: false,
     };
-    return { db: f.db, ws: { org: f.org, user: f.owner, channel: f.general }, bridge, pubsub: f.pubsub, deps };
+    return { f, db: f.db, ws: { org: f.org, user: f.owner, channel: f.general }, bridge, pubsub: f.pubsub, deps };
   }
 
   test("full lifecycle: start -> pull -> sequential STT -> Drive doc -> atomic minutes notice", async () => {
@@ -435,6 +439,75 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     expect((await start("xyz-abcd-efg")).session.id).not.toBe(session.id);
   });
 
+  test("a start cut half-way ends by itself, and the next meeting can have the bot", async () => {
+    const { db, ws, bridge, deps } = await setup([silentEngine]);
+    let now = new Date();
+    const d = { ...deps, now: () => now };
+    const start = (code: string, threadId?: string) =>
+      startMeetingSession(d, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: `https://meet.google.com/${code}`,
+        channelId: ws.channel.id,
+        threadId,
+        source: "ui",
+      });
+    const rowOf = async (id: string) =>
+      (await db.select().from(schema.meetingSessions).where(eq(schema.meetingSessions.id, id)))[0]!;
+
+    // The server stopped between the session's row and its worker's address.
+    const { session } = await start("abc-defg-hij");
+    await db
+      .update(schema.meetingSessions)
+      .set({ status: "requested", workerId: null, workerUrl: null, workerBootId: null, cardMessageId: null })
+      .where(eq(schema.meetingSessions.id, session.id));
+    now = new Date(now.getTime() + MEETING_START_LOST_MS - 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect((await rowOf(session.id)).status).toBe("requested");
+    now = new Date(now.getTime() + 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect(await rowOf(session.id)).toMatchObject({ status: "failed", failureReason: "bridge_lost" });
+    await bridge.cleanup("http://fake-meeting-egress:8090", session.id);
+
+    // Its card can't be posted: the bot leaves the call and the place is free at once.
+    await expect(start("xyz-abcd-efg", "00000000-0000-4000-8000-000000000001")).rejects.toThrow();
+    const [failed] = await db
+      .select()
+      .from(schema.meetingSessions)
+      .where(eq(schema.meetingSessions.urlLabel, "meet.google.com/xyz-abcd-efg"));
+    expect(failed?.status).toBe("failed");
+    expect(bridge.leaveCalls).toContain(failed!.id);
+    expect((await start("klm-nopq-rst")).deduplicated).toBe(false);
+  });
+
+  test("a session stopped or asked to leave while its worker starts stays so", async () => {
+    const { db, ws, bridge, deps } = await setup([silentEngine]);
+    const begin = bridge.startSession;
+    const start = (code: string) =>
+      startMeetingSession(deps, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: `https://meet.google.com/${code}`,
+        channelId: ws.channel.id,
+        source: "ui",
+      });
+    bridge.startSession = async (...args) => {
+      await stopOrgActiveMeetings(deps, ws.org.id);
+      return begin(...args);
+    };
+    await expect(start("abc-defg-hij")).rejects.toMatchObject({ code: "meeting.start_failed" });
+    expect((await db.select().from(schema.meetingSessions)).map((s) => s.status)).toEqual(["interrupted"]);
+    expect(bridge.leaveCalls).toHaveLength(1);
+
+    bridge.startSession = async (tunnel, session) => {
+      await leaveMeetingSession(deps, ws.user.id, ws.org.id, session.sessionId);
+      return begin(tunnel, session);
+    };
+    const { session } = await start("xyz-abcd-efg");
+    expect(session.status).toBe("leaving");
+    expect(bridge.leaveCalls).toContain(session.id);
+  });
+
   test("the platform's own refusal reaches ContoBot in words, never as someone turning the bot down", async () => {
     const { db, ws, bridge, deps } = await setup([silentEngine]);
     const { session } = await startMeetingSession(deps, {
@@ -448,5 +521,60 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     await pollDueMeetingSessions(deps, "p", { waitSec: 0 });
     const told = (await db.select().from(schema.messages)).map((m) => JSON.stringify(m)).join("\n");
     expect(told).toContain("ninguém o recusou");
+  });
+
+  test("meetings follow the conversations a person reads: the list, the same link again and the agent tools", async () => {
+    const { f, db, ws, deps } = await setup([silentEngine]);
+    const admin = await addMember(db, ws.org.id, "admin");
+    const bia = await addMember(db, ws.org.id, "member", "bia");
+    await db.insert(schema.channelMembers).values({ orgId: ws.org.id, channelId: ws.channel.id, userId: bia.id });
+    const board = await createChannel(db, ws.user.id, ws.org.id, { name: "diretoria", visibility: "private" });
+    await db.insert(schema.channelMembers).values({ orgId: ws.org.id, channelId: board.id, agentId: f.agent.id });
+    const start = (userId: string, code: string, channelId?: string) =>
+      startMeetingSession(deps, {
+        orgId: ws.org.id,
+        userId,
+        meetingUrl: `https://meet.google.com/${code}`,
+        title: `Reunião ${code}`,
+        channelId,
+        source: "ui",
+      });
+    const { session: open } = await start(ws.user.id, "aaa-aaaa-aaa", ws.channel.id);
+    await stopOrgActiveMeetings(deps, ws.org.id);
+    const { session: direct } = await start(ws.user.id, "bbb-bbbb-bbb");
+    await stopOrgActiveMeetings(deps, ws.org.id);
+    const { session: closed } = await start(ws.user.id, "ccc-cccc-ccc", board.id);
+    await db
+      .update(schema.meetingSessions)
+      .set({ participants: [{ id: "p1", name: "Ana Silva" }] })
+      .where(eq(schema.meetingSessions.id, closed.id));
+
+    const listed = async (userId: string) => (await listMeetingSessions(deps, userId, ws.org.id)).map((s) => s.id);
+    expect(await listed(ws.user.id)).toEqual([closed.id, direct.id, open.id]);
+    // An administrator reads every channel and nobody else's DM; a member, their own conversations.
+    expect(await listed(admin.id)).toEqual([closed.id, open.id]);
+    expect(await listed(bia.id)).toEqual([open.id]);
+
+    // The same link from another conversation: the bot is already there, and that is all it says.
+    const again = await start(bia.id, "ccc-cccc-ccc", ws.channel.id);
+    expect(again.deduplicated).toBe(true);
+    expect(again.session).toMatchObject({ id: closed.id, title: "", participants: [], cardMessageId: null });
+    expect((await start(admin.id, "ccc-cccc-ccc", ws.channel.id)).session.participants).toHaveLength(1);
+
+    const toolsOf = async (userId: string) => {
+      const ctx = await runContext(f, userId);
+      const byName = new Map((await createMeetingToolSource(deps).tools(ctx)).map((t) => [t.name, t]));
+      return (name: string, input: Record<string, unknown> = {}) => byName.get(name)!.execute(input, ctx);
+    };
+    const forBia = await toolsOf(bia.id);
+    expect((await forBia("meeting_status")).data).toEqual({ count: 1 });
+    expect((await forBia("meeting_read_live", { sessionId: closed.id })).isError).toBe(true);
+    expect((await forBia("meeting_read_live", { sessionId: open.id })).data).toMatchObject({
+      meetingSessionId: open.id,
+    });
+    expect((await forBia("meeting_read_live")).data).toMatchObject({ meetingSessionId: open.id });
+    const forOwner = await toolsOf(ws.user.id);
+    expect((await forOwner("meeting_status")).data).toEqual({ count: 3 });
+    expect((await forOwner("meeting_read_live", { sessionId: closed.id })).content).toContain("Ana Silva");
   });
 });

@@ -195,3 +195,19 @@ the pill: on the left, on the darker ground, the AIs as a grid of 40 px plates f
 "+" to connect one, then the account it thinks with and its use, and "Vale a partir da próxima resposta."; on the
 right the chosen AI's name with its logo, the search and its models by account, the effort on the chosen one's plate.
 Below 560 px the two columns stack.
+
+## Adendo (2026-12-24): a settled approval leaves calm chat
+
+This amends "What is for the person never folds" for approval cards. Folded to a title and "Aprovado por você", a card
+still took a row of the conversation for good, with nothing left on it to see or do.
+
+- **One rule**, `approvalSettled` in `packages/client/src/lib/approval-card.ts`, read by the web and the phone through
+  `useHiddenApprovals`: an approval is settled once refused, once approved and its action ran (`result.ok`), or once a
+  newer request took its place. A card with several requests leaves only when all are settled.
+- **It stays** while waiting, running, scheduled ahead (it can still be canceled), expired, canceled without a
+  replacement, or approved with an action that failed or never ran.
+- **Only the drawing changes.** The message, the approval and the audit row stay on the server, and Aprovações lists the
+  request as before. A link to a card that left opens its request there.
+- With "Mostrar o que os agentes fizeram em cada resposta" on, nothing leaves. A message people replied to in a thread
+  also stays, because the thread hangs from it.
+- Every other card (connect an app, a secret, a proposed agent, a question) keeps its rule.

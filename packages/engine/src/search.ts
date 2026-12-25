@@ -62,12 +62,15 @@ export interface SearchDeps {
 }
 
 registerDocumentBuilder("message", async (db, orgId, id) => {
-  const [m] = await db
-    .select()
+  const [row] = await db
+    .select({ m: messages, channelDeletedAt: channels.deletedAt })
     .from(messages)
+    .innerJoin(channels, eq(channels.id, messages.channelId))
     .where(and(eq(messages.id, id), eq(messages.orgId, orgId)));
+  if (!row || row.channelDeletedAt) return null;
+  const { m } = row;
   // A notice only its agent reads, or one written for the agent that is never news, is nobody's to find.
-  if (!m || m.deletedAt || isQuietNotice(m.meta)) return null;
+  if (m.deletedAt || isQuietNotice(m.meta)) return null;
   return { orgId, kind: "message", sourceId: m.id, channelIds: [m.channelId], body: m.body, createdAt: m.createdAt };
 });
 
@@ -145,7 +148,12 @@ async function upsertWithEmbeddings(deps: SearchDeps, orgId: string, docs: Searc
       withVectors.push({ ...d, embedding: embedded?.vectors[i] ?? null, embeddingModel: embedded?.model ?? null });
     }
   }
-  await (await deps.search.forOrg(orgId)).upsert(withVectors);
+  const index = await deps.search.forOrg(orgId);
+  await index.upsert(withVectors);
+  // What was deleted since `docs` were built may have left the index before they went in: nothing else takes it out.
+  const gone: SearchDocument[] = [];
+  for (const d of docs) if (!(await builders.get(d.kind)?.(deps.db, orgId, d.sourceId))) gone.push(d);
+  if (gone.length > 0) await index.delete(gone.map(({ kind, sourceId }) => ({ kind, sourceId })));
   if (failed) throw failure;
 }
 
@@ -452,7 +460,7 @@ export async function searchVisible(
   // A list by date ranks by no vector: no embedding to pay for. A provider that fails or is slow leaves the words.
   const embedded =
     input.text.trim() && (input.sort ?? "relevance") === "relevance"
-      ? await deps.gateway
+      ? deps.gateway
           .embed({
             orgId: input.orgId,
             texts: [input.text],
@@ -460,13 +468,12 @@ export async function searchVisible(
             kinds: input.messages ? ["message"] : input.kinds,
           })
           .catch(() => null)
-      : null;
+      : undefined;
   const index = await deps.search.forOrg(input.orgId);
   input.signal?.throwIfAborted();
   return searchBounded(index, {
     text: input.text,
-    embedding: embedded?.vectors[0] ?? null,
-    embeddingModel: embedded?.model,
+    embedded,
     visibleChannelIds: input.visibleChannelIds,
     visibleIssueScopes: input.visibleIssueScopes,
     visibleFileScopes: input.visibleFileScopes,

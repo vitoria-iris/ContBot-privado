@@ -7936,6 +7936,8 @@ export const enRest = {
         provider_unreachable: "The connection from our server to {{provider}} failed. Ask again in a little while.",
         provider_failed: "{{provider}} answered with an error. Ask again in a little while.",
         provider_said: "The answer from {{provider}}: {{detail}}",
+        provider_said_small_context:
+          "The model server at {{provider}} gives this model too little context for an agent. Raise the context size there (we recommend at least 32,000 tokens) or choose another model.",
         canceled: "Someone stopped the task.",
         interrupted: "Interrupted by a server restart.",
         missing_credential: "The workspace has no {{provider}} key.",
@@ -11301,6 +11303,7 @@ export const enRest = {
       stopped: "Stopped by someone",
       stoppedBy: "Stopped by {{name}}",
       stalled: "Let go: nothing moved in it for 20 minutes",
+      ahead_lapsed: "An action approved for this time didn't run",
       no_report: "Finished without telling the result",
       handoff_blocked: "Couldn't tell: the recurring task was paused or its creator can no longer post there",
       deleted: "Stopped: the recurring task was deleted",
@@ -17351,6 +17354,7 @@ export const enRest = {
       sendAgain: "The file didn't arrive whole. Send it again.",
       serverKey: "This key is set in the server's settings.",
       input: "That didn't go through. Check what you filled in and try again.",
+      card: "This card can't be applied as it is. Ask the agent for a new one.",
       conflict: "That can't be done right now. Refresh and try again.",
       computer: "The computer couldn't do this now. Check that it's on and try again.",
     },
@@ -18259,6 +18263,13 @@ export const enRest = {
   },
   /** Bring your own devices: Settings › Devices, a device's page, the connect flows, the chat's waiting card, notices. */
   devices: {
+    /** On an online computer's page: agents whose commands, tasks and browser don't start there at all. */
+    workFailed: {
+      title_one: "{{count}} agent can't run anything on {{computer}}",
+      title_other: "{{count}} agents can't run anything on {{computer}}",
+      next: "Their commands, tasks and browser don't start there. Restart the computer and, if it goes on, update ContoBot on it.",
+      said: "What it said: {{error}}",
+    },
     permission: {
       title: "Waiting for {{permission}} on {{computer}}",
       next: "Allow it in the DougBot app there.",
@@ -18382,6 +18393,9 @@ export const enRest = {
       held: "This workspace is paused, so control waits until it's active again.",
       lost: "Control ended. You're watching {{name}} again.",
       typeLabel: "Type on {{name}}",
+      /** An Android phone types only what `adb shell input text` has keys for. */
+      plainOnly:
+        "From here, only A–Z letters, numbers and common symbols reach {{name}}. Type anything else on the phone itself.",
     },
     status: {
       ready: "Ready",
@@ -18450,6 +18464,7 @@ export const enRest = {
       other: "It needs something on the device",
       /** An iPhone below iOS 17. */
       iosTooOld: "It runs iOS {{version}}, agents need iOS 17 or newer",
+      work_failed: "Agents can't run anything there",
     },
     /** What to do about each reason, as the action. */
     fix: {
@@ -18478,6 +18493,7 @@ export const enRest = {
       wifi_asleep: "Wake and unlock the iPhone",
       tunnel_down: "Keep it near the Mac, or plug it in",
       wifi_untrusted: "Plug it in once and tap Trust",
+      work_failed: "Restart the computer",
       other: "See what it needs",
     },
     facts: {
@@ -20921,6 +20937,7 @@ export const enRest = {
       addSiteHint: "example.com or *.example.com",
       removeSite: "Remove {{site}}",
       badSite: "That doesn't look like a site. Use example.com or *.example.com.",
+      sitesEmpty: "Add at least one site.",
       saveFailed: "Couldn't save. Try again.",
       signedIn: "{{name}} stays signed in to the sites he enters, on this computer.",
       signedIn_female: "{{name}} stays signed in to the sites she enters, on this computer.",
@@ -21192,6 +21209,13 @@ export const enRest = {
       goNotAllowed: "That's outside the sites {{name}} may open.",
       goBadAddress: "That doesn't look like an address. Try example.com.",
       goFailed: "The site didn't open. Check the address.",
+      /** Followed by the link to get Google Chrome. */
+      chromeMissing: "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again.",
+      chromeMissingAdmin:
+        "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the ContoBot installer on it again.",
+      chromeMissingCloud: "{{computer}} is missing Google Chrome, which ContoBot fixes. Try again later.",
+      chromeOutdated:
+        "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again.",
       backTitle: "Hand back to {{name}}",
       backLabel: "Note for {{name}}",
       backPlaceholder: "Optional: anything {{name}} should know?",
@@ -21258,9 +21282,9 @@ export const enRest = {
       title: "Reset workspace",
       text: "Erases everything made in it and starts over, with the same people.",
     },
-    goes: "Agents, conversations, DMs, files, tasks, recurring tasks and memory",
+    goes: "Conti and the other agents, conversations, DMs, files, tasks, recurring tasks and memory",
     stays: "People, roles, invitations, AIs, computers and connected apps",
-    fresh: "Then it opens like a new workspace, with the first setup",
+    fresh: "Then the first setup opens. A new Conti, with no history, appears when you finish it",
     /** Only where plans are billed. */
     plan: "The plan stays the same, with no new charge",
     now: "It happens at once and can't be undone.",

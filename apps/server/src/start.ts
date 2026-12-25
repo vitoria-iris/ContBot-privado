@@ -995,6 +995,8 @@ async function boot(
       : undefined;
   const workers = startWorkers({
     db: database.db,
+    // By the signal a deploy sends: the same way out, with its drain and its hand-back.
+    ...(worker && { startOver: () => void process.kill(process.pid, "SIGTERM") }),
     modelScan: config.MODEL_SCAN === "on",
     marketplaceFeed: marketplaceFeedSourceOf(config),
     ...(sandboxes ? { sandboxes } : {}),

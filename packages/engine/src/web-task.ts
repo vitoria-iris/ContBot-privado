@@ -11,6 +11,7 @@ import { getGuardrailsConfig } from "./guardrails";
 import { checkDomainPolicy } from "./guardrails-dlp";
 import { createLookScreen, hiddenData, screenPageText } from "./hidden-instructions";
 import type { Judge } from "./judge";
+import { isMeetingPage, MEETING_IN_BROWSER_REFUSAL } from "./meetings";
 import { personBehindCall } from "./requester";
 import { isRightHand } from "./right-hand";
 import { runSeat, SHARED_SEAT } from "./right-hand-seats";
@@ -210,6 +211,12 @@ export function pageText(o: ScreenObservation | null): string {
 }
 
 /** Only http(s) addresses open (never `file:`, `chrome:`, `javascript:`). */
+const meetingRefusal: ToolOutput = {
+  content: MEETING_IN_BROWSER_REFUSAL,
+  isError: true,
+  data: { code: "browser.meeting" },
+};
+
 const webUrl = (url: string | undefined) => {
   try {
     const u = new URL(url ?? "");
@@ -372,8 +379,10 @@ export function createWebTaskToolSource(deps: WebTaskDeps): ToolSource & { navig
       // opens, as the Tool Gateway checks a plan's own `open` steps: the navigator plans its addresses inside the call.
       const domains = (await getGuardrailsConfig(ctx.db, ctx.orgId)).domains;
       const blocked: string[] = [];
+      if (pending.some((s) => s.do === "open" && s.url && isMeetingPage(s.url)))
+        done.push(`Round ${round + 1}: ${MEETING_IN_BROWSER_REFUSAL}`);
       const plan = pending
-        .filter((s) => s.do !== "open" || webUrl(s.url))
+        .filter((s) => s.do !== "open" || (webUrl(s.url) && !isMeetingPage(s.url as string)))
         .filter((s) => {
           if (s.do !== "open" || domains.mode === "off") return true;
           const verdict = checkDomainPolicy([s.url as string], domains);
@@ -477,6 +486,7 @@ export function createWebTaskToolSource(deps: WebTaskDeps): ToolSource & { navig
       if (task.length > TASK_MAX) return { content: `The task has at most ${TASK_MAX} characters.`, isError: true };
       const url = typeof input.url === "string" && input.url.trim() ? input.url.trim() : null;
       if (url && !webUrl(url)) return { content: "`url` is an http or https address.", isError: true };
+      if (url && isMeetingPage(url)) return meetingRefusal;
       const contact = typeof input.contact === "string" && input.contact.trim() ? input.contact.trim() : null;
       if (contact) {
         // A contact the run can't use is said before anything opens; its fields are read again at each fill.
@@ -490,6 +500,7 @@ export function createWebTaskToolSource(deps: WebTaskDeps): ToolSource & { navig
   const navigator: Navigator = {
     ready: (orgId) => deps.gateway.navigatorReady(orgId),
     async run(ctx, input, place) {
+      if (input.url && isMeetingPage(input.url)) return meetingRefusal;
       if (input.contact) {
         const usable = await contactForPlan(deps.vault, ctx, input.contact);
         if (typeof usable === "string") return { content: usable, isError: true };

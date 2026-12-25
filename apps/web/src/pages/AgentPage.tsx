@@ -38,6 +38,7 @@ import { type RepoChoice, repoChoiceOf, repoListOf, reposText } from "@contobot/
 import { isRightHand, tellsNameStory } from "@contobot/client/lib/right-hand";
 import { shownName } from "@contobot/client/lib/shown-name";
 import { showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { amountText } from "@contobot/client/lib/text";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
@@ -384,9 +385,7 @@ function AgentProfile({
     key: edits.key ?? saved.key,
     budget:
       edits.budget ??
-      (saved.budget === undefined || saved.budget === null
-        ? ""
-        : new Intl.NumberFormat(i18n.language, { useGrouping: false, maximumFractionDigits: 2 }).format(saved.budget)),
+      (saved.budget === undefined || saved.budget === null ? "" : amountText(saved.budget, i18n.language)),
     owner: edits.owner ?? saved.owner,
     audience: edits.audience ?? saved.audience,
     editors: edits.editors ?? saved.editors ?? editorsValueOf(agent),

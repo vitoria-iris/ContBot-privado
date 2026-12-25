@@ -41,7 +41,7 @@ import { BROWSER_LIMITS, BROWSER_VIEW, type BrowserInputEvent, parseBrowserInput
  * so no frames reach this viewer until they hand it back, then the newest
  * comes at once),
  * `browser.unavailable` (`{agentId, reason: reconnecting | offline |
- * no_computer | closed | unavailable | forbidden, message?}`: send
+ * no_computer | closed | unavailable | forbidden, message?, machineId?, code?}`: send
  * `browser.watch` again with backoff on `reconnecting`, and on `closed` (the
  * agent's browser isn't open; it shows once something opens it); a repeated
  * watch restarts the view, so it also recovers after `offline`, an ended

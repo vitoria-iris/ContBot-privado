@@ -485,7 +485,8 @@ export const agents = pgTable(
     browserAllowedDomains: text().array(),
     /**
      * The connected computer its browser last ran on (ADR 0040): a mission's
-     * or its own. The live view, take over and Stop follow it.
+     * or its own. The live view, take over and Stop follow it while it
+     * still holds (`browserElsewhere`).
      */
     browserMachineId: uuid(),
     /** Its default browser (ADR 0110): a profile it is granted; null = its own browser. */

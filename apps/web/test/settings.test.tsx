@@ -599,6 +599,26 @@ describe("Configurações do workspace", () => {
     expect(document.body.textContent).not.toMatch(/jev|typesafe/i);
   });
 
+  test("a default budget in the thousands opens as saved, with nothing to save, and keeps its thousands", async () => {
+    for (const saved of [1000, 1500, 1.125]) {
+      const state = seedState();
+      state.defaultAgentBudgetUsd = saved;
+      await renderApp(`/org/${ORG_ID}/settings/usage`, { api: createFakeApi(state) });
+      await settle(6);
+      const card = screen().getByRole("region", { name: "Orçamento padrão dos agentes" });
+      const save = within(card).getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+      expect(save.disabled).toBe(true);
+      const field = within(card).getByLabelText("Orçamento mensal por agente (US$)") as HTMLInputElement;
+      await act(async () => fireEvent.change(field, { target: { value: "2.500" } }));
+      await click(save);
+      await settle(4);
+      expect(state.calls.findLast((c) => c.method === "orgs.updateSettings")?.args[1]).toEqual({
+        defaultAgentBudgetUsd: 2500,
+      });
+      cleanup();
+    }
+  });
+
   test("on the Cloud, Jev is named only in who picks the agents: no card, no TypeSafe", async () => {
     const state = seedState({
       aiStatus: {

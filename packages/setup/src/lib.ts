@@ -438,7 +438,7 @@ function parseUrl(url: string): URL | null {
 /** The top of a .env the setup creates. */
 export const envHeader = () => t().envHeader(GUIDE_URL);
 
-const ENV_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
+const ENV_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\r?$/;
 
 /**
  * Every `KEY=value` of a .env as Compose reads them: the last line of a key wins, as in
@@ -460,25 +460,30 @@ export function envValue(content: string | null, key: string): string | null {
 
 /**
  * Rewrites a key where it first appears, drops its other lines so the new value is the one Compose
- * reads, and appends the keys the file lacks. Comments and every other line stay as they are.
+ * reads, and appends the keys the file lacks. Comments and every other line stay as they are, and a file saved with
+ * Windows line endings keeps them.
  */
 export function upsertEnv(content: string, entries: Record<string, string>): string {
   const wanted = new Map(Object.entries(entries));
   const written = new Set<string>();
   const lines: string[] = [];
+  const end = content.includes("\r\n") ? "\r" : "";
   for (const line of content.split("\n")) {
     const key = ENV_LINE.exec(line)?.[1];
     const value = key === undefined ? undefined : wanted.get(key);
     if (key === undefined || value === undefined) lines.push(line);
     else if (!written.has(key)) {
       written.add(key);
-      lines.push(`${key}=${quoteEnvValue(value)}`);
+      lines.push(`${key}=${quoteEnvValue(value)}${line.endsWith("\r") ? "\r" : ""}`);
     }
   }
   const missing = [...wanted].filter(([key]) => !written.has(key));
   if (missing.length > 0) {
-    while (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
-    for (const [key, value] of missing) lines.push(`${key}=${quoteEnvValue(value)}`);
+    while (lines.length > 0 && /^\r?$/.test(lines[lines.length - 1] ?? "")) lines.pop();
+    const last = lines.length - 1;
+    // A last line with no line break of its own gets the file's.
+    if (end && last >= 0 && !lines[last]?.endsWith("\r")) lines[last] += end;
+    for (const [key, value] of missing) lines.push(`${key}=${quoteEnvValue(value)}${end}`);
     lines.push("");
   }
   return lines.join("\n");

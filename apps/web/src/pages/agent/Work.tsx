@@ -783,6 +783,7 @@ function BrowserForm({ onClose }: { onClose: () => void }) {
   const unchanged =
     on === work.granted &&
     (!on || (JSON.stringify(sitesNow) === JSON.stringify(domains) && profileId === savedProfile));
+  const noSites = mode === "only" && sites.length === 0;
   const noComputer = on && work.machineId === NO_COMPUTER && !moveTo;
   // Profiles only where they exist: its browser's computer is single mode, or it already has one (on such a computer).
   const browserMachineId = moveTo?.id ?? work.browser.data?.machine?.id ?? work.machineId;
@@ -793,11 +794,12 @@ function BrowserForm({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       if (moveTo) await setTarget.mutateAsync({ agentId: agent.id, machineId: moveTo.id });
+      // The sites first: the browser is never on for a moment, or after a failure, without its limit.
+      if (on && JSON.stringify(sitesNow) !== JSON.stringify(domains))
+        await saveSites.mutateAsync(mode === "only" ? sites : null);
       if (admin && on !== work.granted) {
         await saveLevels(api, org.id, agent.id, { "area:browser": on ? "write" : "none" });
       }
-      if (on && JSON.stringify(sitesNow) !== JSON.stringify(domains))
-        await saveSites.mutateAsync(sitesNow.length ? sitesNow : null);
       if (on && profileId !== savedProfile)
         await profileActions.setDefault.mutateAsync({ agentId: agent.id, profileId });
       refresh();
@@ -902,7 +904,9 @@ function BrowserForm({ onClose }: { onClose: () => void }) {
                 />
               </div>
             )}
-            {bad && <SettingNote icon="alert">{t("browser.agent.badSite")}</SettingNote>}
+            {(bad || noSites) && (
+              <SettingNote icon="alert">{t(bad ? "browser.agent.badSite" : "browser.agent.sitesEmpty")}</SettingNote>
+            )}
             {!admin && <SettingNote icon="lock">{t("agentPage.work.browserDialog.admins")}</SettingNote>}
             {moveTo && (
               <SettingNote icon="arrowRight" live>
@@ -991,7 +995,7 @@ function BrowserForm({ onClose }: { onClose: () => void }) {
         </DialogBody>
       </Locked>
       <Footer
-        disabled={unchanged || blocked}
+        disabled={unchanged || blocked || noSites}
         busy={busy}
         primary={t("agentPage.work.use")}
         onClose={onClose}

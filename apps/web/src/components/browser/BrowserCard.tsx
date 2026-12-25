@@ -45,14 +45,21 @@ import {
   wheelEvent,
 } from "@contobot/client";
 import { managesAgent } from "@contobot/client/lib/audience";
+import { computerName } from "@contobot/client/lib/computer";
 import { formatTime, lowerFirst } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
-import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@contobot/client/lib/machines";
+import {
+  browserNoAnswerMessage,
+  browserOffMessage,
+  profileRefusalLine,
+  toolOneClick,
+} from "@contobot/client/lib/machines";
 import { MAX_MESSAGE_LENGTH } from "@contobot/client/lib/message-length";
 import type { PageAnnotation, PageViewport } from "@contobot/client/lib/page-ref";
 import { can as canDo } from "@contobot/client/lib/permissions";
 import { useSeat } from "@contobot/client/lib/seat-context";
-import { isBlankPage } from "@contobot/client/lib/sites";
+import { browserBlockedKey, isBlankPage } from "@contobot/client/lib/sites";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   agentGradient,
   Button,
@@ -437,9 +444,10 @@ export function BrowserCard({
     if (problem) sayFailed(t(problem));
   }, [live.errors]);
   const controllerName = controller ? (dir.memberById.get(controller)?.name ?? t("channel.unknownPerson")) : "";
-  // The computer the browser runs on: the request's, else the one this agent works on.
+  // The computer the browser runs on: the one that was asked, else the request's, else the one this agent works on.
+  const machineId = (profile ? undefined : live.refusal?.machineId) ?? handoff?.machineId;
   const machine = (machines.data ?? []).find((m) =>
-    handoff?.machineId ? m.id === handoff.machineId : m.agents.some((a) => a.id === agentId),
+    machineId ? m.id === machineId : m.agents.some((a) => a.id === agentId),
   );
   const remoteIsMac = machine?.os === "darwin";
 
@@ -911,10 +919,13 @@ export function BrowserCard({
   const unavailable = shows ? null : live.unavailable;
   const reconnecting = unavailable?.reason === "reconnecting";
   // A profile's Chrome the computer refused to start (`unavailable`) waits for nothing: said at once, with its way out
-  // (the switch when the browser is off there). An agent's own browser retries by itself, as before.
+  // (the switch when the browser is off there). An agent's own browser retries by itself, and says at once only what
+  // someone has to act on at its computer (`blocked`), through the retries.
   const refusedHere = unavailable?.reason === "unavailable" && Boolean(profile);
   const offHere = refusedHere && browserOffMessage(unavailable?.message);
   const noAnswer = refusedHere && browserNoAnswerMessage(unavailable?.message);
+  const blockedKey = shows || profile ? null : browserBlockedKey(live.refusal, cloud && machine?.kind !== "connected");
+  const blocked = blockedKey && t(blockedKey, { ...g, computer: computerName(t, org.name, machine, isPersonal(org)) });
   // What can't change by waiting is said plainly; everything else is "opening" while it retries.
   const blocker = shows
     ? null
@@ -932,7 +943,13 @@ export function BrowserCard({
                 : noAnswer
                   ? t("browser.inCard.noAnswer", g)
                   : t("browser.live.unavailable")
-              : null;
+              : blocked;
+  // Where the browser is off, for who can turn it on (or ask) from here.
+  const offAt = offHere
+    ? profile?.machine
+    : browserOffMessage(live.refusal?.message) && toolOneClick(machine, me.user.id)
+      ? machine
+      : undefined;
   const starting = !shows && !frame && !blocker && !reconnecting && !closed && !opening && !hidden;
   // Opening or reconnecting for too long says so, with Try again: who may drive it restarts the browser, the
   // others watch again. Only while this view watches on an open socket: off screen or offline no page can come.
@@ -1086,7 +1103,7 @@ export function BrowserCard({
         : t("browser.inCard.subOther", { person: controllerName })
       : closed
         ? t("browser.inCard.subClosed")
-        : stuck
+        : stuck || blocked
           ? t("browser.inCard.subStuck")
           : reconnecting
             ? t("browser.inCard.subReconnect", g)
@@ -1332,15 +1349,15 @@ export function BrowserCard({
       />
     ) : profileWait ? (
       <ProfileWaitCover wait={profileWait} waiter={{ agentId, name }} />
-    ) : blocker && refusedHere ? (
+    ) : blocker && (refusedHere || blocker === blocked) ? (
       <Cover
         color={color}
         icon="alert"
         text={blocker}
         help={noAnswer && mayDrive ? t("browser.inCard.stuckHelp") : undefined}
         action={
-          profile?.machine && offHere ? (
-            <MachineToolButton machine={profile.machine} tool="browser" onAllowed={retry} />
+          offAt ? (
+            <MachineToolButton machine={offAt} tool="browser" onAllowed={retry} />
           ) : (
             <Button
               size="sm"

@@ -15,6 +15,7 @@ import { managesAgent } from "@contobot/client/lib/audience";
 import { settingsFrozen } from "@contobot/client/lib/deletion";
 import { errorText } from "@contobot/client/lib/errors";
 import { agentVoiceOf, VOICE_FIELD, voiceLabelOf } from "@contobot/client/lib/live-voices";
+import { parseAmount } from "@contobot/client/lib/text";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";
@@ -163,7 +164,7 @@ export function VoiceSettingsScreen() {
     });
   };
 
-  const parsedLimit = limitDraft.trim() === "" ? null : Number(limitDraft);
+  const parsedLimit = limitDraft.trim() === "" ? null : parseAmount(limitDraft);
   const limitValid = parsedLimit === null || (Number.isInteger(parsedLimit) && parsedLimit >= 0);
   const limitChanged = parsedLimit !== savedLimit;
 

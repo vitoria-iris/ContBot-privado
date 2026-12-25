@@ -140,6 +140,7 @@ import { providerFailure } from "./runs";
 import { describeWhen, parseSchedule, parseScheduleOrOnce, readSchedule, type ScheduleOrOnceParse } from "./schedule";
 import { deliverSectorCards, type SectorCardDeps } from "./sector-cards/cards";
 import { assertCanWork, closedRefusal, deletionPending, orgStanding, standingRefusal } from "./standing";
+import { maskCredentials } from "./tool-detail";
 import { alwaysAsks } from "./tools/gateway";
 import { checkUsageCap } from "./usage-caps";
 import {
@@ -2778,7 +2779,7 @@ export async function fireRoutineEvent(
     payloadFor?: (routine: { agentId: string | null }) => Promise<{ summary: string; [key: string]: unknown }>;
     /** The routine whose own work made the event: it never starts itself. */
     exceptRoutineId?: string | null;
-    /** At most this many runs a day of each routine from it (`queueEventRun`'s `dailyCap`). */
+    /** Another routine's work made it: at most this many runs a day of each routine from such events (`queueEventRun`). */
     dailyCap?: number;
   } = {},
 ) {
@@ -2802,8 +2803,9 @@ export async function fireRoutineEvent(
     const { outcome } = await queueEventRun(deps, r, {
       event: { ...own, type: event },
       dedupeKey: options.dedupeKey ?? null,
+      dailyCap: options.dailyCap,
     });
-    if (outcome !== "duplicate") fired++;
+    if (outcome !== "duplicate" && outcome !== "capped") fired++;
   }
   return fired;
 }
@@ -2950,6 +2952,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       .from(schema.organizationMembers)
       .where(and(eq(schema.organizationMembers.orgId, routine.orgId), eq(schema.organizationMembers.userId, who)));
     const mention = member?.handle ? `@${member.handle} ` : "";
+    const reminderText = maskCredentials(routine.prompt);
     const message = await db.transaction(async (tx) => {
       const written = await insertMessageWithRuns(
         tx,
@@ -2958,10 +2961,10 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
           channelId: target.channelId,
           threadId: target.threadId,
           author: { type: "agent", agentId: agent.id, runId: null, hop: 0, stretchId: null },
-          body: `${mention}Reminder: ${routine.prompt}`,
+          body: `${mention}Reminder: ${reminderText}`,
           meta: {
             // The app shows its own "Reminder" label (translated) with this text, without the body's prefix.
-            reminderText: routine.prompt,
+            reminderText,
             reminderFor: who,
             routineId: routine.id,
             routineRunId: run.id,

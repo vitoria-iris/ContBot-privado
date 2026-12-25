@@ -30,6 +30,7 @@ import {
   type TeamWeekPeriod,
   teamWeekOn,
 } from "@contobot/client/lib/right-hand-prefs";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import {
   AffixInput,
   BrainLogo,
@@ -431,7 +432,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
   const usesApi = useWorkspaceUsesApi(org.id);
   const { solo } = usePersonalView();
   const [name, setName] = useState(agent.name);
-  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
+  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
   const [looking, setLooking] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -473,8 +474,8 @@ function RightHandForm({ agent }: { agent: Agent }) {
     save({ name: next, handle: handleAfterRename(agent, next) });
   };
   const saveBudget = () => {
-    const typed = budget.trim().replace(",", ".");
-    const amount = typed === "" ? null : Number(typed);
+    const typed = budget.trim();
+    const amount = typed === "" ? null : parseAmount(typed);
     if (amount !== null && (!Number.isFinite(amount) || amount < 0))
       return toast.show(t("agent.budgetInvalid"), "error");
     if (amount !== (agent.monthlyBudgetUsd ?? null)) save({ monthlyBudgetUsd: amount });

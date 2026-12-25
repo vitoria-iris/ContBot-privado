@@ -18,7 +18,7 @@ import {
   useReduceMachineAccess,
 } from "@contobot/client";
 import { computerName, setupView, specsValues } from "@contobot/client/lib/computer";
-import { offlineCauseText } from "@contobot/client/lib/devices";
+import { offlineCauseText, shownStatus } from "@contobot/client/lib/devices";
 import { errorText } from "@contobot/client/lib/errors";
 import { clockAt, firstName, formatTime, joinNames } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
@@ -79,7 +79,7 @@ import { Note } from "../ai/parts";
 import { openComputer } from "../computer/AgentComputerRow";
 import { ComputerSection } from "../devices/ComputerSection";
 import { findDevice } from "../devices/logic";
-import { PermissionWaits, StatusLine } from "../devices/parts";
+import { PermissionWaits, StatusLine, WorkFailed } from "../devices/parts";
 import { useDevices } from "../devices/queries";
 import { MachineToolButton } from "../devices/ToolOneClick";
 import { AgentFace } from "../shared/Face";
@@ -246,7 +246,7 @@ export function MachineScreen({ machineId }: { machineId: string }) {
     <SettingsPage title={title}>
       <View style={styles.head}>
         <ComputerPortrait kind={computerKind(m.os)} state={computerState(m)} size={96} />
-        {device ? <StatusLine status={device.status} center text={causeLine} /> : null}
+        {device ? <StatusLine status={shownStatus(device)} center text={causeLine} /> : null}
         <View style={styles.chips}>
           {chips.map((x) => (
             <Chip key={x.label} icon={x.icon} label={x.label} />
@@ -290,6 +290,13 @@ export function MachineScreen({ machineId }: { machineId: string }) {
           </Text>
         ) : null}
       </View>
+
+      {device?.workFailed && m.online ? (
+        <>
+          <Gap />
+          <WorkFailed device={device} />
+        </>
+      ) : null}
 
       {device?.permissions?.length ? (
         <>
