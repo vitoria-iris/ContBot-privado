@@ -109,6 +109,14 @@ describe("agent groups", () => {
     expect(shape(await listAgentGroups(w.db, w.owner.id, w.org.id), names)[0]).toEqual(["Integrations", []]);
   });
 
+  test("a name cut at 80 never splits an emoji nor ends in a space", async () => {
+    const w = await workspace();
+    for (const long of [`${"y".repeat(79)}🚀`, `${"z".repeat(79)} e mais`]) {
+      const groups = await createAgentGroup(w.deps, w.owner.id, w.org.id, { name: long });
+      expect(groups.at(-1)?.name).toBe(long.slice(0, 79));
+    }
+  });
+
   test("deleting a group puts its agents back in none; the other groups keep theirs", async () => {
     const w = await workspace();
     await createAgentGroup(w.deps, w.owner.id, w.org.id, { name: "Integrations", agentIds: [w.ada.id, w.bia.id] });
