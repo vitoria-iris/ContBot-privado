@@ -2052,7 +2052,7 @@ export function usePrefetchMessages(orgId: string) {
 }
 
 /** Conversations loaded when the workspace opens (no hover on a phone, nor before the first click). */
-export const RECENT_PREFETCH = 5;
+export const RECENT_PREFETCH = 20;
 
 /** Prefetches a conversation's latest page (or thread) along with its thread summaries and consultations. */
 export function prefetchConversation(
@@ -6790,6 +6790,18 @@ export function useWorkingRuns(orgId: string, enabled = true, pollMs: number | f
 /** How often the task manager asks again while it's open (ADR 0128): it follows every conversation at once. */
 export const TASK_MANAGER_POLL_MS = 3_000;
 
+/** With no task there is nothing to follow second by second (ADR doug-0223): only whether one started. */
+export const TASK_MANAGER_IDLE_POLL_MS = 15_000;
+
+/** The wait before the next ask: `asked` while a task is listed, never under the idle wait while none is. */
+export function taskManagerPoll(
+  asked: number | false,
+  view: Pick<TaskManagerView, "tasks"> | undefined,
+): number | false {
+  if (asked === false) return false;
+  return view && view.tasks.length === 0 ? Math.max(asked, TASK_MANAGER_IDLE_POLL_MS) : asked;
+}
+
 /**
  * The task manager (ADR 0128): what the agents are doing now, what each one uses, each agent's last hour and what
  * ended since `since` (default: the last 24 h). Asked again every `pollMs` while shown. `doneToday` also asks the
@@ -6816,7 +6828,7 @@ export function useTaskManager(
       : () => qc.getQueryData<TaskManagerView>([...keys.taskManager(orgId), since, true]),
     enabled: (options.enabled ?? true) && Boolean(api.working?.taskManager),
     staleTime: 1_000,
-    refetchInterval: options.pollMs ?? TASK_MANAGER_POLL_MS,
+    refetchInterval: (query) => taskManagerPoll(options.pollMs ?? TASK_MANAGER_POLL_MS, query.state.data),
   });
 }
 

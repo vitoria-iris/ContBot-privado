@@ -1,5 +1,6 @@
 import {
   type AgentProposalCard,
+  type Approval,
   type BrowserHandoff,
   browserHandoffOf,
   handoffIsMine,
@@ -9,11 +10,14 @@ import {
   type Message,
   type SecretRequest,
   useApproval,
+  useApprovals,
   useBrowserHandoff,
+  useCardApprovals,
   useCardProposals,
 } from "@contobot/client";
 import { agentProposalOf, proposalStatus } from "@contobot/client/lib/action-cards";
 import { questionWaitsOn } from "@contobot/client/lib/agent-questions";
+import { approvalCardItems } from "@contobot/client/lib/approval-card";
 import { askKindWords } from "@contobot/client/lib/approval-words";
 import { capitalize } from "@contobot/client/lib/format";
 import { can } from "@contobot/client/lib/permissions";
@@ -173,9 +177,8 @@ const AskProbe = memo(function AskProbe({ message: m, order }: { message: Messag
       : null;
   return (
     <>
-      {/* An approval expires in a day: an older message's can't wait any more, so it isn't asked for. */}
-      {approvalId && approvalMayWait(m.createdAt, Date.now()) ? (
-        <ApprovalProbe id={approvalId} runId={runId} messageId={m.id} order={order} />
+      {approvalId ? (
+        <ApprovalProbe id={approvalId} askedAt={m.createdAt} runId={runId} messageId={m.id} order={order} />
       ) : null}
       {question ? <Report id={question.id} ask={asked} /> : null}
       {secret ? <SecretProbe request={secret} runId={runId} messageId={m.id} order={order} /> : null}
@@ -208,7 +211,27 @@ function Report({ id, ask }: { id: string; ask: PendingAsk | null }) {
   return null;
 }
 
+/**
+ * An approval expires in a day, so an older message's own can't wait any more and isn't read, unless the list holds a
+ * request that joined its card later and still waits.
+ */
 function ApprovalProbe({
+  askedAt,
+  ...card
+}: {
+  id: string;
+  askedAt: string;
+  runId: string | null;
+  messageId: string;
+  order: number;
+}) {
+  const known = useApprovals(useOrgId()).data;
+  const joined = known?.some((a) => a.messageId === card.messageId && a.status === "pending");
+  return joined || approvalMayWait(askedAt, Date.now()) ? <ApprovalCardProbe {...card} /> : null;
+}
+
+/** Every request on the card: one decided leaves the others waiting. */
+function ApprovalCardProbe({
   id,
   runId,
   messageId,
@@ -219,14 +242,35 @@ function ApprovalProbe({
   messageId: string;
   order: number;
 }) {
-  const { t } = useTranslation();
   const orgId = useOrgId();
-  const a = useApproval(orgId, id).data;
-  const expired = useExpired(a?.expiresAt);
+  const approvals = useApprovals(orgId);
+  const first = useApproval(orgId, id).data;
+  // Older than the list reaches: the card's requests by the card, as `ApprovalInline` reads them.
+  const card = useCardApprovals(orgId, messageId, approvals.isSuccess && !approvals.data.some((x) => x.id === id));
+  if (!first) return null;
+  const items = approvalCardItems([...(approvals.data ?? []), ...(card.data ?? [])], messageId, first);
+  return items.map((a) => (
+    <ApprovalItemProbe key={a.id} approval={a} runId={runId} messageId={messageId} order={order} />
+  ));
+}
+
+function ApprovalItemProbe({
+  approval: a,
+  runId,
+  messageId,
+  order,
+}: {
+  approval: Approval;
+  runId: string | null;
+  messageId: string;
+  order: number;
+}) {
+  const { t } = useTranslation();
+  const expired = useExpired(a.expiresAt);
   const ask =
-    a && a.status === "pending" && a.canDecide && !expired
+    a.status === "pending" && a.canDecide && !expired
       ? {
-          id,
+          id: a.id,
           kind: "approval" as const,
           agentId: a.agentId,
           runId: a.runId ?? runId,
@@ -235,7 +279,7 @@ function ApprovalProbe({
           order,
         }
       : null;
-  return <Report id={id} ask={ask} />;
+  return <Report id={a.id} ask={ask} />;
 }
 
 function SecretProbe({
@@ -535,6 +579,7 @@ export function AskCard({
   foot,
   answer,
   ended: over = false,
+  dockIds,
 }: {
   id: string;
   kind: AskKind;
@@ -569,6 +614,8 @@ export function AskCard({
    * when too, so the time it was asked leaves the top line, as a card of one request's does once it ends.
    */
   ended?: boolean | "dated";
+  /** Every request a card of several holds, so the conversation finds it by any of them. */
+  dockIds?: readonly string[] | undefined;
 }) {
   const ownTop = useCardTop(12);
   const { t } = useTranslation();
@@ -589,12 +636,16 @@ export function AskCard({
     else setOpen((o) => !o);
   };
   const ended = Boolean(over) || Boolean(answer);
+  const cardIds = (dockIds ?? [id]).join(",");
   // Only a request still waiting tells the conversation where it is.
   useLayoutEffect(() => {
     const card = slot.current;
     if (!store || !card || ended) return;
-    return store.register(id, card);
-  }, [store, id, ended]);
+    const gone = cardIds.split(",").map((one) => store.register(one, card));
+    return () => {
+      for (const go of gone) go();
+    };
+  }, [store, cardIds, ended]);
   const more = well?.more;
   const untiled = well && !well.tile && !well.picture ? styles.untiled : null;
   const line = well ? (

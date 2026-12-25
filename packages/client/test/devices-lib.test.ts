@@ -38,6 +38,7 @@ import {
   reasonText,
   screenGesture,
   shareInternetText,
+  shownStatus,
   statusDetail,
   statusPill,
   statusSentence,
@@ -46,6 +47,7 @@ import {
   wifiHosts,
   wifiPairLive,
   wifiPairText,
+  workFailedLines,
   XCODE_FIX_COMMAND,
   xcodeBlockedOf,
   xcodeFixLive,
@@ -765,4 +767,24 @@ describe("permission waits (ADR 0255)", () => {
     expect(noTrigger.title).toContain("Accessibility");
     expect(noTrigger.asked).toBeNull();
   });
+});
+
+test("an online computer where agents can't run anything needs someone, not Ready; and its words", () => {
+  const workFailed = { agentIds: ["a", "b"], since: "2026-12-23T18:00:00.000Z", error: "Failed to listen at ::1" };
+  expect(shownStatus(computer({ workFailed }))).toEqual({ kind: "needs_you", reason: "work_failed" });
+  expect(shownStatus(computer({ workFailed: null }))).toEqual({ kind: "ready" });
+  // An older server says nothing of it.
+  expect(shownStatus(computer({}))).toEqual({ kind: "ready" });
+  // Other agents work there now, or it is away: that state stays.
+  const busy = { kind: "busy", running: 1, max: 1 } as const;
+  expect(shownStatus(computer({ workFailed, status: busy }))).toEqual(busy);
+  const off = { kind: "offline", lastSeenAt: null } as const;
+  expect(shownStatus(computer({ workFailed, status: off }))).toEqual(off);
+  expect(workFailedLines(t, workFailed, "Build PC")).toEqual({
+    title: "2 agents can't run anything on Build PC",
+    next: "Their commands, tasks and browser don't start there. Restart the computer and, if it goes on, update ContoBot on it.",
+    said: "What it said: Failed to listen at ::1",
+  });
+  const one = workFailedLines(t, { ...workFailed, agentIds: ["a"], error: null }, "Build PC");
+  expect([one.title, one.said]).toEqual(["1 agent can't run anything on Build PC", null]);
 });

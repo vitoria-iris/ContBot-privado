@@ -188,6 +188,7 @@ import {
   type ToolResult,
 } from "./brains/types";
 import { splitLastQuestion } from "./brakes";
+import { browserElsewhere } from "./browser/handoff";
 import { agentBrowserProfiles } from "./browser/profiles";
 import { browserPlacePrompt, browsersPrompt } from "./browser/tools";
 import { BROWSER_SCOPE } from "./browser/types";
@@ -231,7 +232,7 @@ import { holdForLane } from "./cli-session/lanes";
 import { jobSkills } from "./cli-session/lean";
 import { pieceOf } from "./cli-session/pieces";
 import { catalogBrain } from "./cli-session/tool-catalog";
-import { type CliSessionTurn, cliSessionTurn } from "./cli-session/turn-context";
+import { type CliSessionTurn, cliSessionTurn, forgetSaid } from "./cli-session/turn-context";
 import { kickRoomQueue, publishQueueChanged, roomGate, roomHead } from "./computer-queue";
 import {
   announceConsultationChange,
@@ -252,6 +253,7 @@ import {
   isConversationBlock,
   restatesReaction,
   stableFirst,
+  standingTexts,
   teammatesNowAgain,
   thisTurnParts,
   type WorkspaceComputer,
@@ -389,6 +391,7 @@ import {
   getMessage,
   insertMessage,
   type Message,
+  mentionedHere,
   messageView,
   parseMentionHandles,
   unreachedAgents,
@@ -3415,7 +3418,9 @@ async function executeRunInner(
           ? agentBrowserProfiles(db, run.orgId, agent.id).then((p) => browsersPrompt(p, agent.browserProfileId))
           : "",
         granted.some((t) => t.name === "browser_open")
-          ? browserPlacePrompt(db, agent.browserMachineId ?? agent.machineId).catch(() => "")
+          ? browserElsewhere(db, agent)
+              .then((at) => browserPlacePrompt(db, at ?? agent.machineId))
+              .catch(() => "")
           : "",
       ]).then((parts) => parts.filter(Boolean).join(" ")),
       // Listed in every run of the agent (`EVERY_TOOL`): the prompt speaks of them only where they apply.
@@ -4020,8 +4025,8 @@ async function executeRunInner(
           // The approvals screen shows it ran (and what came back).
           const [ran] = await db.select().from(approvals).where(eq(approvals.id, approval.id));
           if (ran) await publishApproval({ db, pubsub: deps.pubsub }, ran, "approval.decided").catch(() => {});
-        } else if (approval?.status === "canceled" && approval.supersededById && mootText) {
-          // Replaced by its newer request (`supersedeApprovals`): nothing was decided here.
+        } else if (approval?.status === "canceled" && mootText) {
+          // Replaced by its newer request (`supersedeApprovals`) or withdrawn (`withdrawApproval`): nothing was decided here.
           result = { isError: false, content: mootText };
         } else {
           result = toolResultFor(approval, approval?.status === "refused" ? decider : undefined);
@@ -7930,6 +7935,7 @@ async function executeRunInner(
               : {}),
           }),
           loads,
+          { compactFirst },
         );
         // Where the weight is (cli-session/weight.ts): the sizes of what this session's turn sends, its first turn.
         const cliWeight = sessionTurn.weight;
@@ -8047,6 +8053,8 @@ async function executeRunInner(
               sessionCompaction = outcome.next;
               if (outcome.awaitingPostCompactionUsage) awaitingPostCompactionUsage = true;
               later(() => saveBrainSessionBudget(db, run.orgId, activeSessionId, outcome.next));
+              if (ev.status === "completed" && sessionTurn?.bound)
+                later(() => forgetSaid(db, run.orgId, run.agentId, activeSessionId));
               if (outcome.notice) {
                 const brake = outcome.notice;
                 later(() =>
@@ -8969,63 +8977,66 @@ async function executeRunInner(
         ? prefixCheck(result.prefix, transcript.prefix ?? (await previousPrefix()))
         : undefined;
       if (result.prefix) transcript.prefix = result.prefix;
-      // Independent writes in parallel (different rows).
-      const [counted] = await Promise.all([
-        db
-          .update(agentRuns)
-          .set({ turns: sql`${agentRuns.turns} + 1` })
-          .where(eq(agentRuns.id, run.id))
-          .returning(),
-        addRunStep(db, run, "model_call", {
-          model: result.model,
-          ...(turnPlan.kind !== "model"
-            ? {
-                provider:
-                  turnPlan.kind === "antigravity" ? "Antigravity" : planName(turnPlan.kind, turnPlan.account?.provider),
-                accountId: turnPlan.account?.id,
-                resumed: turnPlan.session?.resume,
-              }
-            : {}),
-          ...(route ? { route } : {}),
-          ...(ranItself > 0 ? { executed: ranItself } : {}),
-          ...(toolSearches > 0 ? { toolSearches } : {}),
-          stopReason: result.stopReason,
-          usageRecordId: result.usageRecordId,
-          costNanoUsd: result.costNanoUsd,
-          ...result.usage,
-          thinking: result.thinking,
-          turn,
-          ...(narration ? { narration: cutText(narration, 4000) } : {}),
-          // Taken up again after the output limit cut it, and whether it is still incomplete (doug-0208).
-          ...(result.cut ? { cut: result.cut } : {}),
-          ...(prefix ? { prefix } : {}),
-          // The share of the prompt read from the cache, and whether the conversation's frozen prefix held (ADR 0050).
-          ...(turnPlan.kind === "model" && result.usage
-            ? {
-                cacheHitRate: promptCacheOf([
-                  {
-                    input: result.usage.inputTokens ?? 0,
-                    cacheRead: result.usage.cacheReadTokens ?? 0,
-                    cacheWrite: result.usage.cacheWriteTokens ?? 0,
-                  },
-                ]).cacheHitRate,
-              }
-            : {}),
-          ...(turnPlan.kind === "model" && transcript.frozenPrompt
-            ? {
-                epoch: transcript.frozenPrompt.epoch,
-                prefixReused: transcript.frozenPrompt.reused,
-                prefix_changed: transcript.frozenPrompt.changed,
-              }
-            : {}),
-        }),
-      ]);
+      const [counted] = await db
+        .update(agentRuns)
+        .set({ turns: sql`${agentRuns.turns} + 1` })
+        .where(eq(agentRuns.id, run.id))
+        .returning();
       moveReason = undefined;
-      if (counted[0]) run = counted[0];
-      await ensureWorkAdopted();
+      if (counted) run = counted;
       // A computer brain's call through the bridge paused the run during the turn: it waits now.
-      if (turnPlan.kind !== "model" && (run.status === "waiting_approval" || run.status === "waiting_input")) {
-        return suspendedByBridge(run.status, turnText, deltas.text() ? deltas.textBefore : undefined);
+      const pausedAs =
+        turnPlan.kind !== "model" && (run.status === "waiting_approval" || run.status === "waiting_input")
+          ? run.status
+          : null;
+      await addRunStep(db, run, "model_call", {
+        model: result.model,
+        ...(turnPlan.kind !== "model"
+          ? {
+              provider:
+                turnPlan.kind === "antigravity" ? "Antigravity" : planName(turnPlan.kind, turnPlan.account?.provider),
+              accountId: turnPlan.account?.id,
+              resumed: turnPlan.session?.resume,
+            }
+          : {}),
+        ...(route ? { route } : {}),
+        ...(ranItself > 0 ? { executed: ranItself } : {}),
+        ...(toolSearches > 0 ? { toolSearches } : {}),
+        stopReason: result.stopReason,
+        usageRecordId: result.usageRecordId,
+        costNanoUsd: result.costNanoUsd,
+        ...result.usage,
+        thinking: result.thinking,
+        turn,
+        ...(narration ? { narration: cutText(narration, 4000) } : {}),
+        // Taken up again after the output limit cut it, and whether it is still incomplete (doug-0208).
+        ...(result.cut ? { cut: result.cut } : {}),
+        ...(prefix ? { prefix } : {}),
+        // The share of the prompt read from the cache, and whether the conversation's frozen prefix held (ADR 0050).
+        ...(turnPlan.kind === "model" && result.usage
+          ? {
+              cacheHitRate: promptCacheOf([
+                {
+                  input: result.usage.inputTokens ?? 0,
+                  cacheRead: result.usage.cacheReadTokens ?? 0,
+                  cacheWrite: result.usage.cacheWriteTokens ?? 0,
+                },
+              ]).cacheHitRate,
+            }
+          : {}),
+        ...(turnPlan.kind === "model" && transcript.frozenPrompt
+          ? {
+              epoch: transcript.frozenPrompt.epoch,
+              prefixReused: transcript.frozenPrompt.reused,
+              prefix_changed: transcript.frozenPrompt.changed,
+            }
+          : {}),
+        // Its work goes on after the pause: a restart then still tells the agent what this turn did.
+        ...(pausedAs ? { paused: true } : {}),
+      });
+      await ensureWorkAdopted();
+      if (pausedAs) {
+        return suspendedByBridge(pausedAs, turnText, deltas.text() ? deltas.textBefore : undefined);
       }
 
       // Canceled while the model answered: its tool calls never run. A shutdown ends the step below instead: its
@@ -9816,6 +9827,21 @@ async function executeRunInner(
       // nothing it needs (a status note, an optional offer, a question it already asked): it is its answer, never a
       // nudge to ask nor a question card the run would wait on. On a judge error the rule stands.
       const checker = judge && !noConductJudges ? judge : undefined;
+      // The same for one it puts to an agent it mentions earlier in the message, with no @ in the question itself: the
+      // agent reads the whole message and answers, so no person is asked.
+      const endWords = text || judged;
+      const mentioned =
+        checker &&
+        !betweenAgents &&
+        endWords.includes("@") &&
+        (decision.outcome === "ask_card" || decision.rule === "ask" || LIFTS_QUESTION.has(decision.rule))
+          ? await mentionedHere(db, {
+              orgId: run.orgId,
+              channelId: run.channelId,
+              authorAgentId: run.agentId,
+              body: endWords,
+            }).catch(() => [])
+          : [];
       const askedFor = async (
         judge: NonNullable<typeof checker>,
         question = judged,
@@ -9831,15 +9857,26 @@ async function executeRunInner(
               question,
               request,
               ...(reply ? { reply } : {}),
+              agents: mentioned,
               ...judging.evidence,
             }).catch(() => onError ?? (saysNeedsNothing(question) ? ("none" as const) : ("person" as const)));
       let asks: Awaited<ReturnType<typeof askedFor>> | null = null;
+      let closingRead = false;
       if (checker && (decision.rule === "ask" || decision.rule === "ask_card")) {
         asks = await askedFor(checker);
+        // A long reply may hand an agent work at the top and still close with a question for the person, which the check
+        // may not even see (it keeps only the start): it is the agent's only when its closing question, read by itself,
+        // is too. With none to read, the decision stands.
+        if (asks === "agent" && endWords.length > QUESTION_MAX_CHARS) {
+          const closing = splitLastQuestion(endWords);
+          asks = closing ? await askedFor(checker, closing.question, closing.lead) : "person";
+          closingRead = true;
+        }
         if (asks === "none") decision = { outcome: "done", rule: "asks_nothing", verdict: "done" };
+        if (asks === "agent") decision = { outcome: "done", rule: "asks_agent", verdict: "done" };
       }
       // A card holds one short question: a longer reply is never one (its closing question may be, below).
-      if (decision.outcome === "ask_card" && (text || judged).length > QUESTION_MAX_CHARS)
+      if (decision.outcome === "ask_card" && endWords.length > QUESTION_MAX_CHARS)
         decision = { outcome: "done", rule: "ask_long", verdict: decision.verdict };
       // The harness's self-check (docs/adr/doug-0199-harness-per-model-family.md): the reply that follows a check is read
       // for whether the agent changed it, and a reply about to end the run is held once for the model family's check.
@@ -9885,7 +9922,6 @@ async function executeRunInner(
       // for a card, still waits on them where they look: its last question becomes the card (inbox, the waiting mark, a
       // push) and the rest is posted above it. Otherwise the run reads as done and the question, under all that text,
       // is tracked by nothing. A short reply is its question already; one for someone it names is a hand-off.
-      const endWords = text || judged;
       const lifted =
         checker &&
         decision.outcome === "done" &&
@@ -9901,8 +9937,10 @@ async function executeRunInner(
           ? lifted
           : null;
       // The ask check reads the lifted question itself (it keeps only the start of a long text) with the rest as what
-      // led to it; a judge error leaves the turn done.
-      if (lift && checker && (asks ?? (await askedFor(checker, lift.question, lift.lead, "none"))) === "person")
+      // led to it; a judge error leaves the turn done. Read whole already, it is read again when the message mentions
+      // agents, unless it was read by itself above: who the question is for shows only in the question itself.
+      const known = closingRead || mentioned.length === 0 ? asks : null;
+      if (lift && checker && (known ?? (await askedFor(checker, lift.question, lift.lead, "none"))) === "person")
         decision = { outcome: "ask_card", rule: "ask_lifted", verdict: decision.verdict };
       turnEnd = decision;
       // From the model's answer to the turn's decision (its judgments included): where a run's end waits shows apart.
@@ -10301,6 +10339,9 @@ function brainTurnOf(
     get thisTurnFound() {
       return turnParts()?.found || undefined;
     },
+    get thisTurnStanding() {
+      return plan.kind === "model" ? undefined : standingTexts(t.system);
+    },
     get messages() {
       return cutOldToolSteps(t.messages, tools).map((m) => ({ role: m.role, content: flattenContent(m.content) }));
     },
@@ -10447,86 +10488,92 @@ async function thinkOnce(
   const limitFailure = (message: string, worked?: boolean) =>
     new BrainFailure("plan_limit", message, false, limit?.resetsAt, false, worked);
   const events = brain.run(turn, io)[Symbol.asyncIterator]();
-  for (;;) {
-    // After a `limit`, a turn that fails or goes quiet past the deadline was cut: either way it ends here.
-    const next: IteratorResult<BrainEvent> | "timeout" = limit
-      ? await withTimeout(
-          events.next(),
-          Math.max(0, limit.deadline - Date.now()),
-          "the turn after its plan limit",
-        ).catch(() => "timeout" as const)
-      : await events.next();
-    if (next === "timeout") {
-      void events.return?.()?.catch(() => {});
-      throw limitFailure(`The plan limit was reached${limit?.resetsAt ? ` until ${limit.resetsAt}` : ""}.`);
-    }
-    if (next.done) {
-      // Ended after a `limit` without an answer: the plan cut it (it worked only if a call ran in it).
-      if (limit && text === null)
-        throw limitFailure(
-          `The plan limit was reached${limit.resetsAt ? ` until ${limit.resetsAt}` : ""}.`,
-          executedCount > 0 || toolCalls.length > 0,
-        );
-      break;
-    }
-    const event: BrainEvent = next.value;
-    if (!taken && event.type !== "error") {
-      taken = true;
-      await hooks.onTaken?.();
-    }
-    if (event.type === "text_delta") onDelta(event.text);
-    else if (event.type === "tool_started") hooks.onStarted?.(event);
-    else if (event.type === "stalled") hooks.onStalled?.(event);
-    else if (event.type === "plan") hooks.onPlan?.(event.items);
-    else if (event.type === "tool_call") {
-      // Executed elsewhere (a computer brain through the runner bridge, which recorded its steps): shown only.
-      if (event.executed) {
-        executedCount++;
-        hooks.onExecuted?.({ id: event.id, name: event.name, input: event.input, result: event.executed });
-      } else toolCalls.push({ id: event.id, name: event.name, input: (event.input ?? {}) as Record<string, unknown> });
-    } else if (event.type === "usage") {
-      usage = event;
-      if (event.source === "plan") hooks.onUsage?.(event);
-    }
-    // Plan limit: the plan is marked limited, and the turn is read on: its `done` is posted, its error is the cut.
-    else if (event.type === "limit") {
-      if (!limit) {
-        hooks.onLimit?.(event.resetsAt);
-        limit = {
-          ...(event.resetsAt ? { resetsAt: event.resetsAt } : {}),
-          deadline: Date.now() + (hooks.limitGraceMs ?? PLAN_LIMIT_GRACE_MS),
-        };
+  try {
+    for (;;) {
+      // After a `limit`, a turn that fails or goes quiet past the deadline was cut: either way it ends here.
+      const next: IteratorResult<BrainEvent> | "timeout" = limit
+        ? await withTimeout(
+            events.next(),
+            Math.max(0, limit.deadline - Date.now()),
+            "the turn after its plan limit",
+          ).catch(() => "timeout" as const)
+        : await events.next();
+      if (next === "timeout") {
+        throw limitFailure(`The plan limit was reached${limit?.resetsAt ? ` until ${limit.resetsAt}` : ""}.`);
       }
-    } else if (event.type === "error") {
-      // After a `limit`, whatever ended the turn was the plan's refusal. Without one, only before anything ran: the
-      // words of a later failure can be a command's own.
-      const untouched = executedCount === 0 && toolCalls.length === 0;
-      if (limit) throw limitFailure(event.message, event.worked);
-      if (event.code === "claude_failed" && untouched && hooks.refusedByPlan?.(event.message))
-        throw limitFailure(event.message, false);
-      throw new BrainFailure(
-        event.code,
-        event.message,
-        event.retryable === true,
-        undefined,
-        event.serverStop === true,
-        event.worked,
-        {
-          ...(event.cause ? { cause: event.cause } : {}),
-          ...(event.httpStatus ? { httpStatus: event.httpStatus } : {}),
-        },
-      );
-    } else if (event.type === "steer_read") hooks.onSteerRead?.(event.uuids);
-    else if (event.type === "turn_started") hooks.onTurnStarted?.();
-    else if (event.type === "file") hooks.onFile?.(event.path);
-    else if (event.type === "speed_fallback") hooks.onSpeedFallback?.(event.message);
-    else if (event.type === "compaction") hooks.onCompaction?.(event);
-    else if (event.type === "provider_retry") hooks.onRetry?.(event);
-    // `event.session`: computer brains keep a stable session per conversation (`brainSessionId`); nothing to store.
-    else if (event.type === "done") {
-      text = event.text;
-      timings = event.timings;
+      if (next.done) {
+        // Ended after a `limit` without an answer: the plan cut it (it worked only if a call ran in it).
+        if (limit && text === null)
+          throw limitFailure(
+            `The plan limit was reached${limit.resetsAt ? ` until ${limit.resetsAt}` : ""}.`,
+            executedCount > 0 || toolCalls.length > 0,
+          );
+        break;
+      }
+      const event: BrainEvent = next.value;
+      if (!taken && event.type !== "error") {
+        taken = true;
+        await hooks.onTaken?.();
+      }
+      if (event.type === "text_delta") onDelta(event.text);
+      else if (event.type === "tool_started") hooks.onStarted?.(event);
+      else if (event.type === "stalled") hooks.onStalled?.(event);
+      else if (event.type === "plan") hooks.onPlan?.(event.items);
+      else if (event.type === "tool_call") {
+        // Executed elsewhere (a computer brain through the runner bridge, which recorded its steps): shown only.
+        if (event.executed) {
+          executedCount++;
+          hooks.onExecuted?.({ id: event.id, name: event.name, input: event.input, result: event.executed });
+        } else
+          toolCalls.push({ id: event.id, name: event.name, input: (event.input ?? {}) as Record<string, unknown> });
+      } else if (event.type === "usage") {
+        usage = event;
+        if (event.source === "plan") hooks.onUsage?.(event);
+      }
+      // Plan limit: the plan is marked limited, and the turn is read on: its `done` is posted, its error is the cut.
+      else if (event.type === "limit") {
+        if (!limit) {
+          hooks.onLimit?.(event.resetsAt);
+          limit = {
+            ...(event.resetsAt ? { resetsAt: event.resetsAt } : {}),
+            deadline: Date.now() + (hooks.limitGraceMs ?? PLAN_LIMIT_GRACE_MS),
+          };
+        }
+      } else if (event.type === "error") {
+        // After a `limit`, whatever ended the turn was the plan's refusal. Without one, only before anything ran: the
+        // words of a later failure can be a command's own.
+        const untouched = executedCount === 0 && toolCalls.length === 0;
+        if (limit) throw limitFailure(event.message, event.worked);
+        if (event.code === "claude_failed" && untouched && hooks.refusedByPlan?.(event.message))
+          throw limitFailure(event.message, false);
+        throw new BrainFailure(
+          event.code,
+          event.message,
+          event.retryable === true,
+          undefined,
+          event.serverStop === true,
+          event.worked,
+          {
+            ...(event.cause ? { cause: event.cause } : {}),
+            ...(event.httpStatus ? { httpStatus: event.httpStatus } : {}),
+          },
+        );
+      } else if (event.type === "steer_read") hooks.onSteerRead?.(event.uuids);
+      else if (event.type === "turn_started") hooks.onTurnStarted?.();
+      else if (event.type === "file") hooks.onFile?.(event.path);
+      else if (event.type === "speed_fallback") hooks.onSpeedFallback?.(event.message);
+      else if (event.type === "compaction") hooks.onCompaction?.(event);
+      else if (event.type === "provider_retry") hooks.onRetry?.(event);
+      // `event.session`: computer brains keep a stable session per conversation (`brainSessionId`); nothing to store.
+      else if (event.type === "done") {
+        text = event.text;
+        timings = event.timings;
+      }
     }
+  } finally {
+    // A turn left before its end is closed: its brain still listens for the run, which would keep the whole run in
+    // memory for as long as this process lives.
+    void events.return?.()?.catch(() => {});
   }
   if (text === null) throw new Error(`The ${brain.kind} brain ended the turn without an answer`);
   if (brain instanceof ModelBrain && brain.last) {
@@ -10752,23 +10799,26 @@ export interface CutTurnContext {
   results: string[];
 }
 
-/** The most call results a resumed turn reads again, each cut to `CUT_RESULT_CHARS`: its prompt stays short. */
+/** The latest call results a resumed turn reads again, each cut to `CUT_RESULT_CHARS`: its prompt stays short. */
 const CUT_RESULTS_MAX = 8;
 const CUT_RESULT_CHARS = 300;
 
 /**
  * What the turns cut since the run's last finished one left, from its steps (a finished turn writes a `model_call`
- * step, a cut one never does): its lines on the way (`say_now`, the ones posted), the messages people sent that it
- * read mid-turn (live steering) and what its calls through the bridge returned. The session the turn comes back in
- * may have kept none of it (its CLI died with the turn), and a posted line is a promise people still wait on. A
- * result from outside (a page, a mail) or of a confidential thread is never written back into the prompt.
+ * step, a cut one never does, and one that paused for a person marks its own `paused`): its lines on the way
+ * (`say_now`, the ones posted), the messages people sent that it read mid-turn (live steering) and what its calls
+ * through the bridge returned. The session the turn comes back in may have kept none of it (its CLI died with the
+ * turn), and a posted line is a promise people still wait on. A result from outside (a page, a mail) or of a
+ * confidential thread is never written back into the prompt.
  */
 async function cutTurnContext(db: Executor, run: Pick<AgentRun, "id" | "orgId" | "workId">): Promise<CutTurnContext> {
   const steps = schema.agentRunSteps;
   const [last] = await db
     .select({ seq: sql<number | null>`max(${steps.seq})` })
     .from(steps)
-    .where(and(eq(steps.runId, run.id), eq(steps.kind, "model_call")));
+    .where(
+      and(eq(steps.runId, run.id), eq(steps.kind, "model_call"), sql`${steps.data}->>'paused' is distinct from 'true'`),
+    );
   const rows = await db
     .select({ kind: steps.kind, data: steps.data })
     .from(steps)
@@ -10802,14 +10852,14 @@ async function cutTurnContext(db: Executor, run: Pick<AgentRun, "id" | "orgId" |
       continue;
     }
     if (data.external === true || extra.outside === true || extra.confidential === true) continue;
-    if (results.length < CUT_RESULTS_MAX && typeof data.content === "string") {
+    if (typeof data.content === "string") {
       const text = cutMarked(data.content.replace(/\s+/g, " ").trim(), CUT_RESULT_CHARS);
       results.push(`${executedLabel(data.name, id ? inputs.get(id) : undefined)}: ${text}`);
     }
   }
   const heard =
     heardIds.size > 0 ? await renderSteered(db, run.orgId, [...heardIds], { workId: run.workId ?? null }) : [];
-  return { said, heard: heard.map((m) => m.text), results };
+  return { said, heard: heard.map((m) => m.text), results: results.slice(-CUT_RESULTS_MAX) };
 }
 
 /** Identity of a run for tool access from outside the model loop (the runner MCP bridge). */

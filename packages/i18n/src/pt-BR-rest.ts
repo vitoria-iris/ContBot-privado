@@ -7846,6 +7846,8 @@ export const ptBRRest = {
         provider_unreachable: "A conexão do nosso servidor com {{provider}} falhou. Peça de novo daqui a pouco.",
         provider_failed: "{{provider}} respondeu com um erro. Peça de novo daqui a pouco.",
         provider_said: "A resposta de {{provider}}: {{detail}}",
+        provider_said_small_context:
+          "O servidor de modelos em {{provider}} dá a este modelo pouco contexto para um agente. Aumente o tamanho do contexto lá (recomendamos pelo menos 32.000 tokens) ou escolha outro modelo.",
         canceled: "Alguém parou a tarefa.",
         interrupted: "Interrompida porque o servidor reiniciou.",
         missing_credential: "Falta uma chave {{provider}} no workspace.",
@@ -11269,6 +11271,7 @@ export const ptBRRest = {
       stopped: "Parada por alguém",
       stoppedBy: "Parada por {{name}}",
       stalled: "Liberada: nada andou nela por 20 minutos",
+      ahead_lapsed: "Uma ação aprovada para este horário não aconteceu",
       no_report: "Terminou sem contar o resultado",
       handoff_blocked: "Não pôde contar: a tarefa que se repete foi pausada ou quem criou não pode mais falar ali",
       deleted: "Parou: a tarefa que se repete foi apagada",
@@ -17317,6 +17320,7 @@ export const ptBRRest = {
       sendAgain: "O arquivo não chegou inteiro. Envie de novo.",
       serverKey: "Esta chave está definida nas configurações do servidor.",
       input: "Não deu certo. Confira o que preencheu e tente de novo.",
+      card: "Este cartão não pode ser aplicado como está. Peça um novo ao agente.",
       conflict: "Não dá para fazer isso agora. Atualize e tente de novo.",
       computer: "O computador não conseguiu fazer isso agora. Confira se ele está ligado e tente de novo.",
     },
@@ -18202,6 +18206,13 @@ export const ptBRRest = {
     },
   },
   devices: {
+    /** On an online computer's page: agents whose commands, tasks and browser don't start there at all. */
+    workFailed: {
+      title_one: "{{count}} agente não consegue rodar nada em {{computer}}",
+      title_other: "{{count}} agentes não conseguem rodar nada em {{computer}}",
+      next: "Comandos, tarefas e o navegador não abrem lá. Reinicie o computador e, se continuar, atualize o ContoBot nele.",
+      said: "O que ele disse: {{error}}",
+    },
     permission: {
       title: "Aguardando {{permission}} em {{computer}}",
       next: "Permita no app DougBot nesse computador.",
@@ -18323,6 +18334,9 @@ export const ptBRRest = {
       held: "Este workspace está pausado, então o controle espera até ele voltar a ficar ativo.",
       lost: "O controle acabou. Você voltou a assistir {{name}}.",
       typeLabel: "Digitar em {{name}}",
+      /** Um Android só digita o que o `adb shell input text` tem nas teclas. */
+      plainOnly:
+        "Daqui só chegam a {{name}} letras de A a Z sem acento, números e símbolos comuns. Digite o resto no próprio celular.",
     },
     status: {
       ready: "Pronto",
@@ -18385,6 +18399,7 @@ export const ptBRRest = {
       wifi_untrusted: "O iPhone não confia neste Mac",
       other: "Ele precisa de algo no dispositivo",
       iosTooOld: "Ele usa o iOS {{version}}, os agentes precisam do iOS 17 ou mais novo",
+      work_failed: "Os agentes não conseguem rodar nada lá",
     },
     fix: {
       locked: "Desbloqueie",
@@ -18412,6 +18427,7 @@ export const ptBRRest = {
       wifi_asleep: "Acorde e desbloqueie o iPhone",
       tunnel_down: "Deixe perto do Mac ou conecte o cabo",
       wifi_untrusted: "Conecte uma vez e toque em Confiar",
+      work_failed: "Reinicie o computador",
       other: "Veja do que ele precisa",
     },
     facts: {
@@ -21094,6 +21110,13 @@ export const ptBRRest = {
       goNotAllowed_female: "Fora dos sites que a {{name}} pode abrir.",
       goBadAddress: "Isso não parece um endereço. Tente loja.com.br.",
       goFailed: "O site não abriu. Confira o endereço.",
+      chromeMissing: "{{computer}} não tem o Google Chrome, que o navegador usa. Instale lá e tente de novo.",
+      chromeMissingAdmin:
+        "{{computer}} não tem o Google Chrome, que o navegador usa. Quem administra precisa rodar o instalador do ContoBot nele de novo.",
+      chromeMissingCloud:
+        "Falta o Google Chrome em {{computer}}, e quem resolve é o ContoBot. Tente de novo mais tarde.",
+      chromeOutdated:
+        "O Google Chrome em {{computer}} é mais antigo que o último em que este navegador rodou. Atualize lá e tente de novo.",
       backTitle: "Devolver ao {{name}}",
       backTitle_female: "Devolver à {{name}}",
       backLabel: "Recado para o {{name}}",
@@ -21165,9 +21188,9 @@ export const ptBRRest = {
       title: "Recomeçar o workspace",
       text: "Apaga o que foi feito nele e começa de novo, com as mesmas pessoas.",
     },
-    goes: "Os agentes, as conversas, as DMs, os arquivos, as tarefas, as tarefas que se repetem e a memória",
+    goes: "O Conti e os outros agentes, as conversas, as DMs, os arquivos, as tarefas, as tarefas que se repetem e a memória",
     stays: "As pessoas, os cargos, os convites, as IAs, os computadores e os apps conectados",
-    fresh: "Depois ele abre como um workspace novo, com a configuração do começo",
+    fresh: "Depois abre a configuração do começo. Um Conti novo, sem histórico, aparece quando você terminar",
     /** Only where plans are billed. */
     plan: "O plano continua o mesmo, sem cobrança nova",
     now: "Acontece na hora e não tem volta.",

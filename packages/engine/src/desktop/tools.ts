@@ -122,7 +122,7 @@ const STEP_SCHEMA: JsonSchema = {
     text: {
       type: "string",
       description:
-        "`fill`: the field's whole text. `type`: what to type, into `target` or wherever the focus is. `wait`: wait until this text shows.",
+        "`fill`: the field's whole text. `type`: what to type, into `target` or wherever the focus is; a line break presses Enter, which sends in a chat or a form (there, `press` `shift+Enter` between lines). `wait`: wait until this text shows.",
       maxLength: DESKTOP_LIMITS.text,
     },
     value: { type: "string", description: "`select`: the option's visible text.", maxLength: 1000 },
@@ -144,6 +144,20 @@ const STEP_SCHEMA: JsonSchema = {
       description:
         "`read`: what to get from the screen (`the command's output`, `the error message`): only the lines that answer it.",
       maxLength: 500,
+    },
+    require_control: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200,
+      description:
+        "With window_title, wait up to about two seconds for one control with this exact name before acting. Ambiguity stops the plan.",
+    },
+    window_title: {
+      type: "string",
+      minLength: 1,
+      maxLength: 500,
+      description:
+        "Optional exact active window title required before this step. Read it first. Stops if missing or changed.",
     },
     expect: {
       type: "string",

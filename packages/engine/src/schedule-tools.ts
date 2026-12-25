@@ -1628,6 +1628,10 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
             maxLength: 36,
             description: "The id of one you prepared before: it is canceled (its time stays unless you give another)",
           },
+          again: {
+            type: "boolean",
+            description: "True only when the person wants this same action done more than once, at different times",
+          },
           title: { type: "string", minLength: 1, maxLength: 120 },
           why: {
             type: "string",
@@ -1696,7 +1700,13 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
               isError: true,
             };
           }
-          const prepared = await prepare({ tool: str(input.tool), input: args, why: str(input.why), slot });
+          const prepared = await prepare({
+            tool: str(input.tool),
+            input: args,
+            why: str(input.why),
+            slot,
+            once: !routineId && !replaced && input.again !== true,
+          });
           if (!prepared.ok) return { content: prepared.message, isError: true };
           // Changed content or time: the earlier approval covers nothing any more.
           if (replaced) await cancelAheadApproval(routineDeps(ctx), requester, ctx.orgId, replaced.id);

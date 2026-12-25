@@ -42,6 +42,8 @@ export interface SearchQuery {
   embedding?: number[] | null;
   /** The model that made `embedding`: only documents it embedded are compared, so a reindex half done never mixes two. */
   embeddingModel?: string;
+  /** The two above still being made (never rejects): the words are searched meanwhile. */
+  embedded?: Promise<{ vectors: number[][]; model: string } | null>;
   /** Channels the reader can see. Enforced by every implementation. */
   visibleChannelIds: string[];
   /** Scopes the reader sees on tasks' documents only: a DM's id here reaches its tasks, never its messages. */
@@ -411,22 +413,24 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
                     .limit(50),
                 )
               : Promise.resolve([]);
-          const vectorRows = q.embedding
-            ? (async () => {
-                const vec = sql`${vectorLiteral(q.embedding ?? [])}::vector`;
-                // pgvector's shape for a filtered search with a distance cut: the filters inside, the cut outside.
-                const nearest = sql`with nearest as materialized (
+          const vectorRows = async () => {
+            const made = await q.embedded;
+            const embedding = made?.vectors[0] ?? q.embedding;
+            const embeddingModel = made?.model ?? q.embeddingModel;
+            if (!embedding) return [];
+            const vec = sql`${vectorLiteral(embedding)}::vector`;
+            // pgvector's shape for a filtered search with a distance cut: the filters inside, the cut outside.
+            const nearest = sql`with nearest as materialized (
                     select ${t.id} as id, ${t.embedding} <=> ${vec} as distance from ${t}
                     where ${scope} and ${t.embedding} is not null
-                      ${q.embeddingModel ? sql`and ${t.embeddingModel} = ${q.embeddingModel}` : sql``}
+                      ${embeddingModel ? sql`and ${t.embeddingModel} = ${embeddingModel}` : sql``}
                     order by distance limit 50
                   ) select id, distance from nearest where distance < ${q.maxDistance ?? 0.75}`;
-                const scan = (await iterativeScans()) ? ITERATIVE_SCAN : undefined;
-                // `+ 0`: Postgres 17+ would trust the relaxed scan's order and skip the sort.
-                return bounded(q.signal, (tx) => rowsOfRanked(tx, nearest, sql`ranked.distance + 0`), scan);
-              })()
-            : Promise.resolve([]);
-          const [byText, byVector] = await Promise.all([textRows, vectorRows]);
+            const scan = (await iterativeScans()) ? ITERATIVE_SCAN : undefined;
+            // `+ 0`: Postgres 17+ would trust the relaxed scan's order and skip the sort.
+            return bounded(q.signal, (tx) => rowsOfRanked(tx, nearest, sql`ranked.distance + 0`), scan);
+          };
+          const [byText, byVector] = await Promise.all([textRows, vectorRows()]);
           q.signal?.throwIfAborted();
           add(byText);
           const passed = new Set(byText.map((r) => r.id));

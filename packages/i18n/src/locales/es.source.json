@@ -28573,6 +28573,9 @@
   "agentPage.activity.errors.provider_said": {
     "value": "The answer from {{provider}}: {{detail}}"
   },
+  "agentPage.activity.errors.provider_said_small_context": {
+    "value": "The model server at {{provider}} gives this model too little context for an agent. Raise the context size there (we recommend at least 32,000 tokens) or choose another model."
+  },
   "agentPage.activity.errors.canceled": {
     "value": "Someone stopped the task."
   },
@@ -36417,6 +36420,9 @@
   },
   "routines.code.stalled": {
     "value": "Let go: nothing moved in it for 20 minutes"
+  },
+  "routines.code.ahead_lapsed": {
+    "value": "An action approved for this time didn't run"
   },
   "routines.code.no_report": {
     "value": "Finished without telling the result"
@@ -47486,6 +47492,9 @@
   "errors.said.input": {
     "value": "That didn't go through. Check what you filled in and try again."
   },
+  "errors.said.card": {
+    "value": "This card can't be applied as it is. Ask the agent for a new one."
+  },
   "errors.said.conflict": {
     "value": "That can't be done right now. Refresh and try again."
   },
@@ -49513,6 +49522,18 @@
   "machines.access.agentPlaceholder": {
     "value": "<agent>"
   },
+  "devices.workFailed.title": {
+    "value": {
+      "one": "{{count}} agent can't run anything on {{computer}}",
+      "other": "{{count}} agents can't run anything on {{computer}}"
+    }
+  },
+  "devices.workFailed.next": {
+    "value": "Their commands, tasks and browser don't start there. Restart the computer and, if it goes on, update ContoBot on it."
+  },
+  "devices.workFailed.said": {
+    "value": "What it said: {{error}}"
+  },
   "devices.permission.title": {
     "value": "Waiting for {{permission}} on {{computer}}"
   },
@@ -49864,6 +49885,9 @@
   "devices.screen.typeLabel": {
     "value": "Type on {{name}}"
   },
+  "devices.screen.plainOnly": {
+    "value": "From here, only A–Z letters, numbers and common symbols reach {{name}}. Type anything else on the phone itself."
+  },
   "devices.status.ready": {
     "value": "Ready"
   },
@@ -50017,6 +50041,9 @@
   "devices.reason.wifi_untrusted": {
     "value": "The iPhone doesn't trust this Mac"
   },
+  "devices.reason.work_failed": {
+    "value": "Agents can't run anything there"
+  },
   "devices.reason.other": {
     "value": "It needs something on the device"
   },
@@ -50097,6 +50124,9 @@
   },
   "devices.fix.wifi_untrusted": {
     "value": "Plug it in once and tap Trust"
+  },
+  "devices.fix.work_failed": {
+    "value": "Restart the computer"
   },
   "devices.fix.other": {
     "value": "See what it needs"
@@ -55109,6 +55139,18 @@
   "browser.inCard.goFailed": {
     "value": "The site didn't open. Check the address."
   },
+  "browser.inCard.chromeMissing": {
+    "value": "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again."
+  },
+  "browser.inCard.chromeMissingAdmin": {
+    "value": "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the ContoBot installer on it again."
+  },
+  "browser.inCard.chromeMissingCloud": {
+    "value": "{{computer}} is missing Google Chrome, which ContoBot fixes. Try again later."
+  },
+  "browser.inCard.chromeOutdated": {
+    "value": "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again."
+  },
   "browser.inCard.backTitle": {
     "value": "Hand back to {{name}}"
   },
@@ -55254,13 +55296,13 @@
     "value": "Erases everything made in it and starts over, with the same people."
   },
   "resetOrg.goes": {
-    "value": "Agents, conversations, DMs, files, tasks, routines and memory"
+    "value": "Conti and the other agents, conversations, DMs, files, tasks, recurring tasks and memory"
   },
   "resetOrg.stays": {
     "value": "People, roles, invitations, AI accounts, computers and connectors"
   },
   "resetOrg.fresh": {
-    "value": "Then it opens like a new workspace, with the first setup"
+    "value": "Then the first setup opens. A new Conti, with no history, appears when you finish it"
   },
   "resetOrg.plan": {
     "value": "The plan stays the same, with no new charge"

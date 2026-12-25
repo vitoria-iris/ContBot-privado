@@ -67,7 +67,7 @@ describe("@contobot/client stays platform-neutral", () => {
   });
 
   test.each([
-    ["markdown.ts", ["@contobot/i18n/everyone", "./answer/cards", "./code-words-parts"]],
+    ["markdown.ts", ["@contobot/i18n/everyone", "@contobot/tokens/handle-end", "./answer/cards", "./code-words-parts"]],
     ["code-words-parts.ts", []],
     ["agent-talk.ts", ["./markdown", "./widgets/spec"]],
     ["widgets/spec.ts", []],

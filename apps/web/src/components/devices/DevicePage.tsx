@@ -12,8 +12,10 @@ import {
   phoneLink,
   phoneSystem,
   shareInternetText,
+  shownStatus,
   statusLook,
   statusSentence,
+  workFailedLines,
 } from "@contobot/client/lib/devices";
 import { errorText } from "@contobot/client/lib/errors";
 import { clockAt } from "@contobot/client/lib/format";
@@ -300,6 +302,19 @@ function PermissionWait({ need, computer }: { need: PermissionNeed; computer: st
   );
 }
 
+/** Agents that can't run anything here, though the computer is online: how many, what to do, and what it said. */
+function WorkFailed({ failed, computer }: { failed: NonNullable<ComputerDevice["workFailed"]>; computer: string }) {
+  const { t } = useTranslation();
+  const words = workFailedLines(t, failed, computer);
+  return (
+    <Alert tone="danger" className="dv-permission">
+      <strong className="dv-permission__title">{words.title}</strong>
+      {words.next}
+      {words.said && <small className="dv-permission__asked">{words.said}</small>}
+    </Alert>
+  );
+}
+
 const TASKS = ["1", "2", "3", "4", "6", "8"] as const;
 
 /**
@@ -374,7 +389,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
           chips={
             <>
               <OwnerChip userId={d.belongsToWorkspace ? null : d.ownerUserId} />
-              <StatusPill status={status} />
+              <StatusPill status={shownStatus({ ...d, status })} />
             </>
           }
           onRename={d.mayManage ? () => setRenaming(target) : undefined}
@@ -410,6 +425,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
           }
         />
         <StatusLine status={status} text={pausedFromApps} />
+        {d.workFailed && status.kind !== "offline" && <WorkFailed failed={d.workFailed} computer={d.name} />}
         {(d.permissions ?? []).map((need) => (
           <PermissionWait key={need.permission} need={need} computer={d.name} />
         ))}

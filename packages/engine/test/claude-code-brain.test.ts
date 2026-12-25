@@ -444,6 +444,20 @@ test("a turn cut mid-way (the link dropped, the agent's worker stopped) waits fo
   }
 });
 
+test("the end of the turn our restart stopped doesn't end the run's next one; a person's cancel still does", async () => {
+  const canceled: WireBrainEvent = { type: "error", code: "canceled", message: "The turn was canceled." };
+  const pubsub = createMemoryPubSub();
+  // The run's turn before this one, stopped on the computer, says so only now, on the same run's stream.
+  const { hub } = fakeHub(pubsub, { events: [canceled, { type: "text_delta", text: "Hello world" }] });
+  expect(await collect(brainWith(pubsub, hub).run(turn(), io()))).toEqual([
+    { type: "text_delta", text: "Hello world" },
+    { type: "done", text: "Hello world", session: { id: SESSION } },
+  ]);
+  const person = new AbortController();
+  person.abort(new Error("run canceled"));
+  const stopped = await collect(brainWith(pubsub, hub).run(turn(), io(person.signal)));
+  expect(stopped).toEqual([expect.objectContaining({ type: "error", code: "canceled" })]);
+});
 test("session ids: stable per agent and conversation, UUID-shaped", () => {
   const a = brainSessionId("agent-1", "thread-1");
   expect(a).toBe(brainSessionId("agent-1", "thread-1"));

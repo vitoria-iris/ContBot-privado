@@ -413,6 +413,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
   return (
     <AskCard
       id={first.id}
+      dockIds={items.map((a) => a.id)}
       kind="approval"
       // No kind line: each request's title says what it asks, as on the card of one (`ApprovalAsk`).
       headless

@@ -359,6 +359,9 @@ export interface NewContextItem {
   userControlled?: boolean;
 }
 
+/** The most text one item keeps. */
+export const MAX_ITEM_CHARS = 8000;
+
 /** Inserts an item (content checked) and enqueues its indexing, in the caller's transaction. */
 export async function insertContextItem(tx: Executor, input: NewContextItem): Promise<ContextItem> {
   checkContent(`${input.title ?? ""}\n${input.content}`);
@@ -373,7 +376,7 @@ export async function insertContextItem(tx: Executor, input: NewContextItem): Pr
       agentId: input.agentId ?? null,
       subjectKey: normalizeSubject(input.subject ?? input.title ?? input.content.slice(0, 120)),
       title: (input.title ?? "").slice(0, 300),
-      content: input.content.slice(0, 8000),
+      content: input.content.slice(0, MAX_ITEM_CHARS),
       sourceIds: input.sourceIds ?? [],
       channelIds: [...new Set(input.channelIds ?? [])],
       trust: input.trust ?? "high",

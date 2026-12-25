@@ -232,6 +232,27 @@ export function extractMeetingUrls(text: string): ParsedMeetingUrl[] {
   return out;
 }
 
+/**
+ * Whether an address opens a meeting: what `parseMeetingUrl` joins, and Zoom's, which no tool joins. Looser than it on
+ * the scheme, since a browser follows `http` to the same room.
+ */
+export function isMeetingPage(raw: string): boolean {
+  if (parseMeetingUrl(raw.trim().replace(/^http:/i, "https:"))) return true;
+  try {
+    const { protocol, hostname, pathname } = new URL(raw.trim());
+    return (
+      /^https?:$/.test(protocol) &&
+      (hostname === "zoom.us" || hostname.endsWith(".zoom.us")) &&
+      /^\/(?:j|w|s|my|wc)\/[^/]+/i.test(pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** What an agent reads instead of the page: a browser there neither hears nor speaks, and knocks under any name. */
+export const MEETING_IN_BROWSER_REFUSAL = `Meetings aren't joined in a browser: you would neither hear nor speak there. Use \`${MEETING_JOIN_TOOL}\`. When it isn't among your tools, or it says no, tell the person plainly that you can't join this meeting, and try no other way in.`;
+
 /** Sanitizes the bot display name: single line, no parentheses (Teams restriction), <= 48 chars. */
 export function sanitizeMeetingDisplayName(raw: string | null | undefined): string {
   const cleaned = cleanOutside(raw ?? "")

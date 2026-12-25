@@ -926,7 +926,7 @@ async function gitContext(cwd: string): Promise<string> {
         resolve(GIT_UNREAD);
         child.kill("SIGKILL");
       }, GIT_CONTEXT_MS);
-      const child = execFile("git", argv, { cwd }, (err, stdout) => {
+      const child = execFile("git", argv, { cwd, windowsHide: true }, (err, stdout) => {
         clearTimeout(late);
         resolve(err ? null : stdout.trim());
       });
@@ -1034,6 +1034,16 @@ export const BRAIN_BUILTIN_TOOLS = [
   "Task",
   "Agent",
 ] as const;
+/**
+ * What an agent that doesn't program gets of them (doug-0068 addendum 2026-12-24): its helper agents and its two file
+ * searches are read on every step of every turn (4.4k tokens measured by the original project on Claude Code 2.1.354)
+ * and were hardly used there. The shell searches files, and our own tools hand work to teammates.
+ */
+export const EVERYDAY_BUILTIN_TOOLS = BRAIN_BUILTIN_TOOLS.filter(
+  (t) => t !== "Task" && t !== "Agent" && t !== "Glob" && t !== "Grep",
+);
+/** Whether a turn programs: one held open for code (the server says so for a programmer), or one in a checkout. */
+const programs = (req: BrainTurnRequest) => req.idleTier === "coding" || Boolean(req.cwd?.trim());
 /** A plan turn's own tools (ADR 0053 §3, 0109): reading, a shell our prompt tool keeps read-only, ToolSearch; no edits. */
 export const PLAN_BUILTIN_TOOLS = ["Bash", "Read", "Glob", "Grep", "ToolSearch"] as const;
 /** Claude Code's web tools, which ours replace on a brain turn. */
@@ -2852,6 +2862,8 @@ export class BrainManager {
       cwd,
       personal: req.personalMcp === true,
       perm: req.permissions ?? null,
+      // It started with fewer of Claude Code's own tools than programming takes: a new process (resumed).
+      programs: programs(req),
       // Folders allowed or removed on the machine: the process restarts (resumed) with the new `--add-dir`s.
       dirs: ctx.grants ?? [],
       // Another account, key or token: a new process (in the other account, a new session).
@@ -3395,6 +3407,7 @@ export class BrainManager {
       asks === "always",
       cliMcp?.disallowedTools,
     );
+    if (launch.builtinTools === BRAIN_BUILTIN_TOOLS && !programs(req)) launch.builtinTools = EVERYDAY_BUILTIN_TOOLS;
     const system = typeof req.system === "string" ? req.system : "";
     const ranKey = ranKeyOf(req, session);
     // A `chat` turn reads nothing of the folder, its CLAUDE.md included (nor does a CLI loading only user settings).

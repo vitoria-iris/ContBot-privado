@@ -8,6 +8,7 @@
  * click, the menu key) renames it for everyone in the conversation (addendum 2026-12-11), as F2 and a double click do,
  * and closes it. A server without sessions shows none of it.
  */
+
 import {
   type ConversationSession,
   SESSION_TITLE_MAX,
@@ -36,6 +37,7 @@ import { Icon, Menu, MenuItem } from "@contobot/ui";
 import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
+import { onScreen } from "@/chat/on-screen";
 import { RenameField } from "@/components/RenameField";
 import { type MenuEntry, openContextMenu } from "@/lib/context-menu";
 import { storedSessionTabs, storeSessionTabs } from "@/lib/session-tabs-store";
@@ -226,7 +228,7 @@ function SessionTabStrip({ channelId, name }: { channelId: string; name: string 
     start.mutate(undefined, {
       onSuccess: ({ session }) => {
         if (session) keep(openSessionTab(openKeys, sessionRootKey(session, [session])));
-        document.querySelector<HTMLTextAreaElement>(".ac-composer textarea")?.focus();
+        onScreen(".ac-composer textarea")?.focus();
       },
       onError: failed,
     });
