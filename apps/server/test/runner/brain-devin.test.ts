@@ -82,6 +82,22 @@ test("the bridge, the modes and the config by profile", () => {
   expect(devinSessionKey(SESSION, ACCOUNT, "/w")).toContain("/w");
 });
 
+test.skipIf(!posix)("on Windows the CLI keeps a console nobody sees, so what it runs opens no window", async () => {
+  for (const [platform, detached] of [
+    ["win32", false],
+    ["darwin", true],
+  ] as const) {
+    const t = setup();
+    const started: unknown[] = [];
+    const spawn = ((file, args, options) => {
+      started.push(options);
+      return fakeSpawn(file, args, options);
+    }) as typeof fakeSpawn;
+    await runDevinTurn(t.input, { ...t.opts, platform, spawn });
+    expect(started).toMatchObject([{ detached, windowsHide: true }]);
+  }
+});
+
 test("the account's folders, never the person's own Devin", () => {
   const env = devinTurnEnv({
     inherited: { HOME: "/home/p", PATH: "/bin" },

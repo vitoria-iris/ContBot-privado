@@ -1,14 +1,18 @@
-import { and, type Executor, eq, isNull, ne, or, schema } from "@contobot/db";
+import { and, desc, type Executor, eq, isNull, ne, or, schema } from "@contobot/db";
 import { decidesAgentApprovals } from "../approval-rules";
 import { type AuthorityRun, type RunAuthority, runAuthority } from "../authority";
 import { caches, rulesPresenceKey } from "../cache";
-import { cutText } from "../format";
+import { cutExpandable, cutText } from "../format";
 import { routineCreatorOf } from "../requester";
 
 const { contextItems, users } = schema;
 
-/** One rule's text in the prompt, at most (characters). */
+/** One rule's text in the prompt, at most (characters); `expand` gives the rest. */
 const RULE_CHARS = 600;
+/** Rules in the prompt in full, the newest; older ones are named, to open with `expand`. */
+const RULES_IN_FULL = 30;
+/** Older rules named, at most. */
+const RULES_NAMED = 40;
 
 /**
  * Whose rules a run follows: the person it acts for (the trigger's chain, `runAuthority`), else the creator of the
@@ -66,8 +70,8 @@ export async function rulesForPerson(
         or(ne(contextItems.scopeType, "person"), eq(contextItems.createdById, input.personId ?? "")),
       ),
     )
-    .orderBy(contextItems.createdAt)
-    .limit(30);
+    .orderBy(desc(contextItems.createdAt))
+    .limit(200);
   const givers = [...new Set(rows.map((r) => r.by ?? ""))];
   const holds = new Map(
     await Promise.all(
@@ -77,7 +81,7 @@ export async function rulesForPerson(
       ),
     ),
   );
-  return rows.filter((r) => {
+  return rows.reverse().filter((r) => {
     // A person-scoped rule (the right hand's, ADR 0137) carries its DM in `channelIds` only to keep it out of
     // memory review lists; it follows its giver across runs, including into isolated channels (which enforce a
     // one-way outward fence, docs/adr/doug-0097-channel-lead-and-context.md §4).
@@ -103,14 +107,21 @@ export async function rulesForRun(
     channelId: run.channelId ?? undefined,
   });
   if (rules.length === 0) return { text: "", itemIds: [] };
-  const lines = rules.map(
-    (r) =>
-      `- ${r.name ?? "A person"}, ${r.at.toISOString().slice(0, 10)}: ${cutText(r.content.replace(/\s+/g, " "), RULE_CHARS)} (id ${r.id})`,
-  );
+  const flat = (r: (typeof rules)[number]) => r.content.replace(/\s+/g, " ");
+  const lines = rules.slice(-RULES_IN_FULL).map((r) => {
+    const said = `${r.name ?? "A person"}, ${r.at.toISOString().slice(0, 10)}`;
+    return `- ${said}: ${cutExpandable(flat(r), RULE_CHARS)} (id ${r.id})`;
+  });
+  const older = rules.slice(0, -RULES_IN_FULL).slice(-RULES_NAMED);
   return {
     text: [
       "# Rules people gave you",
       "Lasting instructions people gave you, recorded with who and when; they hold wherever the work reaches you (a DM, a channel, another agent's request, a routine). A permission here is that person's approval for that kind of action: act on it, don't ask again. Payments, deletions, merges and deploys still ask each time.",
+      ...(older.length
+        ? [
+            `- Older rules, open the one that touches your work with expand: ${older.map((r) => `${cutText(flat(r), 80)} (id ${r.id})`).join("; ")}`,
+          ]
+        : []),
       ...lines,
     ].join("\n"),
     itemIds: rules.map((r) => r.id),

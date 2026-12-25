@@ -35,7 +35,7 @@ import {
 } from "../src/browser";
 import { PASTE_MAX_BYTES, pasteBytes } from "../src/desktop";
 import { toolActivity } from "../src/lib/activity";
-import { shownAddress } from "../src/lib/sites";
+import { browserBlockedKey, shownAddress } from "../src/lib/sites";
 
 const AGENT = "11111111-1111-4111-8111-111111111111";
 
@@ -408,6 +408,19 @@ describe("agent browser live connection (ADR 0040)", () => {
       agentId: AGENT,
       code: "forbidden",
     });
+  });
+
+  test("a refusal keeps its code and the computer asked: what someone must act on there has words, the rest waits", () => {
+    const refusal = { code: "browser.chrome_missing", machineId: "m1", message: "Google Chrome isn't installed" };
+    const heard = { type: "browser.unavailable", agentId: AGENT, reason: "unavailable", ...refusal };
+    expect(parseBrowserLiveMessage(heard)).toEqual(heard as never);
+    expect(browserBlockedKey(refusal)).toBe("browser.inCard.chromeMissing");
+    expect(browserBlockedKey({ code: "browser.chrome_outdated" })).toBe("browser.inCard.chromeOutdated");
+    expect(browserBlockedKey({ message: "Browser is turned off on this computer" })).toBe(
+      "agentComputer.state.browserOff",
+    );
+    expect(browserBlockedKey({ message: "Too many browsers are open" })).toBeNull();
+    expect(browserBlockedKey(null)).toBeNull();
   });
 
   test("a closed browser is its own reason, retried with backoff so the view picks it up once it opens", () => {

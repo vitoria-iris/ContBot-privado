@@ -9,6 +9,7 @@ import type {
   VaultSourceInfo,
   VaultUse,
 } from "@contobot/client";
+import { codeSendable } from "@contobot/client/lib/secret-requests";
 import { vaultNoAgents } from "@contobot/client/lib/vault";
 import type { TFunction } from "i18next";
 import {
@@ -17,7 +18,6 @@ import {
   agentOn,
   agentsSummary,
   CLIPBOARD_CLEAR_MS,
-  codeComplete,
   codeLength,
   connectInput,
   connectionLine,
@@ -545,9 +545,9 @@ describe("the request card and the screens", () => {
     expect(codeLength(request({ codeDigits: null }))).toBeNull();
     expect(codeLength(request({ codeDigits: 3 }))).toBeNull();
     expect(codeLength(request({ codeDigits: 13 }))).toBeNull();
-    expect(codeComplete("123456", 6)).toBe(true);
-    expect(codeComplete("12345", 6)).toBe(false);
-    expect(codeComplete("12a456", 6)).toBe(false);
+    // The agent asked before the code came, so one of another length goes too.
+    for (const code of ["1234", "123456", "123456789012"]) expect(codeSendable(code)).toBe(true);
+    for (const code of ["", "123", "12a456", "1234567890123"]) expect(codeSendable(code)).toBe(false);
   });
 
   test("every Vault screen is a route of the app, and the org event refreshes the Vault's queries", () => {

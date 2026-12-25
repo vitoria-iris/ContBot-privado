@@ -511,6 +511,17 @@ describe("agents installing and updating skills", () => {
     expect(skill).toMatchObject({ name: "deploy", source: "upload" });
     expect(skill.files.map((x) => x.path)).toEqual(["refs/notes.md"]);
     expect((await enabledSkills(f.db, f.org.id, f.agent.id)).map((k) => k.name)).toEqual(["deploy"]);
+    // The agent whose card it was hears it, in the run that posted it.
+    const notices = (await f.db.select({ meta: schema.messages.meta }).from(schema.messages)).flatMap((m) =>
+      m.meta.notice ? [m.meta.notice as { kind: string; text: string; refs: Record<string, string> }] : [],
+    );
+    expect(notices).toMatchObject([
+      {
+        kind: "proposal_result",
+        text: expect.stringMatching(/ installed it: deploy\. On for you now\.$/),
+        refs: { messageId: (await cardsOf(f))[0]?.id, runId: ctx.runId },
+      },
+    ]);
     // A SKILL.md alone installs as well.
     const md = await attach("SKILL.md", new TextEncoder().encode(skillMd("# Só o md")));
     expect(await importSkillFile(deps, f.owner.id, f.org.id, md)).toMatchObject({ name: "deploy", version: 2 });

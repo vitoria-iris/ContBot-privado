@@ -40,7 +40,7 @@ import {
   type QueuedEmail,
   stillTrying,
 } from "./email/delivery";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
+import { ConflictError, cardRefusal, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishMessageCreated } from "./events";
 import { approveJoinRequest, denyJoinRequest } from "./invite-requests";
 import { isEmailAddress } from "./mail/text";
@@ -2822,7 +2822,7 @@ export async function decideWorkspaceAction(
     const impossible =
       decision === "apply" && !patch && (error instanceof ValidationError || error instanceof NotFoundError);
     if (impossible) await tellCardRefused(deps, found.message, a.id, userId, error.message).catch(() => {});
-    throw error;
+    throw cardRefusal(error);
   });
   await events.flush();
   await resolveNotifications(deps, orgId, { groupKey: `${ASK_GROUP}${messageId}` }).catch(() => 0);

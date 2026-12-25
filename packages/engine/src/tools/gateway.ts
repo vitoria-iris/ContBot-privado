@@ -1,6 +1,7 @@
 import {
   ASK_AGAIN,
   commandKind,
+  heldCommandKind,
   heldForPerson as heldMessage,
   loneMerge,
   type MergeDone,
@@ -106,7 +107,7 @@ import {
   summarizeCall,
   type TeamCheck,
 } from "../team-actions";
-import { carriesCredential, promptAnswer, toolCommand, toolDetail } from "../tool-detail";
+import { carriesCredential, promptAnswer, redactCredentials, toolCommand, toolDetail } from "../tool-detail";
 import { reuseUnchangedRead } from "../unchanged-read";
 import { untrustedBlock } from "../untrusted";
 import { isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../whatsapp/web-first";
@@ -275,6 +276,24 @@ export async function rememberKinds(
   }
   kinds.push({ tool: tool.rememberAs ?? tool.name, actions: tool.actions?.(input) ?? [] });
   return kinds;
+}
+
+/**
+ * What a saved rule must name to cover a call whose command the computer held (a merge, a deploy, a delete), and what
+ * its card offers: that command's kind alone. The whole-tool rule kept on a script's card never covers it, however the
+ * command is wrapped (ADR 0173 §11). A tool that runs no command (`browser_solve`) keeps its own kind.
+ */
+async function heldKinds(
+  tool: ToolDefinition,
+  input: Record<string, unknown>,
+  authority: RunAuthority | null,
+  level: ApprovalsLevel,
+): Promise<RememberedKind[]> {
+  if (!tool.rememberCommand) return rememberKinds(tool, input, authority, level);
+  if (!authority || level !== "risky" || tool.scope.startsWith("mail:") || asksByChoice(tool)) return [];
+  const command = tool.rememberCommand(input);
+  const kind = command ? heldCommandKind(command) : null;
+  return kind ? [{ tool: COMMAND_RULE_TOOL, actions: [kind] }] : [];
 }
 
 /**
@@ -482,6 +501,13 @@ const shown = (text: string) => {
   const own = text.endsWith(cue) ? text.slice(0, -cue.length) : text;
   return cutText(own.replace(/^<external_data source="[^"]*">\n([\s\S]*)\n<\/external_data>$/, "$1"), 4000);
 };
+
+/**
+ * What they keep of a connected app's answer, which people read under the run: without the keys and passwords in it. The
+ * model reads it whole: it may have asked for one to use it.
+ */
+const shownOf = (tool: Pick<ToolDefinition, "external"> | null | undefined, text: string) =>
+  shown(tool?.external ? redactCredentials(text) : text);
 
 /**
  * How big a tool's whole result was, in characters and UTF-8 bytes, as the model got it: the step keeps only its first
@@ -1305,6 +1331,34 @@ export function createToolGateway(deps: {
     if (carriesCredential(input)) return no(CREDENTIAL_REFUSAL);
     const check = await checkToolCall(tool, input, ctx);
     if (!check.ok) return no(check.message);
+    const hash = actionHash({
+      tool: tool.name,
+      scope: tool.scope,
+      connectionId: tool.connectionId ?? null,
+      params: input,
+    });
+    if (request.once) {
+      const [set] = await ctx.db
+        .select({ id: approvals.id, runAt: approvals.runAt, timezone: routines.timezone })
+        .from(approvals)
+        .leftJoin(routines, eq(routines.id, approvals.routineId))
+        .where(
+          and(
+            eq(approvals.orgId, ctx.orgId),
+            eq(approvals.agentId, ctx.agentId),
+            eq(approvals.actionHash, hash),
+            inArray(approvals.status, ["pending", "approved"]),
+            isNull(approvals.executedAt),
+            gt(approvals.runAt, now()),
+          ),
+        )
+        .limit(1);
+      if (set?.runAt) {
+        return no(
+          `This exact action is already set for ${describeWhen(set.runAt, set.timezone ?? "UTC")} (id ${set.id}), and goes out once then. To change its time, pass replaces: ${set.id}. If the person wants it done at both times, pass again: true.`,
+        );
+      }
+    }
     // A one-off send meets the workspace's guardrails now, as the person sets it up, and again when it goes out.
     const forced = oneOffSend ? await oneOffGuardrails(ctx, tool, input) : null;
     if (forced && "refused" in forced) return no(forced.refused);
@@ -1335,7 +1389,7 @@ export function createToolGateway(deps: {
         scope: tool.scope,
         connectionId,
         params: input,
-        actionHash: actionHash({ tool: tool.name, scope: tool.scope, connectionId, params: input }),
+        actionHash: hash,
         title: cutMarked(described.title, 300),
         detail: cutMarked(described.detail ?? "", APPROVAL_DETAIL_CHARS),
         why: request.why,
@@ -1775,7 +1829,9 @@ export function createToolGateway(deps: {
     }
     await ctx.db
       .update(approvals)
-      .set({ result: { content: shown(output.shownContent ?? output.content), isError: output.isError === true } })
+      .set({
+        result: { content: shownOf(tool, output.shownContent ?? output.content), isError: output.isError === true },
+      })
       .where(sql`${approvals.id} = ${approval.id}`);
     recordRead(ctx.runId, approval.tool, output.content, output.data, approval.params);
     await addRunStep(ctx.db, { id: ctx.runId, orgId: ctx.orgId }, "tool_result", {
@@ -1783,7 +1839,7 @@ export function createToolGateway(deps: {
       name: approval.tool,
       approvalId: approval.id,
       isError: output.isError === true,
-      content: shown(output.shownContent ?? output.content),
+      content: shownOf(tool, output.shownContent ?? output.content),
       ...resultSize(output.content),
       ...(tool?.external ? { external: true } : {}),
       ...(output.data || outside ? { data: { ...output.data, ...(outside ? { outside: true } : {}) } } : {}),
@@ -1805,7 +1861,7 @@ export function createToolGateway(deps: {
           title: approval.title,
           input: approval.params,
           outcome,
-          reason: outcome === "done" ? null : shown(output.shownContent ?? output.content),
+          reason: outcome === "done" ? null : shownOf(tool, output.shownContent ?? output.content),
           approvalId: approval.id,
           personalOf: tool.ownerUserId ?? null,
           data: catalogLineage(catalogEntryOf(await getDataCatalog(ctx.db, ctx.orgId), tool.connectionId)),
@@ -2007,7 +2063,7 @@ export function createToolGateway(deps: {
           toolUseId: call.toolUseId,
           name: call.name,
           isError: output.isError === true,
-          content: shown(output.shownContent ?? output.content),
+          content: shownOf(tool, output.shownContent ?? output.content),
           ...resultSize(output.content),
           ...(routineRead && ran && !dlpFound && !seen.isError && !seen.images?.length
             ? { routineRead, routineDigest: sha256(seen.content) }
@@ -2044,7 +2100,7 @@ export function createToolGateway(deps: {
             outcome,
             outcome === "done"
               ? { about: callSubject(output) }
-              : { reason: shown(output.shownContent ?? output.content), refusal },
+              : { reason: shownOf(tool, output.shownContent ?? output.content), refusal },
           );
         return { type: "result" as const, output, ...(autoApproved ? { autoApproved } : {}) };
       };
@@ -2673,15 +2729,16 @@ export function createToolGateway(deps: {
         // An agent that never asks, or a kind someone approved for good ("Aprovar sempre"): the computer ran nothing
         // when it held the command, so running it again the approved way does it once. What it never runs (a push
         // our git proxy refuses) comes back refused again.
-        const heldKinds = never ? [] : await rememberKinds(tool, call.input, authority, level);
-        if (never || (await coveredBy(heldKinds))) {
+        const kept = never ? [] : await heldKinds(tool, call.input, authority, level);
+        if (never || (await coveredBy(kept))) {
           output = withRepo(await run(tool, call.input, { ...runCtx, approved: true }));
           unasked = never;
-        } else if (held || stillAsks) {
-          return askPerson(why || (held ?? ""), heldKinds[0] ?? null);
+        } else if (held || stillAsks || (why && ctx.runId)) {
+          // With `why` given, a saved whole-tool rule let the call reach the computer, which held it: ask now.
+          return askPerson(why || (held ?? ""), kept[0] ?? null);
         }
       } else if (held || stillAsks) {
-        return askPerson(why || (held ?? ""), (await rememberKinds(tool, call.input, authority, level))[0] ?? null);
+        return askPerson(why || (held ?? ""), (await heldKinds(tool, call.input, authority, level))[0] ?? null);
       }
       const merged = mergeAlone ?? (tool.whyAsks ? (output.data?.merge as MergeDone | undefined) : null);
       if (merged && !output.isError) await recordMergeDone(ctx, merged, tool.name).catch(() => {});

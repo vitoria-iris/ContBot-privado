@@ -2,6 +2,7 @@ import type { ComputerDevice } from "@contobot/client";
 import { useComputerSetup, useMachines } from "@contobot/client";
 import { computerName, setupPending, setupView } from "@contobot/client/lib/computer";
 import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { shownStatus } from "@contobot/client/lib/devices";
 import { can } from "@contobot/client/lib/permissions";
 import { helpUrl } from "@contobot/client/lib/server";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
@@ -148,7 +149,7 @@ function DeviceList({ devices, pairs }: { devices: ComputerDevice[]; pairs: bool
             leading={<DevicePortrait computer={d} />}
             label={name}
             labelLines={2}
-            below={<StatusLine status={d.status} />}
+            below={<StatusLine status={shownStatus(d)} />}
             chevron
             {...(d.phones.length > 0 ? { tree: "host" as const } : {})}
             onPress={() => openComputer(d.id)}

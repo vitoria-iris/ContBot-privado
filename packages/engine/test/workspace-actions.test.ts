@@ -1000,6 +1000,32 @@ describe("what Desfazer, the card and the people card keep to", () => {
     expect(await row()).toMatchObject({ visibility: "private", audienceRoleIds: [sales.id] });
   });
 
+  test("values the change doesn't take are the card's fault: the refusal says so, and the card stays open", async () => {
+    f = await setup({ rightHand: true });
+    // Not #general: its name is refused on its own, before the value is read.
+    const sales = await createChannel(f.db, f.owner.id, f.org.id, { name: "vendas" });
+    const id = await postCard(f, f.general.id, (await lodiOf(f)).id, {
+      params: {
+        action: "update_channel",
+        input: { channelId: sales.id, name: "vendas novas!" },
+        needs: null,
+        words: { channel: "vendas" },
+        why: "",
+      },
+      forUserId: f.owner.id,
+      ...pending,
+    });
+    const refused = await decideWorkspaceAction(
+      { db: f.db, pubsub: f.pubsub },
+      f.owner.id,
+      f.org.id,
+      id,
+      "apply",
+    ).catch((e: unknown) => e);
+    expect((refused as { code?: string }).code).toBe("card.not_applicable");
+    expect((await lastCard(f))?.card.state).toBe("pending");
+  });
+
   test("a new role's Desfazer waits while a channel's exception holds it; Desfazer tudo takes both back", async () => {
     f = await setup({ rightHand: true });
     const deps = { db: f.db, pubsub: f.pubsub };

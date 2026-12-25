@@ -54,6 +54,7 @@ export const ROUTINE_CODE_TEXT: Record<string, string> = {
   waiting_budget_late: "Missed: the budget renewed too late",
   stopped: "Stopped",
   stalled: "Released: nothing moved in it for 20 minutes",
+  ahead_lapsed: "An action approved for its time didn't run",
   no_report: "Ended without a report",
   auto_report: "Reported its final answer",
   handoff_blocked: "Its report could not be delivered",

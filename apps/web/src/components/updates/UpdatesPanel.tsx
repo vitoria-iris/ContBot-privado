@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { useEscClose } from "@/hooks/useEscClose";
 import { SidePanel } from "../SidePanel";
 import "../threads/threads.css";
-import "./updates.css";
 
 /**
  * Novidades (docs/adr/doug-0166-novidades.md): what changed, in people's words, with an example of each. Opened from

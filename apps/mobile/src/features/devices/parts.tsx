@@ -1,6 +1,6 @@
 import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@contobot/client";
 import { useRoles } from "@contobot/client";
-import { lendsInternet, permissionWaitLines } from "@contobot/client/lib/devices";
+import { lendsInternet, permissionWaitLines, workFailedLines } from "@contobot/client/lib/devices";
 import { errorText } from "@contobot/client/lib/errors";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -278,6 +278,25 @@ const styles = StyleSheet.create({
   bold: { fontWeight: "600" },
   buttons: { marginTop: 12 },
 });
+
+/** Under an online computer's state: its agents that can't run anything there, what to do, and what it said. */
+export function WorkFailed({ device }: { device: ComputerDevice }) {
+  const { t } = useTranslation();
+  if (!device.workFailed) return null;
+  const words = workFailedLines(t, device.workFailed, device.name);
+  return (
+    <GroupedList>
+      <GroupedRow
+        icon="info"
+        label={words.title}
+        labelLines={0}
+        sub={words.said ? `${words.next} ${words.said}` : words.next}
+        subLines={0}
+        subTone="amber"
+      />
+    </GroupedList>
+  );
+}
 
 /**
  * The OS permissions a computer waits on, under its state: what and where, that it is allowed in the ContoBot app

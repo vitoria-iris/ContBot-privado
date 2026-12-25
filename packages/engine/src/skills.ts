@@ -3,6 +3,7 @@ import {
   and,
   asc,
   type Database,
+  desc,
   type Executor,
   eq,
   gt,
@@ -23,6 +24,7 @@ import { actingFor } from "./audit-chain";
 import { mapInBatches } from "./batches";
 import { activeConnections, type ConnectorDeps } from "./connectors/connections";
 import { holdsPersonRules } from "./context/skill-rules";
+import { publishDelivery } from "./delivery";
 import { SKILL_FILES } from "./doug-team/files.gen";
 import { dougSkillHere } from "./doug-team/texts";
 import { type ErrorParams, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
@@ -35,10 +37,11 @@ import { marketplaceOriginForSkill, marketplaceOriginForSkills } from "./marketp
 import type { MarketplaceOriginView } from "./marketplace/types";
 import { assertPublicHttpsUrl, type ResolveHost } from "./net-guard";
 import { can, type Membership, requirePermission } from "./organizations";
+import { deliverNoticeToRun } from "./run-resume";
 import { vaultPersonOfRun } from "./vault/access";
 import { inflateZipEntry, listZip, type ZipListing } from "./zip";
 
-const { skills, skillFiles, skillRevisions, agentSkills } = schema;
+const { skills, skillFiles, skillRevisions, agentSkills, agentRuns, messages, users } = schema;
 
 export type SkillRow = typeof skills.$inferSelect;
 export type SkillRevisionRow = typeof skillRevisions.$inferSelect;
@@ -838,7 +841,7 @@ export async function importSkillFile(
     source: "upload",
     owner: options.personal ? actorId : null,
   });
-  await turnOnFor(deps, actorId, orgId, options.forAgentId, [saved.id]);
+  await turnOnFor(deps, actorId, orgId, options.forAgentId, [saved], artifactId);
   return saved;
 }
 
@@ -1592,7 +1595,7 @@ export async function importSkillFromUrl(
   const [only, ...more] = link.found.keys();
   if (!options.list && only !== undefined && more.length === 0) {
     const skill = await saveSkill(deps, actorId, orgId, { ...(await link.skillAt(only)), owner });
-    await turnOnFor(deps, actorId, orgId, options.forAgentId, [skill.id]);
+    await turnOnFor(deps, actorId, orgId, options.forAgentId, [skill], url);
     return skill;
   }
   const choices: SkillChoice[] = [];
@@ -1634,24 +1637,74 @@ export async function importSkillFromUrl(
  * the installer may change its skills, as on its page. Not for an agent archived or gone: the install still stands,
  * and an agent asks for them on its own settings card.
  */
-async function turnOnFor(deps: SkillDeps, actorId: string, orgId: string, agentId: string | undefined, ids: string[]) {
-  if (!agentId || ids.length === 0) return;
+async function turnOnFor(
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  agentId: string | undefined,
+  installed: { id: string; name: string }[],
+  /** The link, or the Drive file's id, the card names. */
+  from?: string,
+) {
+  if (!agentId || installed.length === 0) return;
   const agent = await getAgent(deps.db, orgId, agentId);
   if (!agent || agent.archivedAt) return;
+  let on = true;
   try {
     await setAgentSkills(
       deps.db,
       actorId,
       orgId,
       agentId,
-      ids.map((skillId) => ({ skillId, enabled: true })),
+      installed.map((k) => ({ skillId: k.id, enabled: true })),
     );
   } catch (error) {
-    if (error instanceof ForbiddenError) return;
-    throw error;
+    if (!(error instanceof ForbiddenError)) throw error;
+    on = false;
   }
   // An open agent page saves its whole list: it reads the new one first.
-  await publishAgentsChanged(deps.pubsub, orgId);
+  if (on) await publishAgentsChanged(deps.pubsub, orgId);
+  if (from) await tellOfferer(deps, actorId, orgId, agentId, installed, on, from).catch(() => {});
+}
+
+/** The agent whose install card named `from` hears it was installed, in the run that posted the card. */
+async function tellOfferer(
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  agentId: string,
+  installed: { name: string }[],
+  on: boolean,
+  from: string,
+) {
+  const params = sql`${messages.meta}->'actionCard'->'params'`;
+  const [card] = await deps.db
+    .select({ id: messages.id, run: agentRuns })
+    .from(messages)
+    .innerJoin(agentRuns, and(eq(agentRuns.orgId, messages.orgId), eq(agentRuns.id, messages.agentRunId)))
+    .where(
+      and(
+        eq(messages.orgId, orgId),
+        eq(messages.authorAgentId, agentId),
+        isNull(messages.deletedAt),
+        sql`${messages.meta}->'actionCard'->>'kind' = 'install_skill'`,
+        sql`coalesce(${params}->>'artifactId', ${params}->>'url') = ${from}`,
+      ),
+    )
+    .orderBy(desc(messages.createdAt))
+    .limit(1);
+  if (!card) return;
+  const [person] = await deps.db.select({ name: users.name }).from(users).where(eq(users.id, actorId));
+  const names = installed.map((k) => k.name).join(", ");
+  const delivered = await deps.db.transaction((tx) =>
+    deliverNoticeToRun(tx, card.run, {
+      kind: "proposal_result",
+      from: "Your card to install a skill",
+      text: `${person?.name ?? "A person"} installed it: ${names}. ${on ? "On for you now." : "Not on for you: they may not change your skills."}`,
+      refs: { messageId: card.id, runId: card.run.id },
+    }),
+  );
+  await publishDelivery(deps.pubsub, delivered);
 }
 
 /** Installs the skills picked among a link's choices (`paths`, as `importSkillFromUrl` gave them). */
@@ -1693,13 +1746,7 @@ export async function importPickedSkills(
       }),
     );
   }
-  await turnOnFor(
-    deps,
-    actorId,
-    orgId,
-    options.forAgentId,
-    installed.map((k) => k.id),
-  );
+  await turnOnFor(deps, actorId, orgId, options.forAgentId, installed, url);
   return installed;
 }
 

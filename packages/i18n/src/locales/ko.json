@@ -11232,6 +11232,7 @@
         "provider_unreachable": "저희 서버와 {{provider}}의 연결이 실패했어요. 잠시 후 다시 요청해 주세요.",
         "provider_failed": "{{provider}}이(가) 오류로 응답했어요. 잠시 후 다시 요청해 주세요.",
         "provider_said": "{{provider}}의 응답: {{detail}}",
+        "provider_said_small_context": "{{provider}}의 모델 서버가 이 모델에 준 컨텍스트가 에이전트에게는 너무 작아요. 그 서버에서 컨텍스트 크기를 늘리거나(32,000토큰 이상을 권장해요) 다른 모델을 고르세요.",
         "canceled": "누군가 작업을 중지했어요.",
         "interrupted": "서버 재시작으로 중단됐어요.",
         "missing_credential": "워크스페이스에 {{provider}} 키가 없어요.",
@@ -14567,6 +14568,7 @@
       "stopped": "누군가 중지했어요",
       "stoppedBy": "{{name}}이(가) 중지했어요",
       "stalled": "놓아줌: 20분 동안 아무것도 진행되지 않았어요",
+      "ahead_lapsed": "이 시간에 승인된 작업이 실행되지 않았어요",
       "no_report": "결과를 알리지 않고 끝났어요",
       "handoff_blocked": "알리지 못했어요: 루틴이 일시 중지됐거나 만든 사람이 더 이상 그곳에 글을 올릴 수 없어요",
       "deleted": "중지됨: 루틴이 삭제됐어요",
@@ -18972,6 +18974,7 @@
       "sendAgain": "파일이 온전히 도착하지 않았어요. 다시 보내 주세요.",
       "serverKey": "이 키는 서버 설정에 있어요.",
       "input": "잘 되지 않았어요. 입력한 내용을 확인하고 다시 시도해 주세요.",
+      "card": "이 카드는 지금 상태로는 적용할 수 없어요. 에이전트에게 새 카드를 요청하세요.",
       "conflict": "지금은 할 수 없어요. 새로고침하고 다시 시도해 주세요.",
       "computer": "컴퓨터가 지금은 이 일을 하지 못했어요. 켜져 있는지 확인하고 다시 시도해 주세요.",
       "versionOthers": "이 메시지 뒤에 다른 사람이 글을 써서 그대로 둡니다.",
@@ -19805,6 +19808,11 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_other": "에이전트 {{count}}개가 {{computer}}에서 아무것도 실행하지 못해요",
+      "next": "명령, 작업, 브라우저가 그곳에서 시작되지 않아요. 컴퓨터를 다시 시작하고, 계속되면 그 컴퓨터의 ContoBot을 업데이트하세요.",
+      "said": "컴퓨터가 알린 내용: {{error}}"
+    },
     "permission": {
       "title": "{{computer}}에서 {{permission}} 허용을 기다리는 중",
       "next": "그 컴퓨터의 DougBot 앱에서 허용하세요.",
@@ -19933,7 +19941,8 @@
       "paused": "{{host}}이(가) 일시 중지돼서 다시 시작될 때까지 제어가 기다려요.",
       "held": "이 워크스페이스는 일시 중지되어 있어서 다시 활성화될 때까지 제어할 수 없어요.",
       "lost": "제어가 끝났어요. 다시 {{name}}을(를) 보고 있어요.",
-      "typeLabel": "{{name}}에 입력"
+      "typeLabel": "{{name}}에 입력",
+      "plainOnly": "여기서는 {{name}}에 A~Z 영문자, 숫자, 일반 기호만 입력할 수 있어요. 나머지는 휴대폰에서 직접 입력하세요."
     },
     "status": {
       "ready": "준비됨",
@@ -19992,6 +20001,7 @@
       "wifi_asleep": "iPhone이 Wi-Fi로 응답하지 않았어요",
       "tunnel_down": "iPhone과의 Wi-Fi 연결이 끊겼어요",
       "wifi_untrusted": "iPhone이 이 Mac을 신뢰하지 않아요",
+      "work_failed": "에이전트가 그곳에서 아무것도 실행하지 못해요",
       "other": "기기에서 확인할 것이 있어요",
       "iosTooOld": "iOS {{version}} 사용 중, 에이전트에는 iOS 17 이상이 필요해요"
     },
@@ -20021,6 +20031,7 @@
       "wifi_asleep": "iPhone을 깨우고 잠금 해제",
       "tunnel_down": "Mac 가까이에 두거나 케이블로 연결",
       "wifi_untrusted": "한 번 케이블로 연결하고 신뢰 탭",
+      "work_failed": "컴퓨터 다시 시작",
       "other": "필요한 것 보기"
     },
     "facts": {
@@ -21943,6 +21954,7 @@
       "addSiteHint": "example.com 또는 *.example.com",
       "removeSite": "{{site}} 삭제",
       "badSite": "사이트 주소가 아닌 것 같아요. example.com 또는 *.example.com 형식으로 입력하세요.",
+      "sitesEmpty": "사이트를 하나 이상 추가하세요.",
       "saveFailed": "저장하지 못했어요. 다시 시도하세요.",
       "signedIn": "{{name}}은(는) 이 컴퓨터에서 들어간 사이트에 로그인한 상태를 유지해요.",
       "signedIn_female": "{{name}}은(는) 이 컴퓨터에서 들어간 사이트에 로그인한 상태를 유지해요."
@@ -22210,6 +22222,10 @@
       "goNotAllowed": "{{name}}이(가) 열 수 있는 사이트가 아니에요.",
       "goBadAddress": "주소가 아닌 것 같아요. example.com 형식으로 입력해 보세요.",
       "goFailed": "사이트가 열리지 않았어요. 주소를 확인하세요.",
+      "chromeMissing": "{{computer}}에 브라우저가 쓰는 Google Chrome이 없어요. 그 컴퓨터에 설치한 뒤 다시 시도하세요.",
+      "chromeMissingAdmin": "{{computer}}에 브라우저가 쓰는 Google Chrome이 없어요. 관리자가 그 컴퓨터에서 ContoBot 설치 프로그램을 다시 실행해야 해요.",
+      "chromeMissingCloud": "{{computer}}에 Google Chrome이 없어요. ContoBot에서 해결해요. 나중에 다시 시도하세요.",
+      "chromeOutdated": "{{computer}}의 Google Chrome이 이 브라우저가 마지막으로 쓴 버전보다 오래됐어요. 그 컴퓨터에서 업데이트한 뒤 다시 시도하세요.",
       "backTitle": "{{name}}에게 돌려주기",
       "backLabel": "{{name}}에게 남길 메모",
       "backPlaceholder": "선택 사항: {{name}}이(가) 알아야 할 게 있나요?",
@@ -22271,9 +22287,9 @@
       "title": "워크스페이스 초기화",
       "text": "안에서 만든 것을 모두 지우고 같은 사람들과 처음부터 다시 시작해요."
     },
-    "goes": "에이전트, 대화, DM, 파일, 작업, 루틴, 메모리",
+    "goes": "Conti와 다른 에이전트, 대화, DM, 파일, 작업, 루틴, 메모리",
     "stays": "사람, 역할, 초대, AI 계정, 컴퓨터, 커넥터",
-    "fresh": "그다음 처음 설정과 함께 새 워크스페이스처럼 열려요",
+    "fresh": "그다음 처음 설정이 열려요. 설정을 마치면 기록이 없는 새 Conti가 나타나요",
     "plan": "요금제는 그대로이고 새로 청구되지 않아요",
     "now": "바로 실행되고 되돌릴 수 없어요.",
     "title": "{{name}}을(를) 초기화할까요?",

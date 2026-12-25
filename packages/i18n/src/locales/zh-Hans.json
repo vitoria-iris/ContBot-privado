@@ -11323,6 +11323,7 @@
         "provider_unreachable": "我们的服务器连接 {{provider}} 失败。请稍后再提一次。",
         "provider_failed": "{{provider}} 返回了错误。请稍后再提一次。",
         "provider_said": "{{provider}} 的回复：{{detail}}",
+        "provider_said_small_context": "{{provider}} 上的模型服务器给这个模型的上下文太小，不够智能体使用。请在该服务器上调大上下文大小（建议至少 32,000 个 token），或选择其他模型。",
         "canceled": "有人停止了这项任务。",
         "interrupted": "因服务器重启而中断。",
         "missing_credential": "工作区没有 {{provider}} 密钥。",
@@ -14668,6 +14669,7 @@
       "stopped": "被人停止",
       "stoppedBy": "被 {{name}} 停止",
       "stalled": "已释放：20 分钟内没有任何进展",
+      "ahead_lapsed": "为此时间批准的一项操作没有执行",
       "no_report": "已结束，但没有告知结果",
       "handoff_blocked": "无法告知：例行工作已暂停，或创建者已无法在那里发消息",
       "deleted": "已停止：例行工作已删除",
@@ -19090,6 +19092,7 @@
       "sendAgain": "文件没有完整送达。请重新发送。",
       "serverKey": "这个密钥在服务器的设置中。",
       "input": "没有成功。请检查填写的内容后重试。",
+      "card": "这张卡片无法按现状应用。请让代理重新发一张。",
       "conflict": "现在无法这样做。请刷新后重试。",
       "computer": "电脑现在无法完成这项操作。请确认电脑已开机后重试。",
       "versionOthers": "这条消息之后有其他人发言，因此保持原样。",
@@ -19925,6 +19928,11 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_other": "{{count}} 个智能体无法在 {{computer}} 上运行任何内容",
+      "next": "命令、任务和浏览器都无法在那里启动。请重启这台电脑，如果问题仍在，请更新电脑上的 ContoBot。",
+      "said": "电脑的提示：{{error}}"
+    },
     "permission": {
       "title": "正在等待 {{computer}} 上的“{{permission}}”权限",
       "next": "请在那台电脑上的 DougBot 应用中允许。",
@@ -20053,7 +20061,8 @@
       "paused": "{{host}} 已暂停，控制会等到它恢复。",
       "held": "此工作区已暂停，恢复后才能控制。",
       "lost": "控制已结束。你又在观看 {{name}} 了。",
-      "typeLabel": "在 {{name}} 上输入"
+      "typeLabel": "在 {{name}} 上输入",
+      "plainOnly": "从这里只能向 {{name}} 输入 A–Z 字母、数字和常用符号。其他内容请直接在手机上输入。"
     },
     "status": {
       "ready": "就绪",
@@ -20112,6 +20121,7 @@
       "wifi_asleep": "iPhone 没有通过 Wi-Fi 响应",
       "tunnel_down": "与 iPhone 的 Wi-Fi 连接断了",
       "wifi_untrusted": "iPhone 不信任这台 Mac",
+      "work_failed": "智能体无法在那里运行任何内容",
       "other": "设备上需要处理一些事",
       "iosTooOld": "它运行 iOS {{version}}，智能体需要 iOS 17 或更新版本"
     },
@@ -20141,6 +20151,7 @@
       "wifi_asleep": "唤醒并解锁 iPhone",
       "tunnel_down": "放在 Mac 附近，或插上数据线",
       "wifi_untrusted": "用数据线连接一次并点按“信任”",
+      "work_failed": "重启电脑",
       "other": "查看需要什么"
     },
     "facts": {
@@ -22060,6 +22071,7 @@
       "addSiteHint": "example.com 或 *.example.com",
       "removeSite": "移除 {{site}}",
       "badSite": "这看起来不像网站。请使用 example.com 或 *.example.com。",
+      "sitesEmpty": "请至少添加一个网站。",
       "saveFailed": "无法保存，请重试。",
       "signedIn": "在这台电脑上，{{name}} 会保持他登录过的网站的登录状态。",
       "signedIn_female": "在这台电脑上，{{name}} 会保持她登录过的网站的登录状态。"
@@ -22366,6 +22378,10 @@
       "goNotAllowed_female": "这不在 {{name}} 可以打开的网站范围内。",
       "goBadAddress": "这看起来不像地址。试试 example.com。",
       "goFailed": "网站没有打开。请检查地址。",
+      "chromeMissing": "{{computer}} 没有浏览器运行所需的 Google Chrome。请在那台电脑上安装后再试。",
+      "chromeMissingAdmin": "{{computer}} 没有浏览器运行所需的 Google Chrome。需要由管理员在那台电脑上重新运行 ContoBot 安装程序。",
+      "chromeMissingCloud": "{{computer}} 缺少 Google Chrome，这由 ContoBot 负责修复。请稍后再试。",
+      "chromeOutdated": "{{computer}} 上的 Google Chrome 比这个浏览器上次运行时的版本旧。请在那台电脑上更新后再试。",
       "backTitle": "交还给 {{name}}",
       "backTitle_female": "交还给 {{name}}",
       "backLabel": "给 {{name}} 的备注",
@@ -22432,9 +22448,9 @@
       "title": "重置工作区",
       "text": "清除其中创建的所有内容，并以同样的成员重新开始。"
     },
-    "goes": "智能体、对话、私信、文件、任务、例行任务和记忆",
+    "goes": "Conti 和其他智能体、对话、私信、文件、任务、例行任务和记忆",
     "stays": "成员、角色、邀请、AI 账号、电脑和连接器",
-    "fresh": "之后它会像新工作区一样打开，带有初始设置",
+    "fresh": "之后会打开初始设置。完成后会出现一个没有历史记录的新 Conti",
     "plan": "套餐保持不变，不会再次收费",
     "now": "立即生效，无法撤销。",
     "title": "重置 {{name}}？",

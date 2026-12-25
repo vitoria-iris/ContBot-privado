@@ -6,6 +6,7 @@ import {
   approveJoinRequest,
   askToJoin,
   assertMemberRoom,
+  billedToPlatform,
   cappedPlatformCredentials,
   createFakeJudge,
   createFileArtifact,
@@ -390,6 +391,13 @@ describe("the platform's AI", () => {
       });
     expect(router(true)?.platformCapReached).toBeFunction();
     expect(router(false)?.platformCapReached).toBeUndefined();
+  });
+
+  test("the month's sum names the value its index is partial on: a reused plan never sees a parameter's", async () => {
+    f = await setup();
+    const query = f.db.select().from(schema.usageRecords).where(billedToPlatform).toSQL();
+    expect(query.sql).toEndWith("= 'platform'");
+    expect(query.params).toEqual([]);
   });
 
   test("the operator's feed hears 50% and 100% once per month", async () => {

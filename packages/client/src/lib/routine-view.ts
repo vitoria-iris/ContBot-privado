@@ -93,6 +93,7 @@ export const RUN_CODES = [
   "waiting_budget_late",
   "stopped",
   "stalled",
+  "ahead_lapsed",
   "no_report",
   "handoff_blocked",
   "deleted",

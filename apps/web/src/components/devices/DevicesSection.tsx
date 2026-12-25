@@ -12,6 +12,7 @@ import {
   iphoneOverWifi,
   joinFacts,
   phoneLine,
+  shownStatus,
   statusDetail,
 } from "@contobot/client/lib/devices";
 import { errorText } from "@contobot/client/lib/errors";
@@ -242,7 +243,8 @@ export function DeviceRowView({
   const navigate = useNavigate();
   const d = row.device;
   const host = row.kind === "phone" ? row.host : null;
-  const detail = statusDetail(t, i18n.language, d.status, { host: host?.name, hostOs: host?.os, ios: iosOf(d) });
+  const status = row.kind === "computer" ? shownStatus(row.device) : d.status;
+  const detail = statusDetail(t, i18n.language, status, { host: host?.name, hostOs: host?.os, ios: iosOf(d) });
   const target: Target =
     row.kind === "computer" ? { kind: "computer", device: row.device } : { kind: "phone", device: row.device };
   const label = t("devices.menu", { name: d.name });
@@ -286,7 +288,7 @@ export function DeviceRowView({
         </span>
       </span>
       <span className="dv-row__status">
-        <StatusPill status={d.status} />
+        <StatusPill status={status} />
         {detail &&
           (d.status.kind === "needs_you" && row.kind === "phone" && d.mayManage ? (
             <button type="button" className="ac-link dv-row__detail" onClick={() => onFix(row.device, host)}>

@@ -1,3 +1,6 @@
+import type { BrowserRefusal } from "../browser/live";
+import { browserOffMessage } from "./machines";
+
 /** `example.com` or `*.example.com` (the server checks again). */
 export const SITE = /^(\*\.)?([a-z0-9-]+\.)+[a-z]{2,63}$/;
 
@@ -36,6 +39,12 @@ export function openRefusalKey(code: string | undefined, cloud = false) {
       return "browser.inCard.goBadAddress";
     case "browser.open_failed":
       return "browser.inCard.goFailed";
+    case "browser.chrome_missing":
+      return "browser.inCard.chromeMissing";
+    case "browser.chrome_missing_admin":
+      return cloud ? "browser.inCard.chromeMissingCloud" : "browser.inCard.chromeMissingAdmin";
+    case "browser.chrome_outdated":
+      return "browser.inCard.chromeOutdated";
     case "browser.not_in_control":
       return "browser.live.notInControl";
     case "machine.offline":
@@ -43,4 +52,13 @@ export function openRefusalKey(code: string | undefined, cloud = false) {
     default:
       return "browser.live.actionFailed";
   }
+}
+
+/**
+ * Why the computer asked can't open an agent's browser, where waiting won't bring it: the browser is off there, or its
+ * Google Chrome is missing or too old. Its words name the agent and the computer (`{{computer}}`). Null: it may come.
+ */
+export function browserBlockedKey(refusal: BrowserRefusal | null | undefined, cloud = false) {
+  if (browserOffMessage(refusal?.message)) return "agentComputer.state.browserOff";
+  return refusal?.code?.startsWith("browser.chrome_") ? openRefusalKey(refusal.code, cloud) : null;
 }

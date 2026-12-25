@@ -24,6 +24,8 @@ export interface AheadRequest {
    * workspace's guardrails.
    */
   oneOff?: boolean;
+  /** Refused while the same call is already set and waiting: set twice, it would go out twice. */
+  once?: boolean;
 }
 
 /** `scheduled`: the agent never asks (ADR 0173), so nobody approves it: what the agent reads instead of waiting. */
