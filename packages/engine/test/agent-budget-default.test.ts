@@ -96,6 +96,30 @@ test("a member's new agent takes at most the workspace's default budget; only an
   await updateAgent(f.db, f.owner.id, f.org.id, plain.id, { monthlyBudgetNanoUsd: 90_000_000_000 });
 });
 
+test("a member's new agent takes at most the default media limits; who manages agents sets any", async () => {
+  const fx = await setup();
+  f = fx;
+  const member = await addMember(f.db, f.org.id, "member", "nina");
+  const make = (by: string, handle: string, media: Partial<Parameters<typeof createAgent>[3]>) =>
+    createAgent(fx.db, by, fx.org.id, { name: handle, handle, ...media }, { model: "claude-sonnet-5-5" });
+  const defaults = { mediaMonthlyCredits: 5000, mediaAskAbove: 500, mediaImageVia: "wallet" as const };
+  for (const over of [
+    { mediaMonthlyCredits: 5001 },
+    { mediaAskAbove: 501 },
+    { mediaAskAbove: null },
+    { mediaImageVia: "codex" as const },
+  ]) {
+    await expect(make(member.id, "over", over)).rejects.toBeInstanceOf(ForbiddenError);
+  }
+  expect(await f.db.select().from(schema.agents).where(eq(schema.agents.handle, "over"))).toEqual([]);
+  expect(await make(member.id, "plain", {})).toMatchObject(defaults);
+  expect(await make(member.id, "same", defaults)).toMatchObject(defaults);
+  const tighter = { mediaMonthlyCredits: 0, mediaAskAbove: 0 };
+  expect(await make(member.id, "less", tighter)).toMatchObject(tighter);
+  const any = { mediaMonthlyCredits: 90_000, mediaAskAbove: null, mediaImageVia: "codex" as const };
+  expect(await make(f.owner.id, "admins", any)).toMatchObject(any);
+});
+
 test("the workspace's 100% is the sum of every agent's budget (own or default)", async () => {
   f = await setup({ reply: () => ({ chunks: ["ok"], usage }) });
   await updateOrgSettings(f.db, f.owner.id, f.org.id, { defaultAgentBudgetNanoUsd: 2_000_000 });
