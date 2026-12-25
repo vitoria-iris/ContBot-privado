@@ -543,7 +543,12 @@ const cloud = process.env.HARNESS_CLOUD === "1";
 
 /** The core answers: the workspace, its people, conversations and files (`server.ts` puts each area's before them). */
 export const FIXTURES: Fixture[] = [
-  // Configurações › Importar e exportar › O que exportar: the workspace as a bundle.
+  // Configurações › Importar e exportar › O que exportar: the workspace as a bundle, and the Drive's summary.
+  fixed("GET", `/api/app/organizations/${ID}/export/drive/summary`, {
+    files: 4,
+    bytes: 2_450_000,
+    tooLarge: false,
+  }),
   fixed("GET", `/api/app/organizations/${ID}/export`, {
     format: "dougbot.bundle",
     version: 1,
