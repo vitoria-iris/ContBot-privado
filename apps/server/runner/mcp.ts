@@ -1262,8 +1262,12 @@ function ipcOnce(socketPath: string, req: IpcRequest, timeoutMs: number) {
 
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
 
-/** Our tools that only read (MCP `readOnlyHint`). */
-const READ_ONLY_TOOLS = new Set(["get_context"]);
+/**
+ * Our tools that only read (MCP `readOnlyHint`). Claude Code and Codex run the calls of one step at the same time only
+ * for tools marked so; any other waits for the one before it, so ten pages would be read one by one (ADR 0109,
+ * addendum of 2026-12-24).
+ */
+const READ_ONLY_TOOLS = new Set(["get_context", "web_search", "web_fetch", "image_search"]);
 
 /**
  * Our tools Claude Code always lists (`_meta` "anthropic/alwaysLoad"); the rest wait behind its ToolSearch, named in

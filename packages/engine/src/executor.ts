@@ -655,6 +655,7 @@ import {
 } from "./usage-pause";
 import { savedVaultItemForRequest } from "./vault";
 import { waitsOnTakeover } from "./waits";
+import { PARALLEL_WEB_READS, WEB_READ_TOOLS } from "./web-tools";
 import { recordWikiReads, retrieveWikiForRun } from "./wiki";
 import { RESTRICTED_HERE, sendHeldToDm } from "./wiki-dm";
 import { withWikiLinks } from "./wiki-links";
@@ -9130,9 +9131,8 @@ async function executeRunInner(
             batch.push(next);
             useIndex++;
           }
-          const outcomes = await mapWithConcurrency(batch, MAX_PARALLEL_READ_CALLS, (call) =>
-            invokeWithChip(toolScope, call),
-          );
+          const atOnce = batch.every((b) => WEB_READ_TOOLS.has(b.name)) ? PARALLEL_WEB_READS : MAX_PARALLEL_READ_CALLS;
+          const outcomes = await mapWithConcurrency(batch, atOnce, (call) => invokeWithChip(toolScope, call));
           // Absorb in the order the model wrote the calls so cards, sources and memory updates keep their order.
           for (let i = 0; i < batch.length; i++)
             await handleToolOutcome(batch[i] as (typeof orderedUses)[number], outcomes[i] as InvokeResult);

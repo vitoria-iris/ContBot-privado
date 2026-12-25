@@ -158,7 +158,12 @@ export function toolDetail(name: string, input: Record<string, unknown> | undefi
     case "browser_open":
     case "browser_tabs":
     // The public web (docs/adr/doug-0113-firecrawl-local.md): the same, the site and its path alone.
-    case "web_fetch":
+    // Several pages at once: their first site and how many more, "lonelyplanet.com +4", in any language.
+    case "web_fetch": {
+      const sites = [i.url, ...(Array.isArray(i.urls) ? i.urls : [])].flatMap((u) => siteOf(u) ?? []);
+      const hosts = [...new Set(sites.map((s) => (s.split("/")[0] ?? s).replace(/^www\./, "")))];
+      return hosts.length > 1 ? `${short(hosts[0])} +${hosts.length - 1}` : sites[0];
+    }
     case "web_map":
     case "web_crawl":
       return siteOf(i.url);
