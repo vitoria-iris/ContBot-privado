@@ -42,6 +42,7 @@ import { can, getMembership } from "./organizations";
 import { rightHandId } from "./right-hand";
 import type { SpeechSettings } from "./speech-settings";
 import { closedRefusal, orgStanding } from "./standing";
+import { channelReaderSql } from "./task-access";
 import type { ToolDefinition, ToolSource } from "./tools/types";
 import { untrustedBlock } from "./untrusted";
 
@@ -392,6 +393,24 @@ export function sessionRowToView(
   };
 }
 
+/** Whether `userId` reads the conversation a meeting lives in, by the rule of `requireChannelAccess`. */
+const sessionReaderSql = (userId: string) =>
+  channelReaderSql(sql`${schema.meetingSessions.channelId}`, sql`${userId}::text`);
+
+/**
+ * A meeting the bot is already in, for someone who sent it the same link from another conversation: that it is there
+ * and its state, never what the meeting's own conversation holds.
+ */
+const sessionOutsideView = (row: typeof schema.meetingSessions.$inferSelect): MeetingSessionView => ({
+  ...sessionRowToView(row),
+  threadId: null,
+  cardMessageId: null,
+  transcriptArtifactId: null,
+  title: "",
+  participants: [],
+  summaryJson: null,
+});
+
 function segmentRowToView(row: typeof schema.meetingSegments.$inferSelect): MeetingSegmentView {
   return {
     id: row.id,
@@ -625,7 +644,11 @@ export async function startMeetingSession(
 
   const { existing } = await assertMeetingQuotas(deps, input.orgId, parsed.urlHash);
   if (existing) {
-    return { session: sessionRowToView(existing), deduplicated: true };
+    const [readable] = await deps.db
+      .select({ id: schema.meetingSessions.id })
+      .from(schema.meetingSessions)
+      .where(and(eq(schema.meetingSessions.id, existing.id), sessionReaderSql(input.userId)));
+    return { session: readable ? sessionRowToView(existing) : sessionOutsideView(existing), deduplicated: true };
   }
 
   const agentId = input.agentId ?? (await rightHandId(deps.db, input.orgId));
@@ -791,6 +814,7 @@ export async function startMeetingSession(
   return { session: view, deduplicated: false };
 }
 
+/** The latest meeting sessions in the conversations the person reads, newest first (one conversation's with `channelId`). */
 export async function listMeetingSessions(
   deps: Pick<MeetingDeps, "db">,
   userId: string,
@@ -808,7 +832,7 @@ export async function listMeetingSessions(
     .where(
       options.channelId
         ? and(eq(schema.meetingSessions.orgId, orgId), eq(schema.meetingSessions.channelId, options.channelId))
-        : eq(schema.meetingSessions.orgId, orgId),
+        : and(eq(schema.meetingSessions.orgId, orgId), sessionReaderSql(userId)),
     )
     .orderBy(desc(schema.meetingSessions.createdAt))
     .limit(Math.min(50, Math.max(1, options.limit ?? 20)));
@@ -1709,11 +1733,22 @@ function meetingReadLiveTool(deps: MeetingDeps): ToolDefinition {
     },
     async execute(input, ctx) {
       const sessionId = str(input.sessionId);
+      // A meeting named by its id is this conversation's, or one in a conversation the person behind the run reads.
+      const personId = sessionId ? await runPerson(ctx.db, ctx.orgId, ctx.runId).catch(() => null) : null;
       const [session] = sessionId
         ? await ctx.db
             .select()
             .from(schema.meetingSessions)
-            .where(and(eq(schema.meetingSessions.orgId, ctx.orgId), eq(schema.meetingSessions.id, sessionId)))
+            .where(
+              and(
+                eq(schema.meetingSessions.orgId, ctx.orgId),
+                eq(schema.meetingSessions.id, sessionId),
+                or(
+                  eq(schema.meetingSessions.channelId, ctx.channelId),
+                  personId ? sessionReaderSql(personId) : undefined,
+                ),
+              ),
+            )
         : await ctx.db
             .select()
             .from(schema.meetingSessions)
@@ -1819,7 +1854,8 @@ function meetingLeaveTool(deps: MeetingDeps): ToolDefinition {
 function meetingStatusTool(deps: MeetingDeps): ToolDefinition {
   return {
     name: MEETING_STATUS_TOOL,
-    description: "List active and recent external meeting bot sessions for this workspace.",
+    description:
+      "List active and recent external meeting bot sessions in the conversations the person you are working for can read.",
     scope: "",
     sensitive: false,
     inputSchema: {
@@ -1834,7 +1870,8 @@ function meetingStatusTool(deps: MeetingDeps): ToolDefinition {
       if (!personId) return { content: "Unavailable outside a person's conversation.", isError: true };
       const limit = typeof input.limit === "number" ? Math.min(20, Math.max(1, Math.floor(input.limit))) : 5;
       const sessions = await listMeetingSessions(deps, personId, ctx.orgId, { limit });
-      if (sessions.length === 0) return { content: "No meeting bot sessions recorded in this workspace yet." };
+      if (sessions.length === 0)
+        return { content: "No meeting bot sessions in the conversations this person can read yet." };
       const lines = sessions.map(
         (s) =>
           `- ${s.id} · ${s.platform} · ${s.urlLabel} · ${s.status}${s.failureReason ? ` (${s.failureReason})` : ""} · ${Math.round(s.durationSeconds / 60)} min${s.transcriptArtifactId ? ` · Drive: ${s.transcriptArtifactId}` : ""}`,
