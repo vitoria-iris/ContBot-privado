@@ -1,5 +1,5 @@
 import type { PubSub } from "@contobot/adapters";
-import { and, asc, type Database, eq, inArray, schema, sql } from "@contobot/db";
+import { and, asc, type Database, type Executor, eq, inArray, schema, sql } from "@contobot/db";
 import { requireChannelAccess } from "../channels";
 import { NotFoundError, ValidationError } from "../errors";
 import { publishChannelEvent } from "../events";
@@ -248,7 +248,7 @@ export async function addAgentReaction(
  * in the next reflection of the thread as human feedback.
  */
 export async function applyReactionFeedback(
-  db: Database,
+  db: Executor,
   input: { orgId: string; messageId: string; reaction: string },
 ) {
   const [m] = await db
