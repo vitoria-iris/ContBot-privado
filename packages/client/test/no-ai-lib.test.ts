@@ -552,6 +552,11 @@ describe("withHomeComputer: a self-hosted agent with no computer signs its plan 
   const gateOf = (choice: PlanChoice, view: AgentBrain | undefined, computer?: AiComputer) =>
     planGate({ choice, edition: "selfhost", setup: null, brain: view, computer });
 
+  test("a last seen kept from who may not read it isn't one that never connected", () => {
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 1 }, NOW)).toBe(true);
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 87 }, NOW)).toBe(false);
+  });
+
   test("Claude, ChatGPT, Gemini and OpenCode sign in on the computer it may have, instead of only an API key", () => {
     for (const choice of ["claude", "chatgpt", "gemini", "zen"] as const)
       expect(gateOf(choice, none)).toEqual({ state: "missing" });

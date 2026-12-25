@@ -289,7 +289,7 @@ export function deviceAppRoutes(deps: AppDeps) {
       summary:
         "The workspace's devices: computers (the workspace's own first) with their phones, and computers asking to join",
       description:
-        "Every member sees every device; `requests` only the maker of their link and admins. Changes come as the `devices.changed` org event and the `machine.*` ones: refetch.",
+        "Every member sees every device. A connected computer's details (`hostname`, `arch`, `cpus`, `cpuModel`, `cores`, `system`, `model`, `memoryGb`, `toolchains`, `permissions`, `lastSeenAt`), and its phones' (`model`, `osVersion`, `lastSeenAt`), come empty or null unless you may manage it (`mayManage`); `toolchains` keeps the coding apps for whoever may run commands there. `requests` only the maker of their link and admins. Changes come as the `devices.changed` org event and the `machine.*` ones: refetch.",
       request: { params: OrgParams },
       responses: {
         200: json(

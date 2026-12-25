@@ -6514,6 +6514,8 @@ export type MachineOfflineCause = "unresponsive" | "stopped" | "dropped";
 
 export interface Machine {
   id: string;
+  /** The runner's machine protocol; 1 until a runner said it. */
+  protocol?: number;
   /** The public address measured through an agent process, absent on older runners. */
   egress?: { ip: string; country?: string; at: string } | null;
   networkTransition?: { state: "draining" | "restart_required"; deadline: string; agents: string[] } | null;

@@ -31,7 +31,7 @@ const AuditRow = z
     target: z.object({ type: z.string(), id: z.string().nullable() }),
     details: z.record(z.string(), z.unknown()).openapi({
       description:
-        "A tool call's: `kind`, `connector`, `title`, `behind` (`person`, `routine`, `unattended`), `routine`, `input` (secrets masked, cut), `reason`, `approvalId`, `secretRequestId`.",
+        "A tool call's: `kind`, `connector`, `title`, `behind` (`person`, `routine`, `unattended`), `routine`, `input` (secrets masked, cut), `reason`, `approvalId`, `secretRequestId`. A computer's or a sign-in's `hostname`, `os`, `arch`, `ip` and `location` come only to who holds `configure`, the row's actor and the computer's owner.",
     }),
     runId: z.string().nullable(),
     channelId: z.string().nullable(),
@@ -139,7 +139,7 @@ const AuditFilterQuery = z.object({
     .openapi({ description: "`true`: only what guardrails stopped or changed." }),
 });
 
-/** The org's audit log: what people changed and what agents did. Admins only (`configure`). */
+/** The org's audit log: what people changed and what agents did, for who holds `view_audit`. */
 export function auditRoutes(deps: AppDeps) {
   const { db } = deps;
   const app = createAppRouter(deps);
