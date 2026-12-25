@@ -29,6 +29,10 @@ There is one version of the app: `origin/main`, what production runs. A session 
 - **A new table of a workspace**: `org_id`, how a server that already exists gets it (a migration, or `EXTRA_COLUMNS` in `packages/db/src/client.ts`), and its place in one list of `packages/engine/src/workspace-reset.ts`.
 - **A new environment variable**: `packages/config/src/schema.ts`, then `bun run docs:env`.
 - **A new area, or one that moved**: its line in `docs/agents/map.md`, not here, and so does a Map line that comes with work from the original project. This file is read whole on every turn of every session: it holds only what every change needs.
+- **A database query**: Drizzle's operators come from `@contobot/db`, never `drizzle-orm`.
+- **Text from outside** (a page, a message, a file) reaches a model only through `untrustedBlock` (`packages/engine/src/untrusted.ts`).
+- **A check on what a person may do**: `can(membership, key)`; on one agent, `packages/engine/src/audience.ts`, never the workspace's key alone. "Who can see or edit this" on a screen is `AccessDialog` (web) or `AccessList` (phone), not a new list.
+- **A new top-level file or folder**: `INCLUDED` or `LEFT_OUT` in `scripts/source-offer.ts`.
 - **Values the compiler can't prove**: narrow them or give a fallback. The lint refuses `value!`, in tests too.
 
 ## No GitHub CI in this fork: the local gate
