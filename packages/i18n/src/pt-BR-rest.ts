@@ -9014,6 +9014,29 @@ export const ptBRRest = {
     },
   },
   members: {
+    hold: {
+      suspended: "Suspenso",
+      suspend: "Suspender",
+      reactivate: "Reativar",
+      signOut: "Encerrar sessões",
+      suspendTitle: "Suspender {{name}}?",
+      suspendText:
+        "{{name}} perde o acesso a este workspace até alguém reativar. Nada é apagado, e os outros workspaces de {{name}} continuam como estão.",
+      signOutTitle: "Encerrar as sessões de {{name}}?",
+      signOutText:
+        "{{name}} precisa entrar de novo para abrir este workspace no navegador, no celular e no computador, e os apps de IA ligados a ele são desconectados. Quem também está em outro workspace continua conectado lá.",
+      suspendedToast: "Acesso de {{name}} suspenso",
+      reactivatedToast: "Acesso de {{name}} reativado",
+      signedOutToast: "Sessões de {{name}} encerradas",
+      pausedTitle: "Seu acesso a {{org}} está suspenso",
+      pausedText: "Nada foi apagado. Quem administra o workspace pode reativar.",
+      endedTitle: "Sua sessão em {{org}} foi encerrada",
+      endedText: "Entre de novo para voltar.",
+      signIn: "Entrar de novo",
+      errorSuspended: "Seu acesso a este workspace está suspenso.",
+      errorSignedOut: "Sua sessão neste workspace foi encerrada. Entre de novo.",
+      errorSelf: "Você não pode fazer isso na sua própria conta.",
+    },
     /** The channel's members column (and its sheet on a phone). */
     column: {
       label: "Membros de #{{channel}}",
@@ -11196,6 +11219,7 @@ export const ptBRRest = {
     pausedReason: {
       completed: "Encerrada: o objetivo foi cumprido",
       creator_left: "Pausada: quem criou saiu do workspace",
+      creator_suspended: "Pausada: quem criou está suspenso",
       creator_no_access: "Pausada: quem criou não pode mais falar nessa conversa",
       agent_archived: "Pausada: o agente foi arquivado",
       agent_not_in_channel: "Pausada: o agente não está mais no grupo",
@@ -11278,6 +11302,7 @@ export const ptBRRest = {
       paused: "Parou: a tarefa que se repete foi pausada",
       lost: "Se perdeu no caminho e não terminou",
       creator_left: "Parou: quem criou saiu do workspace",
+      creator_suspended: "Parou: quem criou está suspenso",
       creator_no_access: "Não pôde contar: quem criou não pode mais escrever ali",
       audience: "Não rodou: quem criou não pode mais falar com o agente",
       agent_not_in_channel: "Não rodou: o agente não está mais no grupo",
@@ -19351,6 +19376,9 @@ export const ptBRRest = {
         joined: "Entrou no workspace",
         left: "Saiu do workspace",
         role_changed: "Mudou o cargo de um membro",
+        suspended: "Suspendeu um membro",
+        reactivated: "Reativou um membro",
+        signed_out: "Encerrou as sessões de um membro",
         password_link: "Gerou um link de senha nova para um membro",
       },
       role: {
@@ -27156,6 +27184,7 @@ export const ptBRRest = {
       waiting_plan: "O plano de {{name}} está no limite.",
       waiting_budget: "O orçamento de {{name}} está no limite.",
       creator_left: "Quem criou saiu do workspace.",
+      creator_suspended: "Quem criou está suspenso.",
       creator_no_access: "Quem criou não tem mais acesso.",
       agent_archived: "{{name}} foi arquivado.",
       audience: "Quem criou não pode mais falar com {{name}}.",

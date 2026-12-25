@@ -588,6 +588,12 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       removal: (orgId, userId) => request<RemovalPreview>(`${org(orgId)}/members/${enc(userId)}/removal`),
       removeMember: (orgId, userId, via) =>
         request<void>(`${org(orgId)}/members/${enc(userId)}`, { method: "DELETE", query: via ? { via } : {} }),
+      suspendMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/suspend`, { method: "POST", json: {} }),
+      reactivateMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/reactivate`, { method: "POST", json: {} }),
+      signOutMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/sign-out`, { method: "POST", json: {} }),
       passwordLink: (orgId, userId) =>
         request<{ url: string; expiresAt: string }>(`${org(orgId)}/members/${enc(userId)}/password-link`, {
           method: "POST",

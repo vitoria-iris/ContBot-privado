@@ -16,7 +16,7 @@ import { INSPECT_AI_TOOL } from "./right-hand-ai";
 import { RIGHT_HAND_RESOLVE } from "./right-hand-defaults";
 import { type LodiLane, type LodiSwitch, liveLodiSwitches, lodiPromptBlocks } from "./right-hand-lane";
 import type { SeatState } from "./right-hand-seats";
-import { accountInUse, isBillingHold, orgStanding } from "./standing";
+import { isBillingHold, memberInUse, orgStanding } from "./standing";
 import { agentBudgetsThisMonth } from "./usage";
 import { isPersonalWorkspace } from "./workspace-mode";
 
@@ -216,7 +216,7 @@ export async function rightHandPrompt(
         .select({ name: users.name, handle: organizationMembers.handle, role: organizationMembers.role })
         .from(organizationMembers)
         .innerJoin(users, eq(users.id, organizationMembers.userId))
-        .where(and(eq(organizationMembers.orgId, orgId), accountInUse))
+        .where(and(eq(organizationMembers.orgId, orgId), memberInUse))
         .orderBy(organizationMembers.createdAt)
         .limit(SNAPSHOT_MAX + 1),
       listChannels(db, personId, orgId),

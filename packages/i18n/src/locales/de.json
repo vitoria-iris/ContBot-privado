@@ -2498,6 +2498,12 @@
       "keyAsk": "Bitte die Person, die den Workspace verwaltet, ihn hinzuzufügen.",
       "needsKeyTitle": "Für einen Anruf bei {{name}} braucht es einen GPT-Live-Schlüssel"
     },
+    "solo": {
+      "greeting": "Hallo, ich bin im Anruf. Woran arbeiten wir?",
+      "inChat": "Fertig, es steht im Chat.",
+      "busy": "Das dauert länger. Es erscheint im Chat, sobald es fertig ist.",
+      "failed": "Ich konnte das jetzt nicht starten. Frag mich im Chat."
+    },
     "you": "Du",
     "invite": {
       "title": "Jemanden dazuholen",
@@ -2613,25 +2619,13 @@
       "engine": "Stimme der Anrufe",
       "house": "Hausstimme (Qwen)",
       "gptLive": "ChatGPT (GPT-Live)",
-      "houseCredits": "Bezahlt mit den Credits dieses Workspace: {{perMinute}} Credits pro Minute. Guthaben: {{balance}} Credits, etwa {{minutes}} Min.",
-      "houseNoWallet": "Bezahlt mit Credits, {{perMinute}} pro Minute. Das Guthaben lässt sich gerade nicht lesen.",
-      "gptLiveHint": "Die Stimme von OpenAI, mit dem eigenen Schlüssel dieses Workspace. Etwa 0,05 US$ pro Minute und Agent.",
-      "addCredits": "Credits kaufen",
-      "monthly": "Monatslimit in Credits",
-      "monthlyNone": "Kein Limit",
-      "spent": "Diesen Monat verbraucht: {{spent}} von {{limit}} Credits.",
-      "spentNoLimit": "Diesen Monat verbraucht: {{spent}} Credits. Anrufe stoppen erst, wenn das Guthaben aufgebraucht ist.",
-      "pickerLeadHouse": "Hör dir jede Stimme als {{name}} an und wähle. Jede Hörprobe kostet ein oder zwei Credits.",
-      "gemini": "Gemini Live",
-      "geminiOwn": "Die Stimme von Google, mit dem Gemini-Schlüssel dieses Workspace. Pro Token aus dem Budget jedes Agenten bezahlt.",
-      "geminiPlatform": "Die Stimme von Google, mit dem eigenen Gemini-Schlüssel der Installation. Pro Token aus dem Budget jedes Agenten bezahlt.",
-      "geminiWallet": "Die Stimme von Google über DougBot, bezahlt mit Credits aus der Doug Wallet.",
-      "geminiNoKey": "Gemini Live braucht einen Gemini-Schlüssel. Füge einen hinzu oder wähle eine andere Stimme.",
-      "geminiAddKey": "Gemini-Schlüssel hinzufügen",
-      "geminiPhone": "Gemini Live ruft über die Website und die Desktop-App an. Vom Handy aus laufen Anrufe über GPT-Live, wenn es dafür einen Schlüssel gibt.",
-      "pickerLeadGemini": "Hör dir jede Stimme als {{name}} an und wähle eine. Jede Hörprobe ist eine kurze Gemini-Live-Sitzung.",
       "elevenLabs": "ElevenLabs",
       "elevenLabsHint": "ElevenLabs spricht die Antworten. Wähle unten, wer zuhört und antwortet. Jedes Konto rechnet seine Nutzung selbst ab.",
+      "elevenEar": "Wer zuhört und antwortet",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "Nur ElevenLabs",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) hört zu und schreibt jede Antwort, ElevenLabs spricht sie. Braucht einen OpenAI-Schlüssel oder Guthaben.",
+      "elevenEarSoloHint": "Ohne OpenAI-Schlüssel: ElevenLabs schreibt auf, was du sagst, und jeder Agent antwortet mit seiner eigenen KI, daher dauert es länger.",
       "elevenKey": "ElevenLabs-Verbindung",
       "elevenNone": "Nicht verbunden",
       "elevenOk": "Verbunden",
@@ -2650,11 +2644,23 @@
       "elevenAuto": "Automatisch",
       "elevenAutoHint": "Eine Stimme des Kontos, bei jedem Anruf dieselbe",
       "elevenPickerLead": "Die Stimmen deines ElevenLabs-Kontos. Eine Hörprobe verbraucht keine Zeichen.",
-      "elevenEar": "Wer zuhört und antwortet",
-      "elevenEarGpt": "ChatGPT",
-      "elevenEarSolo": "Nur ElevenLabs",
-      "elevenEarGptHint": "ChatGPT (GPT-Live) hört zu und schreibt jede Antwort, ElevenLabs spricht sie. Braucht einen OpenAI-Schlüssel oder Guthaben.",
-      "elevenEarSoloHint": "Ohne OpenAI-Schlüssel: ElevenLabs schreibt auf, was du sagst, und jeder Agent antwortet mit seiner eigenen KI, daher dauert es länger."
+      "houseCredits": "Bezahlt mit den Credits dieses Workspace: {{perMinute}} Credits pro Minute. Guthaben: {{balance}} Credits, etwa {{minutes}} Min.",
+      "houseNoWallet": "Bezahlt mit Credits, {{perMinute}} pro Minute. Das Guthaben lässt sich gerade nicht lesen.",
+      "gptLiveHint": "Die Stimme von OpenAI, mit dem eigenen Schlüssel dieses Workspace. Etwa 0,05 US$ pro Minute und Agent.",
+      "addCredits": "Credits kaufen",
+      "monthly": "Monatslimit in Credits",
+      "monthlyNone": "Kein Limit",
+      "spent": "Diesen Monat verbraucht: {{spent}} von {{limit}} Credits.",
+      "spentNoLimit": "Diesen Monat verbraucht: {{spent}} Credits. Anrufe stoppen erst, wenn das Guthaben aufgebraucht ist.",
+      "pickerLeadHouse": "Hör dir jede Stimme als {{name}} an und wähle. Jede Hörprobe kostet ein oder zwei Credits.",
+      "gemini": "Gemini Live",
+      "geminiOwn": "Die Stimme von Google, mit dem Gemini-Schlüssel dieses Workspace. Pro Token aus dem Budget jedes Agenten bezahlt.",
+      "geminiPlatform": "Die Stimme von Google, mit dem eigenen Gemini-Schlüssel der Installation. Pro Token aus dem Budget jedes Agenten bezahlt.",
+      "geminiWallet": "Die Stimme von Google über DougBot, bezahlt mit Credits aus der Doug Wallet.",
+      "geminiNoKey": "Gemini Live braucht einen Gemini-Schlüssel. Füge einen hinzu oder wähle eine andere Stimme.",
+      "geminiAddKey": "Gemini-Schlüssel hinzufügen",
+      "geminiPhone": "Gemini Live ruft über die Website und die Desktop-App an. Vom Handy aus laufen Anrufe über GPT-Live, wenn es dafür einen Schlüssel gibt.",
+      "pickerLeadGemini": "Hör dir jede Stimme als {{name}} an und wähle eine. Jede Hörprobe ist eine kurze Gemini-Live-Sitzung."
     },
     "phoneLine": {
       "title": "Telefonanrufe",
@@ -2737,9 +2743,6 @@
       "noGemini": "Gemini Live ist hier nicht verfügbar.",
       "noGeminiKey": "Gemini Live braucht einen Gemini-Schlüssel in diesem Workspace.",
       "geminiApp": "Anrufe hier laufen über Gemini Live. Ruf über die Website oder die Desktop-App an.",
-      "badLimit": "Ein Limit ist eine ganze Zahl von Credits.",
-      "agentForbidden": "Du kannst hier nicht mit diesem Agenten sprechen.",
-      "tooManyAgents": "Ein Anruf kann höchstens 5 Agenten haben.",
       "elevenlabsOff": "Dieser Workspace hat keinen ElevenLabs-Schlüssel. Verbinde einen unter Einstellungen › Sprache oder wähle eine andere Stimme.",
       "elevenlabsKeyInvalid": "ElevenLabs hat den Schlüssel abgelehnt. Füge unter Einstellungen › Sprache einen gültigen hinzu.",
       "elevenlabsNoAccess": "Dem ElevenLabs-Schlüssel fehlt eine Berechtigung: Erlaube Stimmen, Text-zu-Sprache und Sprache-zu-Text und speichere ihn erneut.",
@@ -2749,13 +2752,10 @@
       "elevenlabsNoVoice": "Diese Stimme ist nicht im ElevenLabs-Konto. Wähle unter Einstellungen › Sprache eine andere.",
       "elevenlabsNoSample": "Zu dieser Stimme gibt es keine Hörprobe.",
       "elevenlabsApp": "Die ElevenLabs-Stimme funktioniert im Web und in der Desktop-App. Rufe von dort an oder wähle unter Einstellungen › Sprache eine andere Stimme.",
-      "elevenlabsLimit": "Dieser Anruf hat das Limit für ElevenLabs-Sprache erreicht. Rufe erneut an, um weiterzumachen."
-    },
-    "solo": {
-      "greeting": "Hallo, ich bin im Anruf. Woran arbeiten wir?",
-      "inChat": "Fertig, es steht im Chat.",
-      "busy": "Das dauert länger. Es erscheint im Chat, sobald es fertig ist.",
-      "failed": "Ich konnte das jetzt nicht starten. Frag mich im Chat."
+      "elevenlabsLimit": "Dieser Anruf hat das Limit für ElevenLabs-Sprache erreicht. Rufe erneut an, um weiterzumachen.",
+      "badLimit": "Ein Limit ist eine ganze Zahl von Credits.",
+      "agentForbidden": "Du kannst hier nicht mit diesem Agenten sprechen.",
+      "tooManyAgents": "Ein Anruf kann höchstens 5 Agenten haben."
     }
   },
   "missions": {
@@ -3966,6 +3966,7 @@
     },
     "locked": "Wer die KI von {{name}} verbindet: {{owner}} oder ein Admin.",
     "lockedAdmins": "Nur ein Admin kann eine KI verbinden.",
+    "useOwn": "{{plan}} auf {{computer}} nutzen",
     "cheapest": {
       "action": "OpenCode kostenlos nutzen",
       "hint": "Der günstigste Weg: die kostenlosen Modelle von OpenCode, ohne Konto."
@@ -4019,8 +4020,7 @@
     "chip": "Keine KI",
     "accountOnHold": "{{name}} antwortet nicht: Das KI-Konto ist vorübergehend gesperrt.",
     "heldAccount": "{{name}} kann nicht denken: {{account}} ist vorübergehend gesperrt.",
-    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}.",
-    "useOwn": "{{plan}} auf {{computer}} nutzen"
+    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}."
   },
   "searchPage": {
     "label": "Suche",
@@ -4363,6 +4363,7 @@
       "stoppedForF": "Steht seit {{time}} still",
       "stoppedForM": "Steht seit {{time}} still",
       "openThread": "Unterhaltung öffnen",
+      "whole": "Ganze Nachricht ansehen",
       "approval": "bittet um Freigabe",
       "decide": "In Freigaben entscheiden",
       "wants": "<b>{{name}}</b> möchte <b>{{action}}</b>",
@@ -4383,8 +4384,7 @@
         "draft": "einen Entwurf speichern"
       },
       "resolved": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
-      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
-      "whole": "Ganze Nachricht ansehen"
+      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter"
     },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",
@@ -4423,6 +4423,7 @@
       "planLent": "<b>{{name}}</b> hat dein {{plan}}-Abo mit <b>{{agent}}</b> verbunden",
       "planServes": "Dein {{plan}} dient jetzt dem ganzen Workspace",
       "planModelDropped": "{{model}} ist nicht mehr bei {{plan}}. <b>{{name}}</b> nutzt {{runs}}, bis du ein anderes Modell wählst.",
+      "audienceNarrowed": "Nur du kannst jetzt mit <b>{{name}}</b> sprechen: Der Tarif einer anderen Person ist weg, und dein eigener antwortet nur dir.",
       "routineWaitingPlan": "<b>{{name}}</b> wartet, bis sein Abo zurückgesetzt wird, um eine Routine auszuführen",
       "planResetUnknown": "{{plan}} hat nicht gesagt, wann das Limit zurückgesetzt wird. Die Arbeit von <b>{{name}}</b> wartet noch.",
       "aiLimit": "Dein Konto <b>{{name}}</b> hat sein Limit erreicht. Die Agenten darauf haben angehalten.",
@@ -4465,8 +4466,7 @@
       "usageLimitReached": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht",
       "usageLimitRequest": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht und bittet um mehr",
       "usageLimitRaised": "<b>{{name}}</b> hat dein Limit für diesen Monat erhöht",
-      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt",
-      "audienceNarrowed": "Nur du kannst jetzt mit <b>{{name}}</b> sprechen: Der Tarif einer anderen Person ist weg, und dein eigener antwortet nur dir."
+      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt"
     },
     "usageLimit": {
       "runs_one": "{{count}} Anfrage diesen Monat",
@@ -5656,7 +5656,11 @@
       "hintOne": "Eine Antwort reichte für alle, also hat nur {{name}} geantwortet. Die anderen Agenten haben die Nachricht gelesen.",
       "hintNone": "Die Nachricht verlangte nichts von den Agenten, also hat keiner geantwortet. Alle haben sie gelesen."
     },
+    "why": {
+      "provider_plan_no_access": "das {{provider}}-Konto wurde vorerst abgelehnt"
+    },
     "retry": "Erneut versuchen",
+    "openProviderLink": "Link öffnen",
     "retrying": "Wird erneut versucht…",
     "platformCap": "Erwähne einen Agenten mit @, damit er antwortet.",
     "mentionNeeded": "Ohne @ antwortet kein Agent",
@@ -5672,11 +5676,7 @@
       "default": "Niemand wurde gerufen, also hat {{name}} geantwortet",
       "default_female": "Niemand wurde gerufen, also hat {{name}} geantwortet",
       "lead": "{{name}} hat hier die Leitung übernommen"
-    },
-    "why": {
-      "provider_plan_no_access": "das {{provider}}-Konto wurde vorerst abgelehnt"
-    },
-    "openProviderLink": "Link öffnen"
+    }
   },
   "teamPlan": {
     "start": {
@@ -9187,6 +9187,28 @@
       "never": "{{name}} hat dafür nie gesagt"
     }
   },
+  "approvalSkip": {
+    "title": "Genehmigungen überspringen",
+    "lead": "{{name}} handelt in dieser Unterhaltung, ohne dich vorher zu fragen, bis du es ausschaltest. Es gilt nur für das, was du hier anfragst.",
+    "passesTitle": "Läuft direkt durch:",
+    "passes": "Nachrichten und Beiträge senden sowie Einträge in verbundenen Apps anlegen oder bearbeiten.",
+    "staysTitle": "Fragt weiterhin:",
+    "stays": "Löschen, Bezahlen, Anmeldedaten, Sicherheitseinstellungen, Merges und Deployments, Tools mit „Immer fragen“ und alles, was die Regeln deines Workspace einer Person vorbehalten.",
+    "turnOn": "Genehmigungen überspringen",
+    "turnOff": "Ausschalten",
+    "on": "Genehmigungen werden in dieser Unterhaltung übersprungen.",
+    "allowed": "Erlaubt: Genehmigungen wurden übersprungen",
+    "failed": "Änderung nicht möglich. Versuch es noch einmal.",
+    "admin": {
+      "label": "Überspringen von Genehmigungen",
+      "help": "Wer über die Genehmigungen eines Agenten entscheidet, kann sie in der eigenen Unterhaltung mit ihm überspringen. Löschen, Bezahlen, Anmeldedaten und Sicherheitseinstellungen werden weiterhin abgefragt."
+    },
+    "audit": {
+      "on": "Genehmigungen in einer Unterhaltung übersprungen",
+      "off": "Genehmigungen in einer Unterhaltung wieder eingeschaltet",
+      "setting": "Geändert, ob Genehmigungen übersprungen werden dürfen"
+    }
+  },
   "approvalsLevel": {
     "title": "Freigabeanfragen",
     "lead": "Wann {{name}} vor dem Handeln eine Person fragt.",
@@ -11278,6 +11300,7 @@
           "grokCode": "Code für Grok",
           "deviceCodeText": "Gib diesen Code auf der Seite ein, die sich öffnet.",
           "starting": "{{computer}} wird gefragt…",
+          "startingBack": "Der Computer wird aktualisiert… einen Moment",
           "waiting": "Warten",
           "reconnecting": "Verbindung wird wiederhergestellt…",
           "failed": "Anmeldung bei diesem Konto hat nicht geklappt. Versuch es noch einmal.",
@@ -11306,8 +11329,7 @@
           },
           "startFailed": "Keine Antwort von {{computer}}. Versuch es gleich noch einmal.",
           "sendFailed": "Der Code konnte nicht gesendet werden. Prüf ihn und versuch es noch einmal.",
-          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung.",
-          "startingBack": "Der Computer wird aktualisiert… einen Moment"
+          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung."
         },
         "offCloud": "{{computer}} antwortet nicht",
         "v2": {
@@ -11689,6 +11711,7 @@
         "provider_no_credit": "Kein Guthaben mehr bei {{provider}}. Lade dort Guthaben auf oder verwende einen anderen Schlüssel.",
         "provider_invalid_key": "Der Schlüssel wurde von {{provider}} abgelehnt: Er ist ungültig oder wurde widerrufen. Verwende einen anderen Schlüssel.",
         "provider_no_access": "Von {{provider}} abgelehnt: {{detail}}",
+        "provider_plan_no_access": "{{provider}} hat dieses Konto vorerst abgelehnt: {{detail}}",
         "provider_model_unavailable": "Dieses Modell ist bei {{provider}} gerade nicht verfügbar. Wähle ein anderes Modell.",
         "provider_rate_limit": "Gerade zu viele Anfragen an {{provider}}. Frag gleich noch einmal.",
         "provider_daily_quota": "Das Tageslimit für dieses Modell bei {{provider}} ist aufgebraucht. Wähle ein anderes Modell oder verbinde einen Tarif.",
@@ -11723,8 +11746,7 @@
         "account_missing": "Das für diesen Agenten gewählte Konto ist nicht mehr auf seinem Computer. Wähl in den Einstellungen des Agenten ein anderes oder füg es erneut hinzu.",
         "windows_sandbox": "Dieser Windows-Computer kann die Befehle von Codex nicht isolieren: Er braucht Windows 11 24H2 oder neuer.",
         "our_error": "Bei uns ist etwas schiefgelaufen, und die Aufgabe wurde angehalten. Frag gleich noch einmal.",
-        "unknown": "Fehlgeschlagen.",
-        "provider_plan_no_access": "{{provider}} hat dieses Konto vorerst abgelehnt: {{detail}}"
+        "unknown": "Fehlgeschlagen."
       }
     },
     "computer": {
@@ -12817,6 +12839,27 @@
     }
   },
   "members": {
+    "hold": {
+      "suspended": "Gesperrt",
+      "suspend": "Sperren",
+      "reactivate": "Entsperren",
+      "signOut": "Sitzungen beenden",
+      "suspendTitle": "{{name}} sperren?",
+      "suspendText": "{{name}} verliert den Zugriff auf diesen Arbeitsbereich, bis jemand die Sperre aufhebt. Nichts wird gelöscht, und die anderen Arbeitsbereiche von {{name}} bleiben unverändert.",
+      "signOutTitle": "Sitzungen von {{name}} beenden?",
+      "signOutText": "{{name}} muss sich erneut anmelden, um diesen Arbeitsbereich im Browser, auf dem Handy und am Computer zu öffnen, und verbundene KI-Apps werden getrennt. Wer auch in einem anderen Arbeitsbereich ist, bleibt dort angemeldet.",
+      "suspendedToast": "Zugriff von {{name}} gesperrt",
+      "reactivatedToast": "Zugriff von {{name}} wiederhergestellt",
+      "signedOutToast": "Sitzungen von {{name}} beendet",
+      "pausedTitle": "Dein Zugriff auf {{org}} ist gesperrt",
+      "pausedText": "Es wurde nichts gelöscht. Wer den Arbeitsbereich verwaltet, kann die Sperre aufheben.",
+      "endedTitle": "Deine Sitzung in {{org}} wurde beendet",
+      "endedText": "Melde dich erneut an, um zurückzukehren.",
+      "signIn": "Erneut anmelden",
+      "errorSuspended": "Dein Zugriff auf diesen Arbeitsbereich ist gesperrt.",
+      "errorSignedOut": "Deine Sitzung in diesem Arbeitsbereich wurde beendet. Melde dich erneut an.",
+      "errorSelf": "Das geht nicht beim eigenen Konto."
+    },
     "column": {
       "label": "Mitglieder von #{{channel}}",
       "group": "{{name}} — {{count}}",
@@ -14899,10 +14942,10 @@
       },
       "issue": {
         "created": "Aufgabe in DougBot erstellt",
+        "updated": "Aufgabe in agentes geändert",
         "status_changed": "Aufgabenstatus geändert",
         "assigned": "Aufgabe zugewiesen",
-        "overdue": "Aufgabe überfällig geworden",
-        "updated": "Aufgabe in agentes geändert"
+        "overdue": "Aufgabe überfällig geworden"
       },
       "deploy": {
         "succeeded": "Deploy abgeschlossen"
@@ -15060,6 +15103,7 @@
     "pausedReason": {
       "completed": "Beendet: Das Ziel ist erreicht",
       "creator_left": "Pausiert: Wer sie erstellt hat, hat den Workspace verlassen",
+      "creator_suspended": "Pausiert: Die erstellende Person ist gesperrt",
       "creator_no_access": "Pausiert: Wer sie erstellt hat, kann in dieser Unterhaltung nicht mehr posten",
       "agent_archived": "Pausiert: Der Agent wurde archiviert",
       "agent_not_in_channel": "Pausiert: Der Agent ist nicht mehr im Kanal",
@@ -15140,6 +15184,7 @@
       "paused": "Gestoppt: Die Routine wurde pausiert",
       "lost": "Ging unterwegs verloren und wurde nicht fertig",
       "creator_left": "Gestoppt: Wer sie erstellt hat, hat den Workspace verlassen",
+      "creator_suspended": "Gestoppt: Die erstellende Person ist gesperrt",
       "creator_no_access": "Konnte nicht berichten: Wer sie erstellt hat, kann dort nicht mehr posten",
       "audience": "Nicht gelaufen: Wer sie erstellt hat, kann nicht mehr mit dem Agenten sprechen",
       "agent_not_in_channel": "Nicht gelaufen: Der Agent ist nicht mehr im Kanal",
@@ -19580,6 +19625,8 @@
       "alreadyDone": "Das wurde schon beantwortet oder beendet. Lade neu, um den Stand zu sehen.",
       "changed": "Das hat sich inzwischen geändert. Lade neu und versuch es noch einmal.",
       "tooLateUndo": "Das lässt sich nicht mehr rückgängig machen. Ändere es von Hand.",
+      "versionOthers": "Nach dieser Nachricht hat jemand anderes geschrieben, deshalb bleibt sie so.",
+      "versionSession": "Nach dieser Nachricht wurde eine neue Sitzung begonnen, deshalb bleibt sie so.",
       "futureTime": "Wähl einen Zeitpunkt in der Zukunft.",
       "tooFar": "Wähl ein Datum innerhalb eines Jahres.",
       "checkDate": "Prüf Datum und Uhrzeit.",
@@ -19636,9 +19683,7 @@
       "input": "Das hat nicht geklappt. Prüf deine Angaben und versuch es noch einmal.",
       "card": "Diese Karte lässt sich so nicht anwenden. Bitte den Agenten um eine neue.",
       "conflict": "Das geht gerade nicht. Lade neu und versuch es noch einmal.",
-      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal.",
-      "versionOthers": "Nach dieser Nachricht hat jemand anderes geschrieben, deshalb bleibt sie so.",
-      "versionSession": "Nach dieser Nachricht wurde eine neue Sitzung begonnen, deshalb bleibt sie so."
+      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal."
     },
     "webhook": {
       "githubNoAccess": "Das GitHub dieses Workspace kann keine Webhooks in {{repo}} anlegen. Folge den Schritten unten, um ihn von Hand anzulegen.",
@@ -20092,6 +20137,9 @@
       "shareConnectedOnly": "Nur ein Computer, den jemand verbunden hat, kann seine Internetverbindung mit den Agenten teilen.",
       "notHome": "Agenten leben auf dem Computer des Workspace und nutzen diesen, wenn sie ihn beim Namen nennen."
     },
+    "brain": {
+      "workspaceNoAi": "Die KI des Workspace kann dir noch nicht antworten: Sie hat keinen API-Schlüssel und kein Abo, das dich bedient. Behalte deine eigene KI oder füge zuerst einen Schlüssel oder ein Abo hinzu."
+    },
     "machine": {
       "forbidden": "Das kann nur ein Admin oder die Person, die den Computer verbunden hat.",
       "notFound": "Dieser Computer ist nicht mehr verbunden.",
@@ -20232,9 +20280,6 @@
     "feedback": {
       "filesGone": "Eine Datei, die du hinzugefügt hast, ist weg. Füg sie noch einmal hinzu.",
       "filesPending": "Zu viele Dateien warten darauf, gesendet zu werden. Sende oder entferne einige und versuch es noch einmal."
-    },
-    "brain": {
-      "workspaceNoAi": "Die KI des Workspace kann dir noch nicht antworten: Sie hat keinen API-Schlüssel und kein Abo, das dich bedient. Behalte deine eigene KI oder füge zuerst einen Schlüssel oder ein Abo hinzu."
     }
   },
   "machines": {
@@ -20667,9 +20712,9 @@
       "wifi_asleep": "Das iPhone hat über WLAN nicht geantwortet",
       "tunnel_down": "Die WLAN-Verbindung zum iPhone ist abgebrochen",
       "wifi_untrusted": "Das iPhone vertraut diesem Mac nicht",
-      "work_failed": "Agenten können dort nichts ausführen",
       "other": "Auf dem Gerät fehlt noch etwas",
-      "iosTooOld": "Es läuft mit iOS {{version}}, Agenten brauchen iOS 17 oder neuer"
+      "iosTooOld": "Es läuft mit iOS {{version}}, Agenten brauchen iOS 17 oder neuer",
+      "work_failed": "Agenten können dort nichts ausführen"
     },
     "fix": {
       "locked": "Entsperre es",
@@ -20786,6 +20831,7 @@
       "noApp": "Kannst du die App dort nicht installieren? Nutze eine Terminal-Zeile"
     },
     "thisApp": {
+      "already": "Bereits verbunden: {{name}}.",
       "text": "Die DougBot-App verbindet ihn mit einem Klick und fragt dich vorher.",
       "open": "DougBot-App öffnen",
       "browserAsks": "Dein Browser fragt, ob er sie öffnen darf: Wähle Öffnen und Immer erlauben, wenn er es anbietet.",
@@ -20795,8 +20841,7 @@
       "expired": "Dieser Link ist abgelaufen.",
       "again": "Neuen Link erstellen",
       "failed": "Der Link konnte nicht erstellt werden. Versuch es gleich noch einmal.",
-      "server": "Ein Server? Nutze eine Terminal-Zeile",
-      "already": "Bereits verbunden: {{name}}."
+      "server": "Ein Server? Nutze eine Terminal-Zeile"
     },
     "link": {
       "serverTitle": "Server verbinden",
@@ -21571,6 +21616,9 @@
         "joined": "Ist dem Workspace beigetreten",
         "left": "Hat den Workspace verlassen",
         "role_changed": "Hat die Rolle eines Mitglieds geändert",
+        "suspended": "Hat ein Mitglied gesperrt",
+        "reactivated": "Hat die Sperre eines Mitglieds aufgehoben",
+        "signed_out": "Hat die Sitzungen eines Mitglieds beendet",
         "password_link": "Hat einen Link für ein neues Passwort für ein Mitglied erstellt"
       },
       "role": {
@@ -26909,6 +26957,7 @@
     "blockedWeb": "Das Mikrofon ist blockiert. Erlaube es über das Schloss neben der Adresse der Website.",
     "noMic": "Kein Mikrofon gefunden.",
     "failed": "Das Mikrofon ließ sich nicht öffnen. Versuch es noch mal.",
+    "asking": "Dein Browser fragt nach dem Mikrofon. Erlaube es neben der Adresse der Website, um mit der Aufnahme zu beginnen.",
     "noPlayback": "Gerade nicht abspielbar. Du kannst es trotzdem senden oder weiter aufnehmen.",
     "cantPlay": "Das Audio konnte nicht abgespielt werden.",
     "settings": {
@@ -26931,8 +26980,7 @@
       "sealed": "Verschlüsselt auf deinem Server gespeichert und nie wieder angezeigt.",
       "leaves": "Audio aus Sprachnachrichten geht an {{name}}, um zu Text zu werden.",
       "invalid": "Der gespeicherte Schlüssel lässt sich auf diesem Server nicht öffnen. Füge ihn noch mal ein."
-    },
-    "asking": "Dein Browser fragt nach dem Mikrofon. Erlaube es neben der Adresse der Website, um mit der Aufnahme zu beginnen."
+    }
   },
   "look": {
     "mascot": {
@@ -27928,6 +27976,13 @@
     }
   },
   "contextMenu": {
+    "editResend": "Bearbeiten und erneut senden",
+    "editField": "Deine Nachricht",
+    "editSend": "Senden",
+    "editNote": "Beim erneuten Senden geht es von hier neu los. Was schon erledigt wurde, bleibt erledigt.",
+    "versionPrevious": "Vorherige Version",
+    "versionNext": "Nächste Version",
+    "versionOf": "Version {{number}} von {{count}}",
     "label": "Aktionen",
     "react": "Reagieren",
     "reply": "Antworten",
@@ -27974,14 +28029,7 @@
     "openPage": "Ganze Seite öffnen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "restoreOrder": "Standardreihenfolge wiederherstellen",
-    "editResend": "Bearbeiten und erneut senden",
-    "editField": "Deine Nachricht",
-    "editSend": "Senden",
-    "editNote": "Beim erneuten Senden geht es von hier neu los. Was schon erledigt wurde, bleibt erledigt.",
-    "versionPrevious": "Vorherige Version",
-    "versionNext": "Nächste Version",
-    "versionOf": "Version {{number}} von {{count}}"
+    "restoreOrder": "Standardreihenfolge wiederherstellen"
   },
   "widgets": {
     "tab": "Widgets",
@@ -28047,6 +28095,7 @@
       "waiting_plan": "Das Abo von {{name}} ist am Limit.",
       "waiting_budget": "Das Budget von {{name}} ist am Limit.",
       "creator_left": "Wer es eingerichtet hat, hat den Workspace verlassen.",
+      "creator_suspended": "Die Person, die es eingerichtet hat, ist gesperrt.",
       "creator_no_access": "Wer es eingerichtet hat, kann es nicht mehr nutzen.",
       "agent_archived": "{{name}} wurde archiviert.",
       "audience": "Wer es eingerichtet hat, kann nicht mehr mit {{name}} sprechen.",
@@ -29203,27 +29252,5 @@
     "linksFrom": "Aus {{workspace}}",
     "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
     "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
-  },
-  "approvalSkip": {
-    "title": "Genehmigungen überspringen",
-    "lead": "{{name}} handelt in dieser Unterhaltung, ohne dich vorher zu fragen, bis du es ausschaltest. Es gilt nur für das, was du hier anfragst.",
-    "passesTitle": "Läuft direkt durch:",
-    "passes": "Nachrichten und Beiträge senden sowie Einträge in verbundenen Apps anlegen oder bearbeiten.",
-    "staysTitle": "Fragt weiterhin:",
-    "stays": "Löschen, Bezahlen, Anmeldedaten, Sicherheitseinstellungen, Merges und Deployments, Tools mit „Immer fragen“ und alles, was die Regeln deines Workspace einer Person vorbehalten.",
-    "turnOn": "Genehmigungen überspringen",
-    "turnOff": "Ausschalten",
-    "on": "Genehmigungen werden in dieser Unterhaltung übersprungen.",
-    "allowed": "Erlaubt: Genehmigungen wurden übersprungen",
-    "failed": "Änderung nicht möglich. Versuch es noch einmal.",
-    "admin": {
-      "label": "Überspringen von Genehmigungen",
-      "help": "Wer über die Genehmigungen eines Agenten entscheidet, kann sie in der eigenen Unterhaltung mit ihm überspringen. Löschen, Bezahlen, Anmeldedaten und Sicherheitseinstellungen werden weiterhin abgefragt."
-    },
-    "audit": {
-      "on": "Genehmigungen in einer Unterhaltung übersprungen",
-      "off": "Genehmigungen in einer Unterhaltung wieder eingeschaltet",
-      "setting": "Geändert, ob Genehmigungen übersprungen werden dürfen"
-    }
   }
 }

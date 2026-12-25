@@ -2604,6 +2604,17 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.members = state.members.filter((m) => m.userId !== userId);
         for (const a of state.agents) if (a.ownerUserId === userId) a.ownerUserId = state.me?.user.id ?? null;
       },
+      suspendMember: async (orgId, userId) => {
+        log("orgs.suspendMember", orgId, userId);
+        state.members = state.members.map((m) => (m.userId === userId ? { ...m, suspended: true } : m));
+      },
+      reactivateMember: async (orgId, userId) => {
+        log("orgs.reactivateMember", orgId, userId);
+        state.members = state.members.map((m) => (m.userId === userId ? { ...m, suspended: false } : m));
+      },
+      signOutMember: async (orgId, userId) => {
+        log("orgs.signOutMember", orgId, userId);
+      },
       passwordLink: async (orgId, userId) => {
         log("orgs.passwordLink", orgId, userId);
         return {

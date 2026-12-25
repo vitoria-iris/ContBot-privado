@@ -570,7 +570,9 @@ function useRealtimeRuntime(orgId: string, createSocket: SocketFactory, streams:
     });
     // Taken out of the workspace: `me` without it shows "Você não faz mais parte" (routes/org.$orgId.tsx) at once.
     const offError = conn.onError((code) => {
-      if (code === "membership_revoked") void qc.invalidateQueries({ queryKey: keys.me });
+      if (code === "membership_revoked" || code === "membership_suspended" || code === "session_ended") {
+        void qc.invalidateQueries({ queryKey: keys.me });
+      }
     });
     conn.start();
     setConnection(conn);

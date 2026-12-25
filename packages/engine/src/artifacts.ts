@@ -84,7 +84,7 @@ import { isTeamWorkAttachment, teamWorkAttachmentSql, teamWorkScope } from "./po
 import { routineCreatorOf } from "./requester";
 import { agentSearchChannels, enqueueIndex, isRightHandAgent } from "./search";
 import { registerDocumentBuilder } from "./search-sources";
-import { accountInUse, closedRefusal, readRefusal } from "./standing";
+import { closedRefusal, memberInUse, readRefusal } from "./standing";
 import {
   AUDIENCE_MAX,
   adminChannelSql,
@@ -2900,7 +2900,7 @@ export async function withPersonFacts<T extends Pick<ArtifactView, "id" | "chann
             and(
               eq(schema.organizationMembers.orgId, orgId),
               inArray(schema.organizationMembers.userId, otherPeople),
-              accountInUse,
+              memberInUse,
             ),
           )
       : Promise.resolve([]),
@@ -2973,7 +2973,7 @@ async function cleanSharing(db: Database, orgId: string, input: Partial<FileShar
             and(
               eq(schema.organizationMembers.orgId, orgId),
               inArray(schema.organizationMembers.userId, askedPeople),
-              accountInUse,
+              memberInUse,
             ),
           )
       : Promise.resolve([]),

@@ -64,7 +64,7 @@ import { quietEnd, withMootRequest } from "./parked-asks";
 import { maySql, type RolePermission } from "./permissions";
 import { type PostDraft, postDrafts } from "./post-drafts";
 import { keysOfCall, routineOwnsActions } from "./routine-keys";
-import { accountInUse } from "./standing";
+import { memberInUse } from "./standing";
 import { fileConversationReaderSql, taskReaderSql } from "./task-access";
 import {
   AHEAD_GRACE_MS,
@@ -801,7 +801,7 @@ export async function approverIds(db: Database, approval: Askable, notified = fa
     })
     .from(organizationMembers)
     .innerJoin(users, eq(users.id, organizationMembers.userId))
-    .where(and(eq(organizationMembers.orgId, approval.orgId), accountInUse));
+    .where(and(eq(organizationMembers.orgId, approval.orgId), memberInUse));
   const admins = members.filter((m) => m.admin).map((m) => m.userId);
   const member = new Set(members.map((m) => m.userId));
   const named = approval.approvers;

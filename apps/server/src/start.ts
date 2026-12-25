@@ -1176,7 +1176,7 @@ async function boot(
     machines: createMachineSockets(engine.machineHub),
     browserLive: engine.browserLive,
     liveVoice: engine.liveVoice,
-    streams: createStreamSockets({ db: database.db, auth, config, broker: engine.streams }),
+    streams: createStreamSockets({ db: database.db, auth, config, broker: engine.streams, pubsub: adapters.pubsub }),
     live: liveSockets,
     ...(walletRelayVoice ? { walletRelayVoice } : {}),
     typing: (where) => void engine.cliPrewarm.typing(where).catch(() => undefined),

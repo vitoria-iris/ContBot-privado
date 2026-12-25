@@ -620,7 +620,7 @@ export async function unreachedPeople(
     await db.execute(sql`select om.handle from ${schema.organizationMembers} om
       join ${schema.users} on ${schema.users.id} = om.user_id
       join ${channels} c on c.id = ${input.channelId}::uuid
-      where om.org_id = ${input.orgId}::uuid and om.handle is not null and ${accountInUse}
+      where om.org_id = ${input.orgId}::uuid and om.handle is not null and om.suspended_at is null and ${accountInUse}
         and (om.handle = any(${`{${handles.join(",")}}`}::text[])
           or (strpos(${schema.users.name}, ' ') > 0 and strpos(lower(${input.body}::text), lower('@' || ${schema.users.name})) > 0))
         and not exists (select 1 from ${channelMembers} cm where cm.channel_id = c.id and cm.user_id = om.user_id)

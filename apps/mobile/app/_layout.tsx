@@ -37,6 +37,7 @@ import { useAppFonts } from "@/providers/fonts";
 import { useOrgGate } from "@/providers/org";
 import { useSession } from "@/providers/session";
 import { DeletingAccount } from "@/ui/auth/DeletingAccount";
+import { HeldWorkspace } from "@/ui/auth/HeldWorkspace";
 import { SuspendedWorkspace } from "@/ui/auth/SuspendedWorkspace";
 import { playEntrance } from "@/ui/motion/light";
 import { router, useNavigationTheme } from "@/ui/navigation";
@@ -172,15 +173,17 @@ function Gate() {
   useResumeAsk(!signedIn && !session.pending, pathname);
   // An invitation's own screen stays in front of the first run: someone with no workspace yet may be joining one.
   const onInvite = pathname.startsWith("/invite/");
+  // Every workspace of theirs held (suspended, or the session ended there): said, never the first run.
+  const held = ready && signedIn && org.none && !fresh ? (me.data?.heldWorkspaces?.[0] ?? null) : null;
   const [firstRunBefore, setFirstRunBefore] = useState(false);
   const firstRun = firstRunMounted(
     firstRunBefore,
-    ready && signedIn && (org.none || fresh) && !accepting && !accountDeletion,
+    ready && signedIn && ((org.none && !held) || fresh) && !accepting && !accountDeletion,
     onInvite,
   );
   if (firstRun !== firstRunBefore) setFirstRunBefore(firstRun);
   const suspendedShown = suspended !== null && !deletingAccount;
-  const baseCovered = suspendedShown || down !== null || (firstRun && fresh) || !!accountDeletion;
+  const baseCovered = suspendedShown || held !== null || down !== null || (firstRun && fresh) || !!accountDeletion;
 
   // A button outside the app pressed (the Action Button, Siri): the splash leaves at once for it.
   const pressWaiting = usePressWaiting();
@@ -214,6 +217,7 @@ function Gate() {
           suspended={suspended}
           suspendedShown={suspendedShown}
           accountDeletionDueAt={accountDeletion?.dueAt ?? null}
+          held={held}
           ready={ready}
           fontsReady={fontsReady}
           hideNative={hideNative}
@@ -246,6 +250,7 @@ const GateContent = memo(function GateContent({
   suspended,
   suspendedShown,
   accountDeletionDueAt,
+  held,
   ready,
   fontsReady,
   hideNative,
@@ -271,6 +276,7 @@ const GateContent = memo(function GateContent({
   suspended: Parameters<typeof SuspendedWorkspace>[0]["suspended"] | null;
   suspendedShown: boolean;
   accountDeletionDueAt: string | null;
+  held: Parameters<typeof HeldWorkspace>[0]["held"] | null;
   ready: boolean;
   fontsReady: boolean;
   hideNative: () => void;
@@ -312,6 +318,7 @@ const GateContent = memo(function GateContent({
       ) : null}
       {entering ? <Entering org={orgName} /> : null}
       {orgState && suspended && suspendedShown ? <SuspendedWorkspace state={orgState} suspended={suspended} /> : null}
+      {held ? <HeldWorkspace held={held} /> : null}
       {accountDeletionDueAt ? <DeletingAccount dueAt={accountDeletionDueAt} /> : null}
       {/* App lock gate and app-switcher privacy curtain sit above every screen and right beneath LaunchSplash. */}
       <AppLockOverlay />

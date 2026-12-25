@@ -1,7 +1,7 @@
 import { chatActivityTopic, listenResumedTopic, type PubSub, type RealtimeEvent } from "@contobot/adapters";
 import { CACHE_TOPIC, cachesEnabled } from "@contobot/engine";
 import type { Context, MiddlewareHandler } from "hono";
-import { type Auth, invalidateAuthSessionCache, type SessionUser, sessionUser } from "../auth";
+import { type Auth, invalidateAuthSessionCache, type SessionUser, sessionOf, sessionUser } from "../auth";
 import { COMPRESS_MIN_BYTES } from "./compress";
 
 /**
@@ -271,14 +271,15 @@ export function createReadCache(options: ReadCacheOptions) {
       offs.push(options.pubsub.subscribe(topic, (event) => onEvent(topic, event)));
   }
 
-  function keyOf(c: Context, rule: MatchedRule, user: SessionUser | null): string | null {
+  function keyOf(c: Context, rule: MatchedRule, user: SessionUser | null, sessionId = ""): string | null {
     const url = new URL(c.req.url);
     // What else an answer may say differently: the person's language and which app asks.
     const tail = `${url.pathname}${url.search}|${c.req.header("accept-language") ?? ""}|${c.req.header("x-agentes-client") ?? ""}`;
     if (rule.scope === "public") return `p|${globalEpoch}|${publicEpoch}|${tail}`;
     if (!user) return null;
     const ue = epochOf(userEpochs, user.id);
-    if (rule.scope === "user") return `u|${globalEpoch}|${ue}|${user.id}|${tail}`;
+    // By session too: `/me` says which workspaces this session can't open (docs/adr/doug-0226-suspend-a-member.md).
+    if (rule.scope === "user") return `u|${globalEpoch}|${ue}|${user.id}|${sessionId}|${tail}`;
     if (!rule.orgId) return null;
     return `o|${globalEpoch}|${ue}|${epochOf(orgEpochs, rule.orgId)}|${user.id}|${rule.orgId}|${tail}`;
   }
@@ -484,7 +485,8 @@ export function createReadCache(options: ReadCacheOptions) {
       if (!user) return next();
       c.set("user" as never, user as never);
     }
-    const key = keyOf(c, rule, user);
+    const sessionId = rule.scope === "user" ? (await sessionOf(auth, c.req.raw.headers))?.session.id : undefined;
+    const key = keyOf(c, rule, user, sessionId);
     if (!key) return next();
     const hit = lookup(key);
     if (hit) {
@@ -516,7 +518,7 @@ export function createReadCache(options: ReadCacheOptions) {
     }
     if (!entry) return;
     // Epochs moved while the route read: the key is already a past one, so nothing would find it.
-    if (keyOf(c, rule, user) === key && entry.bytes <= maxBytes) store(entry);
+    if (keyOf(c, rule, user, sessionId) === key && entry.bytes <= maxBytes) store(entry);
     return respond(c, entry, "MISS");
   };
 

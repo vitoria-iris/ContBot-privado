@@ -30,6 +30,7 @@ import { useLiveStore } from "@/realtime/context";
 import { useOpenAgentPanel } from "./agent-panel-context";
 import { useChannelActions } from "./channel-actions";
 import { useLeaveChannelWithUndo } from "./LeaveChannelDialog";
+import { useMemberAccessAction } from "./MemberAccess";
 import { useOrg } from "./org-context";
 import { useRemoveMemberDialog } from "./RemoveMember";
 import { isStoppable, useStopRun } from "./StopRun";
@@ -371,6 +372,7 @@ export function usePersonMenu() {
   const people = usePeople(org.id).data ?? [];
   const roles = useRoles(org.id).data?.roles ?? [];
   const remove = useRemoveMemberDialog();
+  const access = useMemberAccessAction();
   const markRead = useMarkRead();
   const copyHandle = useCopyHandle();
   const copyId = useCopyId();
@@ -387,6 +389,9 @@ export function usePersonMenu() {
     const mine = p.userId === me.user.id;
     const person = people.find((x) => x.userId === p.userId);
     const out = remove && person && (mine ? leaves(org, people) : removes(viewer, person, roles));
+    // Suspend, reactivate and end sessions reach whoever may be removed, never oneself
+    // (docs/adr/doug-0226-suspend-a-member.md).
+    const holds = access && person && removes(viewer, person, roles);
     return [
       { kind: "header", label: p.name },
       ...(p.userId !== me.user.id
@@ -431,9 +436,28 @@ export function usePersonMenu() {
               },
             },
           ] satisfies MenuEntry[])),
-      ...(out
+      ...(holds
         ? ([
             { kind: "separator" },
+            {
+              kind: "item",
+              id: person.suspended ? "reactivate" : "suspend",
+              label: t(person.suspended ? "members.hold.reactivate" : "members.hold.suspend"),
+              icon: person.suspended ? "play" : "pause",
+              run: () => access(p, person.suspended ? "reactivate" : "suspend"),
+            },
+            {
+              kind: "item",
+              id: "signOut",
+              label: t("members.hold.signOut"),
+              icon: "power",
+              run: () => access(p, "signOut"),
+            },
+          ] satisfies MenuEntry[])
+        : []),
+      ...(out
+        ? ([
+            ...(holds ? [] : ([{ kind: "separator" }] satisfies MenuEntry[])),
             {
               kind: "item",
               id: "remove",

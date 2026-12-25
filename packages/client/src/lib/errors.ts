@@ -68,6 +68,10 @@ const KNOWN = {
   "live_room.bad_audio": "liveVoice.errors.badAudio",
   "live_room.not_in": "liveVoice.errors.notIn",
   "live_room.too_many_agents": "liveVoice.errors.tooManyAgents",
+  // A member suspended or signed out of one workspace (docs/adr/doug-0226-suspend-a-member.md).
+  "membership.suspended": "members.hold.errorSuspended",
+  "membership.signed_out": "members.hold.errorSignedOut",
+  "member.self": "members.hold.errorSelf",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",
