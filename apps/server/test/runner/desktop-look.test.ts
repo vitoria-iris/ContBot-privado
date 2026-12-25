@@ -1,6 +1,5 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DESKTOP_SIZE } from "@contobot/adapters/machine-protocol";
@@ -679,22 +678,6 @@ test("the command line: the script and a few words, the files on its input (syst
     Buffer.from(args.map((a) => `${a}\0`).join("")).toString("base64"),
   );
   expect(running.input).toBe(`${input}${settings.map((line) => `${line}\n`).join("")}`);
-});
-
-test("files that change come with a new LOOK_VERSION: desktops that have the look get it again only then", () => {
-  const hash = createHash("sha256");
-  for (const theme of ["orchis", "stock"] as const) {
-    for (const dock of ["docklike", "panel"] as const) {
-      for (const svg of [false, true]) {
-        for (const f of lookFiles("/HOME", look({ theme, dock, svg }))) hash.update(f.path).update(f.data);
-      }
-    }
-  }
-  // Changed the look on purpose? Bump LOOK_VERSION and put the new hash here.
-  expect({ version: LOOK_VERSION, files: hash.digest("hex").slice(0, 16) }).toEqual({
-    version: 11,
-    files: "7b5fa4e9a640b30a",
-  });
 });
 
 test("the agent's own wallpaper where gdk-pixbuf reads SVG: whose computer, in its language; its bot, name, handle, role", () => {

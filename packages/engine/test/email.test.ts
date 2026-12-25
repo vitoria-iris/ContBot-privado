@@ -297,7 +297,7 @@ describe("the look", () => {
     const identity = readFileSync(`${styles}/contobot-tokens.css`, "utf8");
     expect(identity).toContain("--db-verde-botao: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);");
     expect(identity).toContain("--db-verde-tinta: #0a0a0a;");
-    const css = readFileSync(`${styles}/doug.css`, "utf8");
+    const css = readFileSync(`${styles}/contobot.css`, "utf8");
     // The kit's styles sit in the web's `base` layer, so the identity's rule wins at no weight of its own (`:where`).
     const at = css.indexOf(":where([data-theme] .ac-btn--primary) {");
     expect(at).toBeGreaterThan(-1);

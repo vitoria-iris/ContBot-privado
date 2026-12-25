@@ -9,6 +9,7 @@ import {
   isLoopbackHost,
   setCookieJar,
 } from "../../electron/main/cookies";
+import { CLOUD_SERVER } from "../../electron/main/servers";
 import * as w from "../../electron/main/workspaces";
 import type { Org, ServerWorkspaces } from "../../electron/shared/types";
 
@@ -191,7 +192,7 @@ describe("workspaces across servers", () => {
       "Oficina · agentes.exemplo.com.br",
       "3 notificações novas",
     ]);
-    expect(w.noticeText(labels, "https://dougbot.app", false, "Acme", 1)).toEqual([
+    expect(w.noticeText(labels, CLOUD_SERVER, false, "Acme", 1)).toEqual([
       "Acme · DougBot",
       "1 notificação nova",
     ]);

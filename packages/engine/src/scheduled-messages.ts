@@ -275,7 +275,7 @@ export async function updateScheduledMessage(
     if (!row) {
       const latest = await ownScheduledMessage(tx, requesterId, orgId, channelId, id);
       if (latest.status !== "scheduled" || latest.sendingAt) throw notChangeable();
-      throw new ConflictError("This scheduled message changed; try again", "scheduled_message.changed");
+      throw new ConflictError("This scheduled message changed. Try again.", "scheduled_message.changed");
     }
     await tx
       .delete(schema.outbox)
@@ -321,7 +321,7 @@ export async function cancelScheduledMessage(
     if (!row) {
       const latest = await ownScheduledMessage(tx, requesterId, orgId, channelId, id);
       if (latest.status !== "scheduled" || latest.sendingAt) throw notChangeable();
-      throw new ConflictError("This scheduled message changed; try again", "scheduled_message.changed");
+      throw new ConflictError("This scheduled message changed. Try again.", "scheduled_message.changed");
     }
     await tx
       .delete(schema.outbox)

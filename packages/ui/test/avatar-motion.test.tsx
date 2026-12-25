@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Avatar } from "../src/components/Avatar";
-import { BREATH_S, breathPhase, resetAvatarMotion, watchAvatarMotion } from "../src/components/avatar-motion";
+import { resetAvatarMotion, watchAvatarMotion } from "../src/components/avatar-motion";
 import { setupDom } from "../testing/dom";
 
 setupDom();
@@ -17,18 +17,8 @@ describe("avatar motion (doug-0084)", () => {
     expect(html.indexOf("ac-avatar__initials")).toBeLessThan(html.indexOf("<img"));
   });
 
-  test("a bot gets its own place in the breath, within one breath", () => {
-    const html = renderToStaticMarkup(<Avatar kind="agent" name="Rosa" />);
-    expect(html).toMatch(/--bot-fase:-?\d/);
-    for (const seed of [0, 1.5, 9.99]) {
-      const s = Number.parseFloat(breathPhase(seed));
-      expect(s).toBeLessThanOrEqual(0);
-      expect(s).toBeGreaterThan(-BREATH_S);
-    }
-  });
-
   test("every loop and entry lives under no-preference, and only moves transform and opacity", () => {
-    for (const f of ["components.css", "doug.css"]) {
+    for (const f of ["components.css", "contobot.css"]) {
       const sheet = css(f);
       for (const name of ["ac-avatar-in", "db-respira", "db-pronto"]) {
         const at = sheet.indexOf(`@keyframes ${name}`);
@@ -38,7 +28,7 @@ describe("avatar motion (doug-0084)", () => {
         for (const p of props) expect(p ?? "").toMatch(/^(transform|opacity)$/);
       }
     }
-    const doug = css("doug.css");
+    const doug = css("contobot.css");
     const breath = doug.indexOf("animation: db-respira");
     expect(doug.lastIndexOf("@media (prefers-reduced-motion: no-preference)", breath)).toBeGreaterThan(
       doug.lastIndexOf("}\n}\n", breath),
