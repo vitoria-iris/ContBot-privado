@@ -536,7 +536,11 @@ async function main() {
   const tree: Tree = { root, label: "branch" };
   // Uma só worktree da main, criada na primeira falha e esperada por quem mais precisar dela.
   let mainTree: Promise<Tree> | null = null;
-  const base = () => (mainTree ??= mainWorktree(root, opts.base, say));
+  const base = () => {
+    if (stopping) throw new Error("interrompido");
+    mainTree ??= mainWorktree(root, opts.base, say);
+    return mainTree;
+  };
   const placed: (Row | null)[] = new Array(targets.length).fill(null);
   const cleanup = async () => {
     if (mainTree) {
@@ -676,10 +680,12 @@ async function mainWorktree(root: string, base: string, say: (s: string) => void
   const dir = mkdtempSync(join(tmpdir(), "verificar-pr-main-"));
   say(`criando worktree temporária de ${base} em ${dir}…`);
   await $`git -C ${root} worktree add --quiet --detach ${dir} ${base}`;
-  const r = await run(dir, ["bun", "install", "--frozen-lockfile"], 900);
-  if (r.code !== 0) {
+  try {
+    const r = await run(dir, ["bun", "install", "--frozen-lockfile"], 900);
+    if (r.code !== 0) throw new Error(`bun install falhou na worktree de ${base}:\n${r.out.slice(-2000)}`);
+  } catch (error) {
     await $`git -C ${root} worktree remove --force ${dir}`.nothrow().quiet();
-    throw new Error(`bun install falhou na worktree de ${base}:\n${r.out.slice(-2000)}`);
+    throw error;
   }
   return { root: dir, label: "main" };
 }

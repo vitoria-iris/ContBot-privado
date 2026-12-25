@@ -8,12 +8,15 @@
  */
 import { readFileSync } from "node:fs";
 import { availableParallelism, freemem } from "node:os";
+import { dirname } from "node:path";
 
 export interface QueueOptions {
   /** Quantas rodam ao mesmo tempo, no máximo. */
   slots: number;
   /** A memória livre agora, em MB. */
   freeMb?: () => number;
+  /** O teto de memória só deste processo e dos filhos, em MB (um cgroup): passar dele mata tudo, então nunca se arrisca. */
+  limitMb?: number;
   /** Quanto tempo uma checagem recém-iniciada ainda conta como memória por ocupar. */
   warmupMs?: number;
   /** De quanto em quanto tempo olhar a memória de novo, quando só ela segura a fila. */
@@ -33,6 +36,28 @@ export function availableMb(): number {
 }
 
 /**
+ * O menor `memory.max` dos cgroups em que este processo está, em MB, ou infinito. Quem roda o gate dentro de um teto
+ * (`systemd-run -p MemoryMax=…`, um contêiner) tem menos do que a máquina diz ter livre.
+ */
+export function cgroupLimitMb(
+  read: (file: string) => string = (f) => readFileSync(f, "utf8"),
+  root = "/sys/fs/cgroup",
+): number {
+  let limit = Number.POSITIVE_INFINITY;
+  let path = "";
+  try {
+    path = read("/proc/self/cgroup").match(/^0::(\/.*)$/m)?.[1] ?? "";
+  } catch {}
+  for (; path && path !== "/"; path = dirname(path)) {
+    try {
+      const max = Number(read(`${root}${path}/memory.max`));
+      if (max > 0) limit = Math.min(limit, max / 1024 / 1024);
+    } catch {}
+  }
+  return limit;
+}
+
+/**
  * Roda `run` para cada item, começando na ordem da lista, e devolve os resultados nessa mesma ordem. `mb` é a memória
  * que um item costuma pedir. O primeiro erro para a fila: nada novo começa, e ele sai depois que o que estava em
  * andamento terminou, para quem chama poder limpar sem processo solto.
@@ -41,7 +66,7 @@ export async function runQueue<T, R>(
   items: T[],
   mb: (item: T) => number,
   run: (item: T, index: number) => Promise<R>,
-  { slots, freeMb = availableMb, warmupMs = 30_000, pollMs = 1_000 }: QueueOptions,
+  { slots, freeMb = availableMb, limitMb = cgroupLimitMb(), warmupMs = 30_000, pollMs = 1_000 }: QueueOptions,
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   const active = new Map<number, { mb: number; since: number; done: Promise<void> }>();
@@ -51,8 +76,12 @@ export async function runQueue<T, R>(
     if (active.size >= Math.max(1, slots)) return false;
     const now = Date.now();
     let promised = 0;
-    for (const a of active.values()) if (now - a.since < warmupMs) promised += a.mb;
-    return freeMb() >= need + promised;
+    let total = need;
+    for (const a of active.values()) {
+      total += a.mb;
+      if (now - a.since < warmupMs) promised += a.mb;
+    }
+    return total <= limitMb && freeMb() >= need + promised;
   };
   for (let i = 0; i < items.length && !failure; ) {
     const item = items[i] as T;

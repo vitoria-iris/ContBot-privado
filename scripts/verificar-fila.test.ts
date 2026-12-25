@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { runQueue } from "./verificar-fila";
+import { cgroupLimitMb, runQueue } from "./verificar-fila";
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Roda a fila com itens que só esperam e devolve o máximo que andou junto, a ordem em que começaram e os resultados. */
-async function watch(count: number, opts: { slots: number; mb?: number; freeMb?: () => number; warmupMs?: number }) {
+async function watch(
+  count: number,
+  opts: { slots: number; mb?: number; freeMb?: () => number; warmupMs?: number; limitMb?: number },
+) {
   let now = 0;
   let most = 0;
   const started: number[] = [];
@@ -19,7 +22,13 @@ async function watch(count: number, opts: { slots: number; mb?: number; freeMb?:
       now--;
       return n * 10;
     },
-    { slots: opts.slots, freeMb: opts.freeMb ?? (() => 1e6), warmupMs: opts.warmupMs, pollMs: 2 },
+    {
+      slots: opts.slots,
+      freeMb: opts.freeMb ?? (() => 1e6),
+      limitMb: opts.limitMb ?? 1e6,
+      warmupMs: opts.warmupMs,
+      pollMs: 2,
+    },
   );
   return { most, started, results };
 }
@@ -46,6 +55,26 @@ describe("a fila do gate", () => {
     // Cabem duas de 100 em 250; a terceira, não, mesmo com vaga e com o sistema ainda dizendo 250 livres.
     expect((await watch(4, { slots: 4, mb: 100, freeMb: () => 250, warmupMs: 10_000 })).most).toBe(2);
     expect((await watch(4, { slots: 4, mb: 100, freeMb: () => 250, warmupMs: 0 })).most).toBe(4);
+  });
+
+  test("o teto do próprio processo vale pela soma do que está andando, por mais livre que a máquina esteja", async () => {
+    expect((await watch(4, { slots: 4, mb: 100, limitMb: 250, warmupMs: 0 })).most).toBe(2);
+    expect((await watch(3, { slots: 3, mb: 100, limitMb: 50, warmupMs: 0 })).most).toBe(1);
+  });
+
+  test("lê o menor teto entre o cgroup e os de cima", () => {
+    const files: Record<string, string> = {
+      "/proc/self/cgroup": "0::/user/app/x.scope\n",
+      "/cg/user/app/x.scope/memory.max": "max\n",
+      "/cg/user/app/memory.max": `${7 * 1024 ** 3}\n`,
+      "/cg/user/memory.max": `${9 * 1024 ** 3}\n`,
+    };
+    const read = (f: string) => {
+      if (files[f] === undefined) throw new Error("ENOENT");
+      return files[f];
+    };
+    expect(cgroupLimitMb(read, "/cg")).toBe(7 * 1024);
+    expect(cgroupLimitMb(() => "0::/\n", "/cg")).toBe(Number.POSITIVE_INFINITY);
   });
 
   test("a memória que volta abre a vaga sem esperar um fim", async () => {
