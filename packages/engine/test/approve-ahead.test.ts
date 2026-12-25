@@ -34,8 +34,10 @@ import {
   RUN_APPROVED_ACTION,
   runRoutineNow,
   runWhere,
+  setDataCatalogEntry,
   setMemberRoles,
   type ToolContext,
+  updateGuardrailPolicies,
   updateRoutine,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
@@ -364,6 +366,106 @@ describe("an action approved ahead", () => {
       asked(await invoke(gateway, run, EXEC, { ...post("Lançamos hoje!"), why: WHY }));
       expect(mcp.calls).toEqual([]);
     }
+  });
+
+  test("a mandatory approval that holds even at never: a card as it is set up, and its run does it once approved", async () => {
+    f = await setup();
+    const { mcp, gateway } = await world(f);
+    await f.db.update(schema.agents).set({ approvalsLevel: "never" }).where(eq(schema.agents.id, f.agent.id));
+    await updateGuardrailPolicies(f.db, f.owner.id, f.org.id, {
+      requireApproval: { tools: [EXEC], overrideNeverAsk: true },
+    });
+    await invoke(gateway, await personRun(f), "schedule_action", {
+      tool: EXEC,
+      arguments: post("Lançamos hoje!"),
+      when: inTwoHours(),
+      title: "Post de lançamento no LinkedIn",
+      why: WHY,
+    });
+    const [set] = await f.db.select().from(schema.approvals);
+    expect(set).toMatchObject({ status: "pending", decidedByUserId: null });
+    if (!set?.routineId || !set.runAt) throw new Error("not set for a run");
+    await decide(set.id, "approve");
+    const run = await routineRun(f, set.routineId, set.runAt);
+    expect(answered(await invoke(gateway, run, RUN_APPROVED_ACTION, { id: set.id })).isError).toBeFalsy();
+    expect(mcp.calls).toEqual([{ tool: COMPOSIO_EXECUTOR, args: post("Lançamos hoje!") }]);
+  });
+
+  test("a mandatory approval that doesn't reach never leaves it as it was: no card, and its run does it", async () => {
+    f = await setup();
+    const { mcp, gateway } = await world(f);
+    await f.db.update(schema.agents).set({ approvalsLevel: "never" }).where(eq(schema.agents.id, f.agent.id));
+    await updateGuardrailPolicies(f.db, f.owner.id, f.org.id, {
+      requireApproval: { tools: [EXEC], overrideNeverAsk: false },
+    });
+    answered(
+      await invoke(gateway, await personRun(f), "schedule_action", {
+        tool: EXEC,
+        arguments: post("Lançamos hoje!"),
+        when: inTwoHours(),
+        title: "Post de lançamento no LinkedIn",
+        why: WHY,
+      }),
+    );
+    const [set] = await f.db.select().from(schema.approvals);
+    if (!set?.routineId || !set.runAt) throw new Error("not set for a run");
+    expect(set.status).toBe("approved");
+    const run = await routineRun(f, set.routineId, set.runAt);
+    expect(answered(await invoke(gateway, run, EXEC, { ...post("Lançamos hoje!"), why: WHY })).isError).toBeFalsy();
+    expect(mcp.calls).toHaveLength(1);
+  });
+
+  test("set with no card, then the workspace makes it a person's to approve: its run asks", async () => {
+    f = await setup();
+    const { mcp, gateway } = await world(f);
+    await f.db.update(schema.agents).set({ approvalsLevel: "never" }).where(eq(schema.agents.id, f.agent.id));
+    answered(
+      await invoke(gateway, await personRun(f), "schedule_action", {
+        tool: EXEC,
+        arguments: post("Lançamos hoje!"),
+        when: inTwoHours(),
+        title: "Post de lançamento no LinkedIn",
+        why: WHY,
+      }),
+    );
+    const [set] = await f.db.select().from(schema.approvals);
+    if (!set?.routineId || !set.runAt) throw new Error("not set for a run");
+    await updateGuardrailPolicies(f.db, f.owner.id, f.org.id, {
+      requireApproval: { tools: [EXEC], overrideNeverAsk: true },
+    });
+    const run = await routineRun(f, set.routineId, set.runAt);
+    asked(await invoke(gateway, run, EXEC, { ...post("Lançamos hoje!"), why: WHY }));
+    expect(mcp.calls).toEqual([]);
+  });
+
+  test("DLP and the data catalog are met as it is set up, whatever the agent's level", async () => {
+    f = await setup();
+    const { gateway } = await world(f);
+    await f.db.update(schema.agents).set({ approvalsLevel: "never" }).where(eq(schema.agents.id, f.agent.id));
+    const set = async (text: string) => {
+      const result = await invoke(gateway, await personRun(f), "schedule_action", {
+        tool: EXEC,
+        arguments: post(text),
+        when: inTwoHours(),
+        title: text,
+        why: WHY,
+      });
+      const row = (await f.db.select().from(schema.approvals)).find((a) => JSON.stringify(a.params).includes(text));
+      return { result, row };
+    };
+    await updateGuardrailPolicies(f.db, f.owner.id, f.org.id, { dlp: { mode: "block", customTerms: ["projeto-x"] } });
+    const refused = await set("Chegou o projeto-x");
+    expect(answered(refused.result).isError).toBe(true);
+    expect(refused.row).toBeUndefined();
+    await updateGuardrailPolicies(f.db, f.owner.id, f.org.id, { dlp: { mode: "approve" } });
+    expect((await set("Amanhã tem projeto-x")).row?.status).toBe("pending");
+    const { row: plain } = await set("Bom dia");
+    if (!plain?.connectionId) throw new Error("not set");
+    expect(plain.status).toBe("approved");
+    await setDataCatalogEntry(f.db, f.owner.id, f.org.id, "connection", plain.connectionId, {
+      classification: "sensivel",
+    });
+    expect((await set("Boa tarde")).row?.status).toBe("pending");
   });
 
   test("when its run does it, its cards hear it ran", async () => {

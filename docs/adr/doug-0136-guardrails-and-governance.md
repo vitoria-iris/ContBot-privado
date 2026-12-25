@@ -48,3 +48,11 @@ DougBot runs on PostgreSQL alone, keeps instance-specific columns out of the num
 - One JSON column to read on hot paths, cached per process; a workspace with nothing set pays one cached read.
 - The operator's controls and the workspace's own stay apart: support never has to wonder whether a customer lifted a hold.
 - Policies are deterministic and auditable; DLP may miss data in shapes its detectors don't know, which custom terms narrow.
+
+## Addendum, 2026-12-25: actions scheduled ahead
+
+Every action prepared with `schedule_action`, not only a one-off send, meets the workspace's policies twice: as it is set up and when its run does it (`aheadGuardrails` and `aheadFor` in `packages/engine/src/tools/gateway.ts`).
+
+- At set-up, a recipient outside the policy or a DLP block refuses it, and a DLP approval, a mandatory approval that holds at "Nunca perguntar" (`overrideNeverAsk`) or a source classified as sensitive opens the card, whatever the agent's level.
+- At its time, a scheduled action nobody approved, set while nothing asked for one, asks a person if the workspace's policy does so by then. One a person approved runs as it was approved.
+- A mandatory approval without `overrideNeverAsk` still doesn't reach an agent set to "Nunca perguntar".
