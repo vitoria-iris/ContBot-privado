@@ -591,6 +591,7 @@ export * from "./routine-brief";
 export { MAX_ROUTINE_COOLDOWN_MINUTES, startCooledRoutineRuns } from "./routine-events";
 export * from "./routine-hooks";
 export * from "./routine-ledger";
+export * from "./routine-plan-waits";
 export * from "./routines";
 export * from "./rrule";
 export * from "./run-goal";

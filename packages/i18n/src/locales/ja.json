@@ -4200,6 +4200,7 @@
       "planServes": "あなたの{{plan}}は workspace 全体で使えるようになりました",
       "planModelDropped": "{{model}}が{{plan}}から外れました。別のモデルを選ぶまで、<b>{{name}}</b>は{{runs}}を使います。",
       "routineWaitingPlan": "<b>{{name}}</b>はルーティンを実行するため、プランのリセットを待っています",
+      "routineWaitingPlanAt_other": "{{count}}件のルーティンが{{plan}}の再開（{{when}}）を待っています",
       "planResetUnknown": "{{plan}}は上限がいつリセットされるかを伝えませんでした。<b>{{name}}</b>の作業はまだ待機中です。",
       "aiLimit": "アカウント <b>{{name}}</b> が上限に達しました。このアカウントのエージェントが止まっています。",
       "whatsappNeedsPerson": "<b>{{name}}</b> が <b>{{chat}}</b> との WhatsApp の会話をあなたに引き継ぎました",

@@ -25,6 +25,7 @@ export const strings: Partial<PushStrings> = {
   agentUnreachedBody: "Ajanla yalnızca birlikte çalıştığı kişiler konuşabilir. İzin vermek için dokunun.",
   routineStalledTitle: "Bir rutin bilgisayarını bekliyor",
   routineStalledBody: (c) => `${c} geri geldiğinde çalışacak.`,
+  routinesWaitingPlanTitle: (n) => `${n} rutin planının yenilenmesini bekliyor`,
   routineWaitingPlanTitle: "Bir rutin planının yenilenmesini bekliyor",
   routineWaitingPlanBody: "Plan yenilendiğinde çalışacak.",
   planResetUnknownTitle: (p) => `${p}, limitin ne zaman yenileneceğini söylemedi`,

@@ -4,6 +4,7 @@ import { and, type Database, desc, eq, inArray, isNull, lt, ne, schema, sql } fr
 import { stopRun } from "./cancel";
 import { widgetRoutineHeld } from "./dashboards/refresh-ledger";
 import { notifyRoutineStalled, notifyRoutineWaitingPlan } from "./notification-producers";
+import { settleRoutinePlanWaits } from "./notifications";
 import { deferEventRun } from "./routine-events";
 import { endRoutineRun } from "./routine-ledger";
 import { endOpenRoutineRun, pauseRoutine, ROUTINE_CATCH_UP_MS, routineJobAlive } from "./routine-state";
@@ -171,36 +172,56 @@ async function outageKey(deps: FiringDeps, routineId: string) {
   return ran?.id ?? "none";
 }
 
-/** A background run started waiting for its agent's plan to reset: the routine's people hear it once per outage. */
-export async function routineRunWaitingForPlan(deps: FiringDeps, run: Pick<AgentRun, "id" | "orgId" | "background">) {
-  if (!run.background) return;
-  const [rr] = await deps.db
+type BackgroundRun = Pick<AgentRun, "id" | "orgId" | "background">;
+
+/** The routine a background run is for. */
+async function routineOfRun(db: Database, run: BackgroundRun) {
+  if (!run.background) return null;
+  const [rr] = await db
     .select({ routineId: routineRuns.routineId })
     .from(routineRuns)
     .where(and(eq(routineRuns.orgId, run.orgId), eq(routineRuns.agentRunId, run.id)));
-  if (!rr) return;
-  await notifyRoutineWaitingPlan(deps, {
-    orgId: run.orgId,
-    routineId: rr.routineId,
-    outageKey: await outageKey(deps, rr.routineId),
-  }).catch(() => {});
+  return rr?.routineId ?? null;
+}
+
+/**
+ * A background run parked on its agent's plan: the routine's people hear it in the plan's one row (`wait.key`: the
+ * plan's `usageWaitKey`; `resetsAt` when the plan said), and it leaves the row of a plan it waited on before. `wait`
+ * null: parked on the agent's budget, which tells its own.
+ */
+export async function routineRunWaitingForPlan(
+  deps: FiringDeps,
+  run: BackgroundRun,
+  wait: { key: string; plan: string; resetsAt?: string } | null,
+) {
+  const routineId = await routineOfRun(deps.db, run);
+  if (!routineId) return;
+  if (wait)
+    await notifyRoutineWaitingPlan(deps, {
+      orgId: run.orgId,
+      routineId,
+      waitKey: wait.key,
+      plan: wait.plan,
+      resetsAt: wait.resetsAt,
+    }).catch(() => {});
+  await settleRoutinePlanWaits(deps, run.orgId, routineId);
+}
+
+/** A background run's turn got through on its plan: its routine waits on it no more. */
+export async function routineRunAnswered(deps: FiringDeps, run: BackgroundRun) {
+  const routineId = await routineOfRun(deps.db, run);
+  if (routineId) await settleRoutinePlanWaits(deps, run.orgId, routineId, run.id);
 }
 
 /**
  * A background run started waiting for its computer (§6.4; the engine calls this when it parks a
  * background run on `waiting_input` for a machine): the routine's people hear it once per outage.
  */
-export async function routineRunWaitingForComputer(
-  deps: FiringDeps,
-  run: Pick<AgentRun, "id" | "orgId" | "background">,
-  machineId: string,
-) {
-  if (!run.background) return;
-  const [rr] = await deps.db
-    .select({ routineId: routineRuns.routineId })
-    .from(routineRuns)
-    .where(and(eq(routineRuns.orgId, run.orgId), eq(routineRuns.agentRunId, run.id)));
-  if (rr) await stalled(deps, rr.routineId, run.orgId, machineId);
+export async function routineRunWaitingForComputer(deps: FiringDeps, run: BackgroundRun, machineId: string) {
+  const routineId = await routineOfRun(deps.db, run);
+  if (!routineId) return;
+  await stalled(deps, routineId, run.orgId, machineId);
+  await settleRoutinePlanWaits(deps, run.orgId, routineId);
 }
 
 /**

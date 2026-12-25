@@ -6543,6 +6543,8 @@ export const ptBRRest = {
       audienceNarrowed:
         "Só você fala com <b>{{name}}</b> agora: o plano de outra pessoa saiu, e o seu só responde a você.",
       routineWaitingPlan: "<b>{{name}}</b> espera o plano renovar para rodar uma tarefa que se repete",
+      routineWaitingPlanAt_one: "{{count}} rotina espera o {{plan}} voltar {{when}}",
+      routineWaitingPlanAt_other: "{{count}} rotinas esperam o {{plan}} voltar {{when}}",
       planResetUnknown: "O {{plan}} não disse quando o limite renova. O trabalho de <b>{{name}}</b> segue esperando.",
       aiLimit: "Sua conta <b>{{name}}</b> chegou ao limite. Os agentes nela pararam.",
       whatsappNeedsPerson: "<b>{{name}}</b> passou para você a conversa do WhatsApp com <b>{{chat}}</b>",

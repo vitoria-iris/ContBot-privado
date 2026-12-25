@@ -474,7 +474,12 @@ import { seatState } from "./right-hand-seats";
 import { createPlanJudge, withPlanCheck } from "./router-plan";
 import { runOriginOf, withRoutineBrain } from "./routine-brain";
 import { routineBriefOf } from "./routine-brief";
-import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
+import {
+  missStaleRoutineRun,
+  routineRunAnswered,
+  routineRunWaitingForComputer,
+  routineRunWaitingForPlan,
+} from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import {
   learnScript,
@@ -6993,9 +6998,13 @@ async function executeRunInner(
       if (view) await publishMessageCreated(deps.pubsub, view);
     }
     if (joined) await publishMessageCreated(deps.pubsub, messageView(joined));
-    // A routine's run says nothing in the conversation: its people hear it once per outage instead, and a widget's
+    // A routine's run says nothing in the conversation: its people hear it in the plan's one row instead, and a widget's
     // refresh says on its widget what it waits for.
-    if (firstPark && !budget) await routineRunWaitingForPlan({ db, pubsub: deps.pubsub }, run).catch(() => {});
+    await routineRunWaitingForPlan(
+      { db, pubsub: deps.pubsub },
+      run,
+      budget ? null : { key, plan: name, resetsAt },
+    ).catch(() => {});
     await widgetRunWaitChanged({ db, pubsub: deps.pubsub }, run).catch(() => {});
     // The account's own limit with nothing to stand in: its owner sees the alert to change the AI or add a backup
     // (ADR doug-0003, addendum 2026-11-27). Never a model's own limit (another model goes on) nor a pause.
@@ -8353,6 +8362,7 @@ async function executeRunInner(
             if (!wokeElsewhere) {
               wokeElsewhere = true;
               later(() => wakeLimitWaitsElsewhere(db, run.orgId, agent.id, key));
+              later(() => routineRunAnswered({ db, pubsub: deps.pubsub }, run));
             }
           }
           turnLimited = false;

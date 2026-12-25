@@ -4404,6 +4404,8 @@
       "planServes": "{{plan}} artık tüm workspace'e hizmet ediyor",
       "planModelDropped": "{{model}}, {{plan}} listesinden çıktı. Başka bir model seçene kadar <b>{{name}}</b> {{runs}} kullanıyor.",
       "routineWaitingPlan": "<b>{{name}}</b> bir rutini çalıştırmak için planının sıfırlanmasını bekliyor",
+      "routineWaitingPlanAt_one": "{{count}} rutin, {{plan}} planının {{when}} geri gelmesini bekliyor",
+      "routineWaitingPlanAt_other": "{{count}} rutin, {{plan}} planının {{when}} geri gelmesini bekliyor",
       "planResetUnknown": "{{plan}} sınırının ne zaman sıfırlanacağını söylemedi. <b>{{name}}</b> ajanının işi hâlâ bekliyor.",
       "aiLimit": "<b>{{name}}</b> hesabınız sınırına ulaştı. Bu hesaptaki ajanlar durdu.",
       "whatsappNeedsPerson": "<b>{{name}}</b>, <b>{{chat}}</b> ile WhatsApp konuşmasını sana devretti",

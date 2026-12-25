@@ -7,6 +7,7 @@ import { publishRoutineRuns } from "./events";
 import { deliverRoutineReport, routineDeliveryBlock } from "./hand-off";
 import { releaseRoutineEmails } from "./mail/inbound";
 import { notifyRoutineFailed, notifyRoutineFinished, resolveRoutineTrouble } from "./notification-producers";
+import { settleRoutinePlanWaits } from "./notifications";
 import { enqueue } from "./outbox";
 import { lodiFor, lodiSwitches, saidKey, saidOnce } from "./right-hand-proactive";
 import { startGatheredRun, startGatheredRuns } from "./routine-events";
@@ -451,6 +452,14 @@ export async function afterRoutineRunEnded(
         }
       }
       if (r?.active && r.failures >= ROUTINE_FATIGUE_LIMIT) await pauseRoutine(deps, r, "failing");
+    } else if (status === "missed" && ended.code === "waiting_plan_late" && !widget) {
+      // Its plan reset too late for its slot: told once, where its wait on the plan stayed in the inbox.
+      await notifyRoutineFailed(deps, {
+        orgId: ended.orgId,
+        routineId: ended.routineId,
+        streakKey: ended.routineRunId,
+        reason: ended.code,
+      }).catch(() => {});
     }
     // The run that finished its own routine and told nobody, however it ended (silent, failed, let go): its people
     // still hear that it stopped.
@@ -463,6 +472,15 @@ export async function afterRoutineRunEnded(
       await releaseRoutineEmails(deps, ended.routineRunId);
     }
   } finally {
+    // One that gave way to the next slot leaves its routine waiting: that slot's run goes on from there.
+    if (ended.status !== "superseded") {
+      // Its agent run may not have ended yet: its own wait is over all the same.
+      const [over] = await db
+        .select({ agentRunId: routineRuns.agentRunId })
+        .from(routineRuns)
+        .where(eq(routineRuns.id, ended.routineRunId));
+      await settleRoutinePlanWaits(deps, ended.orgId, ended.routineId, over?.agentRunId).catch(() => {});
+    }
     await startGatheredRun(deps, ended.routineId).catch(() => false);
     await publishRoutineRuns(deps.pubsub, ended.orgId, ended.routineId);
   }

@@ -4214,6 +4214,7 @@
       "planServes": "你的 {{plan}} 现在服务整个 workspace",
       "planModelDropped": "{{model}} 已从 {{plan}} 下架。在你选择其他模型之前，<b>{{name}}</b> 会使用 {{runs}}。",
       "routineWaitingPlan": "<b>{{name}}</b> 正在等待套餐额度重置后运行例行工作",
+      "routineWaitingPlanAt_other": "{{count}} 项例行工作在等 {{plan}} {{when}} 恢复",
       "planResetUnknown": "{{plan}} 没有说明额度何时重置。<b>{{name}}</b> 的工作仍在等待。",
       "aiLimit": "你的账号 <b>{{name}}</b> 已达上限。使用它的智能体已停止。",
       "whatsappNeedsPerson": "<b>{{name}}</b> 把与 <b>{{chat}}</b> 的 WhatsApp 对话交给了你",

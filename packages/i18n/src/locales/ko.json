@@ -4195,6 +4195,7 @@
       "planServes": "내 {{plan}}이(가) 이제 workspace 전체를 지원해요",
       "planModelDropped": "{{model}} 모델이 {{plan}}에서 빠졌어요. 다른 모델을 고를 때까지 <b>{{name}}</b>은(는) {{runs}}을(를) 써요.",
       "routineWaitingPlan": "<b>{{name}}</b>이(가) 루틴을 실행하려고 요금제 한도가 초기화되기를 기다리고 있어요",
+      "routineWaitingPlanAt_other": "루틴 {{count}}개가 {{plan}}이(가) {{when}}에 돌아오기를 기다리고 있어요",
       "planResetUnknown": "{{plan}}이(가) 한도 초기화 시점을 알려 주지 않았어요. <b>{{name}}</b>의 작업은 계속 대기 중이에요.",
       "aiLimit": "<b>{{name}}</b> 계정이 한도에 도달했습니다. 이 계정을 쓰는 에이전트가 멈췄습니다.",
       "whatsappNeedsPerson": "<b>{{name}}</b>이(가) <b>{{chat}}</b>와의 WhatsApp 대화를 넘겨드렸어요",

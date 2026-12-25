@@ -4222,6 +4222,7 @@
       "planServes": "{{plan}} kamu sekarang melayani seluruh workspace",
       "planModelDropped": "{{model}} keluar dari {{plan}}. <b>{{name}}</b> memakai {{runs}} sampai kamu memilih model lain.",
       "routineWaitingPlan": "<b>{{name}}</b> menunggu paketnya direset untuk menjalankan rutinitas",
+      "routineWaitingPlanAt_other": "{{count}} rutinitas menunggu {{plan}} kembali {{when}}",
       "planResetUnknown": "{{plan}} tidak memberi tahu kapan batasnya direset. Pekerjaan <b>{{name}}</b> masih menunggu.",
       "aiLimit": "Akun <b>{{name}}</b> Anda mencapai batasnya. Agen yang memakainya berhenti.",
       "whatsappNeedsPerson": "<b>{{name}}</b> menyerahkan percakapan WhatsApp dengan <b>{{chat}}</b> kepada Anda",

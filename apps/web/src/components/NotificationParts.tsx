@@ -13,6 +13,7 @@ import {
   widgetNoticeOf,
   workspaceHeadline,
 } from "@contobot/client/lib/notifications";
+import { usageWhen } from "@contobot/client/lib/plan-usage";
 import type { Words } from "@contobot/client/lib/routine-view";
 import { shownName } from "@contobot/client/lib/shown-name";
 import { teamWatchLine } from "@contobot/client/lib/team-watch";
@@ -185,6 +186,7 @@ type WhatKey =
   | "routineStalled"
   | "agentUnreached"
   | "routineWaitingPlan"
+  | "routineWaitingPlanAt"
   | "planResetUnknown"
   | "aiLimit"
   | "whatsappNeedsPerson"
@@ -366,8 +368,12 @@ export function Headline({
       });
     case "audience_narrowed":
       return k("audienceNarrowed", { name });
-    case "routine_waiting_plan":
-      return k("routineWaitingPlan", { name });
+    case "routine_waiting_plan": {
+      const { plan, resetsAt } = n.latest;
+      return plan && resetsAt && Date.parse(resetsAt) > Date.now()
+        ? k("routineWaitingPlanAt", { count: n.count, plan, when: usageWhen(t, i18n.language, resetsAt) })
+        : k("routineWaitingPlan", { name });
+    }
     case "plan_reset_unknown":
       return k("planResetUnknown", { name, plan: n.latest.title ?? "" });
     case "ai_limit":
