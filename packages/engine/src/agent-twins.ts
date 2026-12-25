@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import type { PubSub } from "@contobot/adapters";
-import { and, type Database, eq, inArray, isNull, lt, or, rowsOf, schema, sql } from "@contobot/db";
+import { and, type Database, eq, inArray, isNull, lt, or, rowsOf, type SQL, schema, sql } from "@contobot/db";
 import { insertAnchored, joinInstructions, mergeInstructions } from "./agent-twins-merge";
 import { ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";
@@ -408,41 +408,74 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex").s
 const skillText = (s: Pick<SkillRow, "description" | "body">) => hash(`${s.description}\n${s.body}`);
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+/** A copy the sync counts: neither archived nor deleted, in a workspace open to work. */
+const liveCopy = and(isNull(agents.archivedAt), isNull(agents.deletedAt), openOrg);
+
 async function membersOf(db: Database, twinId: string) {
   return db
     .select({ agent: agents, orgName: organizations.name })
     .from(agents)
     .innerJoin(organizations, eq(organizations.id, agents.orgId))
-    .where(and(eq(agents.twinId, twinId), isNull(agents.archivedAt), isNull(agents.deletedAt), openOrg));
+    .where(and(eq(agents.twinId, twinId), liveCopy));
 }
 
-/** Whether anything a sync reads changed: the profiles, the memories, the skills (and their versions), the access. */
-async function fingerprintOf(db: Database, ids: string[]): Promise<string> {
+/**
+ * One fingerprint (`f`) per group of `members` (rows of `twin_id` and `id`): the profiles, the memories, the skills
+ * (and their versions), the access. The only place it is written: the sync stores what this gives for one group and
+ * the tick compares it with what this gives for all of them, so both must come out the same to the byte.
+ */
+const fingerprints = (members: SQL) => sql`
+    with m as materialized (${members})
+    select twin_id, md5(coalesce(string_agg(x, ',' order by x), '')) as f from (
+      -- The rules' version: a group syncs once again when what travels changes (addendum 2026-11-19).
+      select distinct m.twin_id, 'v2' as x from m
+      union all
+      select m.twin_id, a.id::text || md5(a.name || '|' || a.role || '|' || a.instructions || '|' || coalesce(a.appearance::text, '')
+        || '|' || coalesce(a.voice, '') || '|' || coalesce(a.live_call_notes, '') || '|' || a.media_replies::text) as x
+        from m join agents a on a.id = m.id
+      union all
+      select m.twin_id, 'm' || ci.agent_id::text || count(*)::text || max(ci.updated_at)::text || max(ci.created_at)::text
+        from m join context_items ci on ci.agent_id = m.id group by m.twin_id, ci.agent_id
+      union all
+      select m.twin_id, 's' || s.agent_id::text || string_agg(k.id::text || ':' || k.version::text || ':' || s.enabled::text, ',' order by k.id)
+        from m join agent_skills s on s.agent_id = m.id join skills k on k.id = s.skill_id group by m.twin_id, s.agent_id
+      union all
+      select m.twin_id, 'p' || g.agent_id::text || string_agg(g.id::text, ',' order by g.id)
+        from m join agent_scopes g on g.agent_id = m.id group by m.twin_id, g.agent_id
+    ) t group by twin_id`;
+
+/** Whether anything a sync reads changed: one group's fingerprint now. */
+async function fingerprintOf(db: Database, twinId: string, ids: string[]): Promise<string> {
   const list = sql.join(
-    ids.map((id) => sql`${id}::uuid`),
+    ids.map((id) => sql`(${id}::uuid)`),
     sql`, `,
   );
   const rows = rowsOf<{ f: string }>(
-    await db.execute(sql`
-    select md5(coalesce(string_agg(x, ',' order by x), '')) as f from (
-      -- The rules' version: a group syncs once again when what travels changes (addendum 2026-11-19).
-      select 'v2' as x
-      union all
-      select a.id::text || md5(a.name || '|' || a.role || '|' || a.instructions || '|' || coalesce(a.appearance::text, '')
-        || '|' || coalesce(a.voice, '') || '|' || coalesce(a.live_call_notes, '') || '|' || a.media_replies::text) as x
-        from agents a where a.id in (${list})
-      union all
-      select 'm' || ci.agent_id::text || count(*)::text || max(ci.updated_at)::text || max(ci.created_at)::text
-        from context_items ci where ci.agent_id in (${list}) group by ci.agent_id
-      union all
-      select 's' || s.agent_id::text || string_agg(k.id::text || ':' || k.version::text || ':' || s.enabled::text, ',' order by k.id)
-        from agent_skills s join skills k on k.id = s.skill_id where s.agent_id in (${list}) group by s.agent_id
-      union all
-      select 'p' || g.agent_id::text || string_agg(g.id::text, ',' order by g.id)
-        from agent_scopes g where g.agent_id in (${list}) group by g.agent_id
-    ) t`),
+    await db.execute(fingerprints(sql`select ${twinId}::uuid as twin_id, v.id from (values ${list}) v(id)`)),
   );
   return rows[0]?.f ?? "";
+}
+
+/**
+ * The groups a sync may have something to do in, read at once for all of them and with no text leaving the database.
+ * Only a hint: `syncTwinsNow` checks each again under its lease. A group with fewer than two live copies has nothing
+ * to sync; one with no fingerprint (copies left over, a copy joined or gone, a fence changed) or no agreed profile
+ * always goes.
+ */
+async function groupsToSync(db: Database): Promise<string[]> {
+  const live = sql`
+      select twin_id, id from (
+        select ${agents.twinId} as twin_id, ${agents.id} as id, count(*) over (partition by ${agents.twinId}) as copies
+          from ${agents} join ${organizations} on ${organizations.id} = ${agents.orgId}
+          where ${agents.twinId} is not null and ${liveCopy}
+      ) c where copies > 1`;
+  const rows = rowsOf<{ id: string }>(
+    await db.execute(sql`
+    select t.id from agent_twins t join (${fingerprints(live)}) now on now.twin_id = t.id
+      where t.fingerprint is distinct from now.f or t.base -> 'profile' is null
+      order by t.created_at, t.id`),
+  );
+  return rows.map((r) => r.id);
 }
 
 /** Syncs the group `agentId` is in, if any (after a person changed it, so they see it right away). */
@@ -458,9 +491,8 @@ export interface SyncBy {
 
 /** Every group with something new since its last sync (the workers' tick). */
 export async function syncAllTwins(deps: TwinDeps): Promise<number> {
-  const groups = await deps.db.select({ id: agentTwins.id }).from(agentTwins);
   let synced = 0;
-  for (const g of groups) if ((await syncTwins(deps, g.id))?.synced) synced++;
+  for (const id of await groupsToSync(deps.db)) if ((await syncTwins(deps, id))?.synced) synced++;
   return synced;
 }
 
@@ -494,7 +526,7 @@ async function syncTwinsNow(deps: TwinDeps, twinId: string): Promise<TwinSyncRes
     const members = await membersOf(db, twinId);
     if (members.length < 2) return result;
     const ids = members.map((m) => m.agent.id);
-    const before = await fingerprintOf(db, ids);
+    const before = await fingerprintOf(db, twinId, ids);
     if (twin.fingerprint === before && twin.base && "profile" in (twin.base as TwinBase)) return result;
     const base = { ...(twin.base as TwinBase) };
     const actor = twin.createdByUserId;
@@ -552,7 +584,7 @@ async function syncTwinsNow(deps: TwinDeps, twinId: string): Promise<TwinSyncRes
       await publishAgentsChanged(deps.pubsub, orgId);
     }
     // Copies left for the next tick: no fingerprint, so it doesn't read as done.
-    const after = memory.more ? null : await fingerprintOf(db, ids);
+    const after = memory.more ? null : await fingerprintOf(db, twinId, ids);
     await db
       .update(agentTwins)
       .set({ base: base as Record<string, unknown>, fingerprint: after, syncedAt: new Date() })
