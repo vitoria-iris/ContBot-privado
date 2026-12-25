@@ -543,6 +543,20 @@ describe("Configurações › Pessoas: Membros · Convites · Cargos", () => {
     expect(areaValues(pt, "pt-BR", { waiting: 0 }).invites).toBeUndefined();
   });
 
+  test("Membros keeps people; who waits and what was sent are Convites'", () => {
+    const members = src("features/members/MembersPage.tsx");
+    expect(members).not.toContain("WaitingYou");
+    expect(members).not.toContain("SentInvitations");
+    const convites = src("features/members/InvitesScreen.tsx");
+    expect(convites).toContain('router.push({ pathname: "/join-requests", params: { request: r.id } })');
+    expect(convites).toContain('right={<IconButton icon="plus" label={t("members.inviteTitle")} onPress={invite} />}');
+    // An e-mail invitation's sheet: Editar in place of Mudar o papel; expired, Renovar and Tirar.
+    const sheets = src("features/members/InviteSheets.tsx");
+    expect(sheets).toContain('label: t("invites.edit"),');
+    expect(sheets).not.toContain("changeRole");
+    expect(sheets).toContain('label: t("members.invitations.drop"),');
+  });
+
   test("a request's review starts on its link's choices, and a full link waits for a bigger maximum", () => {
     const sheet = src("features/members/JoinRequestsSheet.tsx");
     expect(sheet).toContain("const { given, leftOut } = approvalCargos(roles, r.link?.roleIds ?? []);");

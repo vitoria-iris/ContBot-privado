@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import type { Agent, Model } from "../src/api/types";
 import { SETTINGS_PARTS, settingsEntry, settingsNav, settingsTabs, teamSettings } from "../src/lib/settings-nav";
 import {
+  AGENT_SIMPLE_BLOCKS,
   brainAccount,
   DEV_SETTINGS,
   devModeOn,
@@ -132,6 +133,10 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
 });
 
 describe("an agent's page in simple mode", () => {
+  test("four blocks, in order", () => {
+    expect(AGENT_SIMPLE_BLOCKS).toEqual(["does", "uses", "ai", "spend"]);
+  });
+
   const models = [
     { id: "claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", available: true },
   ] as Model[];

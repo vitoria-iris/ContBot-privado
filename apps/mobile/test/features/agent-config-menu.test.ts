@@ -74,6 +74,13 @@ describe("agent profile config menu helpers", () => {
 });
 
 describe("agent profile grouped menu and sub-screens", () => {
+  test("new routes are registered in _layout.tsx", () => {
+    const layout = flat("app/(app)/_layout.tsx");
+    expect(layout).toContain('<Stack.Screen name="agent-permissions/[id]" options={{ ...pushed, ...scrollUnder }} />');
+    expect(layout).toContain('<Stack.Screen name="agent-skills/[id]" options={{ ...pushed, ...scrollUnder }} />');
+    expect(layout).toContain('<Stack.Screen name="agent-archive/[id]" options={{ ...pushed, ...scrollUnder }} />');
+  });
+
   test("AgentProfileScreen and AgentInfoSheet wire the grouped menu and useRemoveAgent", () => {
     const profile = raw("src/features/agents/AgentProfileScreen.tsx");
     const info = raw("src/features/agents/AgentInfoSheet.tsx");
@@ -100,6 +107,16 @@ describe("agent profile grouped menu and sub-screens", () => {
     expect(elsewhere).toContain('pathname: "/agent-archive/[id]"');
     expect(elsewhere).not.toMatch(/api\.agents\s*\.archive\(/);
     expect(elsewhere).toMatch(/api\.agents\s*\.purge\(orgId, agentId\)/);
+  });
+
+  test("the archive screen uses the shared decisions and opens each dependency in the app", () => {
+    const screen = raw("src/features/agents/AgentArchiveScreen.tsx");
+    expect(screen).toContain("useAgentArchive(");
+    expect(screen).toContain("ARCHIVE_GROUPS.map(");
+    expect(screen).toContain("archiveOptions(");
+    expect(screen).toContain("agentPage.archive.deps.missing");
+    expect(screen).toContain("agentPage.archive.deps.retry");
+    for (const route of ["routines", "issues", "chat", "approval"]) expect(screen).toContain(`/${route}/`);
   });
 
   test("AgentPermissionsScreen renders connectors, builtins, approval level picker, and AlwaysApproved", () => {

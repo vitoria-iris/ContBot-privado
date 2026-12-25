@@ -26,6 +26,40 @@ describe("mobile hybrid Vidro message UX", () => {
     expect(messageText).toContain("StyleSheet.hairlineWidth");
   });
 
+  test("ChannelDraftPart and approval email previews use structured Vidro cards, pill metadata, MessageText, and solid bottom sheets", () => {
+    const studioParts = readMobile("features/blocks/StudioParts.tsx");
+    const approvalParts = readMobile("features/approvals/parts.tsx");
+    const draftSheet = readMobile("features/approvals/ApprovalDraftSheet.tsx");
+    const cards = readMobile("features/chat/cards.tsx");
+    const approvalSheet = readMobile("features/approvals/ApprovalSheet.tsx");
+
+    expect(studioParts).toContain("calmCardSurface(scheme)");
+    expect(studioParts).toContain("p.words.fromLabel");
+    expect(studioParts).toContain("p.words.toLabel");
+    expect(studioParts).toContain("p.words.draftBadge");
+    expect(studioParts).toContain("<MessageText body={p.text} small selectable={false} />");
+    expect(studioParts).toContain("<Sheet open={editing && p.editable} onClose={() => setEditing(false)} solid>");
+    expect(studioParts).toContain("Clipboard.setStringAsync");
+
+    expect(approvalParts).toContain("calmCardSurface(scheme)");
+    expect(approvalParts).toContain("previewDivider");
+    expect(approvalParts).toContain("<MessageText body={a.email.body} small selectable={false} />");
+    expect(approvalParts).toContain("<MessageText body={email.body} small selectable={false} />");
+
+    expect(draftSheet).toContain("@contobot/client/lib/approval-draft");
+    expect(draftSheet).toContain("export function useMobileDraftButton");
+    expect(draftSheet).toContain("export function ApprovalDraftPreview");
+    expect(draftSheet).toContain("<Sheet open={open} onClose={() => setOpen(false)} solid>");
+
+    expect(cards).toContain("ApprovalDraftPreview");
+    expect(cards).toContain("useMobileDraftButton");
+    expect(cards).toContain("disabled={pending || refusing || draft.blocked}");
+
+    expect(approvalSheet).toContain("ApprovalDraftPreview");
+    expect(approvalSheet).toContain("useMobileDraftButton");
+    expect(approvalSheet).toContain("disabled={draft.blocked}");
+  });
+
   test("engine says when a visual block fits where show_block is offered, and in show_block's description", () => {
     // system[0] names no tool (docs/adr/doug-0142): the trigger is said with the capabilities it belongs to.
     const capabilitiesTs = readRepo("packages/engine/src/capabilities.ts");

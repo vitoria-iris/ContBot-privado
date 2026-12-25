@@ -44,6 +44,18 @@ test("a reach line offers Adicionar ao grupo where the web's does, for who manag
   expect(web).toContain('((handed && e.reason === "not_in_channel") || e.private)');
 });
 
+test("two agents' conversation is a sheet over the one that asked, as the web's dialog", () => {
+  const layout = readFileSync(join(import.meta.dir, "../../app/(app)/_layout.tsx"), "utf8");
+  expect(layout).toContain('<Stack.Screen name="consultation/[id]" options={formSheet} />');
+  const screen = readFileSync(join(import.meta.dir, "../../src/features/chat/ConsultationScreen.tsx"), "utf8");
+  expect(screen).toContain("<SheetSurface>");
+  expect(screen).not.toContain("PushedHeader");
+  // A row of several: the sheet is named as the row is and offers each asked agent, saying where it stands.
+  expect(screen).toContain("consultChoices(items");
+  expect(screen).toContain("t(consultChoiceKey(ch.state, ch.item))");
+  expect(screen).toContain("<Segmented");
+});
+
 test("consulted agents' plain talk folds into relays or their pair row on mobile too (PR #1839)", () => {
   const screen = readFileSync(join(import.meta.dir, "../../src/features/chat/ChatScreen.tsx"), "utf8");
   expect(screen).toContain("relayedAnswers(");
