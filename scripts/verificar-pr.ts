@@ -27,7 +27,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, normalize } from "node:path";
 import { $ } from "bun";
-import { defaultSlots, runQueue } from "./verificar-fila";
+import { cgroupLimitMb, defaultSlots, runQueue } from "./verificar-fila";
 
 export type Status = "ok" | "ja-falhava" | "regressao" | "inconclusivo";
 
@@ -532,6 +532,10 @@ async function main() {
       },
     });
   }
+
+  // Sob um teto de memória, o `tsc` (Go) limpa mais cedo em vez de morrer nele: o do apps/server, sozinho, pede 7 GB.
+  const cap = cgroupLimitMb();
+  if (cap >= 6000 && cap < 16_000) process.env.GOMEMLIMIT ??= `${Math.floor(cap * 0.7)}MiB`;
 
   const tree: Tree = { root, label: "branch" };
   // Uma só worktree da main, criada na primeira falha e esperada por quem mais precisar dela.
