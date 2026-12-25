@@ -145,6 +145,30 @@ export interface StartRunOptions {
 }
 
 /**
+ * Whether the agent already works on as many tasks as `agents.task_limit` lets it: its queued and running runs, less
+ * the ones in a person's main DM with it.
+ */
+export async function atTaskLimit(db: Executor, orgId: string, agentId: string): Promise<boolean> {
+  const [row] = rowsOf<{ task_limit: number | null; active_count: number }>(
+    await db.execute(sql`select
+      (select a.task_limit from ${agents} a where a.org_id = ${orgId}::uuid and a.id = ${agentId}::uuid) as task_limit,
+      (select count(*)::int from ${agentRuns} r
+        join ${channels} c on c.id = r.channel_id and c.org_id = r.org_id
+        where r.org_id = ${orgId}::uuid
+          and r.agent_id = ${agentId}::uuid
+          and r.status in ('queued', 'running')
+          and not (
+            r.background = false
+            and c.kind = 'dm'
+            and coalesce(c.dm_key, '') like '%u:%'
+            and r.thread_root_id = r.trigger_message_id
+          )) as active_count`),
+  );
+  const limit = Math.max(1, Number(row?.task_limit ?? AGENT_TASK_LIMIT_DEFAULT));
+  return Number(row?.active_count ?? 0) >= limit;
+}
+
+/**
  * One agent and one message: the message joins the agent's active run in that conversation (read
  * at its next step; `joined`), or a run starts on it (`created`). `waits`: a message an agent wrote
  * waits instead for the end of the agent's background work there (`waitOnRun`). Null: nothing to do (a
@@ -323,23 +347,7 @@ export async function startOrJoinRun(
   const isMainPersonDm = !options.background && !message.threadId && chan?.kind === "dm" && !isAgentOnlyDm(chan);
   if (!isMainPersonDm) {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`task_limit:${message.orgId}:${agentId}`}))`);
-    const [limitRow] = rowsOf<{ task_limit: number | null; active_count: number }>(
-      await tx.execute(sql`select
-        (select a.task_limit from ${agents} a where a.org_id = ${message.orgId}::uuid and a.id = ${agentId}::uuid) as task_limit,
-        (select count(*)::int from ${agentRuns} r
-          join ${channels} c on c.id = r.channel_id and c.org_id = r.org_id
-          where r.org_id = ${message.orgId}::uuid
-            and r.agent_id = ${agentId}::uuid
-            and r.status in ('queued', 'running')
-            and not (
-              r.background = false
-              and c.kind = 'dm'
-              and coalesce(c.dm_key, '') like '%u:%'
-              and r.thread_root_id = r.trigger_message_id
-            )) as active_count`),
-    );
-    const taskLimit = Math.max(1, Number(limitRow?.task_limit ?? AGENT_TASK_LIMIT_DEFAULT));
-    if (Number(limitRow?.active_count ?? 0) >= taskLimit) {
+    if (await atTaskLimit(tx, message.orgId, agentId)) {
       const look = options.park ?? 1;
       await enqueue(tx, {
         orgId: message.orgId,

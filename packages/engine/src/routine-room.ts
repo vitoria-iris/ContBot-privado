@@ -2,7 +2,7 @@ import type { PubSub } from "@contobot/adapters";
 import { and, type Database, type Executor, eq, schema } from "@contobot/db";
 import { caches } from "./cache";
 import { sha256 } from "./crypto";
-import { createAgentRuns } from "./dispatch";
+import { createAgentRuns, INBOX_LOOK_MS } from "./dispatch";
 import { insertMessageWithRuns, type Message } from "./messages";
 import { type RoutineBrief, routineRoomKey } from "./routine-brief";
 
@@ -56,7 +56,8 @@ export async function openRoutineRoom(tx: Executor, orgId: string, agentId: stri
  * routine's instructions as its text (the event stays in `routine_runs.event`; the context puts it
  * in the outside-content envelope), and the agent's background run starts on it. Nothing reaches
  * the conversation it reports to. The routine run moves to `started` with the brain it starts on.
- * Null when its row was no longer being started (stopped meanwhile).
+ * Null when its row was no longer being started (stopped meanwhile). `AgentBusyError` when the agent has no room for
+ * one more task: nothing is written, and the routine run waits.
  */
 export async function startRoutineRun(
   deps: { db: Database; pubsub?: PubSub },
@@ -85,7 +86,8 @@ export async function startRoutineRun(
       { startRuns: false, deliver: false, kind: room.kind },
     );
     const [agentRun] = await createAgentRuns(tx, message, [input.agentId], "mention", { background: true });
-    if (!agentRun) throw new Error("the routine's run did not start");
+    // The brief's message is new, so only the agent's task limit keeps it from a run (`startOrJoinRun`).
+    if (!agentRun) throw new AgentBusyError();
     const [moved] = await tx
       .update(routineRuns)
       .set({ status: "started", agentRunId: agentRun.id, summary: "", brain: input.brain })
@@ -106,6 +108,19 @@ export async function startRoutineRun(
   } catch (error) {
     if (error instanceof NotStarting) return null;
     throw error;
+  }
+}
+
+/**
+ * The routine's agent works on as many tasks as it may (`atTaskLimit`): its `routine.run` job looks again a little
+ * later, however many times, without spending an attempt.
+ */
+export class AgentBusyError extends Error {
+  readonly handback = true;
+  readonly retryAt = new Date(Date.now() + INBOX_LOOK_MS);
+  constructor() {
+    super("the routine's agent is at its task limit");
+    this.name = "AgentBusyError";
   }
 }
 
