@@ -28,6 +28,7 @@ import {
   createMcpEventManager,
   createOutboxPump,
   type DesktopControl,
+  drainJobs,
   dropMissingAccounts,
   enqueue,
   enqueueAccountContacts,
@@ -106,7 +107,6 @@ import {
   refreshNativeTokens,
   refreshPlanModels,
   refreshTunedBars,
-  releaseJobs,
   renewGoogleMailWatches,
   revisitOpenWork,
   runAutomatically,
@@ -1182,9 +1182,6 @@ export function startWorkers(deps: WorkerDeps) {
      * After `stop`: waits for the jobs running here to finish, until `until` settles, then hands the rest back to
      * the queue, due at once for the next instance. Returns how many went back.
      */
-    async drain(until: Promise<unknown>) {
-      await Promise.race([outboxPump.idle(), until]);
-      return releaseJobs(db, workerId);
-    },
+    drain: (until: Promise<unknown>) => drainJobs(db, outboxPump, workerId, until),
   };
 }
