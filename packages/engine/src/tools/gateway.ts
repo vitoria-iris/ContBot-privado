@@ -1305,9 +1305,9 @@ export function createToolGateway(deps: {
     if (carriesCredential(input)) return no(CREDENTIAL_REFUSAL);
     const check = await checkToolCall(tool, input, ctx);
     if (!check.ok) return no(check.message);
-    // A one-off send meets the workspace's guardrails now, as the person sets it up, and again when it goes out.
-    const forced = oneOffSend ? await oneOffGuardrails(ctx, tool, input) : null;
-    if (forced && "refused" in forced) return no(forced.refused);
+    // It meets the workspace's guardrails now, as the person sets it up, and again when it goes out.
+    const forced = await aheadGuardrails(ctx, tool, input, oneOffSend);
+    if ("refused" in forced) return no(forced.refused);
     const slot = await request.slot();
     const [owner, origin, workOrigin, level] = await Promise.all([
       ownerOf(ctx),
@@ -1316,8 +1316,8 @@ export function createToolGateway(deps: {
       effectiveApprovalsLevel(ctx.db, ctx, authority),
     ]);
     // An agent that never asks: nothing waits for approval, so the stored call is the run's to do at its time. Not
-    // when the workspace says a person approves it (DLP, a mandatory approval): then a card, now.
-    const unasked = unaskedAtNever(level, tool, authority) && !forced?.asks;
+    // when the workspace says a person approves it (DLP, a mandatory approval, a sensitive source): then a card, now.
+    const unasked = unaskedAtNever(level, tool, authority) && !forced.asks;
     const described = tool.describe?.(input) ?? { title: tool.name, detail: canonicalJson(input) };
     const connectionId = tool.connectionId ?? null;
     const [approval] = await ctx.db
@@ -1392,18 +1392,20 @@ export function createToolGateway(deps: {
   }
 
   /**
-   * The workspace's guardrails for a one-off send approved ahead (docs/adr/doug-0153-one-off-scheduled-tasks.md),
-   * checked as the person sets it up: the kill switch, the recipients it allows and DLP refuse it then, not silently
-   * at its time; DLP set to ask and a mandatory approval make a card even for an agent that never asks. `asks`: null
-   * when nothing does.
+   * The workspace's guardrails for a call approved ahead, checked as the person sets it up: the recipients it allows
+   * and DLP refuse it then, not silently at its time; `asks`: DLP set to ask, a mandatory approval and a source the
+   * data catalog classifies sensitive make a card even for an agent that never asks, by the rule its run reads at that
+   * time. `oneOff`: a one-off send (docs/adr/doug-0153-one-off-scheduled-tasks.md) also meets the kill switch, asks for
+   * any mandatory approval, and is refused where DLP would redact it.
    */
-  async function oneOffGuardrails(
+  async function aheadGuardrails(
     ctx: ToolContext,
     tool: ToolDefinition,
     input: Record<string, unknown>,
+    oneOff: boolean,
   ): Promise<{ refused: string } | { asks: boolean }> {
     const guardrails = await getGuardrailsConfig(ctx.db, ctx.orgId);
-    const pause = guardrailPauseOf(guardrails, { agentId: ctx.agentId, personWaiting: false });
+    const pause = oneOff ? guardrailPauseOf(guardrails, { agentId: ctx.agentId, personWaiting: false }) : null;
     if (pause) return { refused: `${formatGuardrailPauseMessage(pause)} ${GUARDRAIL_NOTE}` };
     if (guardrails.outbound.emailDomainsMode !== "off" || guardrails.outbound.whatsappMode !== "off") {
       const verdict = checkOutboundPolicy(tool.name, tool.scope, input, guardrails.outbound);
@@ -1419,12 +1421,12 @@ export function createToolGateway(deps: {
       if (scan.matched) {
         const found = scan.findings.map((f) => `${f.detector}(${f.count})`).join(", ");
         // Redacting would change the words the person approves: a one-off send is refused instead.
-        if (guardrails.dlp.mode === "block" || guardrails.dlp.mode === "redact") {
+        if (guardrails.dlp.mode === "block" || (oneOff && guardrails.dlp.mode === "redact")) {
           return {
             refused: `Blocked by the workspace's DLP policy: sensitive data detected (${found}). Remove it and try again. ${GUARDRAIL_NOTE}`,
           };
         }
-        asks = true;
+        asks = guardrails.dlp.mode === "approve";
       }
     }
     const mandatory = matchesMandatoryApproval(
@@ -1432,24 +1434,27 @@ export function createToolGateway(deps: {
         name: tool.name,
         scope: tool.scope,
         connectionId: tool.connectionId ?? null,
-        connector: null,
+        connector: tool.connector ? { slug: tool.connector.key, tool: tool.connector.tool } : null,
         sensitive: tool.sensitive,
         opensPullRequest: tool.opensPullRequest,
       },
       input,
       guardrails.requireApproval,
     );
-    return { asks: asks || mandatory.matched };
+    // An agent that asks makes its card anyway: only what "Nunca perguntar" doesn't lift counts here.
+    if (mandatory.matched && (oneOff || guardrails.requireApproval.overrideNeverAsk)) asks = true;
+    const source = catalogEntryOf(await getDataCatalog(ctx.db, ctx.orgId), tool.connectionId);
+    return { asks: asks || asksForAccess(source) };
   }
 
   /**
    * What a person last decided ahead about this exact call (its hash) for this routine run's slot, while that slot
    * is within its grace: approved and not run yet, or refused. The latest decision wins: the same post refused and
    * then prepared again and approved goes out, and one approved and then refused on another card doesn't. One the
-   * agent set by itself while it never asked (approved, with nobody deciding) counts only while it still never asks:
-   * narrowed since, the call asks.
+   * agent set by itself while it never asked (approved, with nobody deciding) counts only while it still never asks
+   * and the workspace holds no such call for a person (`forced`): narrowed since, the call asks.
    */
-  async function aheadFor(ctx: ToolContext, brief: RoutineBrief, hash: string, level: ApprovalsLevel) {
+  async function aheadFor(ctx: ToolContext, brief: RoutineBrief, hash: string, level: ApprovalsLevel, forced = false) {
     const slot = new Date(brief.dueAt);
     if (!UUID.test(brief.routineId) || Number.isNaN(slot.getTime())) return null;
     if (slot.getTime() < now().getTime() - AHEAD_GRACE_MS) return null;
@@ -1464,7 +1469,9 @@ export function createToolGateway(deps: {
           eq(approvals.runAt, slot),
           eq(approvals.actionHash, hash),
           inArray(approvals.status, ["approved", "refused"]),
-          level === "never" ? undefined : or(eq(approvals.status, "refused"), isNotNull(approvals.decidedByUserId)),
+          level === "never" && !forced
+            ? undefined
+            : or(eq(approvals.status, "refused"), isNotNull(approvals.decidedByUserId)),
           isNull(approvals.executedAt),
         ),
       )
@@ -2442,6 +2449,7 @@ export function createToolGateway(deps: {
                 params: call.input,
               }),
               level,
+              forced !== null,
             )
           : null;
       if (ahead?.status === "refused") {
