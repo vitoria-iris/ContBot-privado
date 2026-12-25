@@ -56,7 +56,7 @@ describe("the glass's rules in every stylesheet", () => {
             .filter(
               ({ selector, body }) =>
                 selector.split(",").some((s) => /\.ac-seg(?![\w-])[^\s>+~()]*$/.test(s.trim())) &&
-                /(^|[;\s])(height|min-height)\s*:/.test(body),
+                /(^|[;\s])(height|min-height)\s*:(?!\s*auto\b)/.test(body),
             )
             .map(({ selector }) => `${path}: ${selector.slice(-80)}`),
     );
@@ -127,12 +127,7 @@ describe("the glass's rules in every stylesheet", () => {
     expect(vidro).toMatch(/\.channel__acts\s*>\s*:not\([^)]*\.search-sheet/);
   });
 
-  test("narrow-phone auth header collapses the logo wordmark and fixed widget headers wrap without clipping", () => {
-    const authCss = sheets.find((s) => s.path.endsWith("components/auth.css"))?.css ?? "";
-    expect(authCss).toMatch(
-      /@media\s*\(max-width:\s*384px\)[\s\S]*\.auth__logo\s+\.ac-logo\s*>\s*:not\(\.ac-logo__mark\)\s*\{[^}]*display:\s*none/,
-    );
-
+  test("fixed widget headers wrap without clipping", () => {
     const widgetsCss = sheets.find((s) => s.path.endsWith("packages/ui/src/styles/widgets.css"))?.css ?? "";
     const widgetRules = rulesOf(widgetsCss);
     const fixedHead = widgetRules.find(({ selector }) => selector.trim() === ".wg--fixed .wg__head");

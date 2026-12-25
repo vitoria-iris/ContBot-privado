@@ -250,8 +250,9 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
   expect(networksOf(egress).some((n) => n !== "meeting-media" && c.networks?.[n]?.internal !== true)).toBe(true);
   for (const name of ["meeting-egress", "meeting-bot"]) {
     // docker-compose.yml also takes the variable's new name in front of the old one (`${CONTOBOT_X:-${DOUGBOT_X:-…}}`).
-    const same = compose("docker-compose.yml").services[name]?.image?.replace(/^\$\{CONTOBOT_\w+:-(\$\{.*\})\}$/, "$1");
-    expect([file, name, c.services[name]?.image]).toEqual([file, name, same]);
+    const plain = (image?: string) => image?.replace(/^\$\{CONTOBOT_\w+:-(\$\{.*\})\}$/, "$1");
+    const same = plain(compose("docker-compose.yml").services[name]?.image);
+    expect([file, name, plain(c.services[name]?.image)]).toEqual([file, name, same]);
   }
   return { config, compose: c };
 }

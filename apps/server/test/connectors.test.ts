@@ -190,7 +190,7 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
   });
   const desktopLink = new URL(toDesktop.headers.get("location") ?? "");
   expect(`${desktopLink.protocol}//${desktopLink.host}${desktopLink.pathname}`).toBe(
-    "dougbot://desktop/connectors/oauth",
+    "contobot://desktop/connectors/oauth",
   );
   expect(desktopLink.searchParams.get("org")).toBe(orgId);
   expect(desktopLink.searchParams.get("state")).toBe(desktop);
