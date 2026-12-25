@@ -2341,6 +2341,7 @@ html[data-desktop][data-shape="lab"] .lab-side__rail-toggle {
   }
 }
 html[data-shape="lab"] .dm-side__scroll:not([data-scrolling]) {
+  container-name: scroll-column;
   --scroll-thumb: transparent;
 }
 

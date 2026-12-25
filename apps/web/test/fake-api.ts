@@ -2719,6 +2719,15 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.channelLead = { ...now, mode };
         return structuredClone(state.channelLead);
       },
+      approvalSkip: async () => ({ on: false, available: false, reason: "not_direct" as const, agentId: null }),
+      setApprovalSkip: async (orgId, channelId, on) => {
+        log("orgs.setApprovalSkip", orgId, { channelId, on });
+        return { on, available: true, reason: null, agentId: null };
+      },
+      setSkipApprovalsAllowed: async (orgId, allowed) => {
+        log("orgs.setSkipApprovalsAllowed", orgId, { allowed });
+        return { allowed };
+      },
       setApprovalsLevel: async (orgId, { level, everyAgent, neverAskReason }) => {
         log("orgs.setApprovalsLevel", orgId, {
           level,
@@ -4630,6 +4639,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
             : { state: "open" as const };
         message.meta = { ...message.meta, comment };
         return comment;
+      },
+      edit: async (orgId, channelId, messageId, body) => {
+        log("chat.edit", orgId, channelId, messageId, body);
+        throw new ApiError(404, "not_found", "Not found");
+      },
+      showVersion: async (orgId, channelId, messageId, number) => {
+        log("chat.showVersion", orgId, channelId, messageId, number);
+        return { messageId };
       },
       sendNow: async (orgId, messageId) => {
         log("chat.sendNow", orgId, messageId);

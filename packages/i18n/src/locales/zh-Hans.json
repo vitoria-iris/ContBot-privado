@@ -19091,7 +19091,9 @@
       "serverKey": "这个密钥在服务器的设置中。",
       "input": "没有成功。请检查填写的内容后重试。",
       "conflict": "现在无法这样做。请刷新后重试。",
-      "computer": "电脑现在无法完成这项操作。请确认电脑已开机后重试。"
+      "computer": "电脑现在无法完成这项操作。请确认电脑已开机后重试。",
+      "versionOthers": "这条消息之后有其他人发言，因此保持原样。",
+      "versionSession": "这条消息之后开始了新会话，因此保持原样。"
     },
     "webhook": {
       "githubNoAccess": "这个工作区的 GitHub 无法在 {{repo}} 中创建 Webhook。请按下面的步骤手动创建。",
@@ -27357,7 +27359,14 @@
     "openPage": "打开完整页面",
     "moveUp": "上移",
     "moveDown": "下移",
-    "restoreOrder": "恢复默认顺序"
+    "restoreOrder": "恢复默认顺序",
+    "editResend": "编辑并重新发送",
+    "editField": "你的消息",
+    "editSend": "发送",
+    "editNote": "重新发送会从这里重新开始。已经完成的操作不会撤销。",
+    "versionPrevious": "上一个版本",
+    "versionNext": "下一个版本",
+    "versionOf": "第 {{number}} 版，共 {{count}} 版"
   },
   "widgets": {
     "tab": "小组件",
@@ -28575,5 +28584,27 @@
     "linksFrom": "来自 {{workspace}}",
     "linksFailed": "无法更改。请再试一次。",
     "sameWorkspace": "这台电脑已经在这个工作区里了。"
+  },
+  "approvalSkip": {
+    "title": "跳过审批",
+    "lead": "在您关闭之前，{{name}} 在此对话中无需先征求您的同意即可操作。仅适用于您在此处提出的请求。",
+    "passesTitle": "直接执行：",
+    "passes": "发送消息和帖子，以及在已连接的应用中创建或编辑内容。",
+    "staysTitle": "仍会询问：",
+    "stays": "删除、付款、登录信息、安全设置、合并和部署、设为始终询问的工具，以及工作区规则要求由人决定的操作。",
+    "turnOn": "跳过审批",
+    "turnOff": "关闭",
+    "on": "此对话中的审批已跳过。",
+    "allowed": "已允许：审批已跳过",
+    "failed": "无法更改，请重试。",
+    "admin": {
+      "label": "跳过审批",
+      "help": "允许负责某个代理审批的人在自己与它的对话中跳过审批。删除、付款、登录信息和安全设置仍会询问。"
+    },
+    "audit": {
+      "on": "在某个对话中跳过了审批",
+      "off": "在某个对话中重新开启了审批",
+      "setting": "更改了是否允许跳过审批"
+    }
   }
 }

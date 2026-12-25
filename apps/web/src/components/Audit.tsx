@@ -464,6 +464,7 @@ function AuditPanel({
   }
   if (connector) facts.push([t("audit.panel.via"), connector]);
   if (row.approval) facts.push([t("audit.panel.approval"), auditApprovalText(t, row.approval)]);
+  else if (row.details.approvalsSkipped === true) facts.push([t("audit.panel.approval"), t("approvalSkip.allowed")]);
   else if (auditUnasked(row))
     facts.push([t("audit.panel.approval"), t("audit.panel.unasked", { level: t("approvalsLevel.never.title") })]);
   if (row.secret) facts.push([t("audit.panel.secret"), auditSecretText(t, row.secret)]);

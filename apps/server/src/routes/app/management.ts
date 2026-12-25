@@ -261,6 +261,10 @@ const Settings = z
       description:
         "What every agent without its own choice asks before acting (ADR 0173). `risky` by default. Set with `PUT …/approvals-level`.",
     }),
+    skipApprovals: z.boolean().openapi({
+      description:
+        "Whether people may skip approvals in their own conversation with an agent (docs/adr/doug-0223-skip-approvals-in-a-conversation.md): off by default in a team's workspace. Set with `PUT …/skip-approvals`.",
+    }),
     busyMessageMode: BusyMessageMode.openapi({
       description:
         "How messages arriving while an agent is mid-turn are handled for agents without their own override (docs/adr/doug-0091-steer-like-lab.md). `steer` by default. Set with `PUT …/busy-message-mode`.",

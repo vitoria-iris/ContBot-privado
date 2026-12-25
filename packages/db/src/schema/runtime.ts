@@ -818,6 +818,28 @@ export const approvalGrants = pgTable(
 );
 
 /**
+ * "Skip approvals" (docs/adr/doug-0223-skip-approvals-in-a-conversation.md): a person turned it on in their direct
+ * message with an agent. One row per person and conversation; turning it off deletes it. Created by `EXTRA_COLUMNS`.
+ */
+export const approvalSkips = pgTable(
+  "approval_skips",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid().notNull(),
+    agentId: uuid().notNull(),
+    channelId: uuid().notNull(),
+    userId: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade"),
+    uniqueIndex("approval_skips_person").on(t.orgId, t.channelId, t.userId),
+  ],
+);
+
+/**
  * Act with undo (ADR 0037 round 2): an internal, reversible change an agent
  * made with a tool (an issue, a memory, a routine, a channel member, a wiki
  * page, a thread). Written with the change; linked to the run's reply

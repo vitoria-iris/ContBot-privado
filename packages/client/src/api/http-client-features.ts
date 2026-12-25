@@ -119,6 +119,7 @@ import type {
   Approval,
   ApprovalCovers,
   ApprovalRule,
+  ApprovalSkipState,
   ApprovalSource,
   ApprovalsLevel,
   AppsList,
@@ -264,6 +265,7 @@ import type {
   McpEventSubscription,
   Memory,
   MemoryReviewSettings,
+  Message,
   MessageCard,
   MessagePin,
   Mission,
@@ -599,6 +601,15 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       settings: (orgId) => request<OrgSettings>(`${org(orgId)}/settings`),
       updateSettings: (orgId, input) =>
         request<OrgSettings>(`${org(orgId)}/settings`, { method: "PATCH", json: input }),
+      approvalSkip: (orgId, channelId) =>
+        request<ApprovalSkipState>(`${org(orgId)}/channels/${enc(channelId)}/approval-skip`),
+      setApprovalSkip: (orgId, channelId, on) =>
+        request<ApprovalSkipState>(`${org(orgId)}/channels/${enc(channelId)}/approval-skip`, {
+          method: "PUT",
+          json: { on },
+        }),
+      setSkipApprovalsAllowed: (orgId, allowed) =>
+        request<{ allowed: boolean }>(`${org(orgId)}/skip-approvals`, { method: "PUT", json: { allowed } }),
       setApprovalsLevel: (orgId, input) =>
         request<{ level: ApprovalsLevel; ownAgents: number }>(`${org(orgId)}/approvals-level`, {
           method: "PUT",
@@ -998,6 +1009,14 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       correct: async (orgId, messageId, body) => {
         await request<unknown>(`${org(orgId)}/messages/${enc(messageId)}/correction`, { json: { body } });
       },
+      edit: (orgId, channelId, messageId, body, clientId) =>
+        request<Message>(`${org(orgId)}/channels/${enc(channelId)}/messages/${enc(messageId)}/edit`, {
+          json: { body, clientId },
+        }),
+      showVersion: (orgId, channelId, messageId, number) =>
+        request<{ messageId: string }>(`${org(orgId)}/channels/${enc(channelId)}/messages/${enc(messageId)}/version`, {
+          json: { number },
+        }),
       sendNow: (orgId, messageId) =>
         request<{ sent: boolean }>(`${org(orgId)}/messages/${enc(messageId)}/send-now`, { method: "POST" }),
       answerNow: (orgId, messageId) =>

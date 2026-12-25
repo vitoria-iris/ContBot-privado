@@ -81,16 +81,30 @@ export function PersonMessageActions({
   message,
   authorName,
   more,
+  onEdit,
 }: {
   message: Message;
   authorName: string;
   more: MenuEntry[];
+  /** The pencil: only on the person's last message (doug-0225). */
+  onEdit?: () => void;
 }) {
   const { t } = useTranslation();
   const reactions = useMessageReactions(message.id, message.reactions);
   return (
     <div className="ac-msg__actions" role="toolbar" aria-label={t("channel.actions", { name: authorName })}>
       <ReactButton onPick={(emoji) => reactions.toggle(reactionOf(emoji))} />
+      {onEdit && (
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon="edit"
+          aria-label={t("contextMenu.editResend")}
+          title={t("contextMenu.editResend")}
+          onClick={onEdit}
+        />
+      )}
       <ReplyButton message={message} />
       <MessageMoreMenu entries={more} />
     </div>
@@ -109,7 +123,13 @@ export function PersonMessageActions({
 export function useMessageMenu(
   message: Message,
   channelName: string,
-  options: { feedback?: boolean; agentName?: string; readOnly?: boolean; onSaveSkill?: () => void } = {},
+  options: {
+    feedback?: boolean;
+    agentName?: string;
+    readOnly?: boolean;
+    onSaveSkill?: () => void;
+    onEdit?: () => void;
+  } = {},
 ) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -254,6 +274,11 @@ export function useMessageMenu(
         more: { label: t("reactions.add"), run: () => setPicking(true) },
       },
       ...reply,
+      ...(options.onEdit
+        ? ([
+            { kind: "item", id: "edit", label: t("contextMenu.editResend"), icon: "edit", run: options.onEdit },
+          ] satisfies MenuEntry[])
+        : []),
       // An agent's reply: what feeds its learning, in every menu (the bar keeps only Reagir, Responder and "…").
       ...(options.feedback
         ? ([

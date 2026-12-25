@@ -4775,6 +4775,29 @@ export const ptBRRest = {
     },
   },
   /** How much an agent asks before acting (ADR 0173): the row on its page and the three choices behind it. */
+  approvalSkip: {
+    title: "Pular aprovações",
+    lead: "{{name}} age sem pedir sua aprovação nesta conversa, até você desligar. Vale só para o que você pede aqui.",
+    passesTitle: "Passa direto:",
+    passes: "enviar mensagens e publicações, e criar ou editar itens nos apps conectados.",
+    staysTitle: "Continua pedindo:",
+    stays:
+      "apagar, pagar, dados de login, configurações de segurança, merge e deploy, ferramentas marcadas para sempre perguntar e o que as regras do workspace mandam uma pessoa aprovar.",
+    turnOn: "Pular aprovações",
+    turnOff: "Desligar",
+    on: "As aprovações estão sendo puladas nesta conversa.",
+    allowed: "Permitido: aprovações puladas",
+    failed: "Não foi possível mudar. Tente de novo.",
+    admin: {
+      label: "Pular aprovações",
+      help: "Deixa quem decide as aprovações de um agente pulá-las na própria conversa com ele. Apagar, pagar, dados de login e configurações de segurança continuam pedindo.",
+    },
+    audit: {
+      on: "Pulou as aprovações em uma conversa",
+      off: "Voltou a pedir aprovações em uma conversa",
+      setting: "Mudou se as pessoas podem pular aprovações",
+    },
+  },
   approvalsLevel: {
     title: "Pedidos de autorização",
     lead: "Quando {{name}} pergunta a uma pessoa antes de agir.",
@@ -17233,6 +17256,8 @@ export const ptBRRest = {
       alreadyDone: "Isso já foi respondido ou encerrado. Atualize para ver como ficou.",
       changed: "Isso mudou nesse meio-tempo. Atualize e tente de novo.",
       tooLateUndo: "Não dá mais para desfazer. Mude à mão.",
+      versionOthers: "Outra pessoa escreveu depois desta mensagem, por isso ela fica como está.",
+      versionSession: "Uma nova sessão começou depois desta mensagem, por isso ela fica como está.",
       futureTime: "Escolha um horário no futuro.",
       tooFar: "Escolha uma data dentro de um ano.",
       checkDate: "Confira a data e o horário.",
@@ -26996,6 +27021,17 @@ export const ptBRRest = {
     },
   },
   contextMenu: {
+    /** The pencil on the person's last message: its words are changed and sent again (doug-0225). */
+    editResend: "Editar e reenviar",
+    /** The name of the box the message is edited in. */
+    editField: "Sua mensagem",
+    editSend: "Enviar",
+    /** Under the box. "Done" are real actions, like an e-mail already sent. */
+    editNote: "Reenviar recomeça daqui. O que já foi feito continua feito.",
+    /** The arrows between the versions of an edited message. */
+    versionPrevious: "Versão anterior",
+    versionNext: "Próxima versão",
+    versionOf: "Versão {{number}} de {{count}}",
     label: "Ações",
     react: "Reagir",
     reply: "Responder",

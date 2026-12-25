@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { isRunToolToken, RUN_TOOL_TOKEN_PREFIX } from "@contobot/adapters";
 import { and, type Executor, eq, isNull, schema, sql } from "@contobot/db";
 import { sha256 } from "./crypto";
+import type { AgentRun } from "./runs";
 
 const { runToolTokens, agentRuns, machineTasks } = schema;
 
@@ -30,8 +31,8 @@ export interface BridgeIdentity {
 }
 
 export type RunToolTokenCheck =
-  | { ok: true; identity: BridgeIdentity }
-  | { ok: false; error: { code: string; message: string } };
+  /** `run`: the token's run as this check read it, for whoever serves the frame to read it no more. */
+  { ok: true; identity: BridgeIdentity; run?: AgentRun } | { ok: false; error: { code: string; message: string } };
 
 const refuse = (code: string, message: string): RunToolTokenCheck => ({ ok: false, error: { code, message } });
 
@@ -80,25 +81,31 @@ export async function verifyRunToolToken(
   now = new Date(),
 ): Promise<RunToolTokenCheck> {
   if (!isRunToolToken(token)) return refuse("bridge.invalid_token", "Not allowed: unknown tool token.");
-  const [row] = await db
-    .select()
+  // One statement for the token, its task and its run.
+  const [read] = await db
+    .select({
+      row: runToolTokens,
+      task: {
+        machineId: machineTasks.machineId,
+        endedAt: machineTasks.endedAt,
+        runId: machineTasks.runId,
+        missionId: machineTasks.missionId,
+      },
+      run: agentRuns,
+    })
     .from(runToolTokens)
+    .leftJoin(machineTasks, eq(machineTasks.id, runToolTokens.taskId))
+    .leftJoin(agentRuns, and(isNull(runToolTokens.taskId), eq(agentRuns.id, runToolTokens.runId)))
     .where(eq(runToolTokens.tokenHash, sha256(token)));
+  const row = read?.row;
+  const task = read?.task;
+  const run = read?.run;
   if (!row || row.revokedAt) return refuse("bridge.invalid_token", "Not allowed: unknown tool token.");
   if (row.machineId !== machineId) {
     return refuse("bridge.wrong_machine", "Not allowed: this token belongs to another computer.");
   }
   if (row.expiresAt.getTime() <= now.getTime()) return refuse("bridge.expired", "This run's tool token expired.");
   if (row.taskId) {
-    const [task] = await db
-      .select({
-        machineId: machineTasks.machineId,
-        endedAt: machineTasks.endedAt,
-        runId: machineTasks.runId,
-        missionId: machineTasks.missionId,
-      })
-      .from(machineTasks)
-      .where(eq(machineTasks.id, row.taskId));
     if (!task || task.machineId !== machineId) return refuse("bridge.invalid_token", "Not allowed: unknown task.");
     if (task.endedAt) return refuse("mission.task_ended", "This task already ended.");
     return {
@@ -114,10 +121,6 @@ export async function verifyRunToolToken(
     };
   }
   if (!row.runId) return refuse("bridge.invalid_token", "Not allowed: unknown tool token.");
-  const [run] = await db
-    .select({ status: agentRuns.status, orgId: agentRuns.orgId, agentId: agentRuns.agentId })
-    .from(agentRuns)
-    .where(eq(agentRuns.id, row.runId));
   if (!run || run.orgId !== row.orgId || run.agentId !== row.agentId) {
     return refuse("bridge.invalid_token", "Not allowed: unknown run.");
   }
@@ -125,7 +128,7 @@ export async function verifyRunToolToken(
     return refuse("bridge.run_waiting", "This run is waiting for a person: stop now and end your turn.");
   }
   if (run.status !== "running") return refuse("bridge.run_ended", "This run has ended: stop now.");
-  return { ok: true, identity: { orgId: row.orgId, agentId: row.agentId, runId: row.runId, machineId } };
+  return { ok: true, identity: { orgId: row.orgId, agentId: row.agentId, runId: row.runId, machineId }, run };
 }
 
 /** Revokes a run's (or a task's) tokens: call it when the run finishes or the task ends. */

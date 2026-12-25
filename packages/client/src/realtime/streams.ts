@@ -251,7 +251,7 @@ export type LiveWork =
       /** A permission check waiting on a person: its request, which the person's answer names. */
       requestId?: string;
       /** A rule ("Aprovar sempre") let it run without asking: whose person, a reads one or not. */
-      autoApproved?: { by: string | null; reads: boolean };
+      autoApproved?: { by: string | null; reads: boolean; skipped?: true };
     };
 
 export interface LiveCode {
@@ -337,7 +337,7 @@ export interface AgentToolEvent {
   /** On the end: it didn't run, it waits on a person. */
   held?: boolean;
   /** On the end: a rule ("Aprovar sempre") let it run without asking. */
-  autoApproved?: { by: string | null; reads: boolean } | null;
+  autoApproved?: { by: string | null; reads: boolean; skipped?: true } | null;
   /** On the end of a permission check that refused its command: the policy's reason, and its code. */
   why?: string | null;
   refusal?: string | null;

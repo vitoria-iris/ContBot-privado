@@ -117,6 +117,7 @@ import {
   runMarketplaceListingSync,
 } from "./marketplace/sync";
 import { isMediaAfterReply, isMediaOnly } from "./media";
+import { sweepHiddenVersion, VERSIONS_SWEEP_JOB } from "./message-versions";
 import { getMessage, type Message, referencedOf } from "./messages";
 import { checkMissionDone } from "./mission-delivery";
 import { onMissionTaskEnded, syncMissionFiles } from "./mission-sync";
@@ -1043,6 +1044,9 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     },
     // A session the pencil closed, compacted into its summary and memory (docs/adr/doug-0056-conversation-sessions.md,
     // addendum 2026-11-21): a key's model, else an agent's plan. A failed try says so on the row and retries.
+    [VERSIONS_SWEEP_JOB]: async (job) => {
+      await sweepHiddenVersion(deps.db, orgOf(job), String(job.payload.versionId));
+    },
     [SESSION_COMPACT_JOB]: async (job, ctx) => {
       if (!deps.context) throw new Error("no summary model here");
       const res = await compactSession(

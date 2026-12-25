@@ -20885,7 +20885,9 @@
       "serverKey": "Ten klucz jest w ustawieniach serwera.",
       "input": "Nie udało się. Sprawdź, co wpisano, i spróbuj ponownie.",
       "conflict": "Teraz nie można tego zrobić. Odśwież i spróbuj ponownie.",
-      "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie."
+      "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie.",
+      "versionOthers": "Po tej wiadomości napisała inna osoba, więc zostaje bez zmian.",
+      "versionSession": "Po tej wiadomości zaczęła się nowa sesja, więc zostaje bez zmian."
     },
     "webhook": {
       "githubNoAccess": "GitHub tego workspace’u nie może tworzyć webhooków w {{repo}}. Wykonaj kroki poniżej, żeby utworzyć go ręcznie.",
@@ -29514,7 +29516,14 @@
     "openPage": "Otwórz na pełnej stronie",
     "moveUp": "Przenieś wyżej",
     "moveDown": "Przenieś niżej",
-    "restoreOrder": "Przywróć domyślną kolejność"
+    "restoreOrder": "Przywróć domyślną kolejność",
+    "editResend": "Edytuj i wyślij ponownie",
+    "editField": "Twoja wiadomość",
+    "editSend": "Wyślij",
+    "editNote": "Ponowne wysłanie zaczyna od tego miejsca. To, co już zrobiono, zostaje zrobione.",
+    "versionPrevious": "Poprzednia wersja",
+    "versionNext": "Następna wersja",
+    "versionOf": "Wersja {{number}} z {{count}}"
   },
   "widgets": {
     "tab": "Widżety",
@@ -30760,5 +30769,27 @@
     "linksFrom": "Z {{workspace}}",
     "linksFailed": "Nie udało się zmienić. Spróbuj ponownie.",
     "sameWorkspace": "Ten komputer jest już w tej przestrzeni roboczej."
+  },
+  "approvalSkip": {
+    "title": "Pomijaj zatwierdzenia",
+    "lead": "{{name}} działa w tej rozmowie bez pytania Cię o zgodę, dopóki tego nie wyłączysz. Dotyczy tylko tego, o co prosisz tutaj.",
+    "passesTitle": "Przechodzi od razu:",
+    "passes": "wysyłanie wiadomości i postów oraz tworzenie i edytowanie elementów w połączonych aplikacjach.",
+    "staysTitle": "Nadal pyta o:",
+    "stays": "usuwanie, płatności, dane logowania, ustawienia zabezpieczeń, scalenia i wdrożenia, narzędzia ustawione na „zawsze pytaj” oraz to, co reguły przestrzeni roboczej zostawiają człowiekowi.",
+    "turnOn": "Pomijaj zatwierdzenia",
+    "turnOff": "Wyłącz",
+    "on": "W tej rozmowie zatwierdzenia są pomijane.",
+    "allowed": "Dozwolone: zatwierdzenia pominięto",
+    "failed": "Nie udało się zmienić. Spróbuj ponownie.",
+    "admin": {
+      "label": "Pomijanie zatwierdzeń",
+      "help": "Pozwala osobie, która decyduje o zatwierdzeniach agenta, pomijać je we własnej rozmowie z nim. Usuwanie, płatności, dane logowania i ustawienia zabezpieczeń nadal wymagają potwierdzenia."
+    },
+    "audit": {
+      "on": "Pominięto zatwierdzenia w rozmowie",
+      "off": "Ponownie włączono zatwierdzenia w rozmowie",
+      "setting": "Zmieniono, czy można pomijać zatwierdzenia"
+    }
   }
 }

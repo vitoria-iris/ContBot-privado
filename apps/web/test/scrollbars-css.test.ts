@@ -21,6 +21,19 @@ async function sheets() {
       out.push([`${dir}/${file}`, await read(`${dir}/${file}`)]);
   return out;
 }
+/** What a quiet column says: its thumb clear, and by its name the thumb of what scrolls inside it. */
+const QUIET: [string, string][] = [
+  ["container-name", "scroll-column"],
+  ["--scroll-thumb", "transparent"],
+];
+/** The boxes named to ask their column for the color (`@container scroll-column`): what the `:is()` lists hold. */
+async function named() {
+  const out: string[] = [];
+  for (const file of [KIT, "apps/web/src/layout.css"])
+    for (const rule of rules(atRule(await read(file), "@container scroll-column style(--scroll-thumb: transparent)")))
+      out.push(...rule.selectors.flatMap((s) => s.replace(/^:is\(|\)$/g, "").split(",")));
+  return out;
+}
 /** The value a selector's rules end up giving a property. */
 const value = (css: string, selector: string, property: string) =>
   declarations(css, selector)
@@ -138,7 +151,9 @@ describe("our scrollbars, never the browser's", () => {
     expect(value(kit, "::-webkit-scrollbar-corner", "background")).toBe("transparent");
     expect(value(kit, "::-webkit-scrollbar-button", "display")).toBe("none");
     expect(value(kit, "::-webkit-scrollbar-thumb", "border-radius")).toBe("var(--radius-full)");
-    expect(value(kit, "::-webkit-scrollbar-thumb", "background")).toStartWith("var(--scroll-thumb) ");
+    expect(value(kit, "::-webkit-scrollbar-thumb", "background")).toStartWith(
+      "var(--scroll-thumb, var(--scroll-thumb-rest)) ",
+    );
     expect(value(kit, "::-webkit-scrollbar-thumb:hover", "background-color")).toBe("var(--scroll-thumb-hover)");
     // Mixed from the ink on the page's root and on any subtree with its own theme; stronger under the pointer.
     const tokens = topLevel(source);
@@ -147,11 +162,11 @@ describe("our scrollbars, never the browser's", () => {
       expect(value(tokens, ":root", token)).toBe(mix);
       return Number(mix.match(/^color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)$/)?.[1]);
     };
-    expect(share("--scroll-thumb")).toBeGreaterThan(0);
-    expect(share("--scroll-thumb-hover")).toBeGreaterThan(share("--scroll-thumb"));
+    expect(share("--scroll-thumb-rest")).toBeGreaterThan(0);
+    expect(share("--scroll-thumb-hover")).toBeGreaterThan(share("--scroll-thumb-rest"));
     expect(declarations(atRule(kit, FIREFOX), "*")).toEqual([
       ["scrollbar-width", "thin"],
-      ["scrollbar-color", "var(--scroll-thumb) transparent"],
+      ["scrollbar-color", "var(--scroll-thumb, var(--scroll-thumb-rest)) transparent"],
     ]);
   });
 
@@ -341,7 +356,7 @@ describe("the collapsed sidebar", () => {
     const layout = topLevel(await read("apps/web/src/layout.css"));
     // Through the token: Chrome repaints a scrollbar on a change to its element's style, not to its pseudo-elements'.
     const quiet = rules(layout).find((r) => r.selectors.some((s) => s.endsWith(":not(:hover,:has(:focus-visible))")));
-    expect(quiet?.declarations).toEqual([["--scroll-thumb", "transparent"]]);
+    expect(quiet?.declarations).toEqual(QUIET);
     expect(quiet?.selectors[0]).toContain(".sidebar__scroll");
   });
 });
@@ -395,6 +410,39 @@ describe("columns that scroll on their own", () => {
     const listed = (quiet?.selectors[0] ?? "").replace(/^:is\(|\):not\(:hover,:has\(:focus-visible\)\)$/g, "");
     expect(listed.split(",")).toEqual(COLUMNS);
     // The scrollbar stays drawn (clear), so nothing moves when it shows.
-    expect(quiet?.declarations).toEqual([["--scroll-thumb", "transparent"]]);
+    expect(quiet?.declarations).toEqual(QUIET);
+  });
+  test("the color doesn't inherit, so whatever else scrolls in the web app is named to ask its column for it", async () => {
+    const kit = await read(KIT);
+    expect(kit).toMatch(/@property --scroll-thumb \{\s*syntax: "\*";\s*inherits: false;/);
+    const columns = rules(topLevel(await read("apps/web/src/layout.css")))
+      .find((r) => r.selectors.some((s) => s.endsWith(":not(:hover,:has(:focus-visible))")))
+      ?.selectors[0]?.replace(/^:is\(|\):not\(:hover,:has\(:focus-visible\)\)$/g, "")
+      .split(",") as string[];
+    const names = await named();
+    const strips = await selectorsWith((p, v) => p === "scrollbar-width" && v === "none");
+    const missing: string[] = [];
+    for (const [file, css] of await sheets()) {
+      // A shadow root's sheet and the desktop app's windows have no column to ask.
+      if (file.endsWith(".shadow.css") || file.startsWith("apps/desktop/")) continue;
+      for (const rule of rules(css))
+        if (rule.declarations.some(([p, v]) => /^overflow(-[xy])?$/.test(p) && /auto|scroll/.test(v)))
+          for (const s of rule.selectors) {
+            // A strip draws no scrollbar, and a column says the color itself.
+            if (
+              strips.some((strip) => covers(strip, s)) ||
+              columns.some((column) => covers(column, s.replace(/:has\([^)]*\)/g, "")))
+            )
+              continue;
+            // The box itself: the last compound of the selector, without its states.
+            const box = (s.split(/[ >]/).at(-1) ?? "").replace(/(:[\w-]+(\([^)]*\))?|\[[^\]]*\])+$/g, "");
+            const is = (name: string) => {
+              const last = name.split(/[ >]/).at(-1) as string;
+              return box === last || box.startsWith(`${last}.`) || (last.startsWith(".") && box.endsWith(last));
+            };
+            if (!names.some(is)) missing.push(`${file}: ${s}`);
+          }
+    }
+    expect(missing).toEqual([]);
   });
 });
