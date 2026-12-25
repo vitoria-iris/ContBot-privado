@@ -900,7 +900,7 @@ describe("receipts: who picked the agents for a message nobody mentioned", () =>
     ]);
     expect(within(pop).getByRole("button", { name: "Chamar um agente" })).toBeTruthy();
     expect(within(pop).getByRole("link", { name: "Como os agentes são escolhidos" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/who-answers",
+      "https://app.contobot.com.br/docs/who-answers",
     );
   });
 

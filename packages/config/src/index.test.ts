@@ -361,7 +361,7 @@ describe("loadConfig", () => {
     expect(loadConfig(valid).TELEMETRY).toBe("off");
     expect(loadConfig(valid).SERVER_UPDATE_CHECK).toBe("off");
     expect(loadConfig({ ...valid, SERVER_UPDATE_CHECK: "on" }).SERVER_UPDATE_CHECK).toBe("on");
-    expect(loadConfig(valid).TELEMETRY_URL).toBe("https://painel.dougbot.app/v1/report");
+    expect(loadConfig(valid).TELEMETRY_URL).toBe("https://painel.contobot.com.br/v1/report");
     expect(loadConfig({ ...valid, TELEMETRY: "off" }).TELEMETRY).toBe("off");
     expect(loadConfig({ ...valid, TELEMETRY: "false" }).TELEMETRY).toBe("off");
     expect(loadConfig({ ...valid, TELEMETRY: "on" }).TELEMETRY).toBe("on");

@@ -14,7 +14,7 @@ export const MAUSBOT_SITE = "https://mausbot.com";
  * name (`/docs`, `/docs/<page>`) and its own download page (`/download`), so the apps' links stay here instead of
  * leaving for the original project's site. `DOCS_SITE` above stays only for the "based on" line of the About screens.
  */
-export const BRAND_SITE = "https://dougbot.app";
+export const BRAND_SITE = "https://app.contobot.com.br";
 
 /** A help page on this instance's site (the index without `slug`), at a section: the page reads the reader's language. */
 export const appDocsUrl = (slug?: string, section?: string) =>

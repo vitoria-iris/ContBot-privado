@@ -2241,7 +2241,7 @@ export const envVars = {
   FEEDBACK_RELAY: {
     schema: z.stringbool().default(false),
     description:
-      "Off by default: dougbot.app takes relayed feedback only once its `FEEDBACK_EMAIL` is set (docs/adr/doug-0044-dougbot-official-repo.md). On: what a person writes in the feedback form goes to the ContoBot team, who make the app (`FEEDBACK_URL`), and the form says so. Only when someone presses Send, and only that message: their text, their name and address to answer them, the workspace's name, the app's version and the pictures they added, never a conversation (https://dougbot.app/docs/install-on-a-server#data). `false`: the apps show no form.",
+      "Off by default: dougbot.app takes relayed feedback only once its `FEEDBACK_EMAIL` is set (docs/adr/doug-0044-dougbot-official-repo.md). On: what a person writes in the feedback form goes to the ContoBot team, who make the app (`FEEDBACK_URL`), and the form says so. Only when someone presses Send, and only that message: their text, their name and address to answer them, the workspace's name, the app's version and the pictures they added, never a conversation (https://app.contobot.com.br/docs/install-on-a-server#data). `false`: the apps show no form.",
     section: "Operator",
   },
   BUG_REPORTS_ORG_ID: {
@@ -2426,7 +2426,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Send anonymous usage statistics to ContoBot once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://dougbot.app/docs/install-on-a-server#data).",
+      "Send anonymous usage statistics to ContoBot once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://app.contobot.com.br/docs/install-on-a-server#data).",
     section: "Usage report",
   },
   TELEMETRY_INVITE: {
@@ -2439,7 +2439,7 @@ export const envVars = {
     section: "Usage report",
   },
   TELEMETRY_URL: {
-    schema: z.url().default("https://painel.dougbot.app/v1/report"),
+    schema: z.url().default("https://painel.contobot.com.br/v1/report"),
     description:
       "Where the usage report is sent (the report as JSON in a POST). Default: ContoBot's own panel (docs/adr/doug-0055-plug-and-play-install.md).",
     section: "Usage report",
@@ -2464,7 +2464,7 @@ export const envVars = {
   SENTRY_DSN: {
     schema: z.string().regex(DSN, DSN_MESSAGE).optional(),
     description:
-      "Error reports from this server to a Sentry-compatible server: the DSN of a project there. Each report holds the error, its stack, the release and internal ids, never message content, emails, IP addresses, cookies or tokens (https://dougbot.app/docs/install-on-a-server#data). Unset (default): no reports, and the reporting code isn't loaded.",
+      "Error reports from this server to a Sentry-compatible server: the DSN of a project there. Each report holds the error, its stack, the release and internal ids, never message content, emails, IP addresses, cookies or tokens (https://app.contobot.com.br/docs/install-on-a-server#data). Unset (default): no reports, and the reporting code isn't loaded.",
     section: "Observability",
     example: "https://<key>@errors.example.com/1",
     secret: true,

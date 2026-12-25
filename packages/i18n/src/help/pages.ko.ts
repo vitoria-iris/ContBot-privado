@@ -19,7 +19,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "실행 방식",
         blocks: [
-          "앱 안에서 실행되고 데이터베이스도 내장되어 있어요. 모든 데이터는 이 컴퓨터의 홈 폴더에 있는 `.agentes` 폴더 하나에 저장돼요. 따로 설치할 건 없어요. Docker도, 데이터베이스 설정도 필요 없어요.",
+          "앱 안에서 실행되고 데이터베이스도 내장되어 있어요. 모든 데이터는 이 컴퓨터의 홈 폴더에 있는 `contobot` 폴더 하나에 저장돼요. 따로 설치할 건 없어요. Docker도, 데이터베이스 설정도 필요 없어요.",
           "앱을 열면 시작되고 종료하면 멈춰요. 앱을 다시 열 때까지 아무도 agentes.chat을 쓸 수 없어서, 종료하기 전에 먼저 물어봐요. 앱을 종료하지 않고 잠시 멈추려면 시계 옆의 agentes.chat 아이콘을 클릭하고 그 카드의 **⋯** 메뉴에서 **중지**를 고르세요.",
         ],
       },
@@ -58,7 +58,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "다른 워크스페이스에도 빌려주기",
         blocks: [
-          "여기서 실행하는 서버의 워크스페이스는 따로 할 일 없이 이 컴퓨터를 써요. agentes.chat Cloud 워크스페이스처럼 다른 곳에 있는 워크스페이스도 쓰게 하려면 **환경설정\u00a0›\u00a0일반**의 첫 번째 카드 맨 아래에 있는 **워크스페이스 추가…**나 **환경설정\u00a0›\u00a0서버**의 **서버 추가…**를 누르세요. 그 워크스페이스에 로그인하고 앱이 물어보면 **허용**을 누르세요.",
+          "여기서 실행하는 서버의 워크스페이스는 따로 할 일 없이 이 컴퓨터를 써요. 다른 곳에 있는 워크스페이스도 쓰게 하려면 **환경설정\u00a0›\u00a0일반**의 첫 번째 카드 맨 아래에 있는 **워크스페이스 추가…**나 **환경설정\u00a0›\u00a0서버**의 **서버 추가…**를 누르세요. 그 워크스페이스에 로그인하고 앱이 물어보면 **허용**을 누르세요.",
           "워크스페이스마다 여기에 자기 에이전트와 폴더가 생겨요. **명령**은 그 워크스페이스에서도 처음부터 켜져 있어요. 앱이 물어볼 때 **허용**을 누르기 전에, 또는 나중에 **환경설정\u00a0›\u00a0도구**에서 끌 수 있어요. 거기에는 워크스페이스마다 스위치가 있고, 다시 켜기 전에 앱이 먼저 물어봐요.",
         ],
       },
@@ -89,7 +89,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "백업",
         blocks: [
-          "**환경설정\u00a0›\u00a0서버**의 **매일 밤 백업**이 켜져 있으면(앱 0.8.1 이상) 앱이 매일 밤 3:00에 데이터베이스, 파일, `.env`를 홈 폴더의 `.agentes/backups`에 저장해요. 그 시간에 잠자기 상태였던 컴퓨터는 깨어나면 백업해요. **지금 백업**은 같은 일을 바로 해요. 백업할 때마다 서버가 잠깐 멈추고, 가장 최근 것 2개를 남겨요.",
+          "**환경설정\u00a0›\u00a0서버**의 **매일 밤 백업**이 켜져 있으면(앱 0.8.1 이상) 앱이 매일 밤 3:00에 데이터베이스, 파일, `.env`를 홈 폴더의 `contobot/backups`에 저장해요. 그 시간에 잠자기 상태였던 컴퓨터는 깨어나면 백업해요. **지금 백업**은 같은 일을 바로 해요. 백업할 때마다 서버가 잠깐 멈추고, 가장 최근 것 2개를 남겨요.",
           "**복사할 위치**를 고르면 새 백업을 USB 드라이브나 iCloud Drive 같은 폴더에도 복사하고, 거기에도 가장 최근 것 2개를 남겨요. 키가 들어 있으니 다른 사람에게 보여 주지 마세요. **복원…**은 agentes.chat을 백업 시점으로 되돌려요. 메시지, 파일, 설정까지요. 1분 정도 멈추고, 그 전의 내용은 백업 폴더에 남아요.",
         ],
       },
@@ -98,16 +98,16 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "처음부터 다시 시작하거나 제거하기",
         blocks: [
           "agentes.chat이 이 컴퓨터에 저장하는 모든 것은 앱 안이 아니라 홈 폴더의 폴더들에 있어요. 그래서 앱을 휴지통으로 옮겨도 아무것도 지워지지 않고, 실행 중인 agentes.chat도 멈추지 않아요.",
-          "처음부터 다시 시작하려면 **환경설정\u00a0›\u00a0서버**에서 **지우고 처음부터 시작…**을 누르세요. 이 컴퓨터의 agentes.chat이 멈추고, 담긴 모든 것은 홈 폴더의 새 폴더(이름은 `DougBot erased`와 그날 날짜)로 옮겨져 직접 지울 때까지 남아요. 에이전트가 이 컴퓨터에 저장해 둔 것(예: 브라우저와 로그인 정보)은 `.dougbot-runner`에서 삭제돼요. 그 워크스페이스는 쓰던 모든 사람이 쓸 수 없게 돼요. 그다음 환영 창이 열리고, 새 소유자 계정으로 다시 설정해요. 홈 폴더의 `dougbot` 또는 `agentes`에 있는 에이전트 파일은 그 자리에 그대로 남아요.",
-          "나중에 되돌리려면 앱을 종료하고, 더 새로운 `.agentes` 폴더가 있으면 다른 곳으로 옮긴 다음, `DougBot erased` 폴더의 이름을 `.agentes`로 바꾸고, 앱을 열어 이 컴퓨터에서 다시 설정하세요. 워크스페이스와 소유자가 그대로인 채로 시작돼요. 에이전트가 이 컴퓨터에 저장해 둔 것은 돌아오지 않으니, 에이전트는 다시 로그인해야 해요.",
+          "처음부터 다시 시작하려면 **환경설정\u00a0›\u00a0서버**에서 **지우고 처음부터 시작…**을 누르세요. 이 컴퓨터의 agentes.chat이 멈추고, 담긴 모든 것은 홈 폴더의 새 폴더(이름은 `ContoBot erased`와 그날 날짜)로 옮겨져 직접 지울 때까지 남아요. 에이전트가 이 컴퓨터에 저장해 둔 것(예: 브라우저와 로그인 정보)은 `.contobot-runner`에서 삭제돼요. 그 워크스페이스는 쓰던 모든 사람이 쓸 수 없게 돼요. 그다음 환영 창이 열리고, 새 소유자 계정으로 다시 설정해요. 홈 폴더의 `dougbot` 또는 `agentes`에 있는 에이전트 파일은 그 자리에 그대로 남아요.",
+          "나중에 되돌리려면 앱을 종료하고, 더 새로운 `contobot` 폴더가 있으면 다른 곳으로 옮긴 다음, `ContoBot erased` 폴더의 이름을 `contobot`로 바꾸고, 앱을 열어 이 컴퓨터에서 다시 설정하세요. 워크스페이스와 소유자가 그대로인 채로 시작돼요. 에이전트가 이 컴퓨터에 저장해 둔 것은 돌아오지 않으니, 에이전트는 다시 로그인해야 해요.",
           "이 컴퓨터에서 agentes.chat을 완전히 제거하려면:",
           {
             list: [
               "**환경설정\u00a0›\u00a0일반**에서 **로그인할 때 열기**를 끄세요.",
               "앱을 종료하세요. 창을 닫는 것만으로는 종료되지 않아요. Mac에서는 Dock의 아이콘을 클릭한 다음 화면 위쪽의 agentes.chat 메뉴에서 **agentes.chat 종료**를 고르거나 ⌘Q를 누르세요. Windows와 Linux에서는 시계 옆의 agentes.chat 아이콘을 클릭하고 **agentes.chat 종료**를 고르세요. **agentes.chat을 종료할까요?**라고 물으면 **종료**를 누르세요.",
               "앱을 삭제하세요. Mac에서는 휴지통으로 옮기세요. Windows와 Linux에서는 다른 앱처럼 제거하세요.",
-              "홈 폴더에서 다음 폴더를 삭제하세요. 내 데이터가 들어 있고 삭제하면 되돌릴 수 없으니, 나중에 필요할 수 있다면 먼저 다른 곳에 백업해 두세요. `.agentes`(메시지, 파일, 계정, 설정, 백업), 모든 `DougBot erased` 폴더, `.dougbot-runner`(에이전트가 이 컴퓨터에 저장한 것, 예를 들어 브라우저와 로그인 정보), `dougbot` 또는 `agentes`(에이전트 파일). 이름이 점으로 시작하는 폴더는 숨겨져 있어요. Mac에서는 Finder에서 홈 폴더를 열고 ⇧⌘.(Shift, Command, 마침표 키)를 누르면 보여요.",
-              "앱 자체의 폴더를 삭제하세요. 앱 설정, 창의 로그인 정보, 로그만 들어 있어요. Mac: `~/Library`의 Application Support, Caches, HTTPStorages, Logs, Preferences, WebKit 폴더에서 이름이 `app.dougbot.desktop`으로 시작하는 모든 것과 `~/Library/LaunchAgents`의 `DougBot.plist`. Windows: `%APPDATA%\\app.dougbot.desktop`과 `%LOCALAPPDATA%\\app.dougbot.desktop`. Linux: `~/.config/app.dougbot.desktop`과 `~/.local/share/app.dougbot.desktop`. Mac에서 이 폴더들을 열려면 Finder에서 ⇧⌘G를 누르고 경로(예: `~/Library/Caches`)를 입력하세요.",
+              "홈 폴더에서 다음 폴더를 삭제하세요. 내 데이터가 들어 있고 삭제하면 되돌릴 수 없으니, 나중에 필요할 수 있다면 먼저 다른 곳에 백업해 두세요. `contobot`(메시지, 파일, 계정, 설정, 백업), 모든 `ContoBot erased` 폴더, `.contobot-runner`(에이전트가 이 컴퓨터에 저장한 것, 예를 들어 브라우저와 로그인 정보), `dougbot` 또는 `agentes`(에이전트 파일). 이름이 점으로 시작하는 폴더는 숨겨져 있어요. Mac에서는 Finder에서 홈 폴더를 열고 ⇧⌘.(Shift, Command, 마침표 키)를 누르면 보여요.",
+              "앱 자체의 폴더를 삭제하세요. 앱 설정, 창의 로그인 정보, 로그만 들어 있어요. Mac: `~/Library`의 Application Support, Caches, HTTPStorages, Logs, Preferences, WebKit 폴더에서 이름이 `app.contobot.desktop`으로 시작하는 모든 것과 `~/Library/LaunchAgents`의 `DougBot.plist`. Windows: `%APPDATA%\\app.contobot.desktop`과 `%LOCALAPPDATA%\\app.contobot.desktop`. Linux: `~/.config/app.contobot.desktop`과 `~/.local/share/app.contobot.desktop`. Mac에서 이 폴더들을 열려면 Finder에서 ⇧⌘G를 누르고 경로(예: `~/Library/Caches`)를 입력하세요.",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["앱을 종료한 다음, 앱에 들어 있는 서버로 데이터베이스를 덤프하세요. Mac에서는:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[서버에 agentes.chat을 설치](/help/install-on-a-server)하되 아직 시작하지 마세요: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. 그 서버의 `.env`에서 `DOUGBOT_SECRET`를 설정이 만든 값 대신 `~/.agentes/.env`의 `AGENTES_SECRET` 값으로 바꾼 뒤, 데이터베이스만 시작하세요: `docker compose up -d postgres`.",
+              "[서버에 ContoBot을 설치](/help/install-on-a-server)하되 `.env`를 만드는 단계까지만 하고 시작하지 마세요. 그곳의 `CONTOBOT_SECRET`를 새 값 대신 `~/contobot/.env`의 값으로 바꾼 뒤 데이터베이스만 시작하세요: `docker compose up -d postgres`.",
               "덤프를 불러오세요: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "`docker compose up -d`로 시작하고, 전체 가이드에 나온 대로 `~/.agentes/files`를 복사한 다음, 전처럼 로그인하세요.",
+              "`sudo sh deploy/update/doug-update.sh install`로 시작하고, 전체 가이드에 나온 대로 `~/contobot/files`를 복사한 다음, 전처럼 로그인하세요.",
             ],
           },
         ],
@@ -142,8 +142,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "내 컴퓨터와 휴대폰",
-    summary:
-      "Mac, PC, Linux 컴퓨터, 서버, 휴대폰을 가져오면 에이전트가 거기서 일해요. agentes.chat Cloud에서도, 내 서버에서도 똑같아요.",
+    summary: "Mac, PC, Linux 컴퓨터, 서버, 휴대폰을 가져오면 에이전트가 거기서 일해요.",
     sections: [
       {
         id: "app",
@@ -201,7 +200,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "컴퓨터 한 대, 여러 워크스페이스",
         blocks: [
-          "같은 앱에서 워크스페이스마다 로그인하고 각각 **허용**을 누르세요. agentes.chat Cloud의 워크스페이스와 내 서버의 워크스페이스가 컴퓨터 한 대를 함께 쓸 수 있어요(앱 0.6.1 이상). 워크스페이스마다 거기에 자기 에이전트와 폴더가 있고, 하나를 연결 해제해도 나머지는 그대로예요.",
+          "같은 앱에서 워크스페이스마다 로그인하고 각각 **허용**을 누르세요. 서로 다른 서버의 워크스페이스가 컴퓨터 한 대를 함께 쓸 수 있어요(앱 0.6.1 이상). 워크스페이스마다 거기에 자기 에이전트와 폴더가 있고, 하나를 연결 해제해도 나머지는 그대로예요.",
           "앱이 이 컴퓨터에서 실행하는 서버는 이미 연결되어 있어서 따로 할 일이 없어요. 그 컴퓨터를 다른 곳에 있는 워크스페이스에도 빌려주려면 [다른 워크스페이스에도 빌려주기](/help/run-on-your-computer#another-workspace)를 보세요.",
           "노트북의 앱을 워크스페이스를 보는 창으로만 쓰나요? 에이전트가 노트북을 쓰게 할지 물어보면 **나중에**를 누르세요. 그냥 창으로 남아요.",
           "터미널 한 줄로 연결한 서버는 하나의 워크스페이스를 위해 일합니다. 다른 워크스페이스에서 연결하면 서버가 그쪽으로 옮겨 가고, 처음 워크스페이스는 더 이상 서버를 쓸 수 없습니다. 한 컴퓨터에서 여러 워크스페이스를 쓰려면 앱을 사용하세요.",
@@ -219,7 +218,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "폴더",
         blocks: [
-          "에이전트마다 항상 `~/dougbot/<workspace>`에 자기 폴더가 있어요. 다른 폴더는 웹사이트가 아니라 컴퓨터에서 직접만 허용할 수 있어요. 앱에서는 **환경설정 › 폴더**, 서버에서는 `dougbot-runner folders allow`로 허용하세요. 폴더 허용은 워크스페이스마다 따로예요. 한 워크스페이스에서 허용한 폴더는 그 워크스페이스의 에이전트에게만 적용돼요. 폴더를 제거해도 아무것도 삭제되지 않고 접근 권한만 없어져요.",
+          "에이전트마다 항상 `~/dougbot/<workspace>`에 자기 폴더가 있어요. 다른 폴더는 웹사이트가 아니라 컴퓨터에서 직접만 허용할 수 있어요. 앱에서는 **환경설정\u00a0›\u00a0폴더**, 서버에서는 `dougbot-runner folders allow`로 허용하세요. 폴더 허용은 워크스페이스마다 따로예요. 한 워크스페이스에서 허용한 폴더는 그 워크스페이스의 에이전트에게만 적용돼요. 폴더를 제거해도 아무것도 삭제되지 않고 접근 권한만 없어져요.",
         ],
       },
       {
@@ -249,6 +248,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "어떤 컴퓨터인가요",
         blocks: [
+          "ContoBot 클라우드는 아직 이용할 수 없어요. 이 페이지는 클라우드가 제공할 컴퓨터를 설명해요.",
           "이 워크스페이스만을 위한, 항상 켜져 있는 컴퓨터예요. 에이전트마다 전용 사용자가 있고, 각자의 폴더, 화면, 브라우저, 파일이 있어요. 에이전트 페이지에서 일하는 모습을 지켜보고, 필요하면 직접 조작할 수 있어요.",
         ],
       },
@@ -270,7 +270,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
       {
         id: "size",
         heading: "사양",
-        blocks: ["CPU, 메모리, 디스크는 **설정 › 기기**에서 볼 수 있어요."],
+        blocks: ["CPU, 메모리, 디스크는 **설정\u00a0›\u00a0기기**에서 볼 수 있어요."],
       },
       {
         id: "trouble",
@@ -715,29 +715,28 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "서버에 agentes.chat 설치하기",
-    summary: "내 서버에서 agentes.chat을 무료로 실행하고 팀 전체가 함께 쓰세요. 명령 하나로 준비됩니다.",
+    summary: "ContoBot을 내 서버에서 무료로, 팀 전체를 위해, 저장소에서 바로 실행하세요.",
     sections: [
       {
         id: "install",
         heading: "설치하기",
         blocks: [
-          "서버에서 다음을 실행하세요.",
+          "Git, Compose가 포함된 Docker, systemd가 있는 서버에서 실행하세요:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "없는 것을 설치한 뒤 몇 가지를 묻습니다. 사람들이 접속하는 방법, 이메일, 이 서버를 에이전트의 컴퓨터로도 쓸지, 익명 사용 통계를 보낼지입니다. Enter를 누르면 제안된 답을 고릅니다. 설치 위치는 `/opt/dougbot`(이미 Docker를 쓸 수 있는 사용자라면 `~/dougbot`)이고, 처음에는 약 2 GB를 내려받습니다.",
-          "마지막에 서버 주소와 휴대폰용 QR 코드를 보여 줍니다. 다시 실행해도 괜찮습니다. 설정은 그대로 두고 빠진 것만 채웁니다.",
-          "설치 프로그램 없이도 앱 이미지에서 현재 폴더를 대상으로 같은 설정을 실행할 수 있고, 마지막에 나머지를 시작하는 명령을 보여 줍니다.",
+          "마지막 명령이 서버 시크릿과 데이터베이스 비밀번호가 담긴 `.env`를 만들어요. `PUBLIC_URL`을 사람들이 열 정확한 주소로 바꾼 뒤 시작하세요:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "게시된 이미지를 내려받아 앱과 데이터베이스를 시작하고 자동 업데이트를 켜요. 끝나면 주소를 여세요.",
         ],
       },
       {
         id: "team",
         heading: "팀의 도입 지원",
         blocks: [
-          "설치를 맡기고 싶다면 DougBot 팀이 회사에 도입해 드립니다. [dev@dougbot.app](mailto:dev@dougbot.app) 주소로 연락해 주세요.",
+          "설치를 맡기고 싶다면 DougBot 팀이 회사에 도입해 드립니다. [contato@contobot.com.br](mailto:contato@contobot.com.br) 주소로 연락해 주세요.",
         ],
       },
       {
@@ -747,7 +746,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "64비트 Linux(x64 또는 arm64) 서버나 VPS. 작은 팀이라면 CPU 2개, 메모리 4 GB, 디스크 20 GB로 시작하면 좋습니다. Mac이나 PC에서는 [앱으로 agentes.chat을 실행](/help/run-on-your-computer)할 수 있고, Docker가 필요 없습니다.",
-              "Compose가 포함된 Docker. Linux에서는 없으면 설치 프로그램이 먼저 물어본 뒤 설치합니다.",
+              "Git, Compose가 포함된 Docker, systemd.",
               "접속 방법. 무료 Tailscale 계정(비공개, 도메인과 열린 포트 불필요)이나, 서버를 가리키는 도메인과 열린 80, 443 포트 중 하나가 필요합니다.",
             ],
           },
@@ -759,7 +758,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**서버**: 더 큰 팀에 맞고, 항상 켜져 있습니다. 업데이트는 명령 3개로 하고, 매일 자동으로 백업할 수도 있습니다. Debian 13에서는 에이전트마다 자기 사용자가 있습니다.",
+              "**서버**: 큰 팀에 맞고 항상 켜져 있어요. 매일 스스로 업데이트하고 백업도 스스로 할 수 있어요. Debian 13에서는 에이전트마다 전용 사용자가 돼요.",
               "**내 컴퓨터와 앱**: 혼자 또는 작은 팀에 맞고, 그 컴퓨터가 켜져 있는 동안 접속할 수 있습니다. 계속 켜 두는 Mac mini가 잘 맞습니다. 업데이트는 클릭 한 번으로 하고, 백업은 직접 합니다. 에이전트는 그 컴퓨터에서 내 권한으로 실행됩니다.",
             ],
           },
@@ -772,8 +771,8 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: `https://dougbot.<내-tailnet>.ts.net`의 비공개 HTTPS로, Tailscale 네트워크에 있는 기기만 열 수 있습니다. 설치 전에 https://console.tailscale.com/admin/dns 에서 MagicDNS와 HTTPS를 켜 두세요. 그러면 설정이 Tailscale에 로그인해 서버를 추가할 링크와 QR 코드를 보여 줍니다.",
-              "**공개 도메인**: 인터넷의 누구나 열 수 있습니다(예: `https://chat.example.com`). 도메인이 서버를 가리키게 하고 80, 443 포트를 여세요. 설정이 인증서를 받고 갱신하며, 도메인을 공개하기 전에 계정을 만들도록 안내합니다.",
+              "**Tailscale**: `https://dougbot.<내-tailnet>.ts.net`의 비공개 HTTPS로, Tailscale 네트워크의 기기만 접속해요. https://console.tailscale.com/admin/dns 에서 MagicDNS와 HTTPS를 켜고, `.env`에 `COMPOSE_PROFILES=tailscale`과 `TS_AUTHKEY=<키>`를 넣은 뒤 `docker compose up -d tailscale`을 실행하고 서버 주소를 `PUBLIC_URL`에 넣으세요.",
+              "**공개 도메인**: `https://chat.example.com`처럼 인터넷의 누구나 열 수 있어요. 먼저 계정을 만들고, 도메인을 서버로 연결하고, 80·443 포트를 연 뒤 `.env`에 `DOMAIN`, `PUBLIC_URL`, `COMPOSE_PROFILES=https`를 넣고 `docker compose up -d`를 실행하세요.",
               "**이 기기만**(기본값): `http://localhost:3000`. 내 컴퓨터에서 시험해 보는 용도이며, 서버에서는 SSH 터널로 엽니다.",
             ],
           },
@@ -797,7 +796,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "설정에서는 내 메일 서버(SMTP)나 MillionSend, Resend 같은 Resend 호환 API의 키를 쓸 수 있습니다. 다른 보낸 사람을 고르지 않으면 이메일은 서버 도메인의 `ping@`에서 나가며, 그 도메인은 이메일 서비스에서 인증되어 있어야 합니다. 나중에 설정하려면 설치를 다시 실행하세요.",
+          "이메일을 보내려면 `.env`의 `SMTP_URL`에 메일 서버를, 또는 `MILLIONSEND_API_KEY`에 MillionSend나 Resend 같은 Resend 호환 API 키를 넣고 `docker compose up -d`를 실행하세요. `EMAIL_FROM`을 정하지 않으면 `ping@<서버 도메인>`에서 발송되며, 그 도메인은 메일 업체에서 인증해야 해요.",
         ],
       },
       {
@@ -808,7 +807,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Tailscale을 쓴다면 휴대폰에 Tailscale 앱을 설치하고 같은 tailnet에 로그인하세요.",
               "agentes.chat 앱을 설치하세요.",
-              "설정이 보여 준 QR 코드나 **설정\u00a0›\u00a0내 계정\u00a0›\u00a0휴대폰에서 열기**의 QR 코드를 스캔하세요. 뒤의 것은 로그인까지 해 줍니다.",
+              "**설정\u00a0›\u00a0내 계정\u00a0›\u00a0휴대폰에서 열기**의 QR 코드를 스캔하면 로그인까지 돼요.",
             ],
           },
         ],
@@ -817,9 +816,9 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "에이전트의 컴퓨터",
         blocks: [
-          "설정에서 이 서버를 에이전트의 컴퓨터로도 만들 수 있습니다. 에이전트는 거기서 명령을 실행하고 브라우저를 쓰고 파일을 둡니다. 설정이 물어보며, 서버가 잘 감당할 수 있을 때 예를 제안합니다. Debian 13에서는 에이전트마다 화면이 있는 자기 사용자가 생깁니다. Ubuntu에서는 에이전트가 `dougbot`라는 사용자 하나를 함께 씁니다. 아니요라고 답했다면 `--computer yes`를 붙여 설치를 다시 실행하세요.",
+          "이 서버를 에이전트의 컴퓨터로도 쓸 수 있어요. 에이전트가 여기서 명령을 실행하고, 브라우저를 쓰고, 파일을 보관해요. 에이전트마다 화면이 있는 전용 사용자가 생기는 Debian 13에서는 가입을 닫아 둔 채 설치 폴더에서 관리자로 다음 명령을 실행하세요. 다른 Linux에서는 아래처럼 일반 컴퓨터로 연결하세요.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "agentes.chat 앱이 있는 Mac이나 다른 서버 같은 컴퓨터는 **설정\u00a0›\u00a0기기**에서 연결합니다([내 컴퓨터와 휴대폰](/help/computers) 참고). Tailscale을 쓴다면 먼저 내 tailnet에 들어가야 합니다.",
         ],
@@ -828,15 +827,15 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "백업과 복원",
         blocks: [
-          "서버는 세 가지로 이루어집니다. 데이터베이스, 올린 파일, 그리고 `.env`의 `DOUGBOT_SECRET`입니다. `.env`의 사본은 백업과 떨어진 안전한 곳에 두세요. 이 비밀이 없으면 복원한 데이터베이스에 저장된 키를 읽을 수 없습니다.",
+          "서버는 세 가지로 이루어집니다. 데이터베이스, 올린 파일, 그리고 `.env`의 `CONTOBOT_SECRET`입니다. `.env`의 사본은 백업과 떨어진 안전한 곳에 두세요. 이 비밀이 없으면 복원한 데이터베이스에 저장된 키를 읽을 수 없습니다.",
           "매일 백업하려면 Cloudflare R2나 다른 S3 호환 저장소에 비공개 버킷을 만들고, 그 안에서 읽기, 쓰기, 삭제를 할 수 있는 키를 만드세요. 이를 `.env`에 넣고 `COMPOSE_PROFILES`에 `backup`을 더하세요(공개 도메인이라면 `https,backup`).",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "그런 다음 설치 폴더에서 `docker compose up -d`를 실행하세요. 데이터베이스는 03:00 UTC에 덤프되고 각 덤프는 14일 동안 보관됩니다. `docker compose run --rm backup now`는 바로 하나를 만들고, `docker compose run --rm backup list`는 목록을 보여 줍니다. 덤프에는 데이터베이스만 들어갑니다. `files` 볼륨에 있는 올린 파일은 따로 복사해야 하며, 그 명령은 아래의 전체 안내에 있습니다.",
-          "복원하려면 `docker compose run --rm -T backup fetch <이름> > dougbot.dump`로 덤프를 받은 뒤, 앱을 멈춘 상태에서 빈 데이터베이스에 불러오세요.",
+          "복원하려면 `docker compose run --rm -T backup fetch <이름> > contobot.dump`로 덤프를 받은 뒤, 앱을 멈춘 상태에서 빈 데이터베이스에 불러오세요.",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "덤프를 만든 버전이나 그보다 새 버전에 복원하세요.",
         ],
@@ -845,19 +844,19 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "업데이트",
         blocks: [
-          "설치 폴더에서 다음을 실행하세요.",
+          "서버는 매일 브라질리아 시간 10:00에 스스로 업데이트해요. 소유자는 **설정\u00a0›\u00a0일반**에서 시간을 바꾸거나 끌 수 있어요. 지금 업데이트하려면 설치 폴더에서 실행하세요:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "명령이 “permission denied”라고 하면(관리자로 설치하면 `.env`는 관리자만 읽을 수 있어요) 여기와 이 페이지의 다른 곳에서 `curl`과 각 `docker compose` 앞에 `sudo`를 붙이세요.",
-          "새 버전이 시작되면 데이터베이스는 알아서 업데이트됩니다. 설정은 `.env`에 두고 `docker-compose.yml`은 고치지 마세요. 업데이트할 때마다 바뀝니다. 크게 올리기 전에는 백업하세요. 새 버전이 업데이트한 데이터베이스는 이전 버전에서 열리지 않습니다.",
+          "`sudo` 없이는 “permission denied”가 나와요. 관리자가 설치했다면 `.env`가 관리자 전용이라 이 페이지의 `docker compose` 명령도 마찬가지예요.",
+          "버전을 바꾸기 전에 데이터베이스를 백업하고, 새 버전이 켜지지 않으면 이전 버전으로 되돌려요. 설정은 `.env`에 두세요.",
         ],
       },
       {
         id: "data",
         heading: "보내는 정보",
         blocks: [
-          "서버는 하루에 한 번 agentes.chat에 익명 사용 통계를 보냅니다. 사람 수, 에이전트 수, 기기 크기, 사용한 AI 토큰, 에이전트의 브라우저가 주고받은 데이터 양 같은 숫자입니다. 메시지, 파일, 이름, 사이트는 보내지 않습니다. `docker compose run --rm dougbot telemetry`는 보낼 내용을 그대로 보여 줍니다. 소유자는 **설정\u00a0›\u00a0일반**이나 `.env`의 `TELEMETRY=off`로 끌 수 있습니다.",
+          "사용 통계는 켜기 전까지 꺼져 있어요. `.env`에 `TELEMETRY=on`을 넣으면 서버가 하루에 한 번 ContoBot에 익명 통계를 보내요. 사람·에이전트 수, 머신 크기, 사용한 AI 토큰, 에이전트 브라우저가 주고받은 데이터 양 같은 숫자이며 메시지, 파일, 이름, 사이트는 보내지 않아요. `docker compose run --rm dougbot telemetry`로 보낼 내용을 그대로 확인할 수 있어요. 멈추려면 `TELEMETRY=off`를 넣거나 **설정\u00a0›\u00a0일반**을 사용하세요.",
           "오류 보고는 직접 고른 Sentry 호환 서버를 `SENTRY_DSN`에 설정하지 않는 한 어디에도 가지 않습니다. 보고에는 오류와 발생 위치가 들어가며, 메시지, 이메일, IP 주소, 쿠키, 토큰은 들어가지 않습니다.",
         ],
       },

@@ -52,7 +52,7 @@ test("ContoBot's own site answers what it runs, with what changed since the aski
     notes: [],
     behind: null,
     howTo: {
-      guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
+      guideUrl: "https://app.contobot.com.br/docs/install-on-a-server#upgrades",
       command: UPDATE_COMMAND,
     },
   });

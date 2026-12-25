@@ -387,7 +387,7 @@ test("the instance id is made once and kept; the switch and the Cloud decide wha
   expect(isAgentesCloud("https://notagentes.chat")).toBe(false);
   // ContoBot's own Cloud is `dougbot.app` (the apps' `CLOUD_SERVER`), and it reads as one here too.
   expect(isAgentesCloud("https://dougbot.app")).toBe(true);
-  expect(isAgentesCloud("https://painel.dougbot.app")).toBe(true);
+  expect(isAgentesCloud("https://painel.contobot.com.br")).toBe(true);
   expect(isAgentesCloud("https://dougbot.app.example.com")).toBe(false);
   expect(isAgentesCloud("https://notdougbot.app")).toBe(false);
 });

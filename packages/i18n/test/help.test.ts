@@ -104,11 +104,11 @@ describe("help pages", () => {
     expect(deadHelpLinks([probe])).toEqual(["/help/nope", "/help/memory#nope"]);
   });
 
-  test("no page links the repository: it isn't public yet, so the install page names SELF_HOSTING.md instead", () => {
-    for (const { slug, locale, doc } of pages())
-      expect({ slug, locale, github: linesOf(doc).some((l) => l.includes("github.com")) }).toMatchObject({
-        github: false,
-      });
+  test("only the clone command names the repository, and the install page ends on SELF_HOSTING.md", () => {
+    for (const { slug, locale, doc } of pages()) {
+      const others = linesOf(doc).filter((l) => l.includes("github.com") && !l.startsWith("git clone "));
+      expect({ slug, locale, others }).toEqual({ slug, locale, others: [] });
+    }
     for (const doc of Object.values(HELP).map((p) => p[INSTALL_PAGE]))
       expect(doc?.sections.at(-1)?.blocks.join(" ")).toContain("`SELF_HOSTING.md`");
   });
@@ -209,8 +209,8 @@ describe("the install page", () => {
   test("is a self-hosted page, on this instance's site for the CLI and the settings", () => {
     expect(HELP_PAGES[INSTALL_PAGE]).toBe("selfhost");
     // This instance's docs are on its own site, which reads the reader's language (BRAND_SITE, docs.ts).
-    expect(INSTALL_DOCS_URL).toBe("https://dougbot.app/docs/install-on-a-server");
-    expect(helpDocsUrl(INSTALL_PAGE, "pt-BR")).toBe("https://dougbot.app/docs/install-on-a-server");
+    expect(INSTALL_DOCS_URL).toBe("https://app.contobot.com.br/docs/install-on-a-server");
+    expect(helpDocsUrl(INSTALL_PAGE, "pt-BR")).toBe("https://app.contobot.com.br/docs/install-on-a-server");
   });
 
   test("every self-hosted pointer outside this package says its URL, and none points at the repository's file", () => {
@@ -246,15 +246,15 @@ describe("help pages in every language", () => {
 
   test("an old address goes to its docs page on this instance's site, the index where none exists", () => {
     // One address per page: the site reads the reader's language itself (BRAND_SITE, docs.ts).
-    expect(helpDocsUrl("memory", "pt-BR")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl("memory", "zh-Hans")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl("memory", "ja")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl(undefined, "de")).toBe("https://dougbot.app/docs");
-    expect(helpDocsUrl("nope", "en")).toBe("https://dougbot.app/docs");
+    expect(helpDocsUrl("memory", "pt-BR")).toBe("https://app.contobot.com.br/docs/memory");
+    expect(helpDocsUrl("memory", "zh-Hans")).toBe("https://app.contobot.com.br/docs/memory");
+    expect(helpDocsUrl("memory", "ja")).toBe("https://app.contobot.com.br/docs/memory");
+    expect(helpDocsUrl(undefined, "de")).toBe("https://app.contobot.com.br/docs");
+    expect(helpDocsUrl("nope", "en")).toBe("https://app.contobot.com.br/docs");
     const ja = HELP.ja.memory;
     delete HELP.ja.memory;
     try {
-      expect(helpDocsUrl("memory", "ja")).toBe("https://dougbot.app/docs/memory");
+      expect(helpDocsUrl("memory", "ja")).toBe("https://app.contobot.com.br/docs/memory");
     } finally {
       HELP.ja.memory = ja;
     }

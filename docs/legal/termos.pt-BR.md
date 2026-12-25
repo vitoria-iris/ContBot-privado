@@ -55,7 +55,7 @@ Você concorda em não usar o Serviço, nem deixar agentes serem usados, para:
 - acessar serviço, computador ou dado para o qual você não tem autorização, ou usar um serviço conectado contra os termos dele
 - violar as políticas de uso dos provedores de modelos de inteligência artificial que executam os seus agentes
 
-**Denúncias e moderação.** Para denunciar abuso, conteúdo ilícito ou violação dos seus direitos, escreva para {{#if telemetryForced}}legal@dougbot.app{{else}}o contato do item 18{{/if}}. Podemos usar verificações automáticas de sinais de abuso, analisar denúncias, remover conteúdo, pausar um agente, um conector ou um workspace e suspender ou encerrar uma conta, com aviso e uma forma de contestar quando for viável, e podemos repassar informações às autoridades quando a lei exigir. Quando uma conta, um workspace ou um agente é retido, o Serviço diz isso e indica o contato para contestar.
+**Denúncias e moderação.** Para denunciar abuso, conteúdo ilícito ou violação dos seus direitos, escreva para {{#if telemetryForced}}contato@contobot.com.br{{else}}o contato do item 18{{/if}}. Podemos usar verificações automáticas de sinais de abuso, analisar denúncias, remover conteúdo, pausar um agente, um conector ou um workspace e suspender ou encerrar uma conta, com aviso e uma forma de contestar quando for viável, e podemos repassar informações às autoridades quando a lei exigir. Quando uma conta, um workspace ou um agente é retido, o Serviço diz isso e indica o contato para contestar.
 
 ## 6. Seu conteúdo
 
@@ -125,4 +125,4 @@ O Prestador pode alterar estes Termos. Uma alteração relevante é avisada com 
 
 ## 18. Contato
 
-Dúvidas sobre estes Termos, denúncias e pedidos vão para o encarregado pelo tratamento de dados: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Assuntos jurídicos e restrições em uma conta também podem ir para legal@dougbot.app.{{/if}}
+Dúvidas sobre estes Termos, denúncias e pedidos vão para o encarregado pelo tratamento de dados: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Assuntos jurídicos e restrições em uma conta também podem ir para contato@contobot.com.br.{{/if}}

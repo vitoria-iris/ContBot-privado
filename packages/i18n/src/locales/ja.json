@@ -6701,7 +6701,7 @@
         "label": "インストール先",
         "server": "サーバー",
         "serverTitle": "自分のサーバーやVPSに",
-        "serverNote": "インストーラーがいくつか質問します（Enterで既定値を選べます）。新しいバージョンが出ると、サーバーは自動で更新されます。",
+        "serverNote": "Git、Compose 付きの Docker、systemd が必要です。.env の PUBLIC_URL を利用者が開くアドレスに変えてください。新しい版が出ると、サーバーは自分で更新します。",
         "desktopTitle": "{{system}}版アプリ",
         "docs": "ドキュメント"
       },

@@ -462,7 +462,7 @@
     "value": "Install the app again"
   },
   "tray.incompatibleBody": {
-    "value": "One part of the app doesn't match the other. Download the latest version at dougbot.app."
+    "value": "One part of the app doesn't match the other. Download the latest version at app.contobot.com.br."
   },
   "tray.requests": {
     "value": "Requests"

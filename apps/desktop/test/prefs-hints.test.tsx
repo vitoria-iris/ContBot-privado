@@ -369,7 +369,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         const link = [...el.querySelectorAll("button")].find((b) => b.textContent === "How folders work");
         expect(link?.className).toBe("ac-link ac-link--muted dk-link");
         await act(async () => link?.click());
-        expect(opened).toEqual(["https://dougbot.app/docs/computers#folders"]);
+        expect(opened).toEqual(["https://app.contobot.com.br/docs/computers#folders"]);
         expect(el.textContent).not.toContain("Removing deletes nothing");
       },
     ));
@@ -616,7 +616,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
     ));
 
   test("Updates: GitHub is manual even if an old release is cached", async () => {
-    const latest = { version: "9.9.9", url: "https://dougbot.app/api/desktop/download/9.9.9/agentes.dmg" };
+    const latest = { version: "9.9.9", url: "https://app.contobot.com.br/api/desktop/download/9.9.9/agentes.dmg" };
     const update: UpdateCheck = {
       state: { latest, available: true, required: false },
       checkedAt: null,

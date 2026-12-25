@@ -6772,7 +6772,7 @@
         "label": "Tempat instalasi",
         "server": "Server sendiri",
         "serverTitle": "Di server atau VPS milikmu",
-        "serverNote": "Penginstal akan mengajukan beberapa pertanyaan (Enter memakai pilihan bawaan), dan server memperbarui dirinya sendiri saat versi baru keluar.",
+        "serverNote": "Kamu memerlukan Git, Docker beserta Compose, dan systemd. Di .env, ganti PUBLIC_URL dengan alamat yang akan dibuka orang. Server memperbarui diri saat versi baru terbit.",
         "desktopTitle": "Aplikasi untuk {{system}}",
         "docs": "Dokumentasi"
       },

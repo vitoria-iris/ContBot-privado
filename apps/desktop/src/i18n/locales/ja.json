@@ -175,7 +175,7 @@
     "refusedBody": "再接続すると、同じエージェントと権限で戻れます。",
     "reconnectMac": "この{{device}}を再接続",
     "incompatibleTitle": "アプリを再インストールしてください",
-    "incompatibleBody": "アプリの一部がほかの部分と一致しません。dougbot.appから最新バージョンをダウンロードしてください。",
+    "incompatibleBody": "アプリの一部がほかの部分と一致しません。app.contobot.com.brから最新バージョンをダウンロードしてください。",
     "requests": "リクエスト",
     "wantsFolder": "{{agent}}がフォルダを使いたがっています",
     "allowFor": "許可する対象",

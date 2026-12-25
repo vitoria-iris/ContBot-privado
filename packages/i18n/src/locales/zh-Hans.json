@@ -6759,7 +6759,7 @@
         "label": "安装位置",
         "server": "服务器",
         "serverTitle": "在你的服务器或 VPS 上",
-        "serverNote": "安装程序会问几个问题（按 Enter 使用默认值），有新版本发布时服务器会自动更新。",
+        "serverNote": "需要 Git、带 Compose 的 Docker 和 systemd。请在 .env 中把 PUBLIC_URL 改成大家实际打开的地址。有新版本时，服务器会自行更新。",
         "desktopTitle": "{{system}} 版应用",
         "docs": "文档"
       },

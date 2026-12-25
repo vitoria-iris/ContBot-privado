@@ -175,7 +175,7 @@
     "refusedBody": "다시 연결하면 같은 에이전트와 권한으로 돌아와요.",
     "reconnectMac": "이 {{device}} 다시 연결",
     "incompatibleTitle": "앱을 다시 설치하세요",
-    "incompatibleBody": "앱의 일부 구성 요소가 서로 맞지 않아요. dougbot.app에서 최신 버전을 다운로드하세요.",
+    "incompatibleBody": "앱의 일부 구성 요소가 서로 맞지 않아요. app.contobot.com.br에서 최신 버전을 다운로드하세요.",
     "requests": "요청",
     "wantsFolder": "{{agent}}이(가) 폴더를 사용하려고 해요",
     "allowFor": "허용 대상",
