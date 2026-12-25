@@ -35,9 +35,11 @@ import { codexDisabledOverrides, codexServerNames } from "./cli-mcp";
 import {
   CODEX_WINDOWS_CONFIG,
   codexLaunch,
+  codexSandboxUnsure,
   codexStdinPrompt,
   WINDOWS_SANDBOX_MESSAGE,
   windowsMxcReady,
+  windowsSandboxUnsureMessage,
 } from "./codex-windows";
 import { runnerContained } from "./contained";
 import { RunnerError } from "./errors";
@@ -1157,11 +1159,7 @@ export async function runCodexTurn(input: CodexTurnInput, opts: CodexTurnOptions
           : Promise.resolve(null));
     const mxc = await check(version).catch(() => null);
     if (mxc === null) {
-      return fail(
-        "codex_failed",
-        "Couldn't check whether Windows can isolate Codex's commands on this computer.",
-        true,
-      );
+      return fail("codex_failed", windowsSandboxUnsureMessage(codexSandboxUnsure(version, opts.bin)), true);
     }
     if (!mxc) return fail("windows_sandbox", WINDOWS_SANDBOX_MESSAGE);
   }

@@ -121,6 +121,10 @@ export const CODEX_WINDOWS_CONFIG = ['windows.sandbox="mxc"'];
 export const WINDOWS_SANDBOX_MESSAGE =
   "This computer can't isolate Codex's commands: agents that think with Codex on Windows need Windows 11 24H2 or newer, with Microsoft Execution Containers (MXC). Update Windows there, or choose another way for this agent to think.";
 
+/** What a turn says when the check gave no answer, twice: why (`codexSandboxUnsure`), and what the person can do. */
+export const windowsSandboxUnsureMessage = (why?: string) =>
+  `Couldn't check whether Windows can isolate Codex's commands on this computer.${why ? ` ${why}` : ""} Try again. If it keeps happening, restart that computer, or choose Claude or an API key for this agent.`;
+
 /**
  * A thread's first prompt on Windows when it runs on `codex exec`: its instructions lead it, on stdin, as the plan
  * router's do (`codexRoute`). A command line can't carry them there (32,767 characters, 8,191 through cmd.exe).
@@ -151,13 +155,23 @@ const MXC_CHECK_TIMEOUT_MS = 60_000;
 
 /**
  * Runs Codex's MXC check: true when it printed `MXC_OK` and ended well (MXC ran a command here), false when it ran and
- * didn't (no MXC, or a policy that forbids it), null when it couldn't tell (it didn't start, or didn't end in time).
+ * didn't (no MXC, or a policy that forbids it), null when it couldn't tell (it didn't start, or didn't end in time):
+ * `unsure` hears why, in words for the person.
  */
 export function runMxcCheck(
   run: CliRun,
-  opts: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs?: number },
+  opts: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs?: number; unsure?: (why: string) => void },
 ): Promise<boolean | null> {
+  const timeout = opts.timeoutMs ?? MXC_CHECK_TIMEOUT_MS;
   return new Promise((resolve) => {
+    const unsure = (why: string) => {
+      opts.unsure?.(why);
+      resolve(null);
+    };
+    const notStarted = (err: unknown) => {
+      const code = (err as { code?: unknown } | null)?.code;
+      unsure(`Codex didn't start${typeof code === "string" ? ` (${code})` : ""}.`);
+    };
     try {
       execFile(
         run.file,
@@ -166,20 +180,23 @@ export function runMxcCheck(
           cwd: opts.cwd,
           env: run.env ? { ...opts.env, ...run.env } : opts.env,
           encoding: "utf8",
-          timeout: opts.timeoutMs ?? MXC_CHECK_TIMEOUT_MS,
+          timeout,
           maxBuffer: 256 * 1024,
           windowsHide: true,
           ...(run.windowsVerbatimArguments ? { windowsVerbatimArguments: true } : {}),
         },
         (err, stdout) => {
           if (!err) return resolve(/\bMXC_OK\b/.test(stdout));
-          const failed = err as { code?: unknown; killed?: boolean };
+          const failed = err as { code?: unknown; killed?: boolean; signal?: unknown };
           // It ran and said no (its exit code), against it not starting or not ending in time.
-          resolve(typeof failed.code === "number" && !failed.killed ? false : null);
+          if (failed.killed) return unsure(`Codex didn't answer in ${Math.ceil(timeout / 1000)} seconds.`);
+          if (failed.signal) return unsure("Codex stopped before it answered.");
+          if (typeof failed.code !== "number") return notStarted(err);
+          resolve(false);
         },
       );
-    } catch {
-      resolve(null);
+    } catch (err) {
+      notStarted(err);
     }
   });
 }
@@ -187,22 +204,38 @@ export function runMxcCheck(
 /** How long a "no MXC here" is kept before asking again (Windows may have been updated meanwhile). */
 export const WINDOWS_MXC_RETRY_MS = 10 * 60_000;
 
+/** Before a check that gave no answer is asked its second time: a file held for a moment (an update, a scan) is let go. */
+const MXC_CHECK_PAUSE_MS = 1000;
+
 const mxcChecks = new Map<string, { ok: boolean; at: number }>();
+/** Why the last check couldn't tell, by the same key; gone once one answers. */
+const unsureWhy = new Map<string, string>();
+const mxcKey = (version: string, bin = "codex") => `${bin}@${version}`;
+
+/** Why the last `windowsMxcReady` for this Codex couldn't tell, in words for the person; undefined: it could. */
+export const codexSandboxUnsure = (version: string, bin?: string): string | undefined =>
+  unsureWhy.get(mxcKey(version, bin));
 
 /**
  * Whether MXC holds Codex's commands on this computer: Codex's own check (`MXC_CHECK_ARGS`), in an empty Codex home of
  * the runner's (none of a person's config in it), which runs a command inside MXC. Kept per Codex version: a yes for as
- * long as the runner runs, a no for `WINDOWS_MXC_RETRY_MS`. Null: it couldn't tell (not kept).
+ * long as the runner runs, a no for `WINDOWS_MXC_RETRY_MS`. A check with no answer is asked once more. Null: it still
+ * couldn't tell (not kept; why: `codexSandboxUnsure`).
  */
 export async function windowsMxcReady(input: {
   runnerHome: string;
   version: string;
   bin?: string;
-  check?: (args: readonly string[], opts: { cwd: string; env: NodeJS.ProcessEnv }) => Promise<boolean | null>;
+  check?: (
+    args: readonly string[],
+    opts: { cwd: string; env: NodeJS.ProcessEnv; unsure: (why: string) => void },
+  ) => Promise<boolean | null>;
   now?: () => number;
+  /** Tests: the pause before the second try. */
+  pauseMs?: number;
 }): Promise<boolean | null> {
   const now = input.now ?? Date.now;
-  const key = `${input.bin ?? "codex"}@${input.version}`;
+  const key = mxcKey(input.version, input.bin);
   const kept = mxcChecks.get(key);
   if (kept && (kept.ok || now() - kept.at < WINDOWS_MXC_RETRY_MS)) return kept.ok;
   const home = path.join(input.runnerHome, "brain", "codex-windows-check");
@@ -210,15 +243,24 @@ export async function windowsMxcReady(input: {
   const env = accountEnv("codex", home);
   const check =
     input.check ??
-    ((args: readonly string[], o: { cwd: string; env: NodeJS.ProcessEnv }) => {
+    ((args: readonly string[], o: { cwd: string; env: NodeJS.ProcessEnv; unsure: (why: string) => void }) => {
       const launch = codexLaunch(args, {
         ...(input.bin ? { bin: input.bin } : {}),
         pathList: envValue(o.env, "PATH") ?? "",
       });
-      return "error" in launch ? Promise.resolve(null) : runMxcCheck(launch, o);
+      if (!("error" in launch)) return runMxcCheck(launch, o);
+      o.unsure(launch.error);
+      return Promise.resolve(null);
     });
-  const ok = await check(MXC_CHECK_ARGS, { cwd: home, env });
+  unsureWhy.delete(key);
+  const opts = { cwd: home, env, unsure: (why: string) => void unsureWhy.set(key, why) };
+  let ok = await check(MXC_CHECK_ARGS, opts);
+  if (ok === null) {
+    await new Promise((resolve) => setTimeout(resolve, input.pauseMs ?? MXC_CHECK_PAUSE_MS));
+    ok = await check(MXC_CHECK_ARGS, opts);
+  }
   if (ok === null) return null;
+  unsureWhy.delete(key);
   mxcChecks.set(key, { ok, at: now() });
   return ok;
 }
