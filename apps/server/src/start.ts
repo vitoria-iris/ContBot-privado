@@ -177,7 +177,8 @@ import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
-import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
+import { createOperatorApp, OPERATOR_API_PREFIX, type OperatorDeps, serveOperatorApi } from "./operator/app";
+import { internalOperatorApi } from "./operator/internal-host";
 import { isLoopbackUrl, peopleUrl } from "./people-url";
 import { apnsKeyGaps, directPushSenders, liveActivitySender, phonePushMode, relayServeSender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
@@ -1197,6 +1198,8 @@ async function boot(
     const { pathname, search } = new URL(req.url);
     return Response.redirect(new URL(pathname + search, publicUrl).href, 302);
   };
+  // The operator API on this port too, for its private name alone: set below, with the API itself.
+  let operatorOnThisPort: ReturnType<typeof internalOperatorApi> | null = null;
   // A worker answers its health check alone: the image's check reads it, and a deploy waits for it.
   const server = worker
     ? Bun.serve({
@@ -1220,6 +1223,9 @@ async function boot(
         // A conversation's file streams in up to 2 GB; each route still caps its own body (`apiBodyLimit`).
         maxRequestBodySize: SERVER_BODY_BYTES,
         fetch: (req, srv) => {
+          // Before the forwarding headers go: they are how a request that came through a proxy is told apart.
+          const operatorAnswer = operatorOnThisPort?.(req);
+          if (operatorAnswer) return operatorAnswer;
           // Before anything reads it: who the client is, as the connection says unless a proxy opened it.
           settleForwardedHeaders(
             req.headers,
@@ -1248,22 +1254,28 @@ async function boot(
   });
   // Listening first: the audit trail's one-time chaining runs behind it (doug-0152).
   void prepareAuditTrail(database.db, log).catch((error) => log.error("audit trail preparation failed", { error }));
-  const operator = worker
-    ? null
-    : serveOperatorApi({
-        db: database.db,
-        config,
-        version: release,
-        log,
-        pubsub: adapters.pubsub,
-        hub: engine.machineHub,
-        emails: adapters.email.delivers,
-        humanCheck: adapters.humanCheck,
-        sessions: engine.sessions,
-        composio: config.COMPOSIO_API_KEY ? (adapters.mail?.composio?.client ?? null) : null,
-      });
+  const operatorDeps: OperatorDeps = {
+    db: database.db,
+    config,
+    version: release,
+    log,
+    pubsub: adapters.pubsub,
+    hub: engine.machineHub,
+    emails: adapters.email.delivers,
+    humanCheck: adapters.humanCheck,
+    sessions: engine.sessions,
+    composio: config.COMPOSIO_API_KEY ? (adapters.mail?.composio?.client ?? null) : null,
+  };
+  const operator = worker ? null : serveOperatorApi(operatorDeps);
   if (operator) {
     log.info("operator API listening", { url: `http://${config.HOST}:${operator.port}${OPERATOR_API_PREFIX}` });
+  }
+  if (operator && config.OPERATOR_API_INTERNAL_HOST && config.OPERATOR_API_TOKEN) {
+    const operatorApp = createOperatorApp(operatorDeps, config.OPERATOR_API_TOKEN, config.OPERATOR_API_READ_TOKEN);
+    operatorOnThisPort = internalOperatorApi(config.OPERATOR_API_INTERNAL_HOST, (r) => operatorApp.fetch(r), log);
+    log.info("operator API also on the main port, for its internal host alone", {
+      host: config.OPERATOR_API_INTERNAL_HOST,
+    });
   }
   if (engine.sessions) log.info("session screening on: screens are read while people are in control (ADR 0076)");
 

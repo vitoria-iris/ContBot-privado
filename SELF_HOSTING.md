@@ -1078,6 +1078,11 @@ then a second listener on `OPERATOR_API_PORT` (3001) serves `/api/operator/v1`, 
 `Authorization: Bearer <token>`, and its OpenAPI document is at `/api/operator/v1/openapi.json`. That
 port reaches every workspace, so never publish it or put it behind your proxy: the compose file
 doesn't publish it, and containers on the same Docker network reach it as `http://dougbot:3001`.
+Where the host forwards one port per service and 3001 can't be reached, `OPERATOR_API_INTERNAL_HOST` (the private
+name and port the caller uses, e.g. `contobot:3000`) also serves it on the main port, for that name alone and never
+through a proxy. Prefer the port of its own wherever you can
+([doug-0226](docs/adr/doug-0226-operator-api-internal-host.md)).
+
 For a caller that only looks things up, set `OPERATOR_API_READ_TOKEN` too (a different value, same
 length): it is accepted for `GET` requests alone and never for `GET /review/...`, and anything else
 it asks for is refused (403). It still reads names, emails and IP addresses, so keep it as private.

@@ -278,6 +278,23 @@ describe("loadConfig", () => {
     );
   });
 
+  test("the operator API's internal host: off by default, only a private name, never the public one, only with the token", () => {
+    const token = "o".repeat(32);
+    const on = (host: string, more = {}) =>
+      loadConfig({ ...valid, OPERATOR_API_TOKEN: token, OPERATOR_API_INTERNAL_HOST: host, ...more })
+        .OPERATOR_API_INTERNAL_HOST;
+    expect(loadConfig({ ...valid, OPERATOR_API_TOKEN: token }).OPERATOR_API_INTERNAL_HOST).toBeUndefined();
+    expect(on("ContoBot-396a96:3000")).toBe("contobot-396a96:3000");
+    expect(on("contobot.project.svc.cluster.local:3000")).toBe("contobot.project.svc.cluster.local:3000");
+    for (const bad of ["app.example.com", "example.com:3000", "http://contobot:3000", "contobot:3000/x", "a b", "*"]) {
+      expect(() => on(bad)).toThrow(/OPERATOR_API_INTERNAL_HOST/);
+    }
+    expect(() => on("contobot:3000", { PUBLIC_URL: "http://contobot:8080" })).toThrow(/host of PUBLIC_URL/);
+    expect(() => loadConfig({ ...valid, OPERATOR_API_INTERNAL_HOST: "contobot:3000" })).toThrow(
+      /OPERATOR_API_INTERNAL_HOST needs OPERATOR_API_TOKEN/,
+    );
+  });
+
   test("MCP_APPS: off unless the installation turns it on (docs/adr/doug-0133-mcp-apps-inline-cards.md)", () => {
     expect(loadConfig(valid).MCP_APPS).toBe("off");
     expect(loadConfig({ ...valid, MCP_APPS: "" }).MCP_APPS).toBe("off");
