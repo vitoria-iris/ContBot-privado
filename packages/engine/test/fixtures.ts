@@ -593,6 +593,28 @@ export async function holdAfterDelete(f: Pick<Fixture, "db" | "org">, table: "me
 }
 
 /**
+ * A database where the search index stores a memory's document again just before each transaction commits, as an
+ * indexing job at work beside a deletion does: in there the memory is gone, and for that job it still exists.
+ */
+export function indexedMeanwhile(f: Pick<Fixture, "db" | "org">, sourceId: string, channelIds: string[]): Database {
+  const doc = { orgId: f.org.id, kind: "context_item", sourceId, channelIds, body: "Stored meanwhile" };
+  return new Proxy(f.db, {
+    get(db, key) {
+      if (key !== "transaction") return Reflect.get(db, key);
+      return (work: Parameters<Database["transaction"]>[0]) =>
+        db.transaction(async (tx) => {
+          const [memory] = await tx.select().from(schema.contextItems).where(eq(schema.contextItems.id, sourceId));
+          const result = await work(tx);
+          const [left] = await tx.select().from(schema.contextItems).where(eq(schema.contextItems.id, sourceId));
+          if (memory && !left) {
+            await tx.insert(schema.searchDocuments).values({ ...doc, sourceCreatedAt: memory.createdAt });
+          }
+          return result;
+        });
+    },
+  });
+}
+/**
  * What the executor of a run set to `running` by hand would do: answer a message steered into the run at once
  * (no turn takes it here, so it stays in the run's inbox). Unanswered, posting that message waits out
  * `LIVE_STEER_WAIT_MS`, 3 s of real time. `hooks`: the executor's own (its inbox, its background work), for a test
