@@ -655,6 +655,7 @@ test("on a billing hold a no-AI line reads as kept, with no alert and nothing to
 });
 
 test("a billing hold on the phone: any server's, and the open conversation asks for what it kept", () => {
+  const src = (path: string) => readFileSync(join(import.meta.dir, "..", "..", "src", path), "utf8");
   // The hold is the workspace's standing: never the computers' edition, which reads "no provisioner" as "no billing".
   expect(src("features/ai/parts.tsx")).toContain(
     "usePlanHold = (org: OrgSummary | null | undefined) => billingHoldOf(org?.standing)",
