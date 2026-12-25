@@ -88,6 +88,7 @@ import {
   type SocketFactory,
   type StreamsState,
   seedReceipt,
+  seedReceipts,
   sessionKeys,
   staleProvisional,
   startThreadCache,
@@ -303,12 +304,9 @@ export function createStreamsStore(
      * read as it is.
      */
     seed: (messages: Message[], before?: ReceiptsState) => {
-      let receipts = state.receipts;
+      const receipts = seedReceipts(state.receipts, messages, before);
       let memory = state.memory;
-      for (const m of messages) {
-        receipts = seedReceipt(receipts, m, before !== undefined && receipts[m.id] === before[m.id]);
-        memory = dropMemoryCards(memory, m.channelId, m);
-      }
+      for (const m of messages) memory = dropMemoryCards(memory, m.channelId, m);
       set({ ...state, receipts, memory });
     },
     /** Right after sending: provisional "pensando…" rows and receipts for the agents we mentioned. */

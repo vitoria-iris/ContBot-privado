@@ -970,6 +970,31 @@ describe("live memory cards", () => {
     expect(store.get().memory).toBe(memory);
   });
 
+  test("a read that brings nothing new notifies nobody", () => {
+    const store = createStreamsStore();
+    const asked = {
+      id: "m1",
+      channelId: "c1",
+      author: { type: "person", id: "u" },
+      mentionedAgentIds: ["nova"],
+      receipts: { seenBy: ["nova"], pickedBy: ["nova"], handled: [] },
+    } as unknown as Message;
+    let told = 0;
+    store.subscribe(() => {
+      told += 1;
+    });
+    store.seed([asked, reply]);
+    expect(told).toBe(1);
+    const state = store.get();
+    store.seed([asked, reply]);
+    expect(told).toBe(1);
+    expect(store.get()).toBe(state);
+    // Another conversation's read leaves this one's receipt as it is.
+    store.seed([{ ...asked, id: "m2", channelId: "c2" }], state.receipts);
+    expect(told).toBe(2);
+    expect(store.get().receipts.m1).toBe(state.receipts.m1 as never);
+  });
+
   test("an event that carries the message drops its cards at once", () => {
     const store = createStreamsStore();
     store.apply({

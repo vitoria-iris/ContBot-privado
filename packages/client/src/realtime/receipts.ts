@@ -334,11 +334,26 @@ export function seedReceipt(state: ReceiptsState, message: Message, fresh = fals
 /**
  * A read of messages. `before`: the receipts when it was asked for; one that hasn't changed since takes the read as it
  * is (`seedReceipt`), so a run that moved while nobody listened reads as it is now.
+ *
+ * The state holds every conversation opened in the session, and `seedReceipt` copies the state it is given several
+ * times per message: each message goes through it alone, and the whole state is copied once, only if one changed.
  */
-export function seedReceipts(state: ReceiptsState, messages: readonly Message[], before?: ReceiptsState) {
-  let next = state;
-  for (const m of messages) next = seedReceipt(next, m, before !== undefined && next[m.id] === before[m.id]);
-  return next;
+export function seedReceipts(
+  state: ReceiptsState,
+  messages: readonly Message[],
+  before?: ReceiptsState,
+): ReceiptsState {
+  let copy: ReceiptsState | null = null;
+  for (const m of messages) {
+    // From the copy: the same message twice in a page builds on its first turn.
+    const held = (copy ?? state)[m.id];
+    const own: ReceiptsState = held ? { [m.id]: held } : {};
+    const receipt = seedReceipt(own, m, before !== undefined && held === before[m.id])[m.id];
+    if (!receipt || receipt === held) continue;
+    copy ??= { ...state };
+    copy[m.id] = receipt;
+  }
+  return copy ?? state;
 }
 
 /** The client's guess right after an explicit @mention or an agent DM (not confirmed; times out). */
