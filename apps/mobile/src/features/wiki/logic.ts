@@ -1,7 +1,7 @@
 import type { WikiPageSummary } from "@contobot/client";
 import { parseWikiToken, type TableAlign, tableAt } from "@contobot/client/lib/markdown";
 import { type WikiFolder, wikiTree } from "@contobot/client/lib/wiki";
-import { opensWithBigNumber } from "@contobot/ui/markdown";
+import { headingOf, opensWithBigNumber } from "@contobot/ui/markdown";
 
 /**
  * The wiki on the phone: the home's parts (Fixadas, Editadas recentemente, Pastas and the
@@ -226,8 +226,8 @@ export function continueReading(pages: WikiPageSummary[], slugs: string[], count
 export function withoutTitleHeading(body: string, title: string) {
   const lines = body.split("\n");
   const first = lines.findIndex((l) => l.trim() !== "");
-  const heading = first >= 0 ? /^#{1,2}\s+(.+?)\s*#*\s*$/.exec(lines[first] ?? "") : null;
-  if (!heading?.[1] || heading[1].trim().toLowerCase() !== title.trim().toLowerCase()) return body;
+  const heading = first >= 0 ? headingOf(lines[first] ?? "", true) : null;
+  if (!heading || heading.level > 2 || heading.text.trim().toLowerCase() !== title.trim().toLowerCase()) return body;
   lines[first] = "";
   return lines.join("\n");
 }

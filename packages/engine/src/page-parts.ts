@@ -1,4 +1,5 @@
 import { htmlToText } from "@contobot/adapters";
+import { headingOf } from "@contobot/ui/markdown";
 import { cutText } from "./format";
 
 /**
@@ -96,9 +97,9 @@ export function markdownHeadings(lines: string[]): PageHeading[] {
   lines.forEach((line, i) => {
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
     if (fenced) return;
-    const m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
-    const title = m ? cleanTitle(m[2] ?? "") : "";
-    if (m && title) out.push({ line: i + 1, level: m[1]?.length ?? 1, title });
+    const heading = headingOf(line, true);
+    const title = heading ? cleanTitle(heading.text) : "";
+    if (heading && title) out.push({ line: i + 1, level: heading.level, title });
   });
   return out;
 }

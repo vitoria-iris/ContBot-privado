@@ -159,5 +159,7 @@ describe("the title once", () => {
   test("a different first heading, or text first, stays", () => {
     expect(withoutTitleHeading("# Other\nText", "Product")).toBe("# Other\nText");
     expect(withoutTitleHeading("Intro\n# Product", "Product")).toBe("Intro\n# Product");
+    expect(withoutTitleHeading("### Product\nText", "Product")).toBe("### Product\nText");
+    expect(withoutTitleHeading("## Product ##\nText", "Product")).toBe("\nText");
   });
 });

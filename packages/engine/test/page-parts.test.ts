@@ -10,6 +10,7 @@ import {
   placeHeadings,
 } from "../src/page-parts";
 import { ReadPages } from "../src/web-tools";
+import { replaceSection } from "../src/wiki";
 
 // ADR 0109, addendum 2026-12-09: a long page read in parts, its start and map first.
 
@@ -137,4 +138,17 @@ describe("pages kept for their parts", () => {
     expect(kept.get("o", "https://a.example.com/1")).toBeNull();
     expect(kept.get("o", "https://a.example.com/2")?.body).toBe("abcdef");
   });
+});
+
+test("a heading with a long run of spaces is read at once, on a page and in a wiki section", () => {
+  const line = `# a${" ".repeat(100_000)}b`;
+  const started = performance.now();
+  expect(markdownHeadings([line, "## c ##"])).toHaveLength(2);
+  expect(replaceSection(`${line}\n## c ##\nold`, "c", "new")).toBe(`${line}\n## c ##\nnew\n`);
+  expect(performance.now() - started).toBeLessThan(4000);
+});
+
+test("a heading of spaces alone still ends the wiki section above it", () => {
+  expect(replaceSection("# c\nold\n#   \nrest", "c", "new")).toBe("# c\nnew\n\n#   \nrest");
+  expect(markdownHeadings(["#   ", "# ", "# #", "# a # b ##"])).toEqual([{ line: 4, level: 1, title: "a b" }]);
 });

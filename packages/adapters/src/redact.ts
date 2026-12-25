@@ -35,8 +35,11 @@ export function withoutTokens(value: unknown): unknown {
  * and what it would take is trimmed with the line anyway.
  */
 const STACK_FRAME = /\bat (?:async |new )?(?:[^\s()]+ \([^)]*\)|\/\S+|file:\/\/\S+|node:\S+)|\bNode\.js v[\d.]+/g;
-/** A line that names what went wrong (`Error: …`, `TypeError: …`, `ENOSPC: …`, `error: …`). */
-const ERROR_LINE = /(?:\w*Error|\bE[A-Z]{3,}|\berror)\b:/;
+/**
+ * A line that names what went wrong (`Error: …`, `TypeError: …`, `ENOSPC: …`, `error: …`). No `\w*` before `Error`: it
+ * finds the same lines, and rescans a long word from each of its letters (a line of base64 or minified code).
+ */
+const ERROR_LINE = /(?:Error|\bE[A-Z]{3,}|\berror)\b:/;
 
 /**
  * The line of a command-line tool's output that says what went wrong: its last line naming an error, else its last

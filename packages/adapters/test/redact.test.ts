@@ -27,3 +27,47 @@ test("output full of spaces is read in linear time", () => {
   expect(errorLineOf(`Error: late${"\n ".repeat(50_000)}at`)).toBe("Error: late");
   expect(performance.now() - started).toBeLessThan(1000);
 });
+
+test("the line that names an error is the one a rule for whole words finds, and a long word is read once", () => {
+  const whole = /(?:\w*Error|\bE[A-Z]{3,}|\berror)\b:/;
+  const pieces = [
+    "Error",
+    "Error:",
+    "TypeError:",
+    "error",
+    "error:",
+    "ENOENT",
+    "ENO:",
+    "EN:",
+    ":",
+    " ",
+    "\n",
+    "\n",
+    "a",
+    "_",
+    "é",
+    "9",
+    "E",
+  ];
+  // A fixed sequence, the same on every run.
+  let seed = 3;
+  const next = (max: number) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
+    return (seed >>> 8) % max;
+  };
+  for (let n = 0; n < 40_000; n++) {
+    let text = "";
+    for (let k = next(10); k >= 0; k--) text += pieces[next(pieces.length)];
+    const lines = text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const want = lines.filter((l) => whole.test(l)).at(-1) ?? lines.at(-1) ?? "";
+    if (errorLineOf(text) !== want) expect({ text, line: errorLineOf(text) }).toEqual({ text, line: want });
+  }
+  const word = "aGVsbG8gd29ybGQ".repeat(30_000);
+  const started = performance.now();
+  expect(errorLineOf(word)).toBe(word);
+  // Read again from each of its letters, it took more than a minute.
+  expect(performance.now() - started).toBeLessThan(4000);
+});

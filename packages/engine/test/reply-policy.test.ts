@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { mulberry32 } from "@contobot/ui/testing/property";
 import {
   endsWithSentinel,
   isSentinelOnly,
@@ -199,5 +200,70 @@ describe("what a run posts beside the request it stops on", () => {
     expect(pauseLead("")).toBe("");
     const analysis = "Comparei os três fornecedores e o segundo sai mais barato por causa do frete. ".repeat(5);
     expect(pauseLead(analysis)).toBe(analysis);
+  });
+});
+
+describe("the sentinel's rules read long runs of marks once", () => {
+  // The rules as they were written, each a single expression: the reference what reads them now is held to.
+  const EDGE = /^[\s`*_~"'“”‘’()[\]{}<>.,!?:;#|-]+|[\s`*_~"'“”‘’()[\]{}<>.,!?:;#|-]+$/g;
+  const MARKS = "`*_~\"'“”‘’()\\[\\]<>";
+  const START = new RegExp(`^(\\s*)[${MARKS}]*NO_REPLY(?!_[A-Za-z0-9]|[0-9])[${MARKS}.!:;,-]*\\s*`);
+  const END = new RegExp(`(?<![_0-9])[${MARKS}]*NO_REPLY[${MARKS}.!]*\\s*$`);
+  const PARTIAL = new RegExp(`(?<![_0-9a-z])[${MARKS}]*N(?:O(?:_(?:R(?:E(?:P(?:L(?:Y)?)?)?)?)?)?)?[${MARKS}.!]*$`);
+  const core = (s: string) => s.replace(EDGE, "");
+  const alone = (line: string) => /^no[_-]?reply$/i.test(core(line)) || core(line) === "NO REPLY";
+  const couldBe = (open: string) => {
+    const rest = open.replace(/^[\s`*_~"'“”‘’()[\]{}<>#|-]+/, "");
+    if (alone(open) || !rest || "NO REPLY".startsWith(rest)) return true;
+    return ["no_reply", "no-reply", "noreply"].some((s) => s.startsWith(rest.toLowerCase()));
+  };
+  const visible = (text: string, final: boolean) => {
+    if (final && core(text).length >= 2 && "NO_REPLY".startsWith(core(text))) return "";
+    const lines = text.split("\n");
+    const open = final ? "" : (lines.pop() ?? "");
+    const kept = lines.filter((l) => !alone(l)).map((l) => l.replace(START, "$1").replace(END, ""));
+    if (final) return kept.join("\n");
+    const tail = couldBe(open) ? "" : open.replace(START, "$1").replace(PARTIAL, "");
+    return kept.map((l) => `${l}\n`).join("") + tail;
+  };
+  const ends = (text: string) => {
+    if (text.trim() !== "" && visible(text, true).trim() === "") return true;
+    const last = text.trim().split("\n").at(-1) ?? "";
+    return alone(last) || END.test(last);
+  };
+
+  test("what is shown, streamed and read as silence is what the whole rules say", () => {
+    const pieces = [
+      ..."`*_~\"'“”‘()[]<>{}.,!:;#|- \t\u00a0\r\u2028\nNORaY0é",
+      ..."*_*_| ",
+      "NO",
+      "NO_",
+      "NO_R",
+      "NO_REPL",
+      "NO_REPLY",
+      "NO_REPLY",
+      "NO_REPLY",
+      "NO REPLY",
+      "no-reply",
+      "fim",
+    ];
+    const rand = mulberry32(7);
+    for (let n = 0; n < 60_000; n++) {
+      let text = "";
+      for (let k = Math.floor(rand() * 12); k >= 0; k--) text += pieces[Math.floor(rand() * pieces.length)];
+      const got = [visibleText(text, true), visibleText(text, false), stripSentinel(text), endsWithSentinel(text)];
+      const want = [visible(text, true), visible(text, false), visible(text, true).trim(), ends(text)];
+      if (JSON.stringify(got) !== JSON.stringify(want)) expect({ text, got }).toEqual({ text, got: want });
+    }
+  });
+
+  test("a line with 400,000 marks in its middle is read at once", () => {
+    const line = `a${"*".repeat(400_000)}b`;
+    const started = performance.now();
+    expect(stripSentinel(line)).toBe(line);
+    expect(visibleText(line, false)).toBe(line);
+    expect(endsWithSentinel(line)).toBe(false);
+    // Started again at each mark, this took minutes.
+    expect(performance.now() - started).toBeLessThan(4000);
   });
 });
