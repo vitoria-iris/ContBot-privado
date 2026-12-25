@@ -439,6 +439,16 @@ export function runAuthorityById(db: Executor, orgId: string, runId: string): Pr
   return onceInListing(`authority:${orgId}:${runId}`, () => readRunAuthorityById(db, orgId, runId));
 }
 
+/** `runAuthorityById` of a run already read: its trigger and `background` never change, who wrote into it is read now. */
+export function authorityOfRun(
+  db: Executor,
+  { id, orgId, triggerMessageId, background }: Pick<AuthorityRun, "id" | "orgId" | "triggerMessageId" | "background">,
+): Promise<RunAuthority> {
+  return onceInListing(`authority:${orgId}:${id}`, () =>
+    authorityOfRow(db, { id, orgId, triggerMessageId, background }),
+  );
+}
+
 async function readRunAuthorityById(db: Executor, orgId: string, runId: string): Promise<RunAuthority> {
   if (!UUID.test(runId)) return { kind: "unattended", personId: null, reason: "agent" };
   const [run] = await db
@@ -450,7 +460,11 @@ async function readRunAuthorityById(db: Executor, orgId: string, runId: string):
     })
     .from(agentRuns)
     .where(and(eq(agentRuns.orgId, orgId), eq(agentRuns.id, runId)));
-  if (!run) return { kind: "unattended", personId: null, reason: "agent" };
+  return run ? authorityOfRow(db, run) : { kind: "unattended", personId: null, reason: "agent" };
+}
+
+async function authorityOfRow(db: Executor, run: AuthorityRun): Promise<RunAuthority> {
+  const { id: runId, orgId } = run;
   const authority = await runAuthority(db, run);
   if (authority.kind !== "unattended" || authority.reason === "app") return authority;
   // Any key read detoasts the whole transcript (a large jsonb): `steeredBy` only for a run no person is behind yet.

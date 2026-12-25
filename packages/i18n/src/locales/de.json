@@ -19638,7 +19638,9 @@
       "serverKey": "Dieser Schlüssel steht in den Einstellungen des Servers.",
       "input": "Das hat nicht geklappt. Prüf deine Angaben und versuch es noch einmal.",
       "conflict": "Das geht gerade nicht. Lade neu und versuch es noch einmal.",
-      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal."
+      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal.",
+      "versionOthers": "Nach dieser Nachricht hat jemand anderes geschrieben, deshalb bleibt sie so.",
+      "versionSession": "Nach dieser Nachricht wurde eine neue Sitzung begonnen, deshalb bleibt sie so."
     },
     "webhook": {
       "githubNoAccess": "Das GitHub dieses Workspace kann keine Webhooks in {{repo}} anlegen. Folge den Schritten unten, um ihn von Hand anzulegen.",
@@ -27960,7 +27962,14 @@
     "openPage": "Ganze Seite öffnen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "restoreOrder": "Standardreihenfolge wiederherstellen"
+    "restoreOrder": "Standardreihenfolge wiederherstellen",
+    "editResend": "Bearbeiten und erneut senden",
+    "editField": "Deine Nachricht",
+    "editSend": "Senden",
+    "editNote": "Beim erneuten Senden geht es von hier neu los. Was schon erledigt wurde, bleibt erledigt.",
+    "versionPrevious": "Vorherige Version",
+    "versionNext": "Nächste Version",
+    "versionOf": "Version {{number}} von {{count}}"
   },
   "widgets": {
     "tab": "Widgets",
@@ -29182,5 +29191,27 @@
     "linksFrom": "Aus {{workspace}}",
     "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
     "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
+  },
+  "approvalSkip": {
+    "title": "Genehmigungen überspringen",
+    "lead": "{{name}} handelt in dieser Unterhaltung, ohne dich vorher zu fragen, bis du es ausschaltest. Es gilt nur für das, was du hier anfragst.",
+    "passesTitle": "Läuft direkt durch:",
+    "passes": "Nachrichten und Beiträge senden sowie Einträge in verbundenen Apps anlegen oder bearbeiten.",
+    "staysTitle": "Fragt weiterhin:",
+    "stays": "Löschen, Bezahlen, Anmeldedaten, Sicherheitseinstellungen, Merges und Deployments, Tools mit „Immer fragen“ und alles, was die Regeln deines Workspace einer Person vorbehalten.",
+    "turnOn": "Genehmigungen überspringen",
+    "turnOff": "Ausschalten",
+    "on": "Genehmigungen werden in dieser Unterhaltung übersprungen.",
+    "allowed": "Erlaubt: Genehmigungen wurden übersprungen",
+    "failed": "Änderung nicht möglich. Versuch es noch einmal.",
+    "admin": {
+      "label": "Überspringen von Genehmigungen",
+      "help": "Wer über die Genehmigungen eines Agenten entscheidet, kann sie in der eigenen Unterhaltung mit ihm überspringen. Löschen, Bezahlen, Anmeldedaten und Sicherheitseinstellungen werden weiterhin abgefragt."
+    },
+    "audit": {
+      "on": "Genehmigungen in einer Unterhaltung übersprungen",
+      "off": "Genehmigungen in einer Unterhaltung wieder eingeschaltet",
+      "setting": "Geändert, ob Genehmigungen übersprungen werden dürfen"
+    }
   }
 }

@@ -2831,6 +2831,19 @@ export const EXTRA_COLUMNS = [
     CONSTRAINT "approval_grants_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE
   )`,
   `CREATE INDEX IF NOT EXISTS "approval_grants_lookup" ON "approval_grants" ("org_id", "agent_id", "channel_id", "expires_at")`,
+  // "Skip approvals" in a person's own conversation with an agent, and the administrator's switch for it
+  // (docs/adr/doug-0223-skip-approvals-in-a-conversation.md).
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "skip_approvals" boolean`,
+  `CREATE TABLE IF NOT EXISTS "approval_skips" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "agent_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "approval_skips_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "approval_skips_person" ON "approval_skips" ("org_id", "channel_id", "user_id")`,
   // Per-conversation and per-section usage lookups (ADR 0063 addendum): `usage_records_run_id_index` is already above.
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_idx" ON "agent_runs" ("org_id", "channel_id")`,
   // The house line through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): the relay's
@@ -3110,6 +3123,23 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
   // MCP calls per 10 min per workspace (agentes.chat #3035, ADR 0119).
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_mcp_calls_per10_min" integer`,
+  // The versions of an edited message (docs/adr/doug-0225-message-versions.md, `schema/chat.ts`).
+  `CREATE TABLE IF NOT EXISTS "message_versions" (
+    "id" uuid PRIMARY KEY,
+    "org_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "thread_id" uuid,
+    "group_id" uuid NOT NULL,
+    "number" integer NOT NULL,
+    "message_id" uuid NOT NULL,
+    "snapshot" jsonb,
+    "run_ids" uuid[] NOT NULL DEFAULT '{}',
+    "done" jsonb NOT NULL DEFAULT '[]',
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "message_versions_group_id_number_unique" UNIQUE ("group_id", "number"),
+    CONSTRAINT "message_versions_channel_fk" FOREIGN KEY ("org_id", "channel_id") REFERENCES "channels"("org_id", "id") ON DELETE CASCADE
+  )`,
+  `CREATE INDEX IF NOT EXISTS "message_versions_org_id_channel_id_index" ON "message_versions" ("org_id", "channel_id")`,
   // The folders a Google Drive account is limited to (`schema/connectors.ts`); no rows: the whole Drive.
   `CREATE TABLE IF NOT EXISTS "vault_drive_scopes" (
     "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,

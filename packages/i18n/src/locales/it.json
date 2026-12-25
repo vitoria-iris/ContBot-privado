@@ -20298,7 +20298,9 @@
       "serverKey": "Questa chiave è nelle impostazioni del server.",
       "input": "Non è andata. Controlla ciò che hai compilato e riprova.",
       "conflict": "Ora non si può fare. Aggiorna e riprova.",
-      "computer": "Il computer ora non è riuscito a farlo. Controlla che sia acceso e riprova."
+      "computer": "Il computer ora non è riuscito a farlo. Controlla che sia acceso e riprova.",
+      "versionOthers": "Qualcun altro ha scritto dopo questo messaggio, quindi resta com’è.",
+      "versionSession": "Dopo questo messaggio è iniziata una nuova sessione, quindi resta com’è."
     },
     "webhook": {
       "githubNoAccess": "Il GitHub di questo workspace non può creare webhook in {{repo}}. Segui i passaggi qui sotto per crearlo a mano.",
@@ -28805,7 +28807,14 @@
     "openPage": "Apri pagina intera",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
-    "restoreOrder": "Ripristina ordine predefinito"
+    "restoreOrder": "Ripristina ordine predefinito",
+    "editResend": "Modifica e invia di nuovo",
+    "editField": "Il tuo messaggio",
+    "editSend": "Invia",
+    "editNote": "Inviando di nuovo si riparte da qui. Ciò che è già stato fatto resta fatto.",
+    "versionPrevious": "Versione precedente",
+    "versionNext": "Versione successiva",
+    "versionOf": "Versione {{number}} di {{count}}"
   },
   "widgets": {
     "tab": "Widget",
@@ -30043,5 +30052,27 @@
     "linksFrom": "Da {{workspace}}",
     "linksFailed": "Non è stato possibile cambiarlo. Riprova.",
     "sameWorkspace": "Questo computer è già in questo spazio di lavoro."
+  },
+  "approvalSkip": {
+    "title": "Salta le approvazioni",
+    "lead": "{{name}} agisce senza chiederti prima il permesso in questa conversazione, finché non la disattivi. Vale solo per ciò che chiedi qui.",
+    "passesTitle": "Passa direttamente:",
+    "passes": "inviare messaggi e post, e creare o modificare elementi nelle app collegate.",
+    "staysTitle": "Chiede ancora:",
+    "stays": "eliminare, pagare, dati di accesso, impostazioni di sicurezza, merge e deploy, strumenti impostati per chiedere sempre e ciò che le regole del tuo spazio di lavoro riservano a una persona.",
+    "turnOn": "Salta le approvazioni",
+    "turnOff": "Disattiva",
+    "on": "Le approvazioni sono saltate in questa conversazione.",
+    "allowed": "Consentito: le approvazioni sono state saltate",
+    "failed": "Impossibile modificare. Riprova.",
+    "admin": {
+      "label": "Saltare le approvazioni",
+      "help": "Consente a chi decide le approvazioni di un agente di saltarle nella propria conversazione con lui. Eliminazioni, pagamenti, dati di accesso e impostazioni di sicurezza richiedono ancora conferma."
+    },
+    "audit": {
+      "on": "Ha saltato le approvazioni in una conversazione",
+      "off": "Ha riattivato le approvazioni in una conversazione",
+      "setting": "Ha cambiato la possibilità di saltare le approvazioni"
+    }
   }
 }

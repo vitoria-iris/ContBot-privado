@@ -1270,6 +1270,7 @@ export function buildEngine(o: EngineOptions) {
       await deviceWaits.online(machineId).catch(() => undefined);
     },
     phonesChanged: deviceWaits.phonesChanged,
+    callsStayHere: (orgId: string) => egressRelay.carriesReads(orgId),
   };
   machineHub.setMissionHooks(hooks);
   // The agent's Chrome started ahead of its first command (ADR 0040 §11): a head start, so a refusal costs nothing.

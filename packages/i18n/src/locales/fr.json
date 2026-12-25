@@ -20282,7 +20282,9 @@
       "serverKey": "Cette clé est définie dans les réglages du serveur.",
       "input": "Cela n'a pas abouti. Vérifiez ce que vous avez rempli et réessayez.",
       "conflict": "Ce n'est pas possible pour le moment. Actualisez et réessayez.",
-      "computer": "L'ordinateur n'a pas pu faire ceci pour le moment. Vérifiez qu'il est allumé et réessayez."
+      "computer": "L'ordinateur n'a pas pu faire ceci pour le moment. Vérifiez qu'il est allumé et réessayez.",
+      "versionOthers": "Quelqu’un d’autre a écrit après ce message, il reste donc tel quel.",
+      "versionSession": "Une nouvelle session a commencé après ce message, il reste donc tel quel."
     },
     "webhook": {
       "githubNoAccess": "Le GitHub de ce workspace ne peut pas créer de webhooks dans {{repo}}. Suis les étapes ci-dessous pour le créer à la main.",
@@ -28796,7 +28798,14 @@
     "openPage": "Ouvrir la page complète",
     "moveUp": "Monter",
     "moveDown": "Descendre",
-    "restoreOrder": "Rétablir l'ordre par défaut"
+    "restoreOrder": "Rétablir l'ordre par défaut",
+    "editResend": "Modifier et renvoyer",
+    "editField": "Votre message",
+    "editSend": "Envoyer",
+    "editNote": "Le renvoi repart d’ici. Ce qui a déjà été fait reste fait.",
+    "versionPrevious": "Version précédente",
+    "versionNext": "Version suivante",
+    "versionOf": "Version {{number}} sur {{count}}"
   },
   "widgets": {
     "tab": "Widgets",
@@ -30034,5 +30043,27 @@
     "linksFrom": "De {{workspace}}",
     "linksFailed": "Impossible de le modifier. Réessayez.",
     "sameWorkspace": "Cet ordinateur fait déjà partie de cet espace de travail."
+  },
+  "approvalSkip": {
+    "title": "Ignorer les approbations",
+    "lead": "{{name}} agit sans vous demander votre accord dans cette conversation, jusqu’à ce que vous désactiviez cette option. Cela ne couvre que ce que vous demandez ici.",
+    "passesTitle": "Passe directement :",
+    "passes": "l’envoi de messages et de publications, et la création ou la modification d’éléments dans les applications connectées.",
+    "staysTitle": "Demande toujours :",
+    "stays": "la suppression, le paiement, les identifiants de connexion, les réglages de sécurité, les merges et déploiements, les outils réglés pour toujours demander et ce que les règles de votre espace de travail réservent à une personne.",
+    "turnOn": "Ignorer les approbations",
+    "turnOff": "Désactiver",
+    "on": "Les approbations sont ignorées dans cette conversation.",
+    "allowed": "Autorisé : les approbations ont été ignorées",
+    "failed": "Modification impossible. Réessayez.",
+    "admin": {
+      "label": "Ignorer les approbations",
+      "help": "Permet à la personne qui décide des approbations d’un agent de les ignorer dans sa propre conversation avec lui. La suppression, le paiement, les identifiants et les réglages de sécurité sont toujours demandés."
+    },
+    "audit": {
+      "on": "A ignoré les approbations dans une conversation",
+      "off": "A réactivé les approbations dans une conversation",
+      "setting": "A modifié la possibilité d’ignorer les approbations"
+    }
   }
 }

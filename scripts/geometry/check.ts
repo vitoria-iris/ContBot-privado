@@ -179,7 +179,7 @@ export function writeFrame(out: string, css: string, reverse: string) {
   return { url: `file://${join(out, "frame.html")}`, reverse: `file://${join(out, "frame-rev.html")}` };
 }
 
-export async function launch(bin: string, profile: string) {
+export async function launch(bin: string, profile: string, flags: string[] = []) {
   const chrome = Bun.spawn(
     [
       bin,
@@ -192,6 +192,7 @@ export async function launch(bin: string, profile: string) {
       "--hide-scrollbars",
       "--no-first-run",
       "--no-sandbox",
+      ...flags,
       "about:blank",
     ],
     { stderr: "pipe", stdout: "ignore" },
@@ -325,6 +326,7 @@ export const SELF_TESTED = [
   "loosehit",
   "undertabs",
   "sideedge",
+  "scrollthumb",
 ];
 
 /** Rules about a desktop layout only (panes floating beside the conversation, a toolbar's one row): a phone has none. */
@@ -403,7 +405,45 @@ async function selfTest(tab: Tab, reverse: Tab) {
       for (const layer of await t.run<string[]>("geometry.layers()"))
         wrong.push(`layers@${width} (${order} order): ${layer} opens under what opened it`);
   }
+  wrong.push(...(await thumbsTest(tab)));
   if (wrong.length) throw new Error(`Self-test: ${wrong.join(", ")}`);
+}
+
+/**
+ * A column's thumb and those inside it are clear until the pointer or the focus is in it, and no message in it is given
+ * their color: one they inherit restyles every message on each Tab. In a browser of its own, with a mouse: the thumb is
+ * only drawn under one, and a headless Linux Chrome has none.
+ */
+async function thumbsTest(frame: Tab) {
+  const profile = mkdtempSync(join(tmpdir(), "geometry-thumbs-"));
+  const browser = await launch(findChrome(), profile, [
+    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+  ]);
+  const wrong: string[] = [];
+  try {
+    const tab = await openTab(browser.send, await frame.run<string>("location.href"));
+    await tab.run(`geometry.load('<div class="shell__main"><p>Oi</p><pre>oi</pre></div>')`);
+    const pointAt = (x: number, y: number) => tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    const thumbs = async (when: string, clear: boolean) => {
+      const [message, ...colors] = await tab.run<string[]>(
+        `[getComputedStyle(document.querySelector("p")).getPropertyValue("--scroll-thumb"), ...[".shell__main", "pre"].map((el) => getComputedStyle(document.querySelector(el), "::-webkit-scrollbar-thumb").backgroundColor)]`,
+      );
+      if (message || colors.some((color) => (color === "rgba(0, 0, 0, 0)") !== clear))
+        wrong.push(`thumbs of a column and a box in it ${when}: ${colors.join(" and ")}, a message's "${message}"`);
+    };
+    await pointAt(0, HEIGHT - 1);
+    await thumbs("at rest", true);
+    await pointAt(20, 10);
+    await thumbs("under the pointer", false);
+    await pointAt(0, HEIGHT - 1);
+    await tab.run('document.querySelector("pre").tabIndex = 0');
+    await tab.run('document.querySelector("pre").focus({ focusVisible: true })');
+    await thumbs("with the focus in it", false);
+  } finally {
+    browser.close();
+    rmSync(profile, { recursive: true, force: true });
+  }
+  return wrong;
 }
 
 interface Hit {

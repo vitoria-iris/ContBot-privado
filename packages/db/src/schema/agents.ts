@@ -778,6 +778,12 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   instinctMode: boolean().notNull().default(true),
   /**
+   * Whether people may skip approvals in their own conversation with an agent
+   * (docs/adr/doug-0223-skip-approvals-in-a-conversation.md). Null: the default of the workspace's `mode` (on in a
+   * personal one, off in a team's). A column of this instance's own (`EXTRA_COLUMNS`).
+   */
+  skipApprovals: boolean(),
+  /**
    * Where the workspace's OpenRouter calls are served (docs/adr/doug-0198-ai-route-privacy.md): `anywhere` (OpenRouter's
    * global address, as before), `europe` (`eu.openrouter.ai`) or `usa` (`us.openrouter.ai`). Every OpenRouter call of
    * the workspace, its decision model's included, goes that way or not at all. A column of this instance's own

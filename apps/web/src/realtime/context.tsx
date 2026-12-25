@@ -46,6 +46,7 @@ import {
   cacheMessageActions,
   cacheMessageComment,
   cacheMessageMeta,
+  cacheMessageVersions,
   cacheMessageWork,
   cachePinned,
   cacheReceipts,
@@ -921,6 +922,12 @@ export function useChannelRealtime(orgId: string, channelId: string, enabled: bo
       // "Sessões anteriores" gets the summary of the one it closed once written.
       if (event.type === "conversation.session")
         void qc.invalidateQueries({ queryKey: sessionKeys.list(orgId, event.channelId) });
+      // A message was edited, or another version of it shown: the conversation as it is now.
+      if (event.type === "message.versions") {
+        cacheMessageVersions(qc, orgId, channelId, event.removed);
+        void qc.invalidateQueries({ queryKey: keys.dms(orgId) });
+        void qc.invalidateQueries({ queryKey: keys.channels(orgId) });
+      }
       // Someone pinned or unpinned a message: its "Fixar" / "Desafixar" and the pins list follow.
       if (event.type === "message.pinned" || event.type === "message.unpinned") {
         cachePinned(qc, orgId, channelId, event.messageId, event.type === "message.pinned");

@@ -2581,6 +2581,52 @@ export function cacheMessageMeta(
 }
 
 /**
+ * The pencil (doug-0225): the person's last message with other words. `clientId` is the edit box's own, so sending it
+ * again after a lost answer sends nothing twice.
+ */
+export function useEditMessage(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ message, body, clientId }: { message: Message; body: string; clientId: string }) =>
+      api.chat.edit(orgId, message.channelId, message.id, body, clientId),
+    onSuccess: (sent, { message }) => {
+      cacheMessageVersions(qc, orgId, message.channelId, [message.id]);
+      cacheMessage(qc, orgId, sent);
+    },
+  });
+}
+
+/** The arrows beside an edited message (doug-0225): shows version `number`. */
+export function useShowVersion(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ message, number }: { message: Message; number: number }) =>
+      api.chat.showVersion(orgId, message.channelId, message.id, number),
+    onSuccess: (_shown, { message }) => cacheMessageVersions(qc, orgId, message.channelId, [message.id]),
+  });
+}
+
+/**
+ * A message was edited, or another version of it shown (doug-0225): what left goes from every loaded list of the
+ * channel at once, and the channel is read again for what came.
+ */
+export function cacheMessageVersions(
+  qc: ReturnType<typeof useQueryClient>,
+  orgId: string,
+  channelId: string,
+  removed: string[],
+) {
+  const gone = new Set(removed);
+  const queryKey = ["org", orgId, "channel", channelId];
+  qc.setQueriesData({ queryKey }, (data: unknown) =>
+    Array.isArray(data) && data.some((m) => gone.has(m?.id)) ? data.filter((m) => !gone.has(m?.id)) : data,
+  );
+  void qc.invalidateQueries({ queryKey });
+}
+
+/**
  * An agent's proposal of a new agent was decided (ADR 0081): the decision on its card in the chat, which already
  * holds the draft, and its own query again.
  */
@@ -3080,6 +3126,38 @@ export function useUpdateSettings(orgId: string) {
       void qc.invalidateQueries({
         predicate: (q) => q.queryKey[0] === "org" && q.queryKey[1] === orgId && q.queryKey[4] === "detail",
       });
+    },
+  });
+}
+
+/** "Skip approvals" in your direct message with an agent (docs/adr/doug-0223-skip-approvals-in-a-conversation.md). */
+export function useApprovalSkip(orgId: string, channelId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.approvalSkip(orgId, channelId ?? ""),
+    queryFn: () => api.orgs.approvalSkip(orgId, channelId ?? ""),
+    enabled: Boolean(channelId),
+    retry: false,
+  });
+}
+
+export function useSetApprovalSkip(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (on: boolean) => api.orgs.setApprovalSkip(orgId, channelId, on),
+    onSuccess: (state) => qc.setQueryData(keys.approvalSkip(orgId, channelId), state),
+  });
+}
+
+export function useSetSkipApprovalsAllowed(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (allowed: boolean) => api.orgs.setSkipApprovalsAllowed(orgId, allowed),
+    onSuccess: ({ allowed }) => {
+      qc.setQueryData<OrgSettings>(keys.settings(orgId), (s) => (s ? { ...s, skipApprovals: allowed } : s));
+      void qc.invalidateQueries({ queryKey: keys.approvalSkips(orgId) });
     },
   });
 }

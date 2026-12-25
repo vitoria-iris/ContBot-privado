@@ -161,6 +161,7 @@ import type {
   ApprovalCovers,
   ApprovalDraftEdits,
   ApprovalRule,
+  ApprovalSkipState,
   ApprovalSource,
   ApprovalsLevel,
   AppsList,
@@ -1355,6 +1356,11 @@ export interface ApiClient {
         autoModels?: Partial<Record<string, Partial<Record<ModelTier, string | null>>>>;
       },
     ): Promise<OrgSettings>;
+    /** Your "skip approvals" in your direct message with an agent (docs/adr/doug-0223). */
+    approvalSkip(orgId: string, channelId: string): Promise<ApprovalSkipState>;
+    setApprovalSkip(orgId: string, channelId: string, on: boolean): Promise<ApprovalSkipState>;
+    /** Owners and administrators: allow or stop skipping approvals in the workspace. */
+    setSkipApprovalsAllowed(orgId: string, allowed: boolean): Promise<{ allowed: boolean }>;
     /** The workspace's approvals level; `everyAgent` also clears every agent's own choice. */
     setApprovalsLevel(
       orgId: string,
@@ -1941,6 +1947,10 @@ export interface ApiClient {
      * no-AI card or the person's message. 409 `ai.still_missing` while there's still no AI.
      */
     answerNow(orgId: string, messageId: string): Promise<{ runs: { agentId: string; runId: string }[] }>;
+    /** The pencil: my last message with other words, sent again as a new version (doug-0225). */
+    edit(orgId: string, channelId: string, messageId: string, body: string, clientId: string): Promise<Message>;
+    /** The arrows: shows version `number`; `messageId` is the one on screen, the answer the one now shown. */
+    showVersion(orgId: string, channelId: string, messageId: string, number: number): Promise<{ messageId: string }>;
     /** "Enviar agora": my message still held while its agent works goes into that work now. `sent` false: not held. */
     sendNow(orgId: string, messageId: string): Promise<{ sent: boolean }>;
     /** "Resolver" / "Reabrir" a comment on a live file (doug-0152); everyone there hears `message.comment`. */

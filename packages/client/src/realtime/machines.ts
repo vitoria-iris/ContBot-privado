@@ -92,6 +92,11 @@ function patchTargets(
  * Returns whether the event was one of these.
  */
 export function applyMachineEvent(qc: QueryClient, orgId: string, event: { type: string }): boolean {
+  // My "skip approvals" changed somewhere else, or an administrator stopped it (ADR doug-0223).
+  if (event.type === "approvals.skip") {
+    void qc.invalidateQueries({ queryKey: keys.approvalSkips(orgId) });
+    return true;
+  }
   // An AI account of mine reached its limit or has room again (ADR doug-0003, addendum 2026-11-27): its alert.
   if (event.type === "ai.limit") {
     void qc.invalidateQueries({ queryKey: keys.aiLimits(orgId) });

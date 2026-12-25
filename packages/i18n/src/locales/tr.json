@@ -19575,7 +19575,9 @@
       "serverKey": "Bu anahtar sunucunun ayarlarında tanımlı.",
       "input": "Olmadı. Doldurduklarınızı kontrol edip tekrar deneyin.",
       "conflict": "Bu şu anda yapılamıyor. Yenileyip tekrar deneyin.",
-      "computer": "Bilgisayar bunu şu anda yapamadı. Açık olduğunu kontrol edip tekrar deneyin."
+      "computer": "Bilgisayar bunu şu anda yapamadı. Açık olduğunu kontrol edip tekrar deneyin.",
+      "versionOthers": "Bu mesajdan sonra başka biri yazdı, bu yüzden olduğu gibi kalıyor.",
+      "versionSession": "Bu mesajdan sonra yeni bir oturum başladı, bu yüzden olduğu gibi kalıyor."
     },
     "webhook": {
       "githubNoAccess": "Bu çalışma alanının GitHub'ı {{repo}} içinde webhook oluşturamıyor. Elle oluşturmak için aşağıdaki adımları izle.",
@@ -27888,7 +27890,14 @@
     "openPage": "Tam sayfa aç",
     "moveUp": "Yukarı taşı",
     "moveDown": "Aşağı taşı",
-    "restoreOrder": "Varsayılan sırayı geri yükle"
+    "restoreOrder": "Varsayılan sırayı geri yükle",
+    "editResend": "Düzenle ve yeniden gönder",
+    "editField": "Mesajınız",
+    "editSend": "Gönder",
+    "editNote": "Yeniden göndermek buradan baştan başlatır. Yapılmış olanlar yapılmış kalır.",
+    "versionPrevious": "Önceki sürüm",
+    "versionNext": "Sonraki sürüm",
+    "versionOf": "Sürüm {{number}}/{{count}}"
   },
   "widgets": {
     "tab": "Widget'lar",
@@ -29110,5 +29119,27 @@
     "linksFrom": "{{workspace}} alanından",
     "linksFailed": "Değiştirilemedi. Tekrar deneyin.",
     "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında."
+  },
+  "approvalSkip": {
+    "title": "Onayları atla",
+    "lead": "{{name}}, siz kapatana kadar bu konuşmada önce size sormadan hareket eder. Yalnızca burada istediklerinizi kapsar.",
+    "passesTitle": "Doğrudan geçer:",
+    "passes": "mesaj ve gönderi yollamak, bağlı uygulamalarda öğe oluşturmak veya düzenlemek.",
+    "staysTitle": "Yine de sorar:",
+    "stays": "silme, ödeme, giriş bilgileri, güvenlik ayarları, birleştirme ve dağıtımlar, her zaman soracak şekilde ayarlanan araçlar ve çalışma alanınızın kurallarının bir kişiye bıraktığı işlemler.",
+    "turnOn": "Onayları atla",
+    "turnOff": "Kapat",
+    "on": "Bu konuşmada onaylar atlanıyor.",
+    "allowed": "İzin verildi: onaylar atlandı",
+    "failed": "Değiştirilemedi. Tekrar deneyin.",
+    "admin": {
+      "label": "Onayları atlama",
+      "help": "Bir ajanın onaylarına karar veren kişinin, o ajanla kendi konuşmasında onayları atlamasını sağlar. Silme, ödeme, giriş bilgileri ve güvenlik ayarları yine sorulur."
+    },
+    "audit": {
+      "on": "Bir konuşmada onayları atladı",
+      "off": "Bir konuşmada onayları yeniden açtı",
+      "setting": "Onayların atlanıp atlanamayacağını değiştirdi"
+    }
   }
 }
