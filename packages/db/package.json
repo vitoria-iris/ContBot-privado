@@ -10,7 +10,7 @@
     "./testing": "./test/pglite.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --checkers 1 --incremental --tsBuildInfoFile node_modules/.cache/tsconfig.tsbuildinfo",
     "generate": "drizzle-kit generate --name"
   },
   "dependencies": {

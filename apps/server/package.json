@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --checkers 1 --incremental --tsBuildInfoFile node_modules/.cache/tsconfig.tsbuildinfo",
     "dev": "bun --env-file=../../.env --watch src/main.ts",
     "start": "bun --env-file=../../.env src/main.ts",
     "build": "bun build src/main.ts --target=bun --outdir=dist --sourcemap=linked"
