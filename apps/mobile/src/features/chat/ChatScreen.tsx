@@ -1785,7 +1785,10 @@ function Chat({
       />,
     );
   const openPlus = () => openPopover("plus");
-  const onPlus = async (pick: PlusPick) => {
+  /** The camera and the pickers throw what the system couldn't hand over (a video it failed to convert): said, not lost. */
+  const onPlus = (pick: PlusPick) =>
+    runPlus(pick).catch(() => toast({ title: t("mobile.files.loadFailed"), icon: "x" }));
+  const runPlus = async (pick: PlusPick) => {
     // What opens next opens once the sheet is gone (`sheet.close` says when): the library, the camera and the files
     // picker presented over it while it slid out were taken away with it, and the app waited for an answer that never
     // came; the next sheet (GIFs, a mission, a reminder, a mission's summary) takes its place the same way. Only the

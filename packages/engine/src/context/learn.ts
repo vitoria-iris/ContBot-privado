@@ -227,7 +227,18 @@ export async function afterTurnDone(
       await db
         .update(contextItems)
         .set({ recurrence: sql`${contextItems.recurrence} + 1`, updatedAt: new Date() })
-        .where(inArray(contextItems.id, usedHowTos));
+        .where(
+          inArray(
+            contextItems.id,
+            // Locked in one order: two turns that used the same how-tos would each wait for the other's.
+            db
+              .select({ id: contextItems.id })
+              .from(contextItems)
+              .where(inArray(contextItems.id, usedHowTos))
+              .orderBy(contextItems.id)
+              .for("update"),
+          ),
+        );
       await addRunStep(db, run, "context", { [HOW_TOS_COUNTED]: true });
     }
     // A skill made or changed in the turn: "Aprendi a fazer isso" may follow (ADR 0120, addendum 2026-11-20). Keyed by
