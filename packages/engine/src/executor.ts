@@ -3338,7 +3338,7 @@ async function executeRunInner(
     // A run of a closed session answering after the pencil: its session's written summary takes the reply too.
     if (!note && !run.background) await foldLateReply(tx, run, m);
     if (!note && transcript) {
-      transcript.lastPosted = body.trim();
+      if (!shown.pauseLead) transcript.lastPosted = body.trim();
       if (proof) transcript.proof = { ...proof.mark, calls };
       // Its words went out, the held reply with them or in their place (`heldWords`), or before them (`closeWith`).
       delete transcript.held;
@@ -3375,6 +3375,11 @@ async function executeRunInner(
     // A blind give-up (`heldBlind`) is never joined to what the retry got: only kept when the retry adds nothing.
     if (transcript?.heldBlind && transcript.executedCalls) return read === "held" ? held : words;
     return read === "reply" ? words : read === "held" ? held : `${held}\n\n${words}`;
+  };
+  const pauseWords = async (lead: string, asksQuestion: boolean) => {
+    const said = await heldWords(lead);
+    const forTeam = Boolean(said && said === lead && !asksQuestion && fromApp(await authority()));
+    return { said, mark: forTeam ? { pauseLead: true as const } : {} };
   };
 
   const saveTranscript = (tx: Executor, t: Transcript) =>
@@ -6204,14 +6209,15 @@ async function executeRunInner(
     // A background run never posts by itself (ADR 0053 §5): its cards speak for it.
     if (run.background || repeatsLastPost(text)) text = "";
     const takeover = await tellTakeover(t, text);
-    if (!takeover) text = await heldWords(text);
+    let mark: { pauseLead?: true } = {};
+    if (!takeover) ({ said: text, mark } = await pauseWords(text, asked !== null));
     // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
     delete t.heldWording;
     // The bridge posted its cards when it asked: what it says goes with them.
     const message = takeover
       ? await takeover(db)
       : text
-        ? await post(db, workThread(), text, withFallback(t, takeMemoryUpdates(t)), at)
+        ? await post(db, workThread(), text, withFallback(t, { ...takeMemoryUpdates(t), ...mark }), at)
         : null;
     if (message) t.postedCount++;
     t.postedUpTo = t.messages.length;
@@ -9290,14 +9296,14 @@ async function executeRunInner(
         const spoken = run.background ? "" : asks.length > 0 ? text : pauseLead(text);
         const own = repeatsLastPost(spoken) ? "" : spoken;
         const takeover = await tellTakeover(t, own);
-        const said = takeover ? "" : await heldWords(own);
+        const { said, mark } = takeover ? { said: "", mark: {} } : await pauseWords(own, asks.length > 0);
         // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
         delete t.heldWording;
         const posted = await db.transaction(async (tx) => {
           const lead = takeover
             ? await takeover(tx)
             : said
-              ? await post(tx, workThread(), said, withFallback(t, takeMemoryUpdates(t)))
+              ? await post(tx, workThread(), said, withFallback(t, { ...takeMemoryUpdates(t), ...mark }))
               : null;
           // The cards, the same way a computer brain's bridged call posts them (`postPauseCards`).
           const pause = await postPauseCards(tx, run, {
