@@ -86,16 +86,28 @@ export function useDictation({
 
   const startServer = useCallback(async () => {
     let stream: MediaStream;
+    let dropped = false;
+    // A second press while the browser still asks: only the last one listens.
+    drop.current?.();
+    drop.current = () => {
+      dropped = true;
+    };
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      if (dropped) return;
+      drop.current = null;
       latest.current.onError(t("composer.dictation.blocked"));
+      return;
+    }
+    // Another conversation, or the box gone, while the browser asked: the microphone goes off again.
+    if (dropped) {
+      for (const track of stream.getTracks()) track.stop();
       return;
     }
     const recorder = new MediaRecorder(stream);
     const chunks: Blob[] = [];
     const started = performance.now();
-    let dropped = false;
     const timer = setTimeout(() => recorder.state !== "inactive" && recorder.stop(), DICTATE_MAX_MS);
     recorder.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
     recorder.onstop = () => {

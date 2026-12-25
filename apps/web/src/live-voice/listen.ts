@@ -144,6 +144,11 @@ export class ListenCall {
       this.mic = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
       });
+      // Closed while the browser asked: the microphone goes off again.
+      if (this.done) {
+        for (const t of this.mic.getTracks()) t.stop();
+        return;
+      }
       const track = this.mic.getAudioTracks()[0];
       if (track) this.leg.replaceInput(track);
       this.set({ asking: true });

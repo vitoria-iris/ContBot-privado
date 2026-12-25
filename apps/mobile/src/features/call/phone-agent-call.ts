@@ -90,6 +90,8 @@ export class PhoneAgentCall {
       this.mic = (await mediaDevices.getUserMedia({ audio: true, video: false })) as MediaStream;
       const track = this.mic.getAudioTracks()[0];
       if (!track) throw new Error("no microphone");
+      // Muted while the phone asked: it comes in muted.
+      for (const t of this.mic.getAudioTracks()) t.enabled = this.state.micOn;
       callActive.set(true);
       if (this.done) return this.cleanup();
       startCallAudio(this.state.route);
