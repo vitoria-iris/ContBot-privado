@@ -82,8 +82,11 @@ export const LEFT_OUT = [
   "design",
 ];
 
-/** Folders left out wherever the lists above would let them in: the phone's design boards, drawn with sample data. */
-const LEFT_OUT_FOLDERS = ["apps/mobile/prancha/", "apps/mobile/prancha-src/"];
+/**
+ * Folders left out wherever the lists above would let them in: the phone's design boards, drawn with sample data, and
+ * the coding agents' map of the repository, which goes with CLAUDE.md.
+ */
+const LEFT_OUT_FOLDERS = ["apps/mobile/prancha/", "apps/mobile/prancha-src/", "docs/agents/"];
 
 /** Of `clients/`, only the workspace's two files and the example: any other folder is one customer's. */
 const CLIENTS_KEPT = new Set(["000-exemplo", "package.json", "tsconfig.json"]);
@@ -124,7 +127,7 @@ export function leftOut(path: string): string | null {
   const parts = path.split("/");
   const top = parts[0] as string;
   if (!INCLUDED.includes(top)) return "not part of the source offered";
-  if (LEFT_OUT_FOLDERS.some((folder) => path.startsWith(folder))) return "design boards";
+  if (LEFT_OUT_FOLDERS.some((folder) => path.startsWith(folder))) return "the repository's own workings";
   if (top === "clients" && parts.length > 1 && !CLIENTS_KEPT.has(parts[1] as string)) return "a client's folder";
   if (parts.slice(0, -1).some((p) => FORBIDDEN_FOLDERS.has(p))) return "forbidden folder";
   // What Gradle writes beside an Android module, should it ever be committed: caches that name the machine.
