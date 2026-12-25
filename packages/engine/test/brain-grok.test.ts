@@ -86,6 +86,18 @@ test("a Grok turn goes to the runner as kind grok with its account; its usage pa
   expect(events.find((e) => e.type === "usage")).toMatchObject({ source: "plan", cacheRead: 400 });
 });
 
+test("an older runner's failure for a spent weekly balance reaches the engine as the plan's limit", async () => {
+  const message = '402 {"error":"Grok Build usage balance exhausted"}';
+  const events = await collect(
+    brain(link({ events: [{ type: "error", code: "grok_failed", message, retryable: true }] })).run(turn(), io()),
+  );
+  expect(events).toEqual([{ type: "limit" }, { type: "error", code: "plan_limit", message, retryable: true }]);
+  const other = await collect(
+    brain(link({ events: [{ type: "error", code: "grok_failed", message: "boom" }] })).run(turn(), io()),
+  );
+  expect(other).toEqual([{ type: "error", code: "grok_failed", message: "boom" }]);
+});
+
 test("Grok refuses before the runner: an older runner, its CLI missing, its switch off (following Codex's when unset)", async () => {
   const first = async (l: ComputerBrainLink, permissions?: BrainTurnRequest["permissions"]) =>
     (await collect(brain(l, permissions).run(turn(), io())))[0];

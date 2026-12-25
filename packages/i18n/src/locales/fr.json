@@ -28650,6 +28650,8 @@
       "plan_ceiling_wait_unknown": "Le compte {{plan}} a atteint le plafond de {{percent}}% {{window}} défini dans DougBot. Aucune heure de renouvellement confirmée pour l'instant.",
       "plan_limit_wait": "Le forfait {{plan}} a atteint sa limite. Je réessaierai {{when}} ou plus tôt si du quota se libère.",
       "plan_limit_wait_unknown": "L'abonnement {{plan}} a atteint sa limite. Je répondrai dès qu'elle se réinitialisera.",
+      "plan_limit_week_wait_unknown": "Limite hebdomadaire de {{plan}} atteinte. Je répondrai dès sa réinitialisation.",
+      "plan_limit_week_cut_unknown": "Limite hebdomadaire de {{plan}} atteinte. Je reprendrai là où je me suis arrêté dès sa réinitialisation.",
       "plan_account_moved": "Le compte {{from}} a atteint sa limite. Je continue avec le compte {{to}}.",
       "plan_account_moved_ceiling": "Le compte {{from}} a atteint le plafond défini dans DougBot. Je continue sur {{to}}.",
       "plan_account_moved_line": "Le compte {{from}} approche de sa limite. Je continue avec le compte {{to}}.",

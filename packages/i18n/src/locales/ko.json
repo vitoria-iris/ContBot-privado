@@ -27034,6 +27034,8 @@
       "plan_ceiling_wait_unknown": "{{plan}} 계정이 DougBot에 설정된 {{window}} {{percent}}% 상한에 도달했습니다. 아직 확정된 초기화 시간이 없습니다.",
       "plan_limit_wait": "{{plan}} 요금제가 한도에 도달했습니다. {{when}}에 다시 시도하거나 여유가 생기면 더 일찍 시도하겠습니다.",
       "plan_limit_wait_unknown": "{{plan}} 요금제가 한도에 도달했어요. 초기화되는 대로 답할게요.",
+      "plan_limit_week_wait_unknown": "{{plan}} 주간 한도에 도달했습니다. 초기화되는 대로 답변하겠습니다.",
+      "plan_limit_week_cut_unknown": "{{plan}} 주간 한도에 도달했습니다. 초기화되는 대로 멈춘 지점부터 이어서 하겠습니다.",
       "plan_account_moved": "{{from}} 계정이 한도에 도달했어요. {{to}} 계정으로 이어갈게요.",
       "plan_account_moved_ceiling": "{{from}} 계정이 DougBot에 설정된 상한에 도달했습니다. {{to}}에서 계속합니다.",
       "plan_account_moved_line": "{{from}} 계정이 한도에 가까워졌어요. {{to}} 계정으로 계속할게요.",

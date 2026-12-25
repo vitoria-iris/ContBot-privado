@@ -27220,6 +27220,8 @@
       "plan_ceiling_wait_unknown": "{{plan}} 账号已达到在 DougBot 中设置的 {{window}} {{percent}}% 上限。目前尚无确认的重置时间。",
       "plan_limit_wait": "{{plan}} 套餐已达到限额。我将在 {{when}} 重试，或在额度恢复时提前继续。",
       "plan_limit_wait_unknown": "{{plan}} 套餐已达限额。重置后我会立即回复。",
+      "plan_limit_week_wait_unknown": "已达到 {{plan}} 的每周上限。重置后我会立即回复。",
+      "plan_limit_week_cut_unknown": "已达到 {{plan}} 的每周上限。重置后我会立即从停下的地方继续。",
       "plan_account_moved": "{{from}} 账号已达限额。我改用 {{to}} 账号继续。",
       "plan_account_moved_ceiling": "{{from}} 账号已达到在 DougBot 中设置的上限。我将改用 {{to}} 继续。",
       "plan_account_moved_line": "{{from}} 账号快到上限了。我改用 {{to}} 账号继续。",

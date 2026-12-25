@@ -232,6 +232,8 @@ const PLAN_LIMIT_NOTES = new Set([
   "plan_limit_all_wait_unknown",
   "plan_limit_cut",
   "plan_limit_cut_unknown",
+  "plan_limit_week_wait_unknown",
+  "plan_limit_week_cut_unknown",
 ]);
 
 /** A note waiting on a whole plan's limit, which the server reads again every few minutes ("Conferido há 4 min"). */

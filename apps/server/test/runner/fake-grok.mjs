@@ -6,7 +6,7 @@
 // `-p <prompt> --output-format streaming-messages-json` prints one turn: init (the session: `--resume`'s, or a new
 // one; `tools` and `mcp_servers` as `--tools` and config.toml make them, or $FAKE_GROK_TOOLS), text deltas, a shell
 // call (none with "BRIDGE_ONLY"), a `use_tool` call to our bridge (to another server's with "OTHER_SERVER"), more
-// text and the result with usage. Not signed in: an error result. "LIMIT": a usage-limit result. "ENV": the shell
+// text and the result with usage. Not signed in: an error result. "LIMIT": a usage-limit result. "BALANCE": the weekly balance spent ("BALANCE_STDERR": on stderr). "ENV": the shell
 // call prints the env. A `--resume` of a session it never made: "Session not found" on stderr, exit 1.
 import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -105,6 +105,22 @@ if (args[0] === "-p") {
       is_error: true,
       result: "",
       errors: ["You've reached your weekly usage limit."],
+      ...base,
+    });
+    process.exit(1);
+  }
+  // The spent weekly balance, as the CLI may say it: in the result with no status, or on stderr alone.
+  if (prompt.includes("BALANCE_STDERR")) {
+    process.stderr.write('Error: 402 {"error":"Grok Build usage balance exhausted"}\n');
+    process.exit(1);
+  }
+  if (prompt.includes("BALANCE")) {
+    out({
+      type: "result",
+      subtype: "error_during_execution",
+      is_error: true,
+      result: "",
+      errors: ["Grok Build usage balance exhausted"],
       ...base,
     });
     process.exit(1);

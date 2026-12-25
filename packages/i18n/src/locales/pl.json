@@ -29371,6 +29371,8 @@
       "plan_ceiling_wait_unknown": "Konto {{plan}} osiągnęło pułap {{percent}}% {{window}} ustawiony w DougBot. Nie ma jeszcze potwierdzonej godziny odnowienia.",
       "plan_limit_wait": "Plan {{plan}} osiągnął swój limit. Spróbuję ponownie {{when}} lub wcześniej, gdy zwolni się limit.",
       "plan_limit_wait_unknown": "Plan {{plan}} osiągnął limit. Odpowiem, gdy tylko się odnowi.",
+      "plan_limit_week_wait_unknown": "Osiągnięto tygodniowy limit {{plan}}. Odpowiem, gdy tylko się odnowi.",
+      "plan_limit_week_cut_unknown": "Osiągnięto tygodniowy limit {{plan}}. Będę kontynuować od miejsca przerwania, gdy tylko się odnowi.",
       "plan_account_moved": "Konto {{from}} osiągnęło limit. Kontynuuję na koncie {{to}}.",
       "plan_account_moved_ceiling": "Konto {{from}} osiągnęło pułap ustawiony w DougBot. Kontynuuję na {{to}}.",
       "plan_account_moved_line": "Konto {{from}} jest blisko limitu. Kontynuuję na koncie {{to}}.",

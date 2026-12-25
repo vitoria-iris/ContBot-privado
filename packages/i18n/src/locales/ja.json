@@ -27042,6 +27042,8 @@
       "plan_ceiling_wait_unknown": "{{plan}}アカウントはDougBotで設定された{{window}}の上限{{percent}}%に達しました。リセット時刻はまだ確認できていません。",
       "plan_limit_wait": "{{plan}}プランが上限に達しました。{{when}}に再試行します（空きが出れば早めに再開します）。",
       "plan_limit_wait_unknown": "{{plan}}プランが上限に達しました。リセットされ次第、返信します。",
+      "plan_limit_week_wait_unknown": "{{plan}}の週間上限に達しました。リセットされ次第お答えします。",
+      "plan_limit_week_cut_unknown": "{{plan}}の週間上限に達しました。リセットされ次第、中断したところから続けます。",
       "plan_account_moved": "{{from}} アカウントが上限に達しました。{{to}} アカウントで続けます。",
       "plan_account_moved_ceiling": "{{from}}アカウントがDougBotの上限に達したため、{{to}}で続行します。",
       "plan_account_moved_line": "{{from}} アカウントが上限に近づいています。{{to}} アカウントで続けます。",

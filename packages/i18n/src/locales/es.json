@@ -28506,6 +28506,8 @@
       "plan_ceiling_wait_unknown": "La cuenta {{plan}} alcanzó el tope del {{percent}}% {{window}} configurado en DougBot. Aún no hay horario de renovación confirmado.",
       "plan_limit_wait": "El plan {{plan}} llegó a su límite. Volveré a intentarlo {{when}} o antes si se libera uso.",
       "plan_limit_wait_unknown": "El plan {{plan}} llegó a su límite. Responderé en cuanto se renueve.",
+      "plan_limit_week_wait_unknown": "Se alcanzó el límite semanal de {{plan}}. Responderé en cuanto se renueve.",
+      "plan_limit_week_cut_unknown": "Se alcanzó el límite semanal de {{plan}}. Seguiré donde lo dejé en cuanto se renueve.",
       "plan_account_moved": "La cuenta {{from}} llegó a su límite. Sigo con la cuenta {{to}}.",
       "plan_account_moved_ceiling": "La cuenta {{from}} alcanzó el tope configurado en DougBot. Continúo en {{to}}.",
       "plan_account_moved_line": "La cuenta {{from}} está cerca de su límite. Sigo con la cuenta {{to}}.",

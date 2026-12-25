@@ -27816,6 +27816,8 @@
       "plan_ceiling_wait_unknown": "Das Konto {{plan}} hat die in DougBot gesetzte Obergrenze von {{percent}}% {{window}} erreicht. Es gibt noch keine bestätigte Rücksetzzeit.",
       "plan_limit_wait": "Der Tarif {{plan}} hat sein Limit erreicht. Ich versuche es {{when}} erneut oder früher, falls wieder Kontingent frei wird.",
       "plan_limit_wait_unknown": "Das {{plan}}-Abo hat sein Limit erreicht. Ich antworte, sobald es sich zurücksetzt.",
+      "plan_limit_week_wait_unknown": "Wochenlimit von {{plan}} erreicht. Ich antworte, sobald es zurückgesetzt ist.",
+      "plan_limit_week_cut_unknown": "Wochenlimit von {{plan}} erreicht. Ich mache dort weiter, wo ich aufgehört habe, sobald es zurückgesetzt ist.",
       "plan_account_moved": "Das Konto {{from}} hat sein Limit erreicht. Ich mache mit dem Konto {{to}} weiter.",
       "plan_account_moved_ceiling": "Das Konto {{from}} hat die in DougBot gesetzte Obergrenze erreicht. Ich mache mit {{to}} weiter.",
       "plan_account_moved_line": "Das Konto {{from}} ist fast am Limit. Ich mache mit dem Konto {{to}} weiter.",
