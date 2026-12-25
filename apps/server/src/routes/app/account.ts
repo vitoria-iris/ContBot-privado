@@ -557,7 +557,7 @@ export function accountRoutes(deps: AppDeps) {
             }),
             cloud: z.boolean().openapi({
               description:
-                "One of ContoBot's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
+                "One of ContoBot's own servers (`cloud` in `GET /api/instance`). The apps show About on every server, these included.",
             }),
             sourceDownload: z.string().nullable().openapi({
               description:

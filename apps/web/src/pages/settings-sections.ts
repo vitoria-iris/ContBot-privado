@@ -116,8 +116,8 @@ export const SETTINGS_SECTIONS: {
     icon: "mail",
     allowed: (_o, server) => !!server && !server.cloud && server.companyRequests === true,
   },
-  // AGPL-3.0's legal notices and the license's required attribution: for everyone on a self-hosted server, never
-  // hidden there; none on agentes.chat Cloud (`showsAbout`).
+  // AGPL-3.0's legal notices and the license's required attribution: for everyone on every server, never
+  // hidden (`showsAbout`).
   { id: "about", icon: "info", allowed: (_o, server) => showsAbout(server) },
 ];
 

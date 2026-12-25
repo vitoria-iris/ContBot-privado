@@ -1,5 +1,5 @@
-import { instanceQuery, useApi } from "@contobot/client";
-import { LICENSE_URL } from "@contobot/client/lib/about";
+import { instanceQuery, useApi, useAuthConfig } from "@contobot/client";
+import { aboutSource, LICENSE_URL } from "@contobot/client/lib/about";
 import { shownAddress } from "@contobot/client/lib/sites";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
@@ -8,26 +8,19 @@ import { openLink } from "@/lib/open-link";
 import { Assinatura, GroupedFooter, GroupedList, GroupedRow, Text } from "@/ui";
 import { Page } from "./parts";
 
-/**
- * ContoBot's own source (AGPL-3.0 §13: whoever uses it over a network is offered the source); the server's
- * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@contobot/client/lib/about`.
- */
-export const CONTOBOT_SOURCE_URL = "https://github.com/vitoria-iris/ContoBot";
-
 const link = (href: string) => (
   <Text variant="footnote" accessibilityRole="link" style={styles.link} onPress={() => openLink(href)} />
 );
 
 /**
  * Sobre o ContoBot, pushed from Você: ContoBot's signature, "Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0" and
- * the link to the fork's source, then AGPL-3.0's Appropriate Legal Notices and the attribution the license's
- * section 7(b) term in NOTICE requires. Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
+ * the link to the server's source (`aboutSource`), then AGPL-3.0's Appropriate Legal Notices and the attribution the license's
+ * section 7(b) term in NOTICE requires. Shown on every server, with no setting that hides it (`showsAbout`).
  */
 export function AboutPage() {
   const { t } = useTranslation();
   const instance = useQuery(instanceQuery(useApi()));
-  // Before the server answers there is no address to open: the public repository's is by invitation.
-  const source = instance.data ? (instance.data.sourceUrl ?? CONTOBOT_SOURCE_URL) : null;
+  const source = aboutSource(instance.data, useAuthConfig().data, instance.isError);
   return (
     <Page title={t("settings.section.about")}>
       <View style={styles.mark}>

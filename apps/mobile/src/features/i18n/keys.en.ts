@@ -3910,7 +3910,7 @@ export const featureKeysEn = {
   },
   /** ContoBot: the fork's credit in About (AGPL-3.0). */
   brand: {
-    basedOn: "Based on DougBot by Codari Global, LLC · AGPL-3.0",
+    basedOn: "Based on agentes.chat by Codari Global, LLC · AGPL-3.0",
     source: "ContoBot source code",
   },
   /** Live files on the phone (ADR 0196): their bar, who is here, the spreadsheet. */
