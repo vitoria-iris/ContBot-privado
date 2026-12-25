@@ -127,6 +127,7 @@ function files() {
       has: "no AI here watches videos",
     },
     { name: "fotos.zip", bytes: zip([["a.png", PNG]]), shown: null, has: "It is a zip archive" },
+    { name: "conversa.zip", bytes: zip([["_chat.txt", "Ana: chego às três"]]), shown: null, has: "Ana: chego às três" },
   ];
 }
 
