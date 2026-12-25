@@ -39,7 +39,7 @@ describe("links read as ours, never the browser's blue", () => {
       expect(a?.className).toBe("ac-link ac-link--muted");
       expect(a?.getAttribute("target")).toBe("_blank");
       expect(a?.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(a?.getAttribute("href")).toBe("https://dougbot.app/docs/computers#folders");
+      expect(a?.getAttribute("href")).toBe("https://app.contobot.com.br/docs/computers#folders");
       cleanup();
     }
   });

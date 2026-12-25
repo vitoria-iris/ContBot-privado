@@ -19,7 +19,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "Come funziona",
         blocks: [
-          "Gira dentro l’app, con un database già incluso, e tiene tutto in una sola cartella di questo computer, `.agentes` nella tua cartella personale. Nient’altro da installare: niente Docker, nessun database da configurare.",
+          "Gira dentro l’app, con un database già incluso, e tiene tutto in una sola cartella di questo computer, `contobot` nella tua cartella personale. Nient’altro da installare: niente Docker, nessun database da configurare.",
           "Parte con l’app e si ferma quando la chiudi. Prima di chiudere l’app ti chiede conferma, perché nessuno può usare agentes.chat finché non la riapri. Per fermarlo per un po’ senza chiudere l’app, fai clic sull’icona di agentes.chat vicino all’orologio e scegli **Ferma** nel menu **⋯** della sua scheda.",
         ],
       },
@@ -39,8 +39,8 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Apri all’accesso** si attiva da solo dopo la configurazione.",
-              "Su un Mac, attiva **Login automatico** in **Impostazioni di Sistema › Utenti e gruppi**, così l’app si apre dopo un riavvio. FileVault disattiva il login automatico.",
-              "Su un Mac, attiva **Avvia automaticamente dopo un’interruzione di corrente** in **Impostazioni di Sistema › Energia**.",
+              "Su un Mac, attiva **Login automatico** in **Impostazioni di Sistema\u00a0›\u00a0Utenti e gruppi**, così l’app si apre dopo un riavvio. FileVault disattiva il login automatico.",
+              "Su un Mac, attiva **Avvia automaticamente dopo un’interruzione di corrente** in **Impostazioni di Sistema\u00a0›\u00a0Energia**.",
               "Un Mac resta sveglio mentre il server gira e **Raggiungilo dal telefono e dai colleghi** è attivo. Su Windows e Linux, disattiva lo stop nelle impostazioni di alimentazione del sistema.",
             ],
           },
@@ -58,7 +58,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Prestalo anche a un altro spazio di lavoro",
         blocks: [
-          "Gli spazi di lavoro del server che fai girare qui usano questo computer da soli. Per farlo usare anche a uno spazio di lavoro altrove, come uno su agentes.chat Cloud, premi **Aggiungi uno spazio di lavoro…** in fondo alla prima scheda di **Preferenze\u00a0›\u00a0Generali**, oppure **Aggiungi un server…** in **Preferenze\u00a0›\u00a0Server**. Accedi a quello spazio di lavoro e premi **Consenti** quando l’app lo chiede.",
+          "Gli spazi di lavoro del server che fai girare qui usano questo computer da soli. Per farlo usare anche a uno spazio di lavoro altrove, premi **Aggiungi uno spazio di lavoro…** in fondo alla prima scheda di **Preferenze\u00a0›\u00a0Generali**, oppure **Aggiungi un server…** in **Preferenze\u00a0›\u00a0Server**. Accedi a quello spazio di lavoro e premi **Consenti** quando l’app lo chiede.",
           "Ogni spazio di lavoro ha qui i suoi agenti e le sue cartelle. Anche per lui i **Comandi** sono attivi fin dall’inizio. Disattivali nella domanda dell’app prima di premere **Consenti**, o più tardi in **Preferenze\u00a0›\u00a0Strumenti**, dove ogni spazio di lavoro ha il suo interruttore e l’app chiede conferma prima di riattivarne uno.",
         ],
       },
@@ -89,7 +89,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Backup",
         blocks: [
-          "Con **Fai un backup ogni notte** attivo (app 0.8.1 e successive), in **Preferenze\u00a0›\u00a0Server**, l’app salva ogni notte alle 3:00 il database, i file e `.env` in `.agentes/backups`, nella tua cartella personale. Un computer che dormiva a quell’ora fa il backup appena si risveglia. **Fai il backup ora** fa lo stesso subito. Ogni backup ferma il server per un momento, e restano i due più recenti.",
+          "Con **Fai un backup ogni notte** attivo (app 0.8.1 e successive), in **Preferenze\u00a0›\u00a0Server**, l’app salva ogni notte alle 3:00 il database, i file e `.env` in `contobot/backups`, nella tua cartella personale. Un computer che dormiva a quell’ora fa il backup appena si risveglia. **Fai il backup ora** fa lo stesso subito. Ogni backup ferma il server per un momento, e restano i due più recenti.",
           "**Copia in** mette anche ogni nuovo backup in una cartella che scegli, come una chiavetta USB o iCloud Drive, dove restano i due più recenti. Contengono le tue chiavi: tienili privati. **Ripristina…** riporta agentes.chat a un backup: messaggi, file e impostazioni. Si ferma per un minuto, e quello che c’era prima resta nella cartella dei backup.",
         ],
       },
@@ -98,16 +98,16 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Ricominciare o disinstallare",
         blocks: [
           "Tutto ciò che agentes.chat tiene su questo computer sta in cartelle della tua cartella personale, non dentro l’app. Quindi spostare l’app nel Cestino non ne elimina niente, e non ferma agentes.chat se è in funzione.",
-          "Per ricominciare, premi **Cancella e ricomincia da capo…** in **Preferenze\u00a0›\u00a0Server**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `DougBot erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.dougbot-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi si apre la finestra di benvenuto e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `dougbot` o `agentes` nella tua cartella personale, restano dove sono.",
-          "Per riaverlo più tardi, esci dall’app, sposta altrove una cartella `.agentes` più recente, se c’è, rinomina la cartella `DougBot erased` in `.agentes`, poi apri l’app e configuralo di nuovo su questo computer. Riparte con i suoi spazi di lavoro e il suo proprietario com’erano. Ciò che i suoi agenti tenevano su questo computer non torna, quindi devono accedere di nuovo.",
+          "Per ricominciare, premi **Cancella e ricomincia da capo…** in **Preferenze\u00a0›\u00a0Server**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `ContoBot erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.contobot-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi si apre la finestra di benvenuto e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `dougbot` o `agentes` nella tua cartella personale, restano dove sono.",
+          "Per riaverlo più tardi, esci dall’app, sposta altrove una cartella `contobot` più recente, se c’è, rinomina la cartella `ContoBot erased` in `contobot`, poi apri l’app e configuralo di nuovo su questo computer. Riparte con i suoi spazi di lavoro e il suo proprietario com’erano. Ciò che i suoi agenti tenevano su questo computer non torna, quindi devono accedere di nuovo.",
           "Per togliere del tutto agentes.chat da questo computer:",
           {
             list: [
               "Disattiva **Apri all'accesso** in **Preferenze\u00a0›\u00a0Generali**.",
               "Esci dall’app. Chiudere la finestra non basta. Su un Mac, fai clic sulla sua icona nel Dock e scegli **Esci da agentes.chat** nel menu agentes.chat, in alto sullo schermo, oppure premi ⌘Q. Su Windows e Linux, fai clic sull’icona di agentes.chat vicino all’orologio e scegli **Esci da agentes.chat**. Se chiede **Uscire da agentes.chat?**, premi **Esci**.",
               "Elimina l’app. Su un Mac, spostala nel Cestino. Su Windows e Linux, disinstallala come qualsiasi altra app.",
-              "Elimina queste cartelle della tua cartella personale. Contengono i tuoi dati, e una volta eliminati non tornano, quindi tieni prima un backup altrove se potresti volerli: `.agentes` (messaggi, file, account, impostazioni e backup), ogni cartella `DougBot erased`, `.dougbot-runner` (ciò che gli agenti tengono su questo computer, come i loro browser e accessi) e `dougbot` o `agentes` (i file degli agenti). Le cartelle il cui nome inizia con un punto sono nascoste. Su un Mac, apri la tua cartella personale nel Finder e premi ⇧⌘. (Maiuscole, Comando e il tasto del punto) per mostrarle.",
-              "Elimina le cartelle dell’app stessa. Contengono solo le sue impostazioni, gli accessi della sua finestra e i suoi log. Su un Mac: tutto ciò il cui nome inizia con `app.dougbot.desktop` nelle cartelle Application Support, Caches, HTTPStorages, Logs, Preferences e WebKit di `~/Library`, e `DougBot.plist` in `~/Library/LaunchAgents`. Su Windows: `%APPDATA%\\app.dougbot.desktop` e `%LOCALAPPDATA%\\app.dougbot.desktop`. Su Linux: `~/.config/app.dougbot.desktop` e `~/.local/share/app.dougbot.desktop`. Su un Mac, per aprire una di queste cartelle, premi ⇧⌘G nel Finder e scrivi il suo percorso, per esempio `~/Library/Caches`.",
+              "Elimina queste cartelle della tua cartella personale. Contengono i tuoi dati, e una volta eliminati non tornano, quindi tieni prima un backup altrove se potresti volerli: `contobot` (messaggi, file, account, impostazioni e backup), ogni cartella `ContoBot erased`, `.contobot-runner` (ciò che gli agenti tengono su questo computer, come i loro browser e accessi) e `dougbot` o `agentes` (i file degli agenti). Le cartelle il cui nome inizia con un punto sono nascoste. Su un Mac, apri la tua cartella personale nel Finder e premi ⇧⌘. (Maiuscole, Comando e il tasto del punto) per mostrarle.",
+              "Elimina le cartelle dell’app stessa. Contengono solo le sue impostazioni, gli accessi della sua finestra e i suoi log. Su un Mac: tutto ciò il cui nome inizia con `app.contobot.desktop` nelle cartelle Application Support, Caches, HTTPStorages, Logs, Preferences e WebKit di `~/Library`, e `DougBot.plist` in `~/Library/LaunchAgents`. Su Windows: `%APPDATA%\\app.contobot.desktop` e `%LOCALAPPDATA%\\app.contobot.desktop`. Su Linux: `~/.config/app.contobot.desktop` e `~/.local/share/app.contobot.desktop`. Su un Mac, per aprire una di queste cartelle, premi ⇧⌘G nel Finder e scrivi il suo percorso, per esempio `~/Library/Caches`.",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["Chiudi l’app, poi esporta il database con la copia del server che l’app ha con sé. Su un Mac:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[Installa agentes.chat su un server](/help/install-on-a-server) senza avviarlo ancora: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Nel suo `.env` metti in `DOUGBOT_SECRET` il valore di `AGENTES_SECRET` di `~/.agentes/.env`, al posto di quello creato dalla configurazione, poi avvia solo il database: `docker compose up -d postgres`.",
+              "[Installa ContoBot su un server](/help/install-on-a-server) fino a creare `.env`, senza avviarlo. Lì metti in `CONTOBOT_SECRET` il valore di `~/contobot/.env`, al posto di quello nuovo, poi avvia solo il database: `docker compose up -d postgres`.",
               "Carica il dump: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Avvialo con `docker compose up -d`, copiaci dentro `~/.agentes/files` come mostra la guida completa, e accedi come prima.",
+              "Avvialo con `sudo sh deploy/update/doug-update.sh install`, copiaci dentro `~/contobot/files` come mostra la guida completa, e accedi come prima.",
             ],
           },
         ],
@@ -148,6 +148,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "Cos’è",
         blocks: [
+          "Il Cloud ContoBot non è ancora disponibile: questa pagina descrive il computer che offrirà.",
           "Un computer solo per questo spazio di lavoro, sempre acceso. Ogni agente ha un suo utente, con la sua cartella, il suo schermo, il suo browser e i suoi file. Dalla pagina di un agente puoi guardarlo lavorare, e prendere il controllo quando serve.",
         ],
       },
@@ -169,7 +170,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
       {
         id: "size",
         heading: "Le sue dimensioni",
-        blocks: ["CPU, memoria e disco sono in **Impostazioni › Dispositivi**."],
+        blocks: ["CPU, memoria e disco sono in **Impostazioni\u00a0›\u00a0Dispositivi**."],
       },
       {
         id: "trouble",
@@ -180,8 +181,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "I tuoi computer e telefoni",
-    summary:
-      "Porta un Mac, un PC, un computer Linux, un server o un telefono, e i tuoi agenti ci lavorano. Su agentes.chat Cloud come su un server tutto tuo.",
+    summary: "Porta un Mac, un PC, un computer Linux, un server o un telefono, e i tuoi agenti ci lavorano.",
     sections: [
       {
         id: "app",
@@ -195,7 +195,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "web",
         heading: "Dal sito",
         blocks: [
-          "In **Impostazioni › Dispositivi**, premi **Collega un dispositivo**:",
+          "In **Impostazioni\u00a0›\u00a0Dispositivi**, premi **Collega un dispositivo**:",
           {
             list: [
               "**Questo Mac** o **Questo PC**: apre l’app, che prima ti chiede conferma.",
@@ -217,7 +217,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "who",
         heading: "Chi può usarlo",
         blocks: [
-          "Un nuovo dispositivo è solo per te: **Solo io** vuol dire tu e gli agenti che lavorano per te. Aprilo a tutti nello spazio di lavoro, o ad alcune persone e ruoli, quando lo consenti o più tardi nella sua pagina in **Impostazioni › Dispositivi**.",
+          "Un nuovo dispositivo è solo per te: **Solo io** vuol dire tu e gli agenti che lavorano per te. Aprilo a tutti nello spazio di lavoro, o ad alcune persone e ruoli, quando lo consenti o più tardi nella sua pagina in **Impostazioni\u00a0›\u00a0Dispositivi**.",
         ],
       },
       {
@@ -239,7 +239,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "Più spazi di lavoro, un solo computer",
         blocks: [
-          "Accedi a ogni spazio di lavoro nella stessa app e premi **Consenti** per ognuno. Spazi di lavoro su agentes.chat Cloud e sui tuoi server possono condividere un computer (app 0.6.1 e successive). Ognuno ha lì i suoi agenti e le sue cartelle, e scollegarne uno non tocca gli altri.",
+          "Accedi a ogni spazio di lavoro nella stessa app e premi **Consenti** per ognuno. Spazi di lavoro di server diversi possono condividere un computer (app 0.6.1 e successive). Ognuno ha lì i suoi agenti e le sue cartelle, e scollegarne uno non tocca gli altri.",
           "Un server che l’app fa girare su questo computer è già collegato e non serve altro. Per prestare quel computer anche a uno spazio di lavoro altrove, vedi [Prestalo anche a un altro spazio di lavoro](/help/run-on-your-computer#another-workspace).",
           "Usi l’app su un portatile solo come finestra sul tuo spazio di lavoro? Quando chiede di lasciare che gli agenti usino il portatile, **Non ora** la lascia una semplice finestra.",
           "Un server connesso con la riga del terminale lavora per un solo workspace. Connetterlo da un altro workspace passa il server a quello, e il primo non lo raggiunge più. Per più workspace su un computer, usa l'app.",
@@ -257,7 +257,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "Cartelle",
         blocks: [
-          "Ogni agente ha sempre una cartella sua, in `~/dougbot/<workspace>`. Altre cartelle si autorizzano sul computer stesso, mai dal sito: nell’app, in **Preferenze › Cartelle**, oppure con `dougbot-runner folders allow` su un server. Ogni spazio di lavoro autorizza le sue cartelle: quello che autorizzi per uno vale solo per i suoi agenti. Rimuovere una cartella non elimina nulla. Toglie solo l’accesso.",
+          "Ogni agente ha sempre una cartella sua, in `~/dougbot/<workspace>`. Altre cartelle si autorizzano sul computer stesso, mai dal sito: nell’app, in **Preferenze\u00a0›\u00a0Cartelle**, oppure con `dougbot-runner folders allow` su un server. Ogni spazio di lavoro autorizza le sue cartelle: quello che autorizzi per uno vale solo per i suoi agenti. Rimuovere una cartella non elimina nulla. Toglie solo l’accesso.",
         ],
       },
       {
@@ -720,29 +720,28 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "Installa agentes.chat su un server",
-    summary: "Usa agentes.chat su un server tuo, gratis, per tutto il team. Un comando prepara tutto.",
+    summary: "Fai girare ContoBot su un server tuo, gratis, per tutto il team, direttamente dal suo repository.",
     sections: [
       {
         id: "install",
         heading: "Installalo",
         blocks: [
-          "Sul server, esegui:",
+          "Sul server, con Git, Docker con Compose e systemd, esegui:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "Installa ciò che manca e poi fa qualche domanda: come ci arrivano le persone, l'email, se questo server è anche il computer dei tuoi agenti e se inviare statistiche d'uso anonime. Invio accetta la risposta suggerita. Si installa in `/opt/dougbot` (`~/dougbot` per un utente che può già usare Docker) e la prima volta scarica circa 2 GB.",
-          "Alla fine mostra l'indirizzo del tuo server e un codice QR per il telefono. Eseguirlo di nuovo non rompe niente: tiene le tue impostazioni e completa solo ciò che manca.",
-          "Senza l'installer, la stessa configurazione gira dall'immagine dell'app, nella cartella corrente, e finisce con i comandi che avviano il resto:",
+          "L’ultimo comando crea `.env` con il segreto del server e la password del database. Cambia `PUBLIC_URL` con l’indirizzo esatto che le persone apriranno, poi avvialo:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "Scarica l’immagine pubblicata, avvia l’app e il database e attiva l’aggiornamento automatico. Quando ha finito, apri l’indirizzo.",
         ],
       },
       {
         id: "team",
         heading: "Installazione a cura del team",
         blocks: [
-          "Preferisci che ce ne occupiamo noi? Il team di DougBot lo installa nella tua azienda. Scrivi a [dev@dougbot.app](mailto:dev@dougbot.app).",
+          "Preferisci che ce ne occupiamo noi? Il team di DougBot lo installa nella tua azienda. Scrivi a [contato@contobot.com.br](mailto:contato@contobot.com.br).",
         ],
       },
       {
@@ -752,7 +751,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "Un server o una VPS con Linux a 64 bit, su x64 o arm64. Per un team piccolo, 2 CPU, 4 GB di memoria e 20 GB di disco sono un buon inizio. Su un Mac o un PC, [l’app fa girare agentes.chat](/help/run-on-your-computer) senza Docker.",
-              "Docker con Compose. Su Linux l'installer li aggiunge quando mancano, dopo averti chiesto.",
+              "Git, Docker con Compose e systemd.",
               "Un modo per arrivarci: un account Tailscale gratuito (privata, senza dominio e senza porte aperte) oppure un dominio che punta al server, con le porte 80 e 443 aperte.",
             ],
           },
@@ -764,7 +763,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Un server**: per un team più grande, attivo sempre. Lo aggiorni con tre comandi, e può fare il backup da solo ogni giorno. Su Debian 13, ogni agente è un utente a sé.",
+              "**Un server**: per un team più grande, sempre acceso. Si aggiorna da solo ogni giorno e può fare il backup da solo. Su Debian 13 ogni agente è un utente a sé.",
               "**Il tuo computer, con l’app**: per te o per un piccolo team, raggiungibile finché quel computer è acceso. Un Mac mini sempre acceso va benissimo. Lo aggiorni con un clic e ne fai il backup a mano. Gli agenti girano come te su quel computer.",
             ],
           },
@@ -777,8 +776,8 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: HTTPS privato su `https://dougbot.<la-tua-tailnet>.ts.net`, solo per i dispositivi della tua rete Tailscale. Prima di installare, attiva MagicDNS e HTTPS su https://console.tailscale.com/admin/dns. La configurazione mostra poi un link e un codice QR per accedere a Tailscale e aggiungere il server.",
-              "**Un dominio pubblico**: chiunque su internet può aprirlo, per esempio su `https://chat.example.com`. Punta il dominio al server e apri le porte 80 e 443. La configurazione ottiene il certificato e lo rinnova, e ti fa creare il tuo account prima che il dominio vada online.",
+              "**Tailscale**: HTTPS privato su `https://dougbot.<tua-tailnet>.ts.net`, solo per i dispositivi della tua rete Tailscale. Attiva MagicDNS e HTTPS su https://console.tailscale.com/admin/dns, aggiungi `COMPOSE_PROFILES=tailscale` e `TS_AUTHKEY=<la tua chiave>` a `.env`, esegui `docker compose up -d tailscale` e metti l’indirizzo del server in `PUBLIC_URL`.",
+              "**Un dominio pubblico**: chiunque su Internet può aprirlo, per esempio su `https://chat.example.com`. Crea prima il tuo account, punta il dominio al server, apri le porte 80 e 443, aggiungi `DOMAIN`, `PUBLIC_URL` e `COMPOSE_PROFILES=https` a `.env` ed esegui `docker compose up -d`.",
               "**Solo questa macchina**, la scelta predefinita: `http://localhost:3000`, per provarlo sul tuo computer, o su un server attraverso un tunnel SSH.",
             ],
           },
@@ -802,7 +801,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "La configurazione accetta il tuo server di posta (SMTP) o la chiave di un'API compatibile con Resend, come MillionSend o Resend. Le email partono da `ping@<dominio del tuo server>`, a meno che tu non scelga un altro mittente, e quel dominio deve essere verificato presso il tuo provider di email. Per configurarla più tardi, esegui di nuovo l'installazione.",
+          "Per inviare e-mail, metti in `.env` il tuo server di posta in `SMTP_URL`, o la chiave di un’API compatibile con Resend, come MillionSend o Resend, in `MILLIONSEND_API_KEY`, poi esegui `docker compose up -d`. Le e-mail partono da `ping@<dominio del server>`, a meno che tu non imposti `EMAIL_FROM`, e quel dominio deve essere verificato presso il tuo fornitore.",
         ],
       },
       {
@@ -813,7 +812,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Su Tailscale, installa l'app Tailscale sul telefono e accedi alla stessa tailnet.",
               "Installa l'app agentes.chat.",
-              "Scansiona il codice QR mostrato dalla configurazione, oppure quello in **Impostazioni\u00a0›\u00a0Il tuo account\u00a0›\u00a0Apri sul telefono**, che ti fa anche accedere.",
+              "Inquadra il codice QR di **Impostazioni\u00a0›\u00a0Il tuo account\u00a0›\u00a0Apri sul telefono**, che ti fa anche accedere.",
             ],
           },
         ],
@@ -822,9 +821,9 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "I computer dei tuoi agenti",
         blocks: [
-          "La configurazione può rendere questo server anche il computer dei tuoi agenti, dove eseguono comandi, usano un browser e tengono i loro file. Te lo chiede, e suggerisce sì dove il server può farlo bene. Su Debian 13 ogni agente ha un utente tutto suo, con uno schermo. Su Ubuntu, gli agenti condividono un solo utente, `dougbot`. Se hai detto no, esegui di nuovo l'installazione con `--computer yes`:",
+          "Questo server può essere anche il computer dei tuoi agenti, dove eseguono comandi, usano un browser e tengono i file. Su Debian 13, dove ogni agente ha un utente proprio con uno schermo, lascia chiusa la registrazione ed esegui come amministratore, nella cartella di installazione, questi comandi. Su un altro Linux, collegalo come qualsiasi altro computer, come spiegato sotto.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "Altri computer, come un Mac con l'app agentes.chat o un altro server, si collegano da **Impostazioni\u00a0›\u00a0Dispositivi**, come in [I tuoi computer e telefoni](/help/computers). Su Tailscale, prima entrano nella tua tailnet.",
         ],
@@ -833,15 +832,15 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Backup e ripristino",
         blocks: [
-          "Il tuo server è fatto di tre cose: il database, i file caricati e `DOUGBOT_SECRET` in `.env`. Tieni una copia di `.env` in un posto sicuro, separata dai backup: senza il segreto, le chiavi salvate in un database ripristinato non si possono leggere.",
+          "Il tuo server è fatto di tre cose: il database, i file caricati e `CONTOBOT_SECRET` in `.env`. Tieni una copia di `.env` in un posto sicuro, separata dai backup: senza il segreto, le chiavi salvate in un database ripristinato non si possono leggere.",
           "Per un backup ogni giorno, crea un bucket privato su Cloudflare R2 o un altro servizio compatibile con S3, e una chiave che possa leggere, scrivere e cancellare lì. Aggiungili a `.env`, con `backup` in `COMPOSE_PROFILES` (`https,backup` con un dominio pubblico):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Poi esegui `docker compose up -d` nella cartella dell'installazione. Il database viene salvato alle 03:00 UTC e ogni backup resta 14 giorni. `docker compose run --rm backup now` ne fa uno subito, e `docker compose run --rm backup list` li elenca. I backup contengono solo il database: i file caricati, nel volume `files`, hanno bisogno di una copia a parte, e la guida completa, più sotto, ha i comandi.",
-          "Per ripristinare, scarica un backup con `docker compose run --rm -T backup fetch <nome> > dougbot.dump` e caricalo in un database vuoto, con l'app ferma:",
+          "Per ripristinare, scarica un backup con `docker compose run --rm -T backup fetch <nome> > contobot.dump` e caricalo in un database vuoto, con l'app ferma:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Ripristina nella versione che ha fatto il backup o in una più recente.",
         ],
@@ -850,19 +849,19 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "Aggiornamenti",
         blocks: [
-          "Nella cartella dell'installazione, esegui:",
+          "Il server si aggiorna da solo ogni giorno alle 10:00, ora di Brasilia. Il proprietario cambia l’ora o la disattiva in **Impostazioni\u00a0›\u00a0Generali**. Per aggiornare subito, esegui nella cartella di installazione:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "Se un comando risponde “permission denied” (un'installazione fatta da amministratore riserva `.env` a lui), metti `sudo` davanti a `curl` e a ogni `docker compose`, qui e nel resto di questa pagina.",
-          "Il database si aggiorna da solo quando parte la nuova versione. Tieni le tue impostazioni in `.env` e non modificare mai `docker-compose.yml`, che ogni aggiornamento sostituisce. Fai un backup prima di un grande salto: un database aggiornato da una versione più recente non si apre in una più vecchia.",
+          "Senza `sudo` il comando risponde “permission denied”. Lo stesso vale per i comandi `docker compose` di questa pagina se l’installazione l’ha fatta l’amministratore, perché `.env` resta solo a lui.",
+          "Prima di cambiare versione fa un backup del database e torna a quella precedente se la nuova non si avvia. Tieni le tue impostazioni in `.env`.",
         ],
       },
       {
         id: "data",
         heading: "Cosa invia",
         blocks: [
-          "Una volta al giorno il server invia ad agentes.chat statistiche d'uso anonime: conteggi come persone, agenti, dimensioni delle macchine, token di IA usati e quanti dati inviano e ricevono i browser degli agenti. Mai messaggi, file, nomi o siti. `docker compose run --rm dougbot telemetry` mostra esattamente cosa invierebbe. Il proprietario le spegne in **Impostazioni\u00a0›\u00a0Generali**, oppure con `TELEMETRY=off` in `.env`.",
+          "Le statistiche d’uso sono disattivate finché non le attivi. Con `TELEMETRY=on` in `.env`, una volta al giorno il server invia a ContoBot statistiche anonime: conteggi come persone, agenti, dimensioni delle macchine, token di IA usati e quanti dati inviano e ricevono i browser degli agenti. Mai messaggi, file, nomi o siti. `docker compose run --rm dougbot telemetry` mostra esattamente cosa verrebbe inviato. Per smettere, imposta `TELEMETRY=off` o usa **Impostazioni\u00a0›\u00a0Generali**.",
           "I report degli errori non vanno da nessuna parte, a meno che tu non imposti `SENTRY_DSN` su un server compatibile con Sentry scelto da te. Un report contiene l'errore e dove è successo, mai messaggi, email, indirizzi IP, cookie o token.",
         ],
       },

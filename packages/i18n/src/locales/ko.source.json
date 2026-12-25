@@ -17177,7 +17177,7 @@
     "value": "On your server or VPS"
   },
   "companies.landing.start.serverNote": {
-    "value": "The installer asks a few questions (Enter takes the default), and the server updates itself when a new version comes out."
+    "value": "You need Git, Docker with Compose and systemd. In .env, change PUBLIC_URL to the address people will open. The server updates itself when a new version comes out."
   },
   "companies.landing.start.desktopTitle": {
     "value": "The app for {{system}}"

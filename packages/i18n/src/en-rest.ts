@@ -2501,7 +2501,7 @@ export const enRest = {
         server: "Server",
         serverTitle: "On your server or VPS",
         serverNote:
-          "The installer asks a few questions (Enter takes the default), and the server updates itself when a new version comes out.",
+          "You need Git, Docker with Compose and systemd. In .env, change PUBLIC_URL to the address people will open. The server updates itself when a new version comes out.",
         desktopTitle: "The app for {{system}}",
         docs: "Documentation",
       },

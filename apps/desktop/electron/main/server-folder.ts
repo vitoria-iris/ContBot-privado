@@ -158,7 +158,7 @@ const SECRET_KEYS = ["CONTOBOT_SECRET", "CONTBOT_SECRET", "DOUGBOT_SECRET", "AGE
 
 const ENV_HEADER =
   "# ContoBot on this computer, run by the ContoBot app. Help:\n" +
-  "# https://dougbot.app/docs/run-on-your-computer. CONTOBOT_SECRET encrypts the keys stored in the database: it\n" +
+  "# https://app.contobot.com.br/docs/run-on-your-computer. CONTOBOT_SECRET encrypts the keys stored in the database: it\n" +
   "# travels with the folder in a backup, and changing it makes them unreadable.\n";
 
 /** The port the server takes and the address it answers at. */

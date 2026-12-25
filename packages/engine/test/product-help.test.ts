@@ -22,23 +22,23 @@ const links = (answer: string) => [...answer.matchAll(/^Link: (\S+)$/gm)].map((m
 describe("product_help: the help pages for agents", () => {
   test("finds the sections a question is about, with their public ContoBot links, at most three", () => {
     const vps = productHelp("connect a VPS server", "en", "cloud");
-    expect(links(vps)[0]).toBe("https://dougbot.app/docs/computers#web");
+    expect(links(vps)[0]).toBe("https://app.contobot.com.br/docs/computers#web");
     expect(vps).toContain("**A server or VPS**");
     expect(links(vps).length).toBeLessThanOrEqual(3);
     // The person's language first, English beside it for a query in English.
     expect(links(productHelp("como trocar a conta de IA de um agente", "pt-BR", "cloud"))[0]).toBe(
-      "https://dougbot.app/docs/ai-plans#switch",
+      "https://app.contobot.com.br/docs/ai-plans#switch",
     );
     expect(productHelp("como trocar a conta de IA de um agente", "pt-BR", "cloud")).toContain("**Todos nesta conta**");
     expect(links(productHelp("Devin one sign-in per agent", "pt-BR", "cloud"))).toContain(
-      "https://dougbot.app/docs/ai-plans#per-agent",
+      "https://app.contobot.com.br/docs/ai-plans#per-agent",
     );
   });
 
   test("a page keeps the search to it, and links between pages become public ContoBot addresses", () => {
     const answer = productHelp("Devin sign-in per agent", "en", "cloud", "ai-plans");
-    expect(links(answer).every((l) => l?.startsWith("https://dougbot.app/docs/ai-plans#"))).toBe(true);
-    expect(answer).toContain("(https://dougbot.app/docs/workspace-computer)");
+    expect(links(answer).every((l) => l?.startsWith("https://app.contobot.com.br/docs/ai-plans#"))).toBe(true);
+    expect(answer).toContain("(https://app.contobot.com.br/docs/workspace-computer)");
     expect(answer).not.toContain("](/help/");
     expect(answer).not.toContain("agentes.chat");
 
@@ -46,12 +46,12 @@ describe("product_help: the help pages for agents", () => {
     expect(who).not.toContain("agentes.chat");
 
     const download = productHelp("download mac pc", "en", "selfhost", "run-on-your-computer");
-    expect(download).toContain("https://dougbot.app/download");
+    expect(download).toContain("https://app.contobot.com.br/download");
     expect(download).toContain("ContoBot");
     expect(download).not.toContain("agentes.chat");
 
     const keepOn = productHelp("Mac mini spare PC laptop", "en", "selfhost", "run-on-your-computer");
-    expect(keepOn).toContain("https://dougbot.app/docs/run-on-your-computer#keep-on");
+    expect(keepOn).toContain("https://app.contobot.com.br/docs/run-on-your-computer#keep-on");
     expect(keepOn).not.toContain("](#keep-on)");
   });
 
@@ -59,15 +59,14 @@ describe("product_help: the help pages for agents", () => {
     const cloud = links(productHelp("install the server with Docker", "en", "cloud"));
     expect(cloud.some((l) => l?.includes("/install-on-a-server"))).toBe(false);
     const selfhost = productHelp("install the server with Docker", "en", "selfhost");
-    expect(links(selfhost)[0]).toContain("https://dougbot.app/docs/install-on-a-server");
-    expect(selfhost).toContain("https://dougbot.app/install");
+    expect(links(selfhost)[0]).toContain("https://app.contobot.com.br/docs/install-on-a-server");
+    expect(selfhost).toContain("git clone https://github.com/vitoria-iris/ContoBot.git contobot");
     expect(selfhost).not.toContain("@contobot/");
-    // The command that runs the setup from the image keeps the words that say what it is.
-    expect(selfhost).toContain("Without the installer, the same setup runs from the app's image");
+    expect(selfhost).toContain("sudo sh deploy/update/doug-update.sh install");
     expect(selfhost).not.toContain("ghcr.io/agentes-chat/");
     expect(selfhost).not.toContain("agentes.chat");
     expect(links(productHelp("workspace computer", "en", "selfhost", "workspace-computer"))).not.toContain(
-      "https://dougbot.app/docs/workspace-computer",
+      "https://app.contobot.com.br/docs/workspace-computer",
     );
   });
 
@@ -121,7 +120,7 @@ describe("product_help: the help pages for agents", () => {
       input: { query: "conectar servidor VPS" },
     });
     if (r?.type !== "result") throw new Error(`expected a result, got ${r?.type}`);
-    expect(links(r.output.content)[0]).toBe("https://dougbot.app/docs/computers#web");
+    expect(links(r.output.content)[0]).toBe("https://app.contobot.com.br/docs/computers#web");
     expect(r.output.content).toContain("**Um servidor ou VPS**");
     expect(r.output.content).not.toContain("agentes.chat");
 

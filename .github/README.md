@@ -72,11 +72,8 @@ Para contratar ou tirar dúvidas: [contato@contobot.com.br](mailto:contato@conto
 
 ## Instalar no seu servidor
 
-Você precisa de um servidor Linux de 64 bits com Git e Docker. O ContoBot não publica uma imagem pronta: ela é montada
-no próprio servidor, a partir deste repositório.
-
-> [!IMPORTANT]
-> Não use o comando `curl … dougbot.app/install`. Ele instala o DougBot, o projeto original, e não o ContoBot.
+Você precisa de um servidor Linux de 64 bits com Git, Docker com Compose e systemd. A instalação é feita a partir deste
+repositório; o servidor baixa a imagem publicada (`ghcr.io/vitoria-iris/contobot:latest`).
 
 ### Com Docker Compose
 
@@ -89,7 +86,7 @@ cd contobot
 O último comando cria o `.env` com o segredo e a senha do banco já gerados. Troque `PUBLIC_URL` pelo endereço exato que
 as pessoas vão abrir.
 
-Depois, monte e ligue:
+Depois, ligue:
 
 ```sh
 sudo sh deploy/update/doug-update.sh install
