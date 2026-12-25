@@ -123,3 +123,28 @@ describe("rule ⇄ sentence ⇄ API", () => {
     ]);
   });
 });
+
+describe("rules the form keeps as the server stored them", () => {
+  test("a yearly rule on a day of the week keeps it through the form, and is said", () => {
+    const api = { freq: "yearly" as const, byMonth: [5], byWeekday: ["2TU"], times: ["09:00"], timezone: SP };
+    const rule = fromApiRule(api, "2026-01-01");
+    expect(toApiRule(rule)).toMatchObject({ freq: "yearly", byMonth: [5], byWeekday: ["2TU"] });
+    expect(ruleSentence(t, "pt-BR", rule, new Date("2026-01-01T12:00:00Z"), false)).toStartWith(
+      "Todo ano em maio na 2ª",
+    );
+  });
+
+  test("the last business day stored with a list of one position is spelled out", () => {
+    const rule = fromApiRule(
+      {
+        freq: "monthly",
+        byWeekday: ["MO", "TU", "WE", "TH", "FR"],
+        bySetPos: [-1] as unknown as number,
+        times: ["09:00"],
+        timezone: SP,
+      },
+      "2026-01-01",
+    );
+    expect(ruleSentence(t, "pt-BR", rule, new Date("2026-01-01T12:00:00Z"), false)).toContain("último dia útil");
+  });
+});
