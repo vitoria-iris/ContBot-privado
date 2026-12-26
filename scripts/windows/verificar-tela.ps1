@@ -182,6 +182,9 @@ public static class Tela {
     $linhas.Add("Windows: $([Environment]::OSVersion.Version)")
     $linhas.Add("Aberto como administrador: $([Tela]::Administrador([int]$janela.pid))")
 
+    $navegador = if ($janela.app_name -match 'chrome|msedge|firefox|opera|brave|vivaldi|iexplore') { 'sim' } else { 'nao' }
+    $linhas.Add("Janela de navegador: $navegador")
+
     Write-Host "`nLendo a janela (pode levar até 30 segundos)..."
     try {
       $foto = Invoke-Leitor snapshot --window-id $janela.id --max-depth 40 --timeout-ms 30000
