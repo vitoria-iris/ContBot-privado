@@ -24,6 +24,8 @@ export interface ControlFacts {
   pointer: boolean;
   /** A link's address. */
   href: string;
+  /** A plain link to another address: nothing on it says it does anything else than open that page. */
+  opens: boolean;
   /** A field to search or filter with. */
   search: boolean;
   /** A field where Enter may be a new line or may send. */
@@ -85,6 +87,47 @@ const FILE = new RegExp(
     "file (an? |the |my )?(tax )?(return|declaration))\\b",
   ].join("|"),
 );
+/** What is filed with the government. "Das" is left out: it is also "of the". */
+const FILING =
+  "(declarac(ao|oes)|escriturac(ao|oes)|sped|ecd|ecf|efd|dctf|dctfweb|dirf|defis|dasn|pgdas|gia|dirpf|irpf|dimob|dmed|rais|reinf|sintegra|destda|e ?social|dcomp|per dcomp)";
+const DOCUMENT = "(notas?|nf|nfe|nfse|nfs|nfce|cte|ct e|mdfe|mdf e|cupom|servicos?|fatura|invoice)";
+/** Accounting acts that bind the company with the government, a client or an employee. */
+const COMMIT = new RegExp(
+  [
+    `\\b((entregar|entregue|entrega|enviar|envie|envio|submeter|apresentar)( \\w+){0,3} ${FILING}`,
+    "aderir|adira|aderindo|adesao|(re)?parcel(ar|e|ando|amento)|desist(ir|a|indo|encia)|compens(ar|e|ando|acao)",
+    `substitu(ir|a|indo|icao)( \\w+){0,2} ${DOCUMENT}`,
+    `(aceit(ar|e|o|ando|acao)|recus(ar|e|a|ando)|rejeit(ar|e|ando)|rejeicao)( (?!termos?\\b|politicas?\\b|cookies?\\b)\\w+){0,3} ${DOCUMENT}`,
+    "manifest(ar|e|ando|acao)( \\w+){0,2} (destinatario|nota|operacao)|(ciencia|confirmacao|desconhecimento) da operacao|operacao nao realizada",
+    "(?<!ambiente de )homolog(ar|ue|ando|acao)|(re)?admit(ir|a|indo)|(re)?admissao|demit(ir|a|indo)|demissao",
+    "rescind(ir|a|indo)|rescisao|desligamento|deslig(ar|ue)( \\w+){0,2} (funcionari[oa]|empregad[oa]|colaborador|colaboradora|trabalhador|trabalhadora)",
+    "protocol(ar|e|ando|izar|ize|izando|izacao)|optar|opte|optando|opcao pel[oa])\\b",
+  ].join("|"),
+);
+/** "Entregar" by itself, and an answer to an invoice or a service whose words are only around the button. */
+const DELIVER = /^(entregar|entregue)$/;
+const ANSWER = /^(aceitar|aceito|aceite|recusar|recuso|rejeitar|rejeito)$/;
+const REFUSE = /^(recusar|recuso)$/;
+const ABOUT_DOCUMENT = new RegExp(`\\b${DOCUMENT}\\b`);
+const COOKIES = /\bcookies?\b/;
+
+/** "Baixar" is also "download": with one of these after it, it only brings a file. */
+const FILE_WORD =
+  "(pdf|xml|xmls|csv|xls|xlsx|ofx|txt|zip|excel|arquivos?|planilhas?|relatorios?|documentos?|anexos?|comprovantes?|recibos?|certificados?|modelos?|imagens?|fotos?|extratos?|guias?|boletos?|darfs?|danfes?|notas?|nf|nfe|nfse|nfs|cte|balancetes?|aplicativo|app|programa|copia|segunda via)";
+const DOWNLOAD = new RegExp(`^baixar( (o|a|os|as|em|como|um|uma|todos|todas|meu|minha))* ${FILE_WORD}\\b`);
+/** Changes to the books, a record or a client's standing: asked in "Aprovar envios". */
+const CHANGE = new RegExp(
+  [
+    "\\b(aprov(ar|e|ando|acao)|approve|registr(ar|e|ando)|lanc(ar|e|ando)|contabiliz(ar|e|ando|acao)|escriturar|escriture",
+    "(dar|de|dando|efetuar|fazer|realizar) baixa|baixa (de|do|da|dos|das|automatica|manual|parcial|total|em lote)",
+    "baix(ar|e|ando)( \\w+){0,2} (titulos?|duplicatas?|parcelas?|contas?|lancamentos?|pagamentos?|recebimentos?|debitos?|estoque)",
+    "(re)?process(ar|e|ando|amento)|consolid(ar|e|ando|acao)|liber(ar|e|ando|acao)|inclu(ir|a|indo|sao)|alter(ar|e|ando|acao)",
+    "atualiz(ar|e|ando|acao)( \\w+){0,2} (cadastr\\w*|dados|registros?|clientes?|empresas?|fornecedor(es)?|socios?|funcionari[oa]s?|enderecos?|contratos?|planos?|saldos?|valor(es)?|notas?|lancamentos?|aliquotas?|tabelas?)",
+    "(recus|rejeit)(ar|e|ando)(?! (tudo|todos|todas|opcionais|(os )?cookies))",
+    "(re|des|in)?ativ(ar|e|ando|acao)|(des)?bloque(ar|ie|io|ando)|desfaz(er|endo)|desfaca|zer(ar|e|ando|amento)",
+    "limp(ar|e|ando|eza)( \\w+){0,2} (lancamentos?|movimentos?|movimentac(ao|oes)|saldos?|dados|registros?|tudo|base|escrituracao|historico|apuracao|contas?|notas?|folha))\\b",
+  ].join("|"),
+);
 /** Changes that stay in the books or on the screen's record: asked in "Aprovar envios". */
 const RECORD = new RegExp(
   [
@@ -102,9 +145,9 @@ const YES =
   /^(ok|okay|yes|sim|confirm|confirmar|confirmo|accept|aceitar|aceito|continue|continuar|proceed|prosseguir|avancar|next|proximo|proxima|submit|enviar|allow|permitir|apply|aplicar|agree|concordo|finalizar|concluir|done|pronto|remove|remover|entendi)\b/;
 const LEAVE =
   /^(cancel|cancelar|back|voltar|close|fechar|dismiss|deny|negar|recusar|reject|no|nao|discard|descartar|x)( (window|dialog|janela|dialogo|aviso|menu|modal|popup|e voltar|and go back|thanks|obrigad[oa]))?$/;
-/** A form that only looks something up. */
+/** A form that only looks something up or brings a file. The risky words are read before it. */
 const LOOK_UP =
-  /^(pesquisar|pesquisa|buscar|busca|procurar|search|find|filtrar|filter|consultar|localizar|limpar|clear|go|ir)( [\p{L}\p{N}]+){0,3}$/u;
+  /^(imprimir|print|exportar|export|baixar|download|visualizar|pesquisar|pesquisa|buscar|busca|procurar|search|find|filtrar|filter|consultar|localizar|limpar|clear|go|ir)( [\p{L}\p{N}]+){0,3}$/u;
 const HARMLESS_ICON =
   /\b(close|fechar|dismiss|menu|hamburger|toggle|search|busca|buscar|next|prev|previous|play|pause)\b/;
 const HARMLESS_SYMBOL = /^[×✕✖‹›<>«»←→↑↓…⋮⋯☰▼▲▾▴▸◂+\-−\s]+$/u;
@@ -117,7 +160,68 @@ const critical = (text: string): boolean =>
   DISCLOSE.test(text) ||
   DESTROY.test(text) ||
   CANCEL_NOTE.test(text) ||
-  FILE.test(text);
+  FILE.test(text) ||
+  COMMIT.test(text);
+const records = (text: string): boolean => RECORD.test(text) || CHANGE.test(text);
+
+/** What the page says will happen once the person says yes. */
+const WILL =
+  /\b(sera|serao|seja|sejam)( \w+){0,2} (transmitid|retificad|encerrad|fechad|emitid|excluid|apagad|eliminad|cancelad|pag|parcelad|compensad|homologad|admitid|demitid|rescindid|protocolad|entregue|substituid)[ao]?s?\b/;
+/** Help beside a button, not a question about what it does. */
+const HELP = /(precisa de ajuda|(tem |ficou com )?(alguma )?duvidas?|esqueceu [^?.!]*|need help|forgot [^?.!]*)\s*\?/g;
+const plain = (text: string) =>
+  text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+/** The words around a yes ask the person something. */
+function isQuestion(context: string): boolean {
+  const text = plain(context).replace(HELP, " ");
+  return /\?|\b(tem certeza|deseja|confirma|voce quer|quer mesmo|gostaria de|are you sure|do you want)\b/.test(text);
+}
+/**
+ * The words around a yes, without what only says something is done ("Transmissão realizada com sucesso."): a sentence
+ * that ends there and orders nothing.
+ */
+const aroundYes = (context: string): string =>
+  plain(context)
+    .split(/(?<=[.!?\n])/)
+    .filter((s) => {
+      const w = words(s);
+      return s.includes("?") || !/\w+(ad|id|it)[ao]s? com sucesso$/.test(w) || /\b\w{2,}(ar|er|ir)\b/.test(w);
+    })
+    .map(words)
+    .join(" ");
+function yesRisk(f: ControlFacts): RiskLevel {
+  const around = aroundYes(f.context);
+  if (critical(around) || WILL.test(around)) return "critical";
+  return records(around) || isQuestion(f.context) ? "ask" : "none";
+}
+
+/**
+ * A menu's name for a screen: a list of what was done ("Transmissões") or a noun about it ("Período de emissão"), never
+ * the act itself ("Emissão", which may be the button). Only for a link that opens an address (`opens`), and only when
+ * its address and the page's own name for it order nothing either.
+ */
+const ACTS =
+  "(transmiss|emiss|admiss|demiss|rescis|exclus|inclus|retificac|importac|exportac|declarac|compensac|homologac|aprovac|liberac|alterac|consolidac|gravac|substituic|escriturac|opc)";
+const ACT = `(${ACTS}(ao|oes)|adesao|adesoes|(encerr|fech|parcel|process|pag|cancel|lanc)amentos?|estornos?|envios?|entregas?)`;
+const SCREEN = new RegExp(
+  `^((periodos?|datas?|mes|meses|tipos?|relatorios?|consultas?|historicos?|listas?|listagem|situacao|status|calendario|agenda|parametros) d[aeo]s? ${ACT}|${ACTS}oes|adesoes|(encerr|fech|parcel|process|pag|cancel|lanc)amentos|folhas? de pagamentos?)( d[aeo]s? \\w+| \\w+(ad|id)[ao]s| pendentes| anteriores| recentes){0,2}$`,
+);
+const NOUNS = new RegExp(`\\b${ACT}\\b`, "g");
+function opensScreen(f: ControlFacts, name: string): boolean {
+  if (f.kind !== "link" || !f.opens || !SCREEN.test(name)) return false;
+  let at = f.href;
+  try {
+    at = decodeURIComponent(at);
+  } catch {
+    // Read as it is.
+  }
+  // What is left once the nouns are out: a verb there ("/nota/excluir") is an order.
+  const rest = words(`${at.replace(/^https?:\/\/[^/]*/, "")} ${f.hint}`.replace(/_/g, " ")).replace(NOUNS, " ");
+  return !critical(rest) && !SEND.test(rest) && !records(rest) && !TRASH.test(rest);
+}
 
 /** A long line is a headline or a table row, not a button's name. */
 const NAME_MAX = 90;
@@ -126,24 +230,34 @@ function pressRisk(f: ControlFacts): RiskLevel {
   const name = words(f.name);
   const hint = f.kind === "link" ? "" : words(f.hint);
   const around = words(f.context);
+  if (DELIVER.test(name)) return "critical";
+  if (ANSWER.test(name) && !COOKIES.test(around)) {
+    if (ABOUT_DOCUMENT.test(around)) return "critical";
+    // Under any other question "Recusar" is the way out; with none it answers something nobody named.
+    if (REFUSE.test(name)) return isQuestion(f.context) ? "none" : "ask";
+    if (/^rejeit/.test(name)) return "ask";
+  }
   if (/^nao\b/.test(name) || LEAVE.test(name)) {
     // "Cancelar" under "Deseja cancelar a nota?" is the yes, not the way out.
     return /^(cancel|cancelar)$/.test(name) && CANCEL_NOTE.test(around) ? "critical" : "none";
   }
   if ((f.kind === "link" || f.kind === "plain") && f.name.length > NAME_MAX) return "none";
+  if (opensScreen(f, name)) return "none";
   if (critical(name) || critical(hint)) return "critical";
   if (YES.test(name)) {
-    if (critical(around)) return "critical";
-    if (RECORD.test(around)) return "ask";
+    const yes = yesRisk(f);
+    if (yes !== "none") return yes;
   }
-  if (SEND.test(name) || RECORD.test(name) || RECORD.test(hint)) return "ask";
+  if (SEND.test(name) || records(name) || records(hint)) return "ask";
+  // "Baixar" with no file named may write a bill off.
+  if (/^(baixar|baixa)\b/.test(name) && !DOWNLOAD.test(name) && !/^baixa \w/.test(name)) return "ask";
   if (!name) {
     if (HARMLESS_SYMBOL.test(f.name) && f.name.trim()) return "none";
     if (TRASH.test(hint)) return "critical";
     if (HARMLESS_ICON.test(hint)) return "none";
     if (/^https?:/.test(f.href)) {
       const at = words(f.href.replace(/^https?:\/\/[^/]*/, ""));
-      return critical(at) ? "critical" : SEND.test(at) || RECORD.test(at) ? "ask" : "none";
+      return critical(at) ? "critical" : SEND.test(at) || records(at) ? "ask" : "none";
     }
     return f.kind === "plain" && !f.pointer ? "none" : "unknown";
   }
@@ -178,7 +292,9 @@ function clickRisk(f: ControlFacts): RiskLevel {
     case "option":
       return choiceRisk(f.name, f);
     case "switch":
-      return critical(words(f.name)) ? "critical" : choiceRisk(f.name, f);
+      // It is saved as it is turned.
+      if (critical(words(f.name))) return "critical";
+      return CHANGE.test(words(f.name)) ? "ask" : choiceRisk(f.name, f);
     default:
       return pressRisk(f);
   }
@@ -204,7 +320,7 @@ function keyRisk(combo: string, f: ControlFacts): RiskLevel {
   // The keyboard is inside another page: nobody can say what the key does there.
   if (f.kind === "frame") return "unknown";
   if (key === "enter" || key === "return") {
-    if (f.kind === "none") return critical(words(f.context)) ? "critical" : "none";
+    if (f.kind === "none") return yesRisk(f);
     if (f.kind !== "field") return clickRisk(f);
     if (f.multiline && !command) return parts.includes("shift") ? "none" : "ask";
     const sends = pressRisk({

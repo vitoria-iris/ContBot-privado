@@ -588,6 +588,7 @@ export function factsOf(target: { ref: string } | { x: number; y: number } | nul
     submits: false,
     pointer: false,
     href: "",
+    opens: false,
     search: false,
     multiline: false,
     form: null,
@@ -642,10 +643,28 @@ export function factsOf(target: { ref: string } | { x: number; y: number } | nul
       Boolean(control.closest("[role=search]")) ||
       /^(q|query|search|busca|pesquisa|filtro|filter)$/i.test(input.name || control.id) ||
       /^\s*(pesquis|busca|buscar|procur|search|filtr)/i.test(r.name));
+  /** An address of its own, and no sign that the click does something else than go there. */
+  const opens = () => {
+    const a = control as HTMLAnchorElement;
+    if (tag !== "A" || role || !/^https?:$/.test(a.protocol)) return false;
+    const here = a.href.split("#")[0] === location.href.split("#")[0];
+    if (here && !/^#!?\//.test(a.hash)) return false;
+    if (a.hasAttribute("download")) return false;
+    for (let e: Element | null = a, n = 0; e && n < 4; e = up(e), n++)
+      for (const { name } of e.attributes)
+        if (
+          /^(on(?!load)|@|v-on|ng-|\(|x-on|hx-|jsaction|wire:|data-(method|confirm|remote|action|ajax|toggle))/i.test(
+            name,
+          )
+        )
+          return false;
+    return true;
+  };
   return {
     ...base,
     ...r,
     kind,
+    opens: opens(),
     pointer: true,
     context: contextOf(control),
     submits:

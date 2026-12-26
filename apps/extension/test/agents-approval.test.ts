@@ -40,6 +40,7 @@ const fact = (f: Partial<ControlFacts>): ControlFacts => ({
   submits: false,
   pointer: true,
   href: "",
+  opens: false,
   search: false,
   multiline: false,
   form: null,

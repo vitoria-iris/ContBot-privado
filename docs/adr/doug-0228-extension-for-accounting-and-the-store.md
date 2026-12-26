@@ -20,13 +20,18 @@ let the step go.
   **What it means** (`src/risk.ts`, plain functions): `none`, `ask`, `critical` or `unknown`. Adapted from agentes.chat's
   extension (`THIRD_PARTY.md`).
 - **"Aprovar envios" is the default**, also before the settings are read. Whoever chose "Automático" keeps it: only that
-  choice was ever stored as `auto`. It asks about what sends, saves, records, imports, reopens, reverses, declares or
-  publishes, and about all that is critical.
-- **Critical asks in "Automático" too**: paying, filing, amending, closing, issuing, voiding an invoice, deleting, giving
+  choice was ever stored as `auto`. It asks about what sends, saves, records, imports, reopens, reverses, declares,
+  publishes, approves, posts, writes off, processes, consolidates, releases, adds, changes, activates, blocks, undoes or
+  clears entries, and about all that is critical. "Baixar" asks unless it names a file ("Baixar PDF").
+- **Critical asks in "Automático" too**: paying, filing (a return or the books), amending, closing, issuing, replacing or
+  voiding an invoice, accepting or refusing one or a service, joining or leaving an installment plan, offsetting,
+  confirming with the authorities (homologar, protocolar), hiring and dismissing, choosing the Simples, deleting, giving
   or changing access.
 - **What nobody can name asks in both**: a button with no name, a click or a key inside another page (an iframe), and
   any failure of the check itself. An error never lets a step through.
-- **A general yes** ("OK", "Sim", "Continuar") is as risky as the words around it. "Cancelar", "Voltar" and "Fechar" ask
+- **A general yes** ("OK", "Sim", "Continuar") is as risky as the words around it, and under any question ("Tem
+  certeza?", "Deseja…?", "Confirma…?") it asks in "Aprovar envios" even when no word is known. A notice that only says
+  something is done asks nothing. "Cancelar", "Voltar" and "Fechar" ask
   nothing, except a "Cancelar" under a question about cancelling an invoice.
 - **Never asked**: reading, scrolling, pointing, filling a field, ticking a box, picking from a list (but a choice that
   gives administrator access or shows to everyone), looking something up.
@@ -35,6 +40,10 @@ let the step go.
   step, and no answer is a no.
 - Every way in goes through the same function (`step` in `agents.ts`): `person_browser_do`, `person_browser_task`, keys,
   and the click that plays a sound. The server's purchase rule (doug-0080) now reads `person_browser_do` too.
+
+A menu's link to a screen ("Transmissões", "Período de emissão") goes on without asking only when all of this holds: it
+is a link to another address, with no command of its own that can be seen (`opens`); its name is a noun that names no
+act by itself; and neither its address nor its id orders anything. A button of the same name still asks.
 
 The rule reads words, so it can be wrong both ways: a menu entry called "Emissão" asks; a button whose words, name in the
 page and dialog all hide what it does does not. The person's eyes on the tab and Parar stay.
@@ -78,6 +87,9 @@ Brought, in ContoBot's own look:
 Left out: the page's text in every request (section 2), a conversation apart from the app's for the extension
 (`surface: "chrome"`: ContoBot keeps one history with each agent), DougBot's look and tab icon, meeting blocks and
 control of Windows.
+
+The panel, the approval card and the notice on the page are drawn in ContoBot's teal, light and dark
+(`contobot-tokens.css`; the page's card keeps a copy, held to it by `test/page-colors.test.ts`).
 
 ### 6. What the store and the person are told
 

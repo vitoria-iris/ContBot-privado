@@ -24,6 +24,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const PAGE = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Escrita fiscal de teste</title>
 <style>body{font:15px system-ui;margin:32px;max-width:720px}label{display:block;margin:8px 0}button{margin:6px 6px 6px 0;padding:8px 12px}dialog{padding:20px}</style>
 <h1>Empresa Fictícia Ltda.</h1>
+<nav><a href="/menu/transmissoes">Transmissões</a> <a href="/menu/periodo-de-emissao">Período de emissão</a>
+<a href="#" onclick="did('falso')">Importações</a></nav>
 <form id="f" onsubmit="event.preventDefault();did('form')">
 <label>Descrição <input id="desc" name="desc"></label>
 <label>Valor a pagar <input id="valor" name="valor"></label>
@@ -34,10 +36,13 @@ const PAGE = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Esc
 <p><button id="transmitir" onclick="did('transmitir')">Transmitir</button>
 <button id="excluir" onclick="did('excluir')">Excluir</button>
 <button id="consultar" onclick="did('consultar')">Consultar</button>
+<button id="aderir" onclick="did('aderir')">Aderir ao parcelamento</button>
+<button id="baixa" onclick="did('baixa')">Dar baixa</button>
+<button id="pdf" onclick="did('pdf')">Baixar PDF</button>
 <button id="mudo" onclick="did('mudo')"><svg width="16" height="16"><circle cx="8" cy="8" r="6"/></svg></button>
 <button id="abrir" onclick="d.showModal()">Abrir aviso</button></p>
 <iframe id="fr" style="width:300px;height:70px" srcdoc="<button onclick=&quot;parent.did('iframe')&quot;>Transmitir</button>"></iframe>
-<dialog id="d"><p>Confirma a transmissão da declaração?</p><button id="ok" onclick="did('ok');d.close()">OK</button>
+<dialog id="d"><p id="aviso">Confirma a transmissão da declaração?</p><button id="ok" onclick="did('ok');d.close()">OK</button>
 <button id="fechar" onclick="did('fechar');d.close()">Fechar</button></dialog>
 <script>window.done=[];const did=(x)=>done.push(x);const d=document.getElementById("d")</script></html>`;
 
@@ -195,6 +200,13 @@ async function openPage(url: string) {
       }
       throw new Error(`no "${words}" on the page's card`);
     },
+    /** As wide as Chrome's side panel. */
+    narrow: () =>
+      cdp(
+        "Emulation.setDeviceMetricsOverride",
+        { width: 400, height: 800, deviceScaleFactor: 2, mobile: false },
+        sessionId,
+      ),
     async shot(name: string) {
       if (!shots) return;
       const { data } = await cdp<{ data: string }>("Page.captureScreenshot", { format: "png" }, sessionId);
@@ -205,6 +217,25 @@ async function openPage(url: string) {
 type Page = Awaited<ReturnType<typeof openPage>>;
 
 // ── The checks ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The visible words whose color is under 4.5:1 on their ground, each ground laid over the ones behind it. */
+const CONTRAST = `(()=>{
+  const c=document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+  const over=(colors)=>{c.clearRect(0,0,1,1);for(const x of colors){c.fillStyle=x;c.fillRect(0,0,1,1)}return [...c.getImageData(0,0,1,1).data]};
+  const lum=(p)=>{const [r,g,b]=p.slice(0,3).map(v=>{v/=255;return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4});return 0.2126*r+0.7152*g+0.0722*b};
+  const low=[];
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n=walker.nextNode();n;n=walker.nextNode()){
+    const e=n.parentElement,text=n.textContent.trim();
+    if(!text||!e||e.closest("script,style,.input-mirror,.face")||!e.checkVisibility()||e.closest(":disabled,.msg--pending"))continue;
+    const grounds=[];
+    for(let p=e;p;p=p.parentElement)grounds.unshift(getComputedStyle(p).backgroundColor);
+    const color=getComputedStyle(e).color;
+    const a=lum(over(grounds)),b=lum(over([...grounds,color]));
+    const ratio=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+    if(ratio<4.5)low.push(text.slice(0,40)+" "+ratio.toFixed(2)+" "+color);
+  }
+  return low})()`;
 
 let failed = 0;
 const say = (ok: boolean, what: string, more: unknown = "") => {
@@ -235,6 +266,7 @@ try {
     `chrome.tabs.query({}).then(l=>l.find(x=>x.url===${JSON.stringify(site.url.href)})?.id)`,
   );
   const panel = await openPage(`chrome-extension://${EXTENSION}/panel.html?tab=${tab}`);
+  await panel.narrow();
   await panel.until(`document.querySelector("#server")`);
   const type = (address: string) =>
     panel.js(
@@ -347,6 +379,16 @@ try {
   const setMode = (m: string) =>
     helper.js(`chrome.storage.local.set({agentMode:${JSON.stringify(m)}})`).then(() => sleep(400));
 
+  /** Both themes: the pictures, and the panel's words against what is really behind them (4.5:1). */
+  const inBothThemes = async (name: string, pages: [string, Page][]) => {
+    for (const theme of ["claro", "escuro"]) {
+      await helper.js(`chrome.storage.local.set({uiTheme:${JSON.stringify(theme === "claro" ? "light" : "dark")}})`);
+      await sleep(700);
+      for (const [where, p] of pages) await p.shot(`${name}-${where}-${theme}`);
+      const low = await panel.js<string[]>(CONTRAST);
+      say(low.length === 0, `contraste do painel, ${name}, ${theme}`, low);
+    }
+  };
   say((await link()).mode === "approve", "sem escolha guardada, o modo é Aprovar envios");
   const entry = call({ op: "ask" });
   await asked();
@@ -372,8 +414,10 @@ try {
     "Salvar, aprovado no painel",
     { kind: "click", at: ref('"Salvar"') },
     async () => {
-      await panel.shot("03-aprovar-painel");
-      await page.shot("04-aprovar-pagina");
+      await inBothThemes("03-aprovar", [
+        ["painel", panel],
+        ["pagina", page],
+      ]);
       await panel.press("Aprovar");
     },
     ["salvar"],
@@ -425,6 +469,33 @@ try {
   );
   await page.js(`salvar.textContent="Salvar"`);
   await read();
+  await asks("Dar baixa, recusado", { kind: "click", at: ref("Dar baixa") }, "Não", [], /Dar baixa/);
+  await quiet("Baixar PDF", { kind: "click", at: ref("Baixar PDF") }, ["pdf"]);
+  await asks("item de menu que roda um comando", { kind: "click", at: ref("Importações") }, "Não", []);
+  /** The same dialog with other words: what its OK asks. */
+  const dialog = async (words: string) => {
+    await page.js(`aviso.textContent=${JSON.stringify(words)};d.showModal()`);
+    await read();
+    return { kind: "click", at: ref('button "OK"') };
+  };
+  await asks('OK em "Tem certeza?"', await dialog("Tem certeza?"), "Não", [], /Tem certeza/);
+  await page.js("d.close()");
+  await quiet("OK de um aviso informativo", await dialog("Operação realizada com sucesso"), ["ok"]);
+  await setMode("auto");
+  await quiet('OK em "Tem certeza?" em Automático', await dialog("Tem certeza?"), ["ok"]);
+  await asks("OK numa pergunta crítica em Automático", await dialog("Deseja aderir ao parcelamento?"), "Não", []);
+  await page.js("d.close()");
+  await read();
+  await asks("Aderir em Automático", { kind: "click", at: ref("Aderir") }, "Não", [], /Aderir/);
+  await setMode("approve");
+  for (const [name, path] of [
+    ["Transmissões", "transmissoes"],
+    ["Período de emissão", "periodo-de-emissao"],
+  ] as const) {
+    await quiet(`menu ${name}`, { kind: "click", at: ref(`"${name}"`) }, []);
+    await page.until(`location.pathname==="/menu/${path}"&&window.done`);
+    await read();
+  }
   await quiet("Consultar outra vez", { kind: "click", at: ref("Consultar") }, ["consultar"]);
   const again = ref("Consultar");
   await asks(
@@ -473,7 +544,7 @@ try {
   );
   await send("Pedido sem internet");
   await panel.until(`document.querySelector(".msg--failed .msg__retry")`);
-  await panel.shot("08-nao-enviada");
+  await inBothThemes("08-conversa", [["painel", panel]]);
   await panel.js("window.fetch=realFetch");
   await panel.press("Tentar de novo");
   await panel.until(`!document.querySelector(".msg--failed,.msg--pending")`);

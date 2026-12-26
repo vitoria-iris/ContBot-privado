@@ -11,6 +11,7 @@ const facts = (over: Partial<ControlFacts> = {}): ControlFacts => ({
   submits: false,
   pointer: true,
   href: "",
+  opens: false,
   search: false,
   multiline: false,
   form: null,
@@ -69,6 +70,57 @@ const CRITICAL = [
   "Gerar procuração",
   "Grant access",
   "Change role",
+  "Entregar",
+  "Entregar declaração",
+  "Entregar a escrituração",
+  "Entrega da ECD",
+  "Enviar declaração",
+  "Enviar a declaração",
+  "Enviar escrituração",
+  "Enviar arquivo da EFD",
+  "Enviar ao eSocial",
+  "Envio da DCTFWeb",
+  "Aderir",
+  "Aderir ao parcelamento",
+  "Adesão",
+  "Parcelar",
+  "Parcelar débitos",
+  "Parcelamento",
+  "Reparcelar",
+  "Desistir",
+  "Desistência do parcelamento",
+  "Compensar",
+  "Compensar créditos",
+  "Compensação",
+  "Substituir nota",
+  "Substituir NFS-e",
+  "Substituir a nota fiscal",
+  "Substituição da nota",
+  "Aceitar nota",
+  "Aceitar serviço",
+  "Aceite do serviço",
+  "Recusar nota",
+  "Recusar o serviço",
+  "Rejeitar NFS-e",
+  "Rejeitar serviço",
+  "Rejeição da nota",
+  "Ciência da operação",
+  "Homologar",
+  "Homologação",
+  "Admitir",
+  "Admitir funcionário",
+  "Admissão",
+  "Demitir",
+  "Demissão",
+  "Desligar funcionário",
+  "Rescindir",
+  "Rescindir contrato",
+  "Rescisão",
+  "Protocolar",
+  "Protocolar pedido",
+  "Optar",
+  "Optar pelo Simples Nacional",
+  "Opção pelo Simples",
 ];
 const SENDS = [
   "Reabrir",
@@ -101,6 +153,53 @@ const SENDS = [
   "Reservar",
   "Contratar",
   "Unsubscribe",
+  "Aprovar",
+  "Aprovação",
+  "Registrar",
+  "Registre",
+  "Lançar",
+  "Lançar nota",
+  "Contabilizar",
+  "Dar baixa",
+  "Baixa de título",
+  "Baixa manual",
+  "Baixar título",
+  "Baixar títulos selecionados",
+  "Baixar duplicata",
+  "Baixar as parcelas",
+  "Baixar",
+  "Processar",
+  "Processamento",
+  "Reprocessar",
+  "Consolidar",
+  "Consolidação",
+  "Liberar",
+  "Liberação",
+  "Incluir",
+  "Incluir cliente",
+  "Inclusão",
+  "Alterar",
+  "Alteração",
+  "Atualizar cadastro",
+  "Atualizar o cadastro",
+  "Atualização cadastral",
+  "Ativar",
+  "Reativar",
+  "Inativar",
+  "Inativação",
+  "Desativar",
+  "Bloquear",
+  "Bloqueio",
+  "Desbloquear",
+  "Desfazer",
+  "Zerar",
+  "Zerar saldo",
+  "Limpar lançamentos",
+  "Limpar os lançamentos",
+  "Limpeza dos lançamentos",
+  "Recusar",
+  "Rejeitar",
+  "Rejeitar documento",
 ];
 
 describe("what asks", () => {
@@ -136,6 +235,80 @@ describe("what asks", () => {
     expect(riskOf({ kind: "click" }, facts({ name: "OK", context: "Excluir 3 notas?" })).label).toBe(
       "OK (Excluir 3 notas?)",
     );
+  });
+
+  test("a yes to any question asks, whatever the question's words", () => {
+    for (const name of ["Sim", "OK", "Confirmar", "Continuar", "Prosseguir", "Sim, continuar"]) {
+      for (const context of [
+        "Tem certeza?",
+        "Tem certeza que quer seguir",
+        "Deseja prosseguir com a operação?",
+        "Deseja continuar",
+        "Confirma os dados acima?",
+        "Atenção: o movimento de janeiro já existe. Usar o novo?",
+        "Precisa de ajuda? Deseja continuar?",
+      ])
+        expect([name, context, click({ name, context })]).toEqual([name, context, "ask"]);
+      for (const context of [
+        "Tem certeza que deseja aderir ao parcelamento?",
+        "Confirma a entrega da declaração?",
+        "Deseja recusar a nota 12?",
+        "Demitir o funcionário?",
+        "A declaração será transmitida.",
+        "Os lançamentos serão excluídos. Deseja continuar?",
+        "Arquivo validado com sucesso. Transmitir a declaração agora",
+        "Emissão concluída com sucesso. Deseja excluir o rascunho?",
+      ])
+        expect([name, context, click({ name, context })]).toEqual([name, context, "critical"]);
+    }
+    expect(press("Enter", { kind: "none", context: "Tem certeza?" })).toBe("ask");
+    expect(press("Enter", { kind: "none", context: "Operação realizada com sucesso" })).toBe("none");
+  });
+
+  test("a notice that only says it is done asks nothing", () => {
+    for (const name of ["OK", "Continuar", "Entendi"])
+      for (const context of [
+        "Operação realizada com sucesso",
+        "Operação realizada com sucesso. Precisa de ajuda?",
+        "Transmissão da declaração realizada com sucesso.",
+        "Exclusão concluída com sucesso!",
+        "Nenhum registro encontrado.",
+      ])
+        expect([name, context, click({ name, context })]).toEqual([name, context, "none"]);
+  });
+
+  test("an answer to an invoice or a service is read with the words around it", () => {
+    for (const name of ["Aceitar", "Recusar", "Rejeitar"]) {
+      expect([name, click({ name, context: "NFS-e 123, serviço de consultoria" })]).toEqual([name, "critical"]);
+      expect([name, click({ name, context: "Usamos cookies em nossos serviços" })]).not.toEqual([name, "critical"]);
+    }
+    expect(click({ name: "Recusar", context: "Deseja receber avisos?" })).toBe("none");
+  });
+
+  test("a switch is saved as it is turned", () => {
+    expect(click({ kind: "switch", name: "Bloquear cliente" })).toBe("ask");
+    expect(click({ kind: "switch", name: "Mostrar inativos" })).toBe("none");
+  });
+
+  const MENU = ["Período de emissão", "Transmissões", "Importações", "Folha de pagamento"];
+  test("a menu's link to a screen goes on only when it can do nothing else", () => {
+    const link = (name: string, over: Partial<ControlFacts> = {}) =>
+      click({ kind: "link", name, href: "https://exemplo.test/fiscal/tela", opens: true, ...over });
+    for (const name of [...MENU, "Transmissões pendentes", "Relatório de emissões", "Parcelamentos"])
+      expect([name, link(name)]).toEqual([name, "none"]);
+    expect(link("Transmissões", { href: "https://exemplo.test/transmissoes", hint: "menuTransmissoes" })).toBe("none");
+    for (const name of MENU) {
+      // Anything but a plain address, a button of the same name, or an address or id that orders something.
+      expect([name, link(name, { opens: false })]).not.toEqual([name, "none"]);
+      expect([name, click({ name })]).not.toEqual([name, "none"]);
+      expect([name, link(name, { href: "https://exemplo.test/declaracao/transmitir" })]).not.toEqual([name, "none"]);
+      expect([name, link(name, { href: "https://exemplo.test/x?acao=excluir" })]).not.toEqual([name, "none"]);
+      expect([name, link(name, { hint: "lnkEmitirNota" })]).not.toEqual([name, "none"]);
+    }
+    // The act's own name may be the act, and a verb always is.
+    for (const name of ["Emissão", "Transmissão", "Importação", "Transmitir", "Emitir notas", "Fechar folha"])
+      expect([name, link(name)]).not.toEqual([name, "none"]);
+    expect(link("Transmissões e encerrar período")).toBe("critical");
   });
 
   test("what nobody can name asks in both modes", () => {
@@ -213,7 +386,19 @@ describe("what goes on without asking", () => {
   });
 
   test("looking things up and moving around", () => {
-    for (const name of ["Consultar", "Pesquisar", "Buscar notas", "Filtrar", "Limpar filtros"])
+    for (const name of [
+      "Consultar",
+      "Pesquisar",
+      "Buscar notas",
+      "Filtrar",
+      "Limpar filtros",
+      "Limpar busca",
+      "Imprimir",
+      "Imprimir recibo",
+      "Exportar PDF",
+      "Baixar PDF",
+      "Baixar arquivo",
+    ])
       expect([name, click({ name, submits: true })]).toEqual([name, "none"]);
     for (const name of [
       "Clientes",
@@ -224,6 +409,23 @@ describe("what goes on without asking", () => {
       "Encerrar sessão",
       "Balancete",
       "Baixar PDF",
+      "Baixar arquivo",
+      "Baixar o arquivo",
+      "Baixar XML da nota",
+      "Baixar boleto",
+      "Baixa prioridade",
+      "Processos",
+      "Registros",
+      "Lançamentos",
+      "Protocolo",
+      "Parcelas",
+      "Ativo circulante",
+      "Atualizar",
+      "Atualizar página",
+      "Substituição tributária",
+      "Ambiente de homologação",
+      "Optante pelo Simples",
+      "Rejeitar cookies",
     ])
       expect([name, click({ name })]).toEqual([name, "none"]);
     expect(click({ kind: "link", name: "", href: "https://exemplo.test/clientes/12" })).toBe("none");
