@@ -4,7 +4,9 @@ import { cx } from "../cx";
 export interface CodeInputProps {
   /** How many boxes (one character each). */
   length: number;
-  /** The code so far (at most `length` characters). */
+  /** The most characters a pasted or suggested code may have, boxes added for it, when `length` is only a guess. */
+  max?: number;
+  /** The code so far (at most `length` characters, or `max`). */
   value: string;
   onChange: (value: string) => void;
   /** The whole code's accessible name ("Verification code"): the group of boxes. */
@@ -30,7 +32,8 @@ const keep = (text: string, numeric: boolean) => (numeric ? text.replace(/\D/g, 
  * it looks and focuses like any field.
  */
 export function CodeInput({
-  length,
+  length: expected,
+  max = expected,
   value,
   onChange,
   label,
@@ -42,6 +45,7 @@ export function CodeInput({
   autoFocus,
   className,
 }: CodeInputProps) {
+  const length = Math.max(expected, Math.min(max, value.length));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const chars = Array.from({ length }, (_, i) => value[i] ?? "");
   const focus = (i: number) => {
@@ -59,14 +63,14 @@ export function CodeInput({
     const next = chars.slice();
     let i = at;
     for (const c of clean) {
-      if (i >= length) break;
+      if (i >= max) break;
       next[i] = c;
       i += 1;
     }
-    const code = next.join("").slice(0, length);
+    const code = next.join("").slice(0, max);
     onChange(code);
     focus(code.length);
-    if (code.length === length) onComplete?.(code);
+    if (code.length >= length) onComplete?.(code);
   };
   const clear = (i: number) => {
     const next = chars.slice();

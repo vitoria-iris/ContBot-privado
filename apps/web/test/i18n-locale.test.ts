@@ -56,6 +56,51 @@ describe("the tab's title", () => {
     expect(document.title).toBe("#general · Example");
   });
 
+  test("a client's name that holds the product's is written once, and a title already under it stays", async () => {
+    try {
+      for (const name of ["ContoBot Padaria", "Padaria ContoBot", "Pães $& Doces"]) {
+        setClientProductName(null);
+        const i18n = createI18n("en");
+        translateTabTitle(i18n);
+        document.title = "(3) ContoBot";
+        // The observer runs in microtasks: a title that kept growing would never let this timer fire, so the writes
+        // are counted and stopped here.
+        let holder: object = document;
+        while (!Object.hasOwn(holder, "title")) holder = Object.getPrototypeOf(holder);
+        const own = Object.getOwnPropertyDescriptor(holder, "title") as PropertyDescriptor;
+        let writes = 0;
+        Object.defineProperty(document, "title", {
+          configurable: true,
+          get: () => own.get?.call(document),
+          set: (next: string) => {
+            if (++writes <= 5) own.set?.call(document, next);
+          },
+        });
+        try {
+          setClientProductName(name);
+          rebrandLoaded(i18n);
+          await new Promise((done) => setTimeout(done, 0));
+          expect(document.title).toBe(`(3) ${name}`);
+          expect(writes).toBe(1);
+          document.title = `#geral · ${name}`;
+          await new Promise((done) => setTimeout(done, 0));
+          expect(document.title).toBe(`#geral · ${name}`);
+          expect(writes).toBe(2);
+          // Back to the build's own name: the longer one goes whole.
+          setClientProductName(null);
+          await i18n.changeLanguage("de");
+          expect(document.title).toBe("#geral · ContoBot");
+        } finally {
+          // Nothing left to swap once the writes are no longer stopped.
+          own.set?.call(document, "");
+          Reflect.deleteProperty(document, "title");
+        }
+      }
+    } finally {
+      setClientProductName(null);
+    }
+  });
+
   test("a boot that hasn't learnt whether the server has a client writes no title at all", async () => {
     // The timeout of `/api/instance` (ADR doug-0032): the build's own name is never written over a page's.
     document.title = "A page's own title";

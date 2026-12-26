@@ -18,6 +18,7 @@ import {
 } from "@contobot/db";
 import { plainLine, plainLines } from "@contobot/ui/markdown";
 import { getAgent } from "./agents";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { audienceError, canTalkTo, speakerFor } from "./audience";
 import { recordAudit } from "./audit";
 import { runAuthorityById, runPerson } from "./authority";
@@ -2419,7 +2420,7 @@ export async function openTasksBrief(
         ...liveNote(rows),
         ...(updates
           ? [
-              `When what you're doing belongs to one of them, keep that task updated as you go: a short progress comment (\`comment_issue\`) and each criterion as you meet it (\`update_issue\`); its status moves on its own. Portal, review, and final-file transitions also move statuses automatically (do not override them by hand unless asked). That also ties your run to it, so ${personal ? "the person" : "the team"} sees you working on it.`,
+              `When what you're doing belongs to one of them, keep that task updated as you go: a short progress comment (\`comment_issue\`) and each criterion as you meet it (\`update_issue\`); its status moves on its own. ${approvalPortalOn() ? "Portal, review, and final-file" : "Review and final-file"} transitions also move statuses automatically (do not override them by hand unless asked). That also ties your run to it, so ${personal ? "the person" : "the team"} sees you working on it.`,
             ]
           : []),
       ].join("\n"),

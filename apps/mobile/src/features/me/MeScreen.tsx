@@ -581,7 +581,7 @@ export function MeScreen({ tab = false }: { tab?: boolean }) {
           <GroupedList>
             <GroupedRow key="signOut" label={t("mobile.me.signOut")} danger onPress={confirmSignOut} />
           </GroupedList>
-          {/* Sobre says the version; without it (a server that hides it), the version stays here. */}
+          {/* Sobre says the version; before the server's config arrives, the version stays here. */}
           {!about && version ? <GroupedFooter>{t("mobile.me.version", { version })}</GroupedFooter> : null}
         </View>
       </Animated.ScrollView>

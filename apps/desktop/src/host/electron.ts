@@ -77,6 +77,7 @@ export function createElectronHost(): Host {
     workspaces: () => invoke<ServerWorkspaces[]>("workspaces_get"),
     onWorkspaces: (cb) => subscribe<null>("workspaces://changed", () => cb()),
     pairLinkInfo: (server, code) => invoke<LinkInfo>("pair_link_info", { server, code }),
+    confirmPair: (server, orgId, userCode) => invoke<string>("pair_confirm", { server, orgId, userCode }),
     askToPair: (server, org) => invoke<boolean>("pair_ask", { server, org }),
     siteFetch: (server, method, path, body) =>
       invoke<SiteAnswer>("site_fetch", { server, method, path, body: body ?? null }),

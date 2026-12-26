@@ -18,6 +18,7 @@ import {
   sql,
 } from "@contobot/db";
 import { mentionsEveryone, unquoted } from "@contobot/i18n/everyone";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { CHANNEL_REF } from "@contobot/ui/channel-refs";
 import { clipWhole } from "@contobot/ui/clip";
@@ -38,12 +39,15 @@ import {
   publishMessageCreated,
   publishUserEvent,
 } from "./events";
+import { withOwnFileLinks } from "./file-links";
+import { cutText, cutTextEnd } from "./format";
 import { pictureSize } from "./image-size";
 import {
   appAuthorOf,
   authorIdOf,
   INTEGRATION_DELIVERY_ATTEMPTS,
   INTEGRATION_DELIVERY_JOB,
+  teamOnlySql,
 } from "./integrations/author";
 import { type EveryoneAnswer, everyoneShape, type Judge, personMentionAddressees } from "./judge";
 import { isLearnedLine, isMemoryReviewLine } from "./learned-words";
@@ -76,6 +80,7 @@ import {
 import {
   computerWaitSql,
   KEPT_ON_HOLD,
+  keptRunSql,
   NO_AI,
   outageParkedSql,
   outageQuotaSql,
@@ -249,6 +254,8 @@ export interface Receipts {
     status: "queued" | "running" | "waiting_approval" | "waiting_input" | "done" | "failed" | "canceled";
     /** `no_ai`: it failed for want of an AI to think with. */
     reason?: typeof NO_AI;
+    /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+    kept?: true;
     /** `failed` for another reason: why, for the app to word (`runErrorDetail`). */
     errorCode?: string;
     errorParams?: Record<string, string>;
@@ -309,6 +316,7 @@ export async function receiptsFor(db: Database, orgId: string, list: Message[]):
     computer: computerWaitSql,
     usage: usageWaitSql,
     passed: passedSql,
+    kept: keptRunSql,
   };
   const [decisions, runs, steeredRuns, answeredRuns] = await Promise.all([
     db
@@ -374,6 +382,7 @@ export async function receiptsFor(db: Database, orgId: string, list: Message[]):
         // Asking its computer from the line it still waits, as `computer` says.
         status: r.computer === "queued" ? ("waiting_input" as const) : r.status,
         ...(r.error === NO_AI ? { reason: NO_AI } : {}),
+        ...(r.kept ? { kept: true as const } : {}),
         ...(r.status === "failed" && r.error !== NO_AI ? runErrorDetail(r.error) : {}),
         ...(r.outage ? { outage: true as const } : {}),
         ...(r.quota ? { quota: r.quota } : {}),
@@ -405,10 +414,13 @@ function decisionOf(strategy: string | undefined, authorUserId: string | null): 
   return decidedBy ? { decidedBy } : {};
 }
 
+/** An `@handle` token: its handle is the second group. */
+const MENTION_TOKEN = new RegExp(`(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})${HANDLE_END}`, "g");
+
 /** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) and quoted lines (`> …`) are not mentions. */
 export function parseMentionHandles(body: string): string[] {
   const found = new Set<string>();
-  for (const match of unquoted(body).matchAll(/(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g)) {
+  for (const match of unquoted(body).matchAll(MENTION_TOKEN)) {
     if (match[2]) found.add(match[2].toLowerCase());
   }
   return [...found];
@@ -554,6 +566,51 @@ export async function unreachedAgents(
   return rows.map((r) => r.handle).sort();
 }
 
+/** How much of the text around a mention `mentionedHere` gives: enough to read what the agent is told there. */
+const MENTION_BEFORE = 120;
+const MENTION_AFTER = 280;
+
+/**
+ * The agents an agent's text @mentions that its mention reaches (members of `channelId`), each with the words around
+ * its last mention, where a question further down may be for it. Never the author, an archived agent or a handle a
+ * person holds.
+ */
+export async function mentionedHere(
+  db: Executor,
+  input: { orgId: string; channelId: string; authorAgentId: string; body: string },
+): Promise<string[]> {
+  const written = parseMentionHandles(input.body);
+  if (written.length === 0) return [];
+  const current = await currentHandles(db, input.orgId, written);
+  const rows = await db
+    .select({ handle: agents.handle })
+    .from(agents)
+    .innerJoin(
+      channelMembers,
+      and(eq(channelMembers.agentId, agents.id), eq(channelMembers.channelId, input.channelId)),
+    )
+    .where(
+      and(
+        eq(agents.orgId, input.orgId),
+        isNull(agents.archivedAt),
+        inArray(agents.handle, current),
+        ne(agents.id, input.authorAgentId),
+        sql`not exists (select 1 from ${schema.organizationMembers} om
+          where om.org_id = ${input.orgId}::uuid and om.handle = ${agents.handle})`,
+      ),
+    );
+  const here = new Set(rows.map((r) => r.handle));
+  const text = unquoted(input.body);
+  const lastAt = new Map<string, number>();
+  for (const m of text.matchAll(MENTION_TOKEN)) if (m[2]) lastAt.set(m[2].toLowerCase(), m.index + (m[1]?.length ?? 0));
+  return written.flatMap((handle, i) => {
+    if (!here.has(current[i] ?? handle)) return [];
+    const at = lastAt.get(handle) ?? 0;
+    const around = cutTextEnd(text.slice(0, at), MENTION_BEFORE) + cutText(text.slice(at), MENTION_AFTER);
+    return [`@${handle}: ${around.replace(/\s+/g, " ").trim()}`];
+  });
+}
+
 /**
  * The people an agent's text @mentions who hear nothing of it: members it names by handle, or by a full name
  * (`withNamedMentions` drops that @ of someone outside), who don't read `channelId` (a mention notifies only them,
@@ -570,7 +627,7 @@ export async function unreachedPeople(
     await db.execute(sql`select om.handle from ${schema.organizationMembers} om
       join ${schema.users} on ${schema.users.id} = om.user_id
       join ${channels} c on c.id = ${input.channelId}::uuid
-      where om.org_id = ${input.orgId}::uuid and om.handle is not null and ${accountInUse}
+      where om.org_id = ${input.orgId}::uuid and om.handle is not null and om.suspended_at is null and ${accountInUse}
         and (om.handle = any(${`{${handles.join(",")}}`}::text[])
           or (strpos(${schema.users.name}, ' ') > 0 and strpos(lower(${input.body}::text), lower('@' || ${schema.users.name})) > 0))
         and not exists (select 1 from ${channelMembers} cm where cm.channel_id = c.id and cm.user_id = om.user_id)
@@ -753,7 +810,12 @@ export async function insertMessageWithRuns(
   /** A resend (same person and `clientId`): `message` is the one already written; nothing was written now. */
   duplicate: boolean;
 }> {
-  const body = await withNamedMentions(tx, input, input.body.trim());
+  const written = input.body.trim();
+  const body = await withNamedMentions(
+    tx,
+    input,
+    input.author.type === "agent" ? await withOwnFileLinks(tx, input.orgId, written) : written,
+  );
   // Files alone are a message (`meta.artifacts`), and so is a GIF or a sticker (`meta.media`, ADR 0091): the
   // text may be empty then.
   const attached = input.meta?.artifacts;
@@ -1378,6 +1440,7 @@ export async function insertMessageWithRuns(
         join ${schema.integrationApps} ia on ia.id = iac.app_id
         where m.author_type = 'agent' and m.body <> '' and ia.webhook_url is not null and ia.token_hash is not null
           and m.meta -> 'notice' is null and coalesce(m.meta ->> 'confidential', '') <> 'true'
+          and not ${teamOnlySql(sql`m.meta`)}
         on conflict do nothing
         returning id
       ), assess as (${only(

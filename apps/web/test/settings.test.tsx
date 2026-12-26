@@ -599,6 +599,26 @@ describe("Configurações do workspace", () => {
     expect(document.body.textContent).not.toMatch(/jev|typesafe/i);
   });
 
+  test("a default budget in the thousands opens as saved, with nothing to save, and keeps its thousands", async () => {
+    for (const saved of [1000, 1500, 1.125]) {
+      const state = seedState();
+      state.defaultAgentBudgetUsd = saved;
+      await renderApp(`/org/${ORG_ID}/settings/usage`, { api: createFakeApi(state) });
+      await settle(6);
+      const card = screen().getByRole("region", { name: "Orçamento padrão dos agentes" });
+      const save = within(card).getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+      expect(save.disabled).toBe(true);
+      const field = within(card).getByLabelText("Orçamento mensal por agente (US$)") as HTMLInputElement;
+      await act(async () => fireEvent.change(field, { target: { value: "2.500" } }));
+      await click(save);
+      await settle(4);
+      expect(state.calls.findLast((c) => c.method === "orgs.updateSettings")?.args[1]).toEqual({
+        defaultAgentBudgetUsd: 2500,
+      });
+      cleanup();
+    }
+  });
+
   test("on the Cloud, Jev is named only in who picks the agents: no card, no TypeSafe", async () => {
     const state = seedState({
       aiStatus: {
@@ -712,9 +732,9 @@ describe("Configurações do workspace", () => {
     const state = seedState();
     state.authConfig = { ...state.authConfig, billingUrl: "https://billing.example.com" };
     await go(state, "settings/billing");
-    // Its own address opens it alone, on the entry that holds it.
-    expect(nav().queryByRole("link", { name: "Plano e cobrança" })).toBeNull();
-    expect(nav().getByRole("link", { name: "IA e plano" }).getAttribute("aria-current")).toBe("page");
+    // An entry of its own, which its address marks.
+    expect(nav().getByRole("link", { name: "Plano e cobrança" }).getAttribute("aria-current")).toBe("page");
+    expect(nav().getByRole("link", { name: "IA e plano" }).getAttribute("aria-current")).toBeNull();
     expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
     expect(document.body.textContent).toContain("O plano, o cartão e as faturas, numa página nossa fora do app.");
     await click(screen().getByRole("button", { name: "Abrir plano e cobrança" }));

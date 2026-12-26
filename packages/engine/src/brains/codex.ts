@@ -12,6 +12,7 @@ import {
   CURSOR_PROTOCOL,
   DEVIN_PROTOCOL,
   GEMINI_ANY_OS_PROTOCOL,
+  GROK_BALANCE_EXHAUSTED,
   GROK_PROTOCOL,
   HANDOFF_PROTOCOL,
   LOCKED_BRAIN_PROTOCOL,
@@ -21,6 +22,8 @@ import {
   type PubSub,
   parseBrainEvent,
   STEER_PROTOCOL,
+  splitInstructions,
+  withRestOfInstructions,
 } from "@contobot/adapters";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { opencodeKeyReaches } from "@contobot/providers/plans";
@@ -34,6 +37,7 @@ import {
   busyRefusal,
   compactionFields,
   contextFields,
+  earlierTurnsEnd,
   speedFields,
   steerOnMachine,
 } from "./claude-code";
@@ -303,6 +307,13 @@ const DEVIN_CLI: CliBrainSpec = {
 };
 
 /**
+ * What a Windows runner from before #3440 answers when its check of Codex's sandbox gives none, whole and always the
+ * same: it asks a Codex on the PATH only, never the copy it fetched itself. A later runner goes on with why, and that
+ * one is shown as it is.
+ */
+const OLD_WINDOWS_CHECK_MESSAGE = "Couldn't check whether Windows can isolate Codex's commands on this computer.";
+
+/**
  * A ChatGPT sign-in offers Codex its own list of models, not the API's (catalog rows a plan may not have, or not yet),
  * and refuses any other: "The '<model>' model is not supported when using Codex with a ChatGPT account." It refuses
  * before the model runs, so the executor takes the turn again with no model, in a fresh session: a Codex thread keeps
@@ -316,6 +327,15 @@ const REFUSED_MODEL_MS = 6 * 60 * 60_000;
 // Per-process memory, so each server process pays one refused turn per sign-in and model; store it if that matters.
 const refusedModels = new Map<string, number>();
 
+/** The CLI never started: Linux refused its command line for an argument of 128 KiB or more. */
+const argumentTooLong = (event: BrainEvent) => event.type === "error" && /\bE2BIG\b/.test(event.message);
+
+/** The turn's texts with the instructions cut to one argument, and their end ahead of the prompt. */
+function fittingArgument(system: string, prompt: string): Pick<BrainTurnRequest, "system" | "prompt"> {
+  const { head, rest } = splitInstructions(system);
+  return { system: head, prompt: withRestOfInstructions(rest, prompt) };
+}
+
 export class CodexBrain implements Brain {
   readonly kind: "codex" | "cursor" | "opencode" | "grok" | "antigravity" | "devin";
 
@@ -326,19 +346,43 @@ export class CodexBrain implements Brain {
     this.kind = cli.kind;
   }
 
+  /**
+   * A model the sign-in refused lately is left out (the CLI's default instead), and a new refusal remembered.
+   *
+   * A Codex that couldn't start because its instructions were longer than Linux takes in one argument starts once more
+   * with the end of them in the prompt (`splitInstructions`): a runner that puts them all on `codex exec`'s command line
+   * would fail every message of that agent.
+   */
   async *run(turn: BrainTurn, io: BrainIO): AsyncIterable<BrainEvent> {
     const key =
       turn.model && turn.session ? `${this.kind}:${turn.account?.id ?? turn.session.machineId}:${turn.model}` : null;
     const refused = key !== null && (refusedModels.get(key) ?? 0) > Date.now();
-    for await (const event of this.attempt(refused ? { ...turn, model: undefined } : turn, io)) {
+    const asked = refused ? { ...turn, model: undefined } : turn;
+    const note = (event: BrainEvent) => {
       if (key && event.type === "error" && codexModelRefused(event.message)) {
         refusedModels.set(key, Date.now() + REFUSED_MODEL_MS);
       }
+    };
+    let began = false;
+    let tooLong = false;
+    for await (const event of this.attempt(asked, io)) {
+      // Read to its end, so the computer is done with this turn before the next.
+      if (this.kind === "codex" && !began && argumentTooLong(event)) tooLong = true;
+      else {
+        began = true;
+        note(event);
+        yield event;
+      }
+    }
+    if (!tooLong) return;
+    for await (const event of this.attempt(asked, io, true)) {
+      note(event);
       yield event;
     }
   }
 
-  private async *attempt(turn: BrainTurn, io: BrainIO): AsyncIterable<BrainEvent> {
+  /** `split`: what doesn't fit in one argument of the instructions leads the prompt a new thread reads. */
+  private async *attempt(turn: BrainTurn, io: BrainIO, split = false): AsyncIterable<BrainEvent> {
     const session = turn.session;
     const { name } = this.cli;
     if (!session) {
@@ -491,8 +535,9 @@ export class CodexBrain implements Brain {
       ...(session.resume && (status.protocol ?? 0) >= HANDOFF_PROTOCOL ? { requireResume: true } : {}),
       cwd: code?.cwd || session.cwd,
       ...(turn.model ? { model: turn.model } : {}),
-      system: systemWithConversation(turn, code?.prompt),
-      prompt: computerPrompt(turn, code?.start),
+      ...(split
+        ? fittingArgument(systemWithConversation(turn, code?.prompt), computerPrompt(turn, code?.start))
+        : { system: systemWithConversation(turn, code?.prompt), prompt: computerPrompt(turn, code?.start) }),
       mcp: { ...mcp, tools: toolNames.join(" ") },
       ...(agent ? { agent } : {}),
       ...accountFields(status.protocol, turn),
@@ -538,7 +583,31 @@ export class CodexBrain implements Brain {
           yield { type: "done", text: event.text, session: { id: session.id } };
           continue;
         }
-        if (event.type === "error") ended = true;
+        if (event.type === "error") {
+          ended = true;
+          // An update of that computer's program is the way out, not another try: the run says so and waits for it.
+          if (event.code === "codex_failed" && event.message === OLD_WINDOWS_CHECK_MESSAGE) {
+            yield {
+              type: "error",
+              code: "runner_outdated",
+              message: `The agentes.chat program on the computer is too old to check whether Windows can isolate ${name}'s commands. Its new version fixes this. ${runnerUpdateWay(status)}`,
+              retryable: true,
+            };
+            continue;
+          }
+        }
+        // A runner from before the Grok Build CLI's "usage balance exhausted" was read as a limit sends it as a
+        // failure of the CLI: here it is the plan's limit too, so the run waits or goes on with a reserve.
+        if (
+          this.kind === "grok" &&
+          event.type === "error" &&
+          event.code === "grok_failed" &&
+          GROK_BALANCE_EXHAUSTED.test(event.message)
+        ) {
+          yield { type: "limit" };
+          yield { ...event, code: "plan_limit" };
+          continue;
+        }
         yield event;
       }
     } finally {
@@ -652,16 +721,18 @@ export function hubBrainLink(deps: {
       let streamEnded = false;
       let finalSeen = false;
       let wake: (() => void) | null = null;
+      const earlier = earlierTurnsEnd(options.signal);
       const off = deps.pubsub.subscribe(brainTopic(request.runId), (e) => {
         if (e.machineId !== machineId) return;
         if (e.type === "brain.done") {
+          if (earlier({ type: "brain.done" })) return;
           streamEnded = true;
           wake?.();
           return;
         }
         if (e.type !== "brain.event") return;
         const event = parseBrainEvent(e.event);
-        if (!event) return;
+        if (!event || earlier({ type: "brain.event", event })) return;
         if (event.type === "done" || event.type === "error") finalSeen = true;
         options.onEvent(event as BrainEvent);
       });

@@ -322,7 +322,7 @@ export const offersTeamSetup = (s: {
   hasTeam: boolean;
   /** `introCards`. */
   cards: readonly string[];
-  /** A billing hold (`planHoldOf`): it can't answer, so its line would send a message that gets refused. */
+  /** A billing hold (`billingHoldOf`): it can't answer, so its line would send a message that gets refused. */
   held?: boolean;
   checklist?: FirstRunState;
   /** `welcomeOpen`. */
@@ -351,7 +351,7 @@ export function introCards(s: {
   aiKnown: boolean;
   /** They never picked how agents talk to them (`agentStyle` null; undefined from an older server). */
   askStyle?: boolean;
-  /** A billing hold (`planHoldOf`). */
+  /** A billing hold (`billingHoldOf`). */
   held?: boolean;
   /** A no-AI card already answered them in this conversation: its Connect is the one to press. */
   noAiCard?: boolean;

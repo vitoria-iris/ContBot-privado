@@ -74,7 +74,8 @@ test("management API: settings, overview, people, invitations, credentials, agen
   const run = (await (await api(`/runs/${runs.runs[0]?.id}`)).json()) as {
     steps: { kind: string; data: Record<string, unknown> }[];
   };
-  expect(run.steps.map((s) => s.kind)).toEqual(["context", "model_call", "context", "message"]);
+  // How many context steps a run keeps is the engine's business: what this page shows is the call and its message.
+  expect(run.steps.map((s) => s.kind).filter((kind) => kind !== "context")).toEqual(["model_call", "message"]);
   expect(run.steps.find((s) => s.kind === "model_call")?.data).not.toHaveProperty("costNanoUsd");
 
   const usage = (await (await api("/usage/report")).json()) as {
@@ -91,9 +92,9 @@ test("management API: settings, overview, people, invitations, credentials, agen
   expect(usage.totalUsd).toBeCloseTo((100 * 2000 + 10 * 10000) / 1e9);
   expect(usage.defaultAgentBudgetUsd).toBe(50);
   expect(usage.agents).toEqual([
-    expect.objectContaining({ handle: "dev", monthlyBudgetUsd: 50, budgetIsDefault: false }),
     // The right hand is listed like any agent, on the workspace's default budget (ADR 0137).
     expect.objectContaining({ handle: "conti", calls: 0, budgetIsDefault: true }),
+    expect.objectContaining({ handle: "dev", monthlyBudgetUsd: 50, budgetIsDefault: false }),
   ]);
 
   const renamed = await api(`/channels/${channelId}`, { method: "PATCH", json: { topic: "All hands" } });

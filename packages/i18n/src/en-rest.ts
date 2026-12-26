@@ -225,6 +225,8 @@ export const enRest = {
       runner_outdated: "{{name}} can't answer now: the program on the plan's computer needs an update.",
       plan_tools:
         "{{name}} stopped before answering: the plan's AI on that computer didn't stay within DougBot's tools.",
+      /** The same, with the tool it reached for (`why`: its name in the plan's program, never translated). */
+      plan_toolsWhy: "{{name}} stopped: the plan's AI tried to use a tool outside agentes.chat ({{why}}).",
       /** `model`: the model whose own limit it is (not the plan's); the plan's other models still work. */
       model_limit:
         "{{name}} can't answer now: {{model}} reached its own limit on the plan. The plan's other models still work.",
@@ -6662,6 +6664,9 @@ export const enRest = {
       audienceNarrowed:
         "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you.",
       routineWaitingPlan: "<b>{{name}}</b> is waiting for its plan to reset to run a recurring task",
+      /** Routines waiting on one plan sign-in (`routine_waiting_plan`): `plan` its name ("Claude"), `when` its reset (`usageWhen`: "at 14:30", "Friday at 09:00", "on December 1"). */
+      routineWaitingPlanAt_one: "{{count}} routine is waiting for {{plan}} to come back {{when}}",
+      routineWaitingPlanAt_other: "{{count}} routines are waiting for {{plan}} to come back {{when}}",
       planResetUnknown: "{{plan}} didn't say when its limit resets. <b>{{name}}</b>'s work is still waiting.",
       aiLimit: "Your account <b>{{name}}</b> reached its limit. The agents on it stopped.",
       whatsappNeedsPerson: "<b>{{name}}</b> handed the WhatsApp conversation with <b>{{chat}}</b> to you",
@@ -7936,6 +7941,8 @@ export const enRest = {
         provider_unreachable: "The connection from our server to {{provider}} failed. Ask again in a little while.",
         provider_failed: "{{provider}} answered with an error. Ask again in a little while.",
         provider_said: "The answer from {{provider}}: {{detail}}",
+        provider_said_small_context:
+          "The model server at {{provider}} gives this model too little context for an agent. Raise the context size there (we recommend at least 32,000 tokens) or choose another model.",
         canceled: "Someone stopped the task.",
         interrupted: "Interrupted by a server restart.",
         missing_credential: "The workspace has no {{provider}} key.",
@@ -7971,6 +7978,9 @@ export const enRest = {
          */
         cli_sandbox:
           "The {{brain}} program can't start its protected space on this computer. Choose another AI in the agent's settings.",
+        /** What the agent read (a file, a page, a command's output) didn't fit in its CLI, even in a fresh session. */
+        cli_full:
+          "What the agent read was too large for {{brain}}: a file, a page or a result. Ask again in parts, or say which part matters.",
         account_missing:
           "The account chosen for this agent isn't on its computer anymore. Choose another one in the agent's settings, or add it again.",
         /** A Codex turn on a Windows computer where MXC can't hold its commands (runner `windows_sandbox`). */
@@ -8478,6 +8488,18 @@ export const enRest = {
     },
   },
   newAgent: {
+    // Kept out of Trans's key union (see LooseWords).
+    computer: {
+      label: "Computer",
+      title: "Which computer?",
+      lead: "New agents work on it. You can change it later.",
+      placeholder: "Choose a computer",
+      choose: "Choose the computer the agent will work on.",
+      none: "Every agent works on a computer. Connect one to create it.",
+      connect: "Connect computer",
+      failed: "Couldn't load the computers.",
+      onItsWay: "getting ready",
+    } as LooseWords,
     title: "Create agent",
     railOrg: "{{org}} · you are {{role}}",
     stepsLabel: "Steps to create the agent",
@@ -9044,6 +9066,29 @@ export const enRest = {
     },
   },
   members: {
+    hold: {
+      suspended: "Suspended",
+      suspend: "Suspend",
+      reactivate: "Reactivate",
+      signOut: "End sessions",
+      suspendTitle: "Suspend {{name}}?",
+      suspendText:
+        "{{name}} loses access to this workspace until someone reactivates them. Nothing is deleted, and {{name}}'s other workspaces stay as they are.",
+      signOutTitle: "End {{name}}'s sessions?",
+      signOutText:
+        "{{name}} has to sign in again to open this workspace in the browser, on the phone and on the computer, and the AI apps connected to it are disconnected. Someone who is also in another workspace stays signed in there.",
+      suspendedToast: "{{name}}'s access is suspended",
+      reactivatedToast: "{{name}}'s access is back",
+      signedOutToast: "{{name}}'s sessions ended",
+      pausedTitle: "Your access to {{org}} is suspended",
+      pausedText: "Nothing was deleted. Whoever runs the workspace can reactivate you.",
+      endedTitle: "Your session in {{org}} was ended",
+      endedText: "Sign in again to come back.",
+      signIn: "Sign in again",
+      errorSuspended: "Your access to this workspace is suspended.",
+      errorSignedOut: "Your session in this workspace was ended. Sign in again.",
+      errorSelf: "You can't do this to your own account.",
+    },
     /** The channel's members column (and its sheet on a phone). */
     column: {
       label: "Members of #{{channel}}",
@@ -10017,6 +10062,9 @@ export const enRest = {
     activity: "Activity",
     noActivity: "Nothing yet.",
     discussion: "Discussion",
+    /** Over the board: tasks the sidebar's count stands for that the board doesn't show; a button for each follows. */
+    unreadElsewhere_one: "{{count}} task with unread messages isn't shown here.",
+    unreadElsewhere_other: "{{count}} tasks with unread messages aren't shown here.",
     /** A task's conversation (ADR 0145): a chat thread of its own, beside the task's details. */
     conversation: {
       /** The dialog's top bar button and the section's title. */
@@ -11226,6 +11274,7 @@ export const enRest = {
     pausedReason: {
       completed: "Finished: its goal was met",
       creator_left: "Paused: whoever created it left the workspace",
+      creator_suspended: "Paused: whoever created it is suspended",
       creator_no_access: "Paused: whoever created it can no longer post in that conversation",
       agent_archived: "Paused: the agent was archived",
       agent_not_in_channel: "Paused: the agent is no longer in the group",
@@ -11301,12 +11350,14 @@ export const enRest = {
       stopped: "Stopped by someone",
       stoppedBy: "Stopped by {{name}}",
       stalled: "Let go: nothing moved in it for 20 minutes",
+      ahead_lapsed: "An action approved for this time didn't run",
       no_report: "Finished without telling the result",
       handoff_blocked: "Couldn't tell: the recurring task was paused or its creator can no longer post there",
       deleted: "Stopped: the recurring task was deleted",
       paused: "Stopped: the recurring task was paused",
       lost: "Got lost on the way and didn't finish",
       creator_left: "Stopped: whoever created it left the workspace",
+      creator_suspended: "Stopped: whoever created it is suspended",
       creator_no_access: "Couldn't tell: whoever created it can no longer post there",
       audience: "Didn't run: whoever created it can no longer talk to the agent",
       agent_not_in_channel: "Didn't run: the agent is no longer in the group",
@@ -12178,6 +12229,9 @@ export const enRest = {
       lastBusiness: "{{every}} on the last weekday",
       yearly_one: "Every year on {{date}}",
       yearly_other: "Every {{count}} years on {{date}}",
+      /** A yearly rule on a day of the week, the `every` of `nth`, `lastBusiness` and `monthDay`: "Every year in May on the 2nd Tuesday". */
+      yearlyIn_one: "Every year in {{months}}",
+      yearlyIn_other: "Every {{count}} years in {{months}}",
       at: "at {{times}}",
       from: "from {{time}}",
       until: "until {{date}}",
@@ -12521,6 +12575,7 @@ export const enRest = {
     removeAgents_other: "{{names}} use this skill and lose access to it.",
     removeNone: "No agent uses this skill.",
     removeGone: "It leaves the workspace and this can't be undone.",
+    removeLeaves: "It leaves the workspace.",
     removed: "{{name}} removed.",
     agentTitle: "Skills",
     agentSubtitle: "What {{name}} can open when needed.",
@@ -13780,6 +13835,8 @@ export const enRest = {
     audienceRoles: "Roles",
     audienceRoleDetail: "Role",
     audienceAgentDetail: "Agent",
+    /** An agent, on a folder's access list. */
+    audienceWriter: "Wrote most of these pages",
     audiencePeople: "People",
     audienceNoMatch: "Nobody by that name.",
     audienceSaved: "Done. The access was updated.",
@@ -15626,6 +15683,7 @@ export const enRest = {
     needsApp:
       "This server has no {{name}} app yet: whoever runs it registers one with {{name}} and sets its variables (docs/social-apps-checklist.md).",
   },
+  // Only looked up by names made at run time (tool-labels.ts, tool-review.ts): out of the typed key union, see LooseWords.
   toolNames: {
     /**
      * How a tool's name is built, kept in English: "modifiers-first" (Get campaign budget), "head-first" (pt-BR: Ver
@@ -16574,7 +16632,7 @@ export const enRest = {
       get_post_status: "See upload status",
       upload_draft: "Send to drafts",
     },
-  },
+  } as unknown as LooseWords,
   toolReview: {
     title: "Review what the agent can do on its own",
     lead_one: "We sorted the {{count}} tool of {{name}}. Check only what needs you.",
@@ -17351,6 +17409,7 @@ export const enRest = {
       sendAgain: "The file didn't arrive whole. Send it again.",
       serverKey: "This key is set in the server's settings.",
       input: "That didn't go through. Check what you filled in and try again.",
+      card: "This card can't be applied as it is. Ask the agent for a new one.",
       conflict: "That can't be done right now. Refresh and try again.",
       computer: "The computer couldn't do this now. Check that it's on and try again.",
     },
@@ -18259,6 +18318,13 @@ export const enRest = {
   },
   /** Bring your own devices: Settings › Devices, a device's page, the connect flows, the chat's waiting card, notices. */
   devices: {
+    /** On an online computer's page: agents whose commands, tasks and browser don't start there at all. */
+    workFailed: {
+      title_one: "{{count}} agent can't run anything on {{computer}}",
+      title_other: "{{count}} agents can't run anything on {{computer}}",
+      next: "Their commands, tasks and browser don't start there. Restart the computer and, if it goes on, update ContoBot on it.",
+      said: "What it said: {{error}}",
+    },
     permission: {
       title: "Waiting for {{permission}} on {{computer}}",
       next: "Allow it in the DougBot app there.",
@@ -18382,6 +18448,9 @@ export const enRest = {
       held: "This workspace is paused, so control waits until it's active again.",
       lost: "Control ended. You're watching {{name}} again.",
       typeLabel: "Type on {{name}}",
+      /** An Android phone types only what `adb shell input text` has keys for. */
+      plainOnly:
+        "From here, only A–Z letters, numbers and common symbols reach {{name}}. Type anything else on the phone itself.",
     },
     status: {
       ready: "Ready",
@@ -18450,6 +18519,7 @@ export const enRest = {
       other: "It needs something on the device",
       /** An iPhone below iOS 17. */
       iosTooOld: "It runs iOS {{version}}, agents need iOS 17 or newer",
+      work_failed: "Agents can't run anything there",
     },
     /** What to do about each reason, as the action. */
     fix: {
@@ -18478,6 +18548,7 @@ export const enRest = {
       wifi_asleep: "Wake and unlock the iPhone",
       tunnel_down: "Keep it near the Mac, or plug it in",
       wifi_untrusted: "Plug it in once and tap Trust",
+      work_failed: "Restart the computer",
       other: "See what it needs",
     },
     facts: {
@@ -18826,7 +18897,7 @@ export const enRest = {
         openXcode: "Open Xcode",
         opened: "Xcode opened on {{mac}}. Look in the iPhone's Settings again, then close Xcode.",
         unlock: "Turned it on and the iPhone restarted? Unlock it. The alert with Turn On shows only after that.",
-        /** A Terminal command (`agentes-runner update`) shows under it. */
+        /** A Terminal command (`dougbot-runner update`) shows under it. */
         outdated:
           "The DougBot app on {{mac}} is out of date. Update the app, or run this in Terminal if you installed it there.",
       },
@@ -19452,6 +19523,9 @@ export const enRest = {
         joined: "Joined the workspace",
         left: "Left the workspace",
         role_changed: "Changed a member's role",
+        suspended: "Suspended a member",
+        reactivated: "Reactivated a member",
+        signed_out: "Ended a member's sessions",
         password_link: "Made a new-password link for a member",
       },
       role: {
@@ -19767,17 +19841,13 @@ export const enRest = {
       support: "Who runs this installation, and how to reach them.",
       about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
-      usagePersonal: "How much AI your agents use, and your plan.",
+      usagePersonal: "Your AIs, and how much your agents use.",
       connectorsPersonal: "Your apps, connected once for your agents.",
       membersPersonal: "Who's here with you.",
       rolesPersonal: "What each person here can do. The owner can do everything.",
       governance: "What agents may do, one switch to stop them, and what they tried.",
       mcps: "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in DougBot's turns.",
     },
-    /**
-     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
-     * "DougBot" and "Codari Global, LLC" and its meaning.
-     */
     support: {
       title: "Reach support",
       lead: "The people who run this installation, for something in the system that doesn't work.",
@@ -19802,6 +19872,10 @@ export const enRest = {
        */
       askNoEmail: "{{name}} opens the conversation with the details in the box. Write what happened and send it.",
     },
+    /**
+     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
+     * "agentes.chat" and "Codari Global, LLC" and its meaning.
+     */
     about: {
       basedOn: "Based on <site>agentes.chat</site> by Codari Global, LLC · AGPL-3.0",
       version: "Version",
@@ -19943,6 +20017,12 @@ export const enRest = {
       download: "Download the file",
       neverLine: "Never includes keys, passwords, logins or conversations.",
       whatsIn: "What's in the file",
+      chooseTitle: "Choose what to export",
+      /** Over the checkboxes of what goes in the file. */
+      chooseHint: "A recurring task that posts in a group only goes with the group.",
+      driveFiles: "Drive files",
+      driveLine: "{{size}} · every file you see there, in a separate .zip",
+      driveTooLarge: "Too large to download at once ({{size}})",
     },
     readOnly: "Only admins change settings.",
     default: "Workspace default",
@@ -20915,6 +20995,7 @@ export const enRest = {
       addSiteHint: "example.com or *.example.com",
       removeSite: "Remove {{site}}",
       badSite: "That doesn't look like a site. Use example.com or *.example.com.",
+      sitesEmpty: "Add at least one site.",
       saveFailed: "Couldn't save. Try again.",
       signedIn: "{{name}} stays signed in to the sites he enters, on this computer.",
       signedIn_female: "{{name}} stays signed in to the sites she enters, on this computer.",
@@ -21186,6 +21267,13 @@ export const enRest = {
       goNotAllowed: "That's outside the sites {{name}} may open.",
       goBadAddress: "That doesn't look like an address. Try example.com.",
       goFailed: "The site didn't open. Check the address.",
+      /** Followed by the link to get Google Chrome. */
+      chromeMissing: "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again.",
+      chromeMissingAdmin:
+        "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the ContoBot installer on it again.",
+      chromeMissingCloud: "{{computer}} is missing Google Chrome, which ContoBot fixes. Try again later.",
+      chromeOutdated:
+        "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again.",
       backTitle: "Hand back to {{name}}",
       backLabel: "Note for {{name}}",
       backPlaceholder: "Optional: anything {{name}} should know?",
@@ -21252,9 +21340,9 @@ export const enRest = {
       title: "Reset workspace",
       text: "Erases everything made in it and starts over, with the same people.",
     },
-    goes: "Agents, conversations, DMs, files, tasks, recurring tasks and memory",
+    goes: "Conti and the other agents, conversations, DMs, files, tasks, recurring tasks and memory",
     stays: "People, roles, invitations, AIs, computers and connected apps",
-    fresh: "Then it opens like a new workspace, with the first setup",
+    fresh: "Then the first setup opens. A new Conti, with no history, appears when you finish it",
     /** Only where plans are billed. */
     plan: "The plan stays the same, with no new charge",
     now: "It happens at once and can't be undone.",
@@ -27082,6 +27170,13 @@ export const enRest = {
         "{{brain}} is turned off on my computer. I'll answer once whoever looks after it turns it on.",
       brain_unavailable_outdated:
         "The program on my computer needs an update before {{brain}} can answer. I'll answer once it's updated.",
+      /** Under the line above, how to update it: in the app's own Updates there, or by a command (keep it as it is). */
+      brain_update_app:
+        "The new version of the agentes.chat app fixes this. To update it, open the app's settings on {{computer}} and go to Updates.",
+      brain_update_command:
+        "The new version of the agentes.chat program fixes this. To update it, run `dougbot-runner update` on {{computer}}.",
+      brain_update_installer:
+        "The new version of the agentes.chat program fixes this. To update it, run the install command on {{computer}} again, as root.",
       brain_unavailable_plan_owner:
         "{{brain}} is on an account that only serves the agents of whoever connected it. Pick another account on my page.",
       provider_unavailable: "My AI provider isn't answering right now. I'll answer as soon as it's back.",
@@ -27119,6 +27214,10 @@ export const enRest = {
         "The {{plan}} account reached the {{percent}}% cap {{window}} set in DougBot. There's no confirmed reset time yet.",
       plan_limit_wait: "The {{plan}} plan hit its limit. I'll try again {{when}} or sooner if usage becomes available.",
       plan_limit_wait_unknown: "The {{plan}} plan hit its limit. I'll answer as soon as it resets.",
+      /** A weekly balance spent, with no reset said (Grok Build). */
+      plan_limit_week_wait_unknown: "{{plan}} weekly limit reached. I'll answer as soon as it resets.",
+      plan_limit_week_cut_unknown:
+        "{{plan}} weekly limit reached. I'll go on from where I stopped as soon as it resets.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "The {{from}} account hit its limit. I'm going on with the {{to}} account.",
       plan_account_moved_ceiling: "The {{from}} account reached the cap set in DougBot. I'm continuing on {{to}}.",
@@ -27194,6 +27293,7 @@ export const enRest = {
         "I didn't answer: the request didn't come from a person, and the workspace's plan serves only its owner.",
       no_ai_runner_outdated: "I can't answer now: the program on my plan's computer needs an update.",
       no_ai_plan_tools: "I stopped before answering: my plan's AI on that computer didn't stay within DougBot's tools.",
+      no_ai_plan_toolsWhy: "I stopped: my plan's AI tried to use a tool outside agentes.chat ({{why}}).",
       no_ai_model_limit: "I can't answer now: {{model}} reached its own limit on my plan.",
       no_ai_model_region:
         "I can't answer: {{model}} needs the Global region on in OpenCode (Settings\u00a0›\u00a0Privacy).",
@@ -27382,6 +27482,7 @@ export const enRest = {
       waiting_plan: "{{name}}'s plan is at its limit.",
       waiting_budget: "{{name}}'s budget is at its limit.",
       creator_left: "Whoever set it up left the workspace.",
+      creator_suspended: "Whoever set it up is suspended.",
       creator_no_access: "Whoever set it up can no longer use it.",
       agent_archived: "{{name}} was archived.",
       audience: "Whoever set it up can no longer talk to {{name}}.",

@@ -24,6 +24,7 @@ import {
   signInOf,
   withLogin,
 } from "@contobot/client/lib/ai-accounts";
+import { billingHoldOf } from "@contobot/client/lib/billing";
 import { advancedContents, effortOf, viewSpeedFits } from "@contobot/client/lib/brain-advanced";
 import { computerNameOf, setupView } from "@contobot/client/lib/computer";
 import { contextChoices, isContextLimit } from "@contobot/client/lib/context-limits";
@@ -34,7 +35,7 @@ import {
   aiChoiceOf,
   gateLine,
   kindOf,
-  planHoldOf,
+  planHoldKey,
   planLabel,
   planMark,
   planOfAccount,
@@ -116,7 +117,7 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
   const edition = useComputerEdition(org.id);
   const setupQ = useComputerSetup(org.id);
   const computerSetup = setupView(setupQ.data, setupQ.dataUpdatedAt);
-  const hold = planHoldOf(edition, org.standing);
+  const hold = billingHoldOf(org.standing);
   const models = useModels();
   const credentials = useCredentials(org.id, canDo(org, "manage_credentials"));
   const platform = usePlatformKey(org.id);
@@ -204,7 +205,7 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
   /** Why a plan can't think on the agent's computer now, in the words of its panel. */
   const reason = (c: AiChoice) => {
     if (c === "key") return null;
-    if (hold) return t("connectAi.billing");
+    if (hold) return t(planHoldKey(edition));
     const k = kindOf(c);
     const o = view.options.find((x) => x.kind === k);
     if (!o?.reason) return null;

@@ -1,12 +1,22 @@
 import { expect, test } from "bun:test";
 import {
+  brainTopic,
   CODEX_FOLDER_PROTOCOL,
   CODEX_WINDOWS_PROTOCOL,
   CONTEXT_LIMIT_PROTOCOL,
+  createMemoryPubSub,
   MACHINE_PROTOCOL_VERSION,
+  type MachineRequest,
   OPENCODE_ACP_PROTOCOL,
+  type WireBrainEvent,
 } from "@contobot/adapters";
-import { type BrainTurnRequest, CodexBrain, type ComputerBrainLink, OpencodeBrain } from "../src/brains/codex";
+import {
+  type BrainTurnRequest,
+  CodexBrain,
+  type ComputerBrainLink,
+  hubBrainLink,
+  OpencodeBrain,
+} from "../src/brains/codex";
 import { computerPrompt } from "../src/brains/prompt";
 import type { BrainEvent, BrainTurn } from "../src/brains/types";
 import { MachineRequestError } from "../src/machine-hub";
@@ -190,6 +200,28 @@ test("a resumed turn sends only what came after the brain's last reply", () => {
   expect(computerPrompt({ ...t, messages: t.messages.filter((m) => m.content !== "also check lint") })).toBe(
     "run the tests",
   );
+});
+
+test("a Windows runner whose sandbox check says only that it couldn't tell: its program needs the update, and how", async () => {
+  const bare = "Couldn't check whether Windows can isolate Codex's commands on this computer.";
+  const run = (message: string, protocol: number) => {
+    const events: BrainEvent[] = [{ type: "error", code: "codex_failed", message, retryable: true }];
+    const l = link({ os: "windows", protocol, events });
+    return collect(new CodexBrain({ link: l, mcp: async () => ({ token: "t" }) }).run(turn(), io()));
+  };
+  // The message tells it, not the protocol: a runner of the same number still answered it bare.
+  for (const protocol of [124, 125])
+    expect(await run(bare, protocol)).toEqual([
+      {
+        type: "error",
+        code: "runner_outdated",
+        message: expect.stringMatching(/Its new version fixes this\..*`dougbot-runner update`/),
+        retryable: true,
+      },
+    ]);
+  // A runner that says why, and any other failure: as they came.
+  for (const message of [`${bare} (codex: command not found) Try again. If it keeps happening, restart it.`, "boom"])
+    expect(await run(message, 125)).toEqual([{ type: "error", code: "codex_failed", message, retryable: true }]);
 });
 
 test("a model the ChatGPT sign-in refused stays out of that sign-in's later turns; other brains and sign-ins keep it", async () => {
@@ -397,4 +429,115 @@ test("a runner before CODEX_FOLDER_PROTOCOL: the turn stays in the agent's folde
     sent: { cwd: "repos/acme/app", system: `You are Dev.\n\n${code.prompt}` },
     prepared: 1,
   });
+});
+
+/**
+ * A computer whose run had a turn stopped a moment ago (a restart of ours handed the run to this process): that turn
+ * still says it was canceled, on the run's stream, while this one has just gone out. `own`: how this turn's request ends.
+ */
+function stillStopping(pubsub: ReturnType<typeof createMemoryPubSub>, own: "done" | Error) {
+  return {
+    status: async () => ({ online: true, protocol: MACHINE_PROTOCOL_VERSION }) as never,
+    call: async (_machineId: string, request: MachineRequest) => {
+      const { runId } = request as { runId: string };
+      const say = (event: WireBrainEvent) =>
+        pubsub.publish(brainTopic(runId), { type: "brain.event", machineId: "m1", event });
+      await say({ type: "error", code: "canceled", message: "The turn was canceled." });
+      await pubsub.publish(brainTopic(runId), { type: "brain.done", machineId: "m1" });
+      if (own !== "done") throw own;
+      const final = { type: "done", text: "Finished." } as const;
+      await say({ type: "text_delta", text: "Finished." });
+      await say(final);
+      await pubsub.publish(brainTopic(runId), { type: "brain.done", machineId: "m1" });
+      return { runId, final } as never;
+    },
+  };
+}
+
+const COMPUTER_CLIS = ["codex", "cursor", "opencode", "grok", "antigravity", "devin"] as const;
+
+test.each(COMPUTER_CLIS)("%s: the end of the turn our restart stopped doesn't end the run's next one", async (kind) => {
+  const pubsub = createMemoryPubSub();
+  const run = async (own: "done" | Error, signal = new AbortController().signal) => {
+    const events: BrainEvent[] = [];
+    const sent = hubBrainLink({ hub: stillStopping(pubsub, own), pubsub, finalGraceMs: 20 }).turn(
+      "m1",
+      {
+        runId: turn().runId,
+        kind,
+        session: { id: SESSION, resume: true },
+        cwd: "",
+        system: "",
+        prompt: "hi",
+        mcp: { token: "t" },
+      },
+      { signal, onEvent: (e) => events.push(e) },
+    );
+    const failed = await sent.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    return { events, failed };
+  };
+  expect((await run("done")).events).toEqual([
+    { type: "text_delta", text: "Finished." },
+    { type: "done", text: "Finished." },
+  ]);
+  // The computer canceled this one by itself: its request says so, never the other turn's words.
+  const own = new MachineRequestError("internal", "Canceled");
+  expect(await run(own)).toEqual({ events: [], failed: own });
+  // Canceled by a person: the turn's own signal, so the word is this turn's.
+  const person = new AbortController();
+  person.abort(new Error("run canceled"));
+  expect((await run(own, person.signal)).events).toEqual([
+    { type: "error", code: "canceled", message: "The turn was canceled." },
+  ]);
+});
+
+test("instructions longer than Linux takes in one argument: Codex starts again with their end in the prompt, once", async () => {
+  // 200 KB with accents and quotes, which take more bytes than characters; every line its own, to tell a lost one.
+  const line = (i: number) => `${i}. Responda à "cliente" com atenção, sem suposições.`;
+  const lines = Array.from({ length: 4_000 }, (_, i) => line(i));
+  const system = lines.join("\n");
+  expect(Buffer.byteLength(system)).toBeGreaterThan(200_000);
+  const tooLong: BrainEvent = {
+    type: "error",
+    code: "codex_failed",
+    message: "E2BIG: argument list too long, posix_spawn 'sh'",
+  };
+  const answers = (first: BrainEvent[], then: BrainEvent[]) => {
+    const l = link({});
+    l.turn = async (_machine, request, { onEvent }) => {
+      l.sent.push(request);
+      for (const e of l.sent.length === 1 ? first : then) onEvent(e);
+    };
+    return l;
+  };
+  const run = (l: ComputerBrainLink, over: Partial<BrainTurn> = {}) =>
+    collect(new CodexBrain({ link: l, mcp: async () => ({ token: "t" }) }).run(turn({ system, ...over }), io()));
+  const done: BrainEvent = { type: "done", text: "ok" };
+
+  const l = answers([tooLong], [done]);
+  expect(await run(l)).toEqual([{ type: "done", text: "ok", session: { id: SESSION } }]);
+  expect(l.sent).toHaveLength(2);
+  // As always first: a Codex that takes them another way (its app-server) gets them whole.
+  expect(l.sent[0]?.system).toBe(system);
+  const [whole, again] = l.sent as [BrainTurnRequest, BrainTurnRequest];
+  expect(Buffer.byteLength(`developer_instructions=${JSON.stringify(again.system)}`)).toBeLessThan(131_072);
+  const kept = [...again.system.split("\n"), ...again.prompt.split("\n")].filter((s) => /^\d+\. /.test(s));
+  expect(kept).toEqual(lines);
+  expect(again.prompt.endsWith(whole.prompt)).toBe(true);
+
+  // Refused again: that failure is the turn's, with no third try.
+  const never = answers([tooLong], [tooLong]);
+  expect(await run(never)).toEqual([tooLong]);
+  expect(never.sent).toHaveLength(2);
+
+  // Another failure, one after it began, or another CLI's: as it came.
+  const other = answers([{ type: "error", code: "codex_failed", message: "boom" }], [done]);
+  await run(other);
+  expect(other.sent).toHaveLength(1);
+  const late = answers([{ type: "text_delta", text: "Let me see" }, tooLong], [done]);
+  await run(late);
+  expect(late.sent).toHaveLength(1);
 });

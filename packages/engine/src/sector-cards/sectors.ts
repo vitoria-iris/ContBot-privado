@@ -3,6 +3,7 @@ import { and, type Database, desc, eq, gt, inArray, lte, schema, sql } from "@co
 import type { AgendaTone } from "@contobot/ui/blocks/spec";
 import { approvalActionTitle } from "../approval-action-title";
 import { portalColumnOf, portalToSchedule } from "../approval-portal";
+import { approvalPortalOn } from "../approval-portal-switch";
 import { listApprovals } from "../approvals";
 import { listProposals } from "../context/proposals";
 import { cutText } from "../format";
@@ -21,7 +22,10 @@ import { type CardWords, cardLang } from "./words";
  */
 export const SECTORS = ["whatsapp", "calendar", "approvals", "proposals", "tasks", "review", "portal"] as const;
 export type Sector = (typeof SECTORS)[number];
-export const isSector = (v: unknown): v is Sector => SECTORS.includes(v as Sector);
+/** The sectors this server has: the approval portal's only where there is one. */
+export const sectorsHere = (): readonly Sector[] =>
+  approvalPortalOn() ? SECTORS : SECTORS.filter((s) => s !== "portal");
+export const isSector = (v: unknown): v is Sector => sectorsHere().includes(v as Sector);
 
 /** What a pressed `act` does on the server (`block_actions.kind`). */
 export type CardActKind = "ask_agent" | "whatsapp_mine";
@@ -409,7 +413,7 @@ export async function readSector(sector: Sector, q: SectorInput): Promise<Sector
 }
 
 /** Every sector's card that has something, in the brief's order. */
-export async function readSectors(q: SectorInput, only: readonly Sector[] = SECTORS): Promise<SectorCard[]> {
+export async function readSectors(q: SectorInput, only: readonly Sector[] = sectorsHere()): Promise<SectorCard[]> {
   const cards = await Promise.all(only.map((s) => readSector(s, q)));
   return cards.filter((c): c is SectorCard => c !== null);
 }

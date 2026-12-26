@@ -38,6 +38,7 @@ import { router } from "@/ui/navigation";
 import { openConnectAi } from "../ai/NoAiCard";
 import { type AskAnswer, AskButtons, AskCard, AskFoot, useAskStore } from "../chat/asks";
 import { requestComposerText } from "../chat/composer-request";
+import { chooseComputer } from "../computer/NewAgentComputer";
 import { ConnectorIcon } from "../connectors/ConnectorIcon";
 import { chatHref } from "../links/logic";
 import { useFailed } from "../routines/hooks";
@@ -133,9 +134,11 @@ export function AgentProposalView({
         ? null
         : t("proposals.waitingAdmin");
   const busy = create.isPending || deny.isPending;
-  const createIt = () =>
+  const createIt = async () => {
+    const on = await chooseComputer(orgId, draft.ai.kind === "account" ? draft.ai.machineId : null);
+    if (!on) return;
     create.mutate(
-      { messageId, test },
+      { messageId, test, ...on },
       {
         onSuccess: ({ agent: made, ai, testChannelId }) => {
           asks?.settle(messageId);
@@ -150,6 +153,7 @@ export function AgentProposalView({
         onError: failed,
       },
     );
+  };
   // Changing a proposed agent before creating it: its own screen in the app, on the proposal's draft.
   const edit = () => openProposalEdit(messageId);
   const dismiss = () => deny.mutate(messageId, { onSuccess: () => asks?.settle(messageId), onError: failed });

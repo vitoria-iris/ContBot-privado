@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { AppNotification, UsageCapBucketTotals, UsageCapLimits, UsageCapState } from "../api/types";
 import { formatPercent, formatTokensShort, formatUsd, upcomingAt } from "./format";
-import { parseAmount } from "./text";
+import { amountText, parseAmount } from "./text";
 
 export type UsageCapFieldKey = keyof UsageCapLimits;
 
@@ -66,11 +66,12 @@ const PERIOD_LABELS: Record<
 
 export function capFormFromLimits(limits?: UsageCapLimits): UsageCapFormValues {
   return {
-    dailyUsd: typeof limits?.dailyUsd === "number" && limits.dailyUsd > 0 ? String(limits.dailyUsd) : "",
-    monthlyUsd: typeof limits?.monthlyUsd === "number" && limits.monthlyUsd > 0 ? String(limits.monthlyUsd) : "",
-    dailyTokens: typeof limits?.dailyTokens === "number" && limits.dailyTokens > 0 ? String(limits.dailyTokens) : "",
+    dailyUsd: typeof limits?.dailyUsd === "number" && limits.dailyUsd > 0 ? amountText(limits.dailyUsd) : "",
+    monthlyUsd: typeof limits?.monthlyUsd === "number" && limits.monthlyUsd > 0 ? amountText(limits.monthlyUsd) : "",
+    dailyTokens:
+      typeof limits?.dailyTokens === "number" && limits.dailyTokens > 0 ? amountText(limits.dailyTokens) : "",
     monthlyTokens:
-      typeof limits?.monthlyTokens === "number" && limits.monthlyTokens > 0 ? String(limits.monthlyTokens) : "",
+      typeof limits?.monthlyTokens === "number" && limits.monthlyTokens > 0 ? amountText(limits.monthlyTokens) : "",
   };
 }
 

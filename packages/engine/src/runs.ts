@@ -13,6 +13,12 @@ import { parseUsageCapRunError, USAGE_CAP_ERROR } from "./usage-caps";
 
 const { agentRuns, agentRunSteps } = schema;
 
+/**
+ * The turn's session can't hold its work: the CLI compacted it and a file or a result filled it again (Claude Code's
+ * "Autocompact is thrashing: …"), or its prompt is over the model's window. Every later turn there ends the same way.
+ */
+export const contextFull = (message: string) => /\b(?:autocompact is thrashing|prompt is too long)\b/i.test(message);
+
 export type AgentRun = typeof agentRuns.$inferSelect;
 export type RunStatus = AgentRun["status"];
 
@@ -127,8 +133,15 @@ export const RUN_TRANSITIONS: Record<RunStatus, readonly RunStatus[]> = {
 
 /** A run's error (and a routing decision's) when nobody could think: no AI connected. */
 export const NO_AI = "no_ai" as const;
-/** The `strategy` of a `no_ai` decision made on a billing hold: its receipt says `kept`, and it is answered after the plan. */
+/**
+ * What keeps a person's message on a billing hold, to be answered once it lifts (its receipt says `kept`): the
+ * `strategy` of a `no_ai` routing decision, and the code of a `no_ai` run's error step (`keptRunSql`).
+ */
 export const KEPT_ON_HOLD = "plan_hold";
+/** For a select over `agent_runs`: it failed on a billing hold, and its message waits for the hold to lift. */
+export const keptRunSql = sql<boolean>`(${agentRuns.status} = 'failed' and ${agentRuns.error} = ${NO_AI}
+  and exists (select 1 from ${agentRunSteps} ks where ks.run_id = agent_runs.id and ks.kind = 'error'
+    and ks.data->>'code' = ${KEPT_ON_HOLD}))`;
 /** A run's error when the person behind it is at their monthly AI limit (ADR 0141): its card says so. */
 export const PERSON_LIMIT = "person_limit" as const;
 /** A run's error when a workspace or agent daily/monthly usage cap blocked new work. */
@@ -286,10 +299,32 @@ export function cliWords(failure: CliFailure): string {
   return "brain" in of ? of.words || (of.ended ?? "") : (of.provider.said ?? "");
 }
 
+/** "Codex used a tool of its own (tool_call: view_image), so…": what a guard's stop (`tools_not_locked`) names. */
+const STOPPED_FOR = /\btools?(?: of its own)?(?: here)? \((.*)\)(?:, so the turn stopped|\s*$)/s;
+
+/**
+ * The tools a guard's stop names, for the line a person reads: at most three, each cut to what a tool's name is made
+ * of (the model writes it). Empty when the runner's words name none: an older runner's bare `tool_call` is an item's
+ * type, not a tool.
+ */
+export function stoppedForTools(message: string): string {
+  const names = (STOPPED_FOR.exec(message)?.[1] ?? "").split(", ").map((said) =>
+    said
+      .replace(/^(?:\w+: |MCP )/, "")
+      .replace(/[^\w.:/-]+/g, "")
+      .slice(0, 64),
+  );
+  return names
+    .filter((n) => n && n !== "tool_call" && n !== "unknown")
+    .slice(0, 3)
+    .join(", ");
+}
+
 /**
  * A CLI's failure as its run stores it (`runErrorDetail` reads it back): the provider's as a key's
  * (`provider_error: cause@Claude: …`, `gave_up: …` after the outage's waits), else `cli_failed: Claude Code: what it
- * said`, `cli_sandbox: Grok Build` when its sandbox didn't start, or `cli_closed: Claude Code: exit 1` when it ended
+ * said`, `cli_sandbox: Grok Build` when its sandbox didn't start,
+ * `cli_full: Claude Code` when its session couldn't hold the work, or `cli_closed: Claude Code: exit 1` when it ended
  * without a word. Null for any other code.
  */
 export function cliFailureText(
@@ -306,6 +341,7 @@ export function cliFailureText(
     return brain && PLAN_BRAINS.has(brain) && refused ? text.replace(/^(\w+): \w+@/, "$1: plan_no_access@") : text;
   }
   if (SANDBOX_FAILED.test(failure.message)) return `cli_sandbox: ${of.brain}`;
+  if (contextFull(failure.message)) return `cli_full: ${of.brain}`;
   if (of.words) return `cli_failed: ${of.brain}: ${of.words}`;
   return of.ended ? `cli_closed: ${of.brain}: ${of.ended}` : `cli_failed: ${of.brain}`;
 }
@@ -324,7 +360,7 @@ export function brainFailureText(failure: CliFailure, kind: ComputerBrainKind): 
 }
 
 /** `cli_failed: Claude Code: what it said` (`cliFailureText`); `cli_closed` when it ended without a word. */
-const CLI_FAILURE = /^cli_(failed|closed|sandbox): ([^:]+?)(?:: ([\s\S]*))?$/;
+const CLI_FAILURE = /^cli_(failed|closed|sandbox|full): ([^:]+?)(?:: ([\s\S]*))?$/;
 
 /** A run that stopped on an error of ours that kept repeating (`gave up` in the executor): its stored text's start. */
 export const OUR_ERROR = "Stopped after an error";
@@ -380,7 +416,7 @@ const PLAN_BRAINS: ReadonlySet<ComputerBrainKind> = new Set(["claude_code", "cod
 
 /** `cause@Provider: detail`, after a stored `provider_error:` or `gave_up:`. Older rows hold only the detail. */
 const PROVIDER_FAILURE =
-  /^(no_credit|invalid_key|no_access|plan_no_access|model_unavailable|rate_limit|down|timeout|unreachable|said|ours)@(.*?): ([\s\S]*)$/;
+  /^(no_credit|invalid_key|no_access|plan_no_access|model_unavailable|rate_limit|down|timeout|unreachable|small_context|said|ours)@(.*?): ([\s\S]*)$/;
 
 /** A provider failure as a run stores it (`runErrorDetail` reads it back). */
 export function providerFailureText(kind: "provider_error" | "gave_up", error: ProviderError) {
@@ -433,7 +469,8 @@ export function runErrorDetail(error: string | null | undefined): {
   const cli = CLI_FAILURE.exec(error);
   if (cli) {
     const [, how, brain = "", detail = ""] = cli;
-    if (how === "closed" || how === "sandbox") return { errorCode: `run.cli_${how}`, errorParams: { brain } };
+    if (how === "closed" || how === "sandbox" || how === "full")
+      return { errorCode: `run.cli_${how}`, errorParams: { brain } };
     return detail
       ? { errorCode: "run.cli_failed", errorParams: { brain, detail } }
       : { errorCode: "run.cli_stopped", errorParams: { brain } };
@@ -453,6 +490,9 @@ export function runErrorDetail(error: string | null | undefined): {
   if (coded) {
     const [, cause, provider = "", detail = ""] = coded;
     if (cause === "ours") return { errorCode: "run.our_error", errorParams: { provider } };
+    // `why` over a code every app knows: one without words for it still shows the server's.
+    if (cause === "small_context")
+      return { errorCode: "run.provider_said", errorParams: { provider, detail, why: cause } };
     const code = cause === "said" && UNEXPLAINED.test(detail) ? "failed" : cause;
     // The provider's own page for it (a sign-in to confirm, a plan to check), when its words carry one.
     const link = cause === "plan_no_access" ? providerAppealUrl(detail) : undefined;

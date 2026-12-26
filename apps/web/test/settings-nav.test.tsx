@@ -164,7 +164,7 @@ describe("finding the settings", () => {
     expect(foot?.textContent).toContain("Copyright © 2026 Codari Global, LLC e colaboradores");
   });
 
-  test("Sobre o DougBot only on a self-hosted server: DougBot Cloud lists it nowhere, its link opens Sua conta", async () => {
+  test("Sobre o ContoBot on every server, the Cloud with no source archive too: in the nav, by its link and in ⌘K", async () => {
     const nav = () => within(screen().getByRole("navigation", { name: "Seções das configurações" }));
     const license = () => screen().queryByRole("link", { name: "GNU Affero General Public License v3" });
     const inPalette = async () => {
@@ -182,20 +182,17 @@ describe("finding the settings", () => {
       nav()
         .getAllByRole("link")
         .find((l) => l.getAttribute("aria-current") === "page");
-    await go("settings/about", seedState({ authConfig: { cloud: false } }));
-    expect(current()?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings/account`);
-    expect(aboutPart()).toBeTruthy();
-    expect(license()).not.toBeNull();
-    expect(await inPalette()).toBe(true);
-    cleanup();
-
-    await go("settings/about", seedState({ authConfig: { cloud: true } }));
-    expect(aboutPart()).toBeUndefined();
-    expect(screen().getByRole("heading", { level: 2, name: "Sua conta" })).toBeTruthy();
-    // The Cloud has no Sobre for anyone: nothing to say about the person's role.
-    expect(screen().queryByText(/não abre com o seu cargo/)).toBeNull();
-    expect(license()).toBeNull();
-    expect(await inPalette()).toBe(false);
+    for (const cloud of [false, true]) {
+      const state = seedState({ authConfig: { cloud, sourceDownload: null } });
+      if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
+      await go("settings/about", state);
+      expect(current()?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings/account`);
+      expect(aboutPart()).toBeTruthy();
+      expect(license()).not.toBeNull();
+      expect(screen().getByRole("link", { name: "agentes.chat" })).toBeTruthy();
+      expect(await inPalette()).toBe(true);
+      cleanup();
+    }
   });
 
   test("DougBot's own server that offers its source shows Sobre, with that source", async () => {

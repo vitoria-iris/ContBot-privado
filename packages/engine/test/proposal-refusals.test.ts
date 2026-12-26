@@ -10,6 +10,7 @@ import {
   createAgent,
   decideProposal,
   itemWords,
+  listAgentScopes,
   listNotifications,
   listProposals,
   orgOverview,
@@ -401,5 +402,33 @@ describe("migration 0233", () => {
 
     await decideProposal(f.db, f.owner.id, f.org.id, row?.id ?? "", "reject");
     expect(await inbox(f.owner.id)).toHaveLength(1);
+  });
+
+  test("access accepted on one card leaves another card's access to be accepted on top", async () => {
+    f = await setup();
+    const ada = await teammate("ada");
+    const access = async (id: string, on: boolean) => {
+      const made = await proposeChange(
+        { db: f.db, pubsub: f.pubsub, judge: f.context.judge },
+        {
+          orgId: f.org.id,
+          agentId: f.agent.id,
+          target: "agent_instructions",
+          agentIds: [],
+          change: "",
+          access: [{ agentId: ada.id, lines: [{ id, label: id, on }] }],
+          rationale: "",
+          requesterId: f.owner.id,
+        },
+      );
+      return made.proposals[0]?.id ?? "";
+    };
+    const browser = await access("browser:use", false);
+    const code = await access("sandbox:run", false);
+    await decideProposal(f.db, f.owner.id, f.org.id, browser, "accept");
+    await decideProposal(f.db, f.owner.id, f.org.id, code, "accept");
+    const scopes = (await listAgentScopes(f.db, f.org.id, ada.id)).map((g) => g.scope);
+    expect(scopes).not.toContain("browser:use");
+    expect(scopes).not.toContain("sandbox:run");
   });
 });

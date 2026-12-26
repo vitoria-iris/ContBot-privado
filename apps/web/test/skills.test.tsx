@@ -136,6 +136,10 @@ describe("Configurações → Skills", () => {
     await settle(4);
     expect(state.calls.some((c) => c.method === "skills.remove")).toBe(true);
     expect(screen().getByText("Revisão de PR removida.")).toBeTruthy();
+    // The sheet is gone; the notice still brings it back.
+    await click(screen().getByRole("button", { name: "Desfazer" }));
+    await settle(4);
+    expect(state.calls.some((c) => c.method === "skills.restore")).toBe(true);
   });
 
   test("Agentes melhoram as skills sozinhos: the workspace's switch, a skill's own, and Desfazer for an agent's change", async () => {

@@ -1,6 +1,7 @@
 import { type PubSub, StorageError } from "@contobot/adapters";
 import { and, count, type Database, type Executor, eq, inArray, isNotNull, isNull, lt, schema } from "@contobot/db";
 import { type BlockSpec, parseBlockSpec, specActs } from "@contobot/ui/blocks/spec";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { type ApprovalView, listApprovals } from "./approvals";
 import {
   type ArtifactContent,
@@ -119,6 +120,17 @@ A draw:
 {"parts":[{"type":"result","label":"Sorteado","value":"nome"},{"type":"actions","align":"center","buttons":[{"label":"Sortear","draw":{"name":"nome","options":["Ana","Bia"]}}]}]}
 
 Only when no part can show it (a game, a free drawing, an animation), send html instead of spec: short HTML with an inline script and canvas, no <html> or <body>, no network, colors only from the CSS variables --ink, --muted, --raised, --line and --s1 to --s6. agentes.set(name, value), agentes.on(s => ...) and agentes.draw(name, options) share its state like the parts do. It shows as a card that runs only when a person presses it, so a spec is always better when the parts reach.`;
+
+/** The manual without the approval portal's places and panel, on a server that has none. */
+export const blockManual = () =>
+  approvalPortalOn()
+    ? BLOCK_MANUAL
+    : BLOCK_MANUAL.replace("review, portal (Gestão de projetos), whatsapp", "review, whatsapp")
+        .replace(
+          "Copy, art and reel blocks get a next-step panel under them (card, client, week, producer in Gestão). While a block's state says awaiting_next_step_panel, let the person confirm there: don't ask which client or week and don't make a second card. When it names card=<id>, put finished work on that card.",
+          "Copy, art and reel blocks get a next-step panel under them. While a block's state says awaiting_next_step_panel, let the person confirm there.",
+        )
+        .replace('batch handoff buttons ("Desenvolver" / "Cronograma")', 'a batch handoff button ("Desenvolver")');
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const failed = (error: unknown): ToolOutput => ({
@@ -503,7 +515,7 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
       const spec = input.spec;
       const html = str(input.html);
       const hasSpec = spec !== undefined && spec !== null;
-      if (!hasSpec && !html.trim()) return { content: BLOCK_MANUAL };
+      if (!hasSpec && !html.trim()) return { content: blockManual() };
       try {
         const actor = await actorOf(ctx, deps.db);
         const title = str(input.title);
@@ -648,7 +660,10 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
           content: { kind: "choices", questions },
         });
         return {
-          content: "The card is in your reply. Their pick reaches you as their next message: end your turn now.",
+          // What it wrote before this call is narration, never in the message: with work done, a reply about the card
+          // alone leaves the person not knowing of it.
+          content:
+            "The card is in your reply. Their pick reaches you as their next message: write that reply now and end your turn. They haven't seen anything you wrote before this card. If you did something for them in this turn, the reply tells all of it, as it would without the card, then at most one line about the card. If you did nothing yet, one short line is enough.",
           data: { artifact: { id: a.id, version: a.version, title: a.title } },
         };
       } catch (error) {

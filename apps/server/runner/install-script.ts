@@ -454,6 +454,7 @@ get_runner() {
     printf '#!/bin/sh\\n'
     printf 'AGENTES_RUNNER_HOME=%s\\n' "$(quote "$RUNNER_HOME")"
     printf 'export AGENTES_RUNNER_HOME\\n'
+    printf 'export NODE_USE_SYSTEM_CA=1\\n'
     printf 'exec %s %s "$@"\\n' "$(quote "$RUNTIME")" "$(quote "$BUNDLE")"
   } > "$LAUNCHER.new"
   chmod 755 "$LAUNCHER.new"
@@ -1391,7 +1392,7 @@ function Install-AgentesRunner {
   $Launcher = Join-Path $Bin 'agentes-runner.cmd'
   # The launcher names nothing by its path: the runner's folder is the one above its own (%~dp0), so it is plain ASCII
   # for any user name and any code page.
-  Save $Launcher @('@echo off', 'for %%I in ("%~dp0..") do set "AGENTES_RUNNER_HOME=%%~fI"', '"%~dp0..\\runtime\\bun.exe" "%~dp0..\\agentes-runner.mjs" %*') $false
+  Save $Launcher @('@echo off', 'for %%I in ("%~dp0..") do set "AGENTES_RUNNER_HOME=%%~fI"', 'set "NODE_USE_SYSTEM_CA=1"', '"%~dp0..\\runtime\\bun.exe" "%~dp0..\\agentes-runner.mjs" %*') $false
   # The command under ContoBot's name, beside the one every installed computer already has.
   Copy-Item -Force $Launcher (Join-Path $Bin 'dougbot-runner.cmd')
   Step "The runner, from $Server"
@@ -1399,6 +1400,7 @@ function Install-AgentesRunner {
 
   # Waits until the link's maker lets this computer join (or says no). It draws in this frame.
   $env:AGENTES_RUNNER_HOME = $RunnerHome
+  $env:NODE_USE_SYSTEM_CA = '1'
   $env:AGENTES_FRAME = '1'
   & $Bun $Bundle pair --server $Server --link $Link
   $Paired = $LASTEXITCODE
@@ -1412,7 +1414,7 @@ function Install-AgentesRunner {
     try { Stop-Process -Id ((Get-Content -Raw $Lock | ConvertFrom-Json).pid) -Force -ErrorAction SilentlyContinue } catch { }
   }
   $Start = Join-Path $Bin 'agentes-runner-start.ps1'
-  Save $Start @("\`$env:AGENTES_RUNNER_HOME = $(Q $RunnerHome)", "& $(Q $Bun) $(Q $Bundle) start") $true
+  Save $Start @("\`$env:AGENTES_RUNNER_HOME = $(Q $RunnerHome)", "\`$env:NODE_USE_SYSTEM_CA = '1'", "& $(Q $Bun) $(Q $Bundle) start") $true
   $Run = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $Start + '"'
   try {
     # The signed-in account as Windows itself names it: on a workgroup computer USERDOMAIN can hold the workgroup's

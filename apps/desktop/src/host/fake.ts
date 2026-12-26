@@ -421,7 +421,7 @@ export function createFakeHost(
         agentsHere: !isLoopback(server),
         orgs: signedOut.has(server) ? [] : orgsOf(i),
       })),
-    // The fake reads nothing again by itself: an offer never takes the one window over while designing.
+    // The fake reads nothing again by itself: nothing connects on its own while designing.
     onWorkspaces: () => () => {},
     pairLinkInfo: async (_server, code): Promise<LinkInfo> => {
       await wait(300);
@@ -434,6 +434,12 @@ export function createFakeHost(
         expiresAt: new Date(Date.now() + 600_000).toISOString(),
         computer: "Sam's MacBook Pro",
       };
+    },
+    confirmPair: async (server, orgId, userCode) => {
+      const path = `/api/app/organizations/${orgId}/machines/device/${userCode}/confirm`;
+      const answer = await host.siteFetch(server, "POST", path, "{}");
+      if (answer.status > 299) throw `refused (${answer.status})`;
+      return (JSON.parse(answer.body) as { id: string }).id;
     },
     askToPair: async () => true,
     welcomeMode: async () => {

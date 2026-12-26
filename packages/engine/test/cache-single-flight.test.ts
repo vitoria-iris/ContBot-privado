@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, setSystemTime, test } from "bun:test";
 import { enableCaches, TtlCache } from "../src";
 
 afterEach(() => enableCaches(false));
@@ -50,4 +50,21 @@ test("a value `keep` refuses isn't shared: whoever waited on it reads again", as
   absent.release(null);
   expect(await first).toBeNull();
   expect(await second).toBe("member");
+});
+
+test("what expired goes with the next write after a minute, read again or not", () => {
+  const cache = new TtlCache<string>(30_000);
+  const start = Date.now();
+  try {
+    cache.set("org1:a", "v");
+    cache.set("org1:b", "v");
+    setSystemTime(start + 45_000);
+    cache.set("org1:c", "v");
+    expect([...cache["entries"].keys()]).toEqual(["org1:a", "org1:b", "org1:c"]);
+    setSystemTime(start + 61_000);
+    cache.set("org1:d", "v");
+    expect([...cache["entries"].keys()]).toEqual(["org1:c", "org1:d"]);
+  } finally {
+    setSystemTime();
+  }
 });

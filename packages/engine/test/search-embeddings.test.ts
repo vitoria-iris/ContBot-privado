@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { ErrorReporter } from "@contobot/adapters";
-import { and, eq, schema, sql } from "@contobot/db";
+import { and, countQueries, currentQueryCount, eq, schema, sql } from "@contobot/db";
 import { type EmbeddingProvider, ProviderError } from "@contobot/providers";
 import { createFakeEmbeddings } from "@contobot/providers/testing";
 import {
@@ -17,6 +17,7 @@ import {
   searchVisible,
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
+import { until } from "./stream-fixtures";
 
 let f: Fixture;
 afterEach(async () => {
@@ -199,6 +200,25 @@ describe("a slow or failing embeddings server leaves search to its words", () =>
     expect(reports).toHaveLength(2);
     // A failed call records no usage.
     expect(await embeddingCalls()).toBe(calls + 1);
+  });
+
+  test("the words are searched while the query's vector is still being made, which then adds its matches", async () => {
+    f = await setup({ embeddings: { kinds: ["context_item"] } });
+    const memory = await remember("Deploy Northwind with scripts/blue.sh.");
+    const near = await remember("The harbour opens at nine.");
+    const vector = (await documents()).get(near.id)?.embedding as number[];
+    const made = Promise.withResolvers<{ vectors: number[][]; model: string }>();
+    const gateway = { embed: () => made.promise } as unknown as SearchDeps["gateway"];
+    const { result: hits } = await countQueries(async () => {
+      const searching = searchVisible(
+        { ...f.context, gateway },
+        { orgId: f.org.id, text: "northwind", visibleChannelIds: [f.general.id], kinds: ["context_item"] },
+      );
+      await until(() => currentQueryCount() > 0, "the search by words");
+      made.resolve({ vectors: [vector], model: "fake-embed" });
+      return searching;
+    });
+    expect(hits.map((h) => h.sourceId).sort()).toEqual([memory.id, near.id].sort());
   });
 
   test("a memory whose vector fails is still found by its words, and its job tries the vector again", async () => {

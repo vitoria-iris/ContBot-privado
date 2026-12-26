@@ -83,8 +83,24 @@ export function ruleSentence(
     case "weekly":
       head = `${t("recurrence.s.weekly", { count: n })}, ${days(rule.byWeekday?.length ? rule.byWeekday : [weekdayOfYmd(rule.start)])}`;
       break;
-    case "monthly": {
-      const every = t("recurrence.s.monthly", { count: n });
+    case "monthly":
+    case "yearly": {
+      const yearly = rule.freq === "yearly";
+      // A yearly rule with no day of the week is a date.
+      if (yearly && !(rule.byMonth?.length && rule.byWeekday?.length)) {
+        head = t("recurrence.s.yearly", { count: n, date: dayMonth(locale, rule.start) });
+        break;
+      }
+      const month = new Intl.DateTimeFormat(locale, { month: "long" });
+      const every = yearly
+        ? t("recurrence.s.yearlyIn", {
+            count: n,
+            months: joinNames(
+              (rule.byMonth ?? []).map((m) => month.format(new Date(2024, m - 1, 1))),
+              t,
+            ),
+          })
+        : t("recurrence.s.monthly", { count: n });
       if (rule.bySetPos && rule.byWeekday?.length) {
         head =
           isBusiness(rule.byWeekday) && rule.bySetPos === -1
@@ -100,9 +116,6 @@ export function ruleSentence(
       }
       break;
     }
-    case "yearly":
-      head = t("recurrence.s.yearly", { count: n, date: dayMonth(locale, rule.start) });
-      break;
   }
   const times = [...rule.times].sort();
   const parts = [head];
@@ -139,7 +152,8 @@ const POSITIONED = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/;
 
 /** The rule the API sends (positions like "2TU" in `byWeekday`) as the form's. */
 export function fromApiRule(r: ApiRule, fallbackStart: string): RecurrenceRule {
-  let bySetPos = r.bySetPos ?? undefined;
+  // Stored as a list where the server normalized it ("the last business day": `[-1]`).
+  let bySetPos = [r.bySetPos ?? []].flat()[0];
   const byWeekday = (r.byWeekday ?? []).flatMap((w) => {
     const m = POSITIONED.exec(w);
     if (!m) return [];
@@ -152,6 +166,10 @@ export function fromApiRule(r: ApiRule, fallbackStart: string): RecurrenceRule {
     ...(byWeekday.length ? { byWeekday } : {}),
     ...(r.byMonthDay?.length && !(r.freq === "yearly") ? { byMonthDay: r.byMonthDay } : {}),
     ...(bySetPos ? { bySetPos } : {}),
+    // A yearly rule on a day of the week keeps its months, or saving it would turn it into a date.
+    ...(r.freq === "yearly" && byWeekday.length
+      ? { byMonth: r.byMonth?.length ? r.byMonth : [Number((r.start ?? fallbackStart).slice(5, 7))] }
+      : {}),
     times: r.times?.length ? r.times : ["09:00"],
     timezone: r.timezone,
     start: r.start ?? fallbackStart,
@@ -173,6 +191,16 @@ export function toApiRule(rule: RecurrenceRule): ApiRule {
   };
   if (rule.freq === "monthly" && rule.bySetPos && rule.byWeekday?.length === 1)
     return { ...base, byWeekday: [`${rule.bySetPos}${rule.byWeekday[0]}`] };
+  if (rule.freq === "yearly" && rule.byMonth?.length && rule.byWeekday?.length) {
+    const positioned = rule.bySetPos && rule.byWeekday.length === 1;
+    return {
+      ...base,
+      byMonth: rule.byMonth,
+      ...(positioned
+        ? { byWeekday: [`${rule.bySetPos}${rule.byWeekday[0]}`] }
+        : { byWeekday: rule.byWeekday, ...(rule.bySetPos ? { bySetPos: rule.bySetPos } : {}) }),
+    };
+  }
   if (rule.freq === "yearly") {
     const [, m, d] = rule.start.split("-").map(Number);
     return { ...base, byMonth: [m ?? 1], byMonthDay: [d ?? 1] };

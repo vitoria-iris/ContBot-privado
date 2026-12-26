@@ -30,6 +30,8 @@ export interface OpenRequest<K extends OpenRequestKind = AskedKind> {
    * conversation". Always false for the rest, asked here.
    */
   privateChannel: boolean;
+  /** An approval card asked in this conversation: it may be withdrawn from here. */
+  here?: boolean;
 }
 
 /**
@@ -109,6 +111,27 @@ function openRequestQueries(db: Executor, orgId: string, agentId: string, channe
           gt(agentQuestions.expiresAt, now),
         ),
       ),
+    /** Its approval cards asked in this conversation, the ones `withdraw_request` may take back from it. */
+    approvals: db
+      .select({
+        id: approvals.id,
+        kind: sql<OpenRequestKind>`'approval'`.as("kind"),
+        what: sql<string>`${approvals.title}`.as("what"),
+        runId: sql<string | null>`${approvals.runId}`.as("run_id"),
+        createdAt: approvals.createdAt,
+        ...place,
+      })
+      .from(approvals)
+      .innerJoin(channels, and(eq(channels.orgId, approvals.orgId), eq(channels.id, approvals.channelId)))
+      .where(
+        and(
+          eq(approvals.orgId, orgId),
+          eq(approvals.agentId, agentId),
+          eq(approvals.channelId, channelId),
+          eq(approvals.status, "pending"),
+          gt(approvals.expiresAt, now),
+        ),
+      ),
   };
 }
 
@@ -119,8 +142,8 @@ export const OPEN_APPROVALS_LIMIT = 8;
  * The agent's own approval cards still waiting on a decision, from any conversation of the workspace: pending and not
  * expired (decided, canceled and expired ones have another status or a past `expires_at`), the newest
  * `OPEN_APPROVALS_LIMIT`. The agent reads them so it doesn't ask again for an action already waiting on a person; it
- * can't withdraw them (`withdraw_request` reads `openRequestsOf`, which leaves them out), and nothing about deciding
- * them changes.
+ * takes one back only from the conversation it asked it in (`openRequestHere`), and nothing about deciding them
+ * changes.
  */
 function openApprovalsQuery(db: Executor, orgId: string, agentId: string, channelId: string) {
   // A DM, a private channel or an isolated one, other than this conversation: the people here may not see it, so
@@ -160,7 +183,9 @@ function openApprovalsQuery(db: Executor, orgId: string, agentId: string, channe
 export async function hasOpenRequest(db: Executor, orgId: string, agentId: string, channelId: string) {
   const q = openRequestQueries(db, orgId, agentId, channelId);
   const [row] = rowsOf<{ open: boolean }>(
-    await db.execute(sql`select (exists(${q.handoffs}) or exists(${q.secrets}) or exists(${q.questions})) as open`),
+    await db.execute(
+      sql`select (exists(${q.handoffs}) or exists(${q.secrets}) or exists(${q.questions}) or exists(${q.approvals})) as open`,
+    ),
   );
   return row?.open === true;
 }
@@ -198,7 +223,16 @@ export async function openRequestsWithApprovalsOf(
   const oldestFirst = (a: { createdAt: Date }, b: { createdAt: Date }) => a.createdAt.getTime() - b.createdAt.getTime();
   const asked = rows.filter((r) => r.kind !== "approval").sort(oldestFirst);
   const cards = rows.filter((r) => r.kind === "approval").sort((a, b) => oldestFirst(b, a));
-  return [...asked, ...cards];
+  return [...asked, ...cards.map((c) => (c.channelId === channelId ? { ...c, here: true } : c))];
+}
+
+/** One of the agent's open requests `withdraw_request` may take back from this conversation. */
+export async function openRequestHere(db: Executor, orgId: string, agentId: string, channelId: string, id: string) {
+  const open = [
+    ...(await openRequestsOf(db, orgId, agentId, channelId)),
+    ...(await openRequestQueries(db, orgId, agentId, channelId).approvals),
+  ];
+  return open.find((r) => r.id === id);
 }
 
 const KIND_TEXT: Record<OpenRequestKind, string> = {
@@ -213,11 +247,11 @@ const KIND_TEXT: Record<OpenRequestKind, string> = {
 export const openRequestLine = (r: OpenRequest<OpenRequestKind>) =>
   r.privateChannel
     ? `- ${r.id}: ${KIND_TEXT[r.kind]}, in a private conversation`
-    : `- ${r.id}: ${KIND_TEXT[r.kind]}, "${cutText(r.what, 200)}", ${r.channelKind === "dm" ? "in a DM" : `in #${r.channelName}`}`;
+    : `- ${r.id}: ${KIND_TEXT[r.kind]}, "${cutText(r.what, 200)}", ${r.channelKind === "dm" ? "in a DM" : `in #${r.channelName}`}${r.here ? ", asked here" : ""}`;
 
-/** What the agent reads of its approval cards: people decide them, `withdraw_request` never takes one back. */
+/** What the agent reads of its approval cards: people decide them; it may only take back one asked here. */
 export const APPROVALS_RULE =
-  "People decide these cards, and you can't withdraw them: don't ask again for an action already waiting on one, and don't repeat what a card in another conversation asks.";
+  "People decide these cards: don't ask again for an action already waiting on one, and don't repeat what a card in another conversation asks. You can't withdraw one from another conversation; one asked here that the person no longer wants, take it back with `withdraw_request`.";
 
 export const WITHDRAW_REQUEST_TOOL = "withdraw_request";
 

@@ -1,5 +1,20 @@
 import type { BlobStoreResolver, PubSub } from "@contobot/adapters";
-import { and, asc, type Database, eq, gt, inArray, isNull, lte, or, type SQL, schema, sql } from "@contobot/db";
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  or,
+  type SQL,
+  schema,
+  sql,
+} from "@contobot/db";
 import { SKILL_ASSET_BYTES, SKILL_TEXT_BYTES, SKILL_ZIP_BYTES } from "@contobot/tokens/skills";
 import { getAgent } from "./agents";
 import { type ArtifactActor, storedFileOfArtifact } from "./artifacts";
@@ -9,6 +24,7 @@ import { actingFor } from "./audit-chain";
 import { mapInBatches } from "./batches";
 import { activeConnections, type ConnectorDeps } from "./connectors/connections";
 import { holdsPersonRules } from "./context/skill-rules";
+import { publishDelivery } from "./delivery";
 import { SKILL_FILES } from "./doug-team/files.gen";
 import { dougSkillHere } from "./doug-team/texts";
 import { type ErrorParams, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
@@ -21,10 +37,11 @@ import { marketplaceOriginForSkill, marketplaceOriginForSkills } from "./marketp
 import type { MarketplaceOriginView } from "./marketplace/types";
 import { assertPublicHttpsUrl, type ResolveHost } from "./net-guard";
 import { can, type Membership, requirePermission } from "./organizations";
+import { deliverNoticeToRun } from "./run-resume";
 import { vaultPersonOfRun } from "./vault/access";
 import { inflateZipEntry, listZip, type ZipListing } from "./zip";
 
-const { skills, skillFiles, skillRevisions, agentSkills } = schema;
+const { skills, skillFiles, skillRevisions, agentSkills, agentRuns, messages, users } = schema;
 
 export type SkillRow = typeof skills.$inferSelect;
 export type SkillRevisionRow = typeof skillRevisions.$inferSelect;
@@ -594,6 +611,12 @@ async function storeFiles(
   await deps.db.insert(skillFiles).values(rows);
 }
 
+/** The files of `from`, an earlier version of `row`, on its current one too: rows of their own, the same stored bytes. */
+const copyFiles = (db: Executor, row: SkillRow, from: number) =>
+  db.execute(sql`insert into skill_files (org_id, skill_id, version, path, size, mime, status, storage_config_id, blob_key)
+    select org_id, skill_id, ${row.version}, path, size, mime, status, storage_config_id, blob_key
+    from skill_files where skill_id = ${row.id}::uuid and version = ${from}`);
+
 /**
  * Installs or updates a skill from parsed content: a team skill (`owner` null) by who manages agents, a personal one
  * by its person. The same name again, among the same owner's, is a new version of that skill; every change is audited.
@@ -612,6 +635,8 @@ export async function saveSkill(
     /** What its link held (`skillSourceHash`), read from it. */
     sourceHash?: string;
     files?: SkillFileInput[];
+    /** Only its text changes: the skill's files go on to the new version (an edit; an install brings its own). */
+    keepFiles?: boolean;
     defaultForNewAgents?: boolean;
     /** A personal skill's person (only that person saves it); null or absent: the team's. */
     owner?: string | null;
@@ -634,32 +659,37 @@ export async function saveSkill(
   if (existing) {
     // Same name: a new version of that skill. A deleted one comes back with its agents' assignments, except from a link
     // (a pick of one too): it may hold anything under that name, so it comes back on for none of its old agents.
-    const [updated] = await deps.db
-      .update(skills)
-      .set({
-        description: input.description,
-        body: input.body,
-        metadata: input.metadata,
-        source: input.source,
-        sourceUrl: input.sourceUrl ?? existing.sourceUrl,
-        // A link read again says how it was read; an edit or an upload keeps what updating reads through.
-        sourceVia: input.source === "url" ? (input.sourceVia ?? null) : existing.sourceVia,
-        sourceByFolder: input.source === "url" ? (input.sourceByFolder ?? false) : existing.sourceByFolder,
-        ...(input.sourceHash ? { sourceHash: input.sourceHash } : {}),
-        // Incremented in SQL (not from the value read above) so two concurrent saves take distinct versions.
-        version: sql`${skills.version} + 1`,
-        ...(input.defaultForNewAgents !== undefined && !owner
-          ? { defaultForNewAgents: input.defaultForNewAgents }
-          : existing.deletedAt && input.resetDeletedAssignments && !owner
-            ? { defaultForNewAgents: false }
-            : {}),
-        deletedAt: null,
-        editedSinceSource: false,
-        linkBase: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(skills.id, existing.id))
-      .returning();
+    // One transaction with the files it keeps, so a save right after this one never copies a version still without them.
+    const updated = await deps.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(skills)
+        .set({
+          description: input.description,
+          body: input.body,
+          metadata: input.metadata,
+          source: input.source,
+          sourceUrl: input.sourceUrl ?? existing.sourceUrl,
+          // A link read again says how it was read; an edit or an upload keeps what updating reads through.
+          sourceVia: input.source === "url" ? (input.sourceVia ?? null) : existing.sourceVia,
+          sourceByFolder: input.source === "url" ? (input.sourceByFolder ?? false) : existing.sourceByFolder,
+          ...(input.sourceHash ? { sourceHash: input.sourceHash } : {}),
+          // Incremented in SQL (not from the value read above) so two concurrent saves take distinct versions.
+          version: sql`${skills.version} + 1`,
+          ...(input.defaultForNewAgents !== undefined && !owner
+            ? { defaultForNewAgents: input.defaultForNewAgents }
+            : existing.deletedAt && input.resetDeletedAssignments && !owner
+              ? { defaultForNewAgents: false }
+              : {}),
+          deletedAt: null,
+          editedSinceSource: false,
+          linkBase: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(skills.id, existing.id))
+        .returning();
+      if (updated && input.keepFiles && !existing.deletedAt) await copyFiles(tx, updated, existing.version);
+      return updated;
+    });
     if (!updated) throw new Error("skill update returned nothing");
     row = updated;
     if (existing.deletedAt && (input.source === "url" || input.resetDeletedAssignments))
@@ -811,7 +841,7 @@ export async function importSkillFile(
     source: "upload",
     owner: options.personal ? actorId : null,
   });
-  await turnOnFor(deps, actorId, orgId, options.forAgentId, [saved.id]);
+  await turnOnFor(deps, actorId, orgId, options.forAgentId, [saved], artifactId);
   return saved;
 }
 
@@ -1565,7 +1595,7 @@ export async function importSkillFromUrl(
   const [only, ...more] = link.found.keys();
   if (!options.list && only !== undefined && more.length === 0) {
     const skill = await saveSkill(deps, actorId, orgId, { ...(await link.skillAt(only)), owner });
-    await turnOnFor(deps, actorId, orgId, options.forAgentId, [skill.id]);
+    await turnOnFor(deps, actorId, orgId, options.forAgentId, [skill], url);
     return skill;
   }
   const choices: SkillChoice[] = [];
@@ -1607,24 +1637,74 @@ export async function importSkillFromUrl(
  * the installer may change its skills, as on its page. Not for an agent archived or gone: the install still stands,
  * and an agent asks for them on its own settings card.
  */
-async function turnOnFor(deps: SkillDeps, actorId: string, orgId: string, agentId: string | undefined, ids: string[]) {
-  if (!agentId || ids.length === 0) return;
+async function turnOnFor(
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  agentId: string | undefined,
+  installed: { id: string; name: string }[],
+  /** The link, or the Drive file's id, the card names. */
+  from?: string,
+) {
+  if (!agentId || installed.length === 0) return;
   const agent = await getAgent(deps.db, orgId, agentId);
   if (!agent || agent.archivedAt) return;
+  let on = true;
   try {
     await setAgentSkills(
       deps.db,
       actorId,
       orgId,
       agentId,
-      ids.map((skillId) => ({ skillId, enabled: true })),
+      installed.map((k) => ({ skillId: k.id, enabled: true })),
     );
   } catch (error) {
-    if (error instanceof ForbiddenError) return;
-    throw error;
+    if (!(error instanceof ForbiddenError)) throw error;
+    on = false;
   }
   // An open agent page saves its whole list: it reads the new one first.
-  await publishAgentsChanged(deps.pubsub, orgId);
+  if (on) await publishAgentsChanged(deps.pubsub, orgId);
+  if (from) await tellOfferer(deps, actorId, orgId, agentId, installed, on, from).catch(() => {});
+}
+
+/** The agent whose install card named `from` hears it was installed, in the run that posted the card. */
+async function tellOfferer(
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  agentId: string,
+  installed: { name: string }[],
+  on: boolean,
+  from: string,
+) {
+  const params = sql`${messages.meta}->'actionCard'->'params'`;
+  const [card] = await deps.db
+    .select({ id: messages.id, run: agentRuns })
+    .from(messages)
+    .innerJoin(agentRuns, and(eq(agentRuns.orgId, messages.orgId), eq(agentRuns.id, messages.agentRunId)))
+    .where(
+      and(
+        eq(messages.orgId, orgId),
+        eq(messages.authorAgentId, agentId),
+        isNull(messages.deletedAt),
+        sql`${messages.meta}->'actionCard'->>'kind' = 'install_skill'`,
+        sql`coalesce(${params}->>'artifactId', ${params}->>'url') = ${from}`,
+      ),
+    )
+    .orderBy(desc(messages.createdAt))
+    .limit(1);
+  if (!card) return;
+  const [person] = await deps.db.select({ name: users.name }).from(users).where(eq(users.id, actorId));
+  const names = installed.map((k) => k.name).join(", ");
+  const delivered = await deps.db.transaction((tx) =>
+    deliverNoticeToRun(tx, card.run, {
+      kind: "proposal_result",
+      from: "Your card to install a skill",
+      text: `${person?.name ?? "A person"} installed it: ${names}. ${on ? "On for you now." : "Not on for you: they may not change your skills."}`,
+      refs: { messageId: card.id, runId: card.run.id },
+    }),
+  );
+  await publishDelivery(deps.pubsub, delivered);
 }
 
 /** Installs the skills picked among a link's choices (`paths`, as `importSkillFromUrl` gave them). */
@@ -1666,13 +1746,7 @@ export async function importPickedSkills(
       }),
     );
   }
-  await turnOnFor(
-    deps,
-    actorId,
-    orgId,
-    options.forAgentId,
-    installed.map((k) => k.id),
-  );
+  await turnOnFor(deps, actorId, orgId, options.forAgentId, installed, url);
   return installed;
 }
 
@@ -1796,7 +1870,7 @@ export async function getSkill(db: Database, actorId: string, orgId: string, id:
   return skillDetail(db, await skillFor(db, actorId, orgId, id, "read"));
 }
 
-/** Edits by hand (a new version); renaming isn't allowed (the name is the skill's identity). */
+/** Edits by hand (a new version with the same files); renaming isn't allowed (the name is the skill's identity). */
 export async function updateSkill(
   deps: SkillDeps,
   actorId: string,
@@ -1820,6 +1894,7 @@ export async function updateSkill(
     metadata: s.metadata,
     source: "manual",
     sourceUrl: s.sourceUrl,
+    keepFiles: true,
     defaultForNewAgents: input.defaultForNewAgents,
     owner: s.ownerUserId,
   });
@@ -1861,9 +1936,7 @@ export async function writeSkillVersion(
     .where(eq(skills.id, s.id))
     .returning();
   if (!row) throw new NotFoundError("Skill not found");
-  await db.execute(sql`insert into skill_files (org_id, skill_id, version, path, size, mime, status, storage_config_id, blob_key)
-    select org_id, skill_id, ${row.version}, path, size, mime, status, storage_config_id, blob_key
-    from skill_files where skill_id = ${s.id}::uuid and version = ${filesOf}`);
+  await copyFiles(db, row, filesOf);
   return row;
 }
 

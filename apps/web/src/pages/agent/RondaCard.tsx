@@ -18,6 +18,7 @@ import { Button, Card, Select, SettingNote, SettingRow } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { ModelSelect, modelOptions } from "@/components/AgentFields";
 import { useOrg } from "@/components/org-context";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { useToast } from "@/lib/toast";
 import { CardHead, useAgentEdit } from "./context";
 
@@ -46,6 +47,7 @@ export function useRondaControl(agent: {
   const set = useSetRonda(org.id, agent.id);
   const act = useRoutineAction(org.id);
   const toast = useToast();
+  const portalPlaced = usePortalPlaced();
   const editable = agent.builtin === "right_hand" || managesRoutinesOf(agent);
   const schedule = set.isPending ? (set.variables?.schedule ?? "off") : (ronda.data?.schedule ?? "off");
   const save = (next: RondaSchedule) => {
@@ -137,7 +139,10 @@ export function useRondaControl(agent: {
     levelOptions: LEVELS.map((l) => ({ value: l, label: t(`ronda.levels.${l}`) })),
     saveLevel,
     sectors,
-    sectorOptions: SECTORS.map((s) => ({ value: s, label: t(`ronda.sectors.${s}`) })),
+    sectorOptions: SECTORS.filter((s) => s !== "portal" || portalPlaced).map((s) => ({
+      value: s,
+      label: t(`ronda.sectors.${s}`),
+    })),
     toggleSector,
     model,
     modelList,

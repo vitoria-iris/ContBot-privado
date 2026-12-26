@@ -38,6 +38,8 @@ export const LIVE_CLOSE = {
   badRequest: 4400,
   forbidden: 4403,
   notFound: 4404,
+  /** The person was suspended in this workspace (docs/adr/doug-0226-suspend-a-member.md). */
+  suspended: 4405,
   tooMany: 4429,
   behind: 1013,
   goingAway: 1001,
@@ -46,7 +48,7 @@ export const LIVE_CLOSE = {
 
 /** Whether the apps should open the socket again after it closed with `code`. */
 export function liveShouldReconnect(code: number): boolean {
-  return code !== LIVE_CLOSE.forbidden && code !== LIVE_CLOSE.notFound;
+  return code !== LIVE_CLOSE.forbidden && code !== LIVE_CLOSE.notFound && code !== LIVE_CLOSE.suspended;
 }
 
 /** A frame that isn't one of ours, or an update Yjs can't read. */

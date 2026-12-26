@@ -1,7 +1,15 @@
-import { isTerminalSize, STREAM_CLOSE, type StreamRequest } from "@contobot/adapters";
+import {
+  isTerminalSize,
+  orgTopic,
+  type PubSub,
+  STREAM_CLOSE,
+  type StreamRequest,
+  type Unsubscribe,
+} from "@contobot/adapters";
 import type { Config } from "@contobot/config";
 import type { Database } from "@contobot/db";
 import {
+  type OrgEvent,
   type RunnerLink,
   SHARED_SEAT,
   type Stream,
@@ -52,6 +60,8 @@ export interface ViewerSocketData {
   sessionCheckInFlight: Promise<boolean> | null;
   sessionCheckStartedAt: number;
   sessionTimer: ReturnType<typeof setInterval> | null;
+  /** The workspace's events, for a suspension or a sign-out. */
+  off?: Unsubscribe;
 }
 
 /** A runner's data socket. */
@@ -91,7 +101,14 @@ function viewerRequest(path: string, q: URLSearchParams): StreamRequest | null {
   return isTerminalSize(cols, rows) ? { kind: "terminal", cols, rows } : null;
 }
 
-export function createStreamSockets(deps: { db: Database; auth: Auth; config: Config; broker: StreamBroker }) {
+export function createStreamSockets(deps: {
+  db: Database;
+  auth: Auth;
+  config: Config;
+  broker: StreamBroker;
+  /** A suspension or a sign-out closes the person's streams at once; without it, at the broker's next check. */
+  pubsub?: PubSub;
+}) {
   const origins = allowedOrigins(deps.config);
   const { broker } = deps;
 
@@ -189,6 +206,13 @@ export function createStreamSockets(deps: { db: Database; auth: Auth; config: Co
       else {
         if (!(await liveViewerSession(ws, true))) return;
         if (ws.readyState !== 1) return;
+        const { orgId, userId } = ws.data.input;
+        ws.data.off = deps.pubsub?.subscribe(orgTopic(orgId), (raw) => {
+          const event = raw as unknown as OrgEvent;
+          if (event.type !== "membership.revoked" || event.userId !== userId || !event.reason) return;
+          // Outside the publisher's call stack (in-memory pub/sub delivers synchronously).
+          queueMicrotask(() => closeViewer(ws, STREAM_CLOSE.forbidden, event.reason as string));
+        });
         ws.data.stream = broker.open(socketOf(ws), ws.data.input);
         ws.data.sessionTimer = setInterval(() => void liveViewerSession(ws, true), SESSION_RECHECK_MS);
       }
@@ -204,6 +228,7 @@ export function createStreamSockets(deps: { db: Database; auth: Auth; config: Co
       if (ws.data.kind === "stream.viewer") {
         if (ws.data.sessionTimer) clearInterval(ws.data.sessionTimer);
         ws.data.sessionTimer = null;
+        ws.data.off?.();
         if (ws.data.stream) broker.close(ws.data.stream, STREAM_CLOSE.normal, "the viewer left");
       } else if (ws.data.link) broker.runnerClosed(ws.data.link, code);
     },

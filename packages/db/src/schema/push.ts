@@ -38,6 +38,11 @@ export const pushDevices = pgTable(
     appId: text(),
     /** An iPhone development build, whose token is the APNs sandbox's. */
     apnsSandbox: boolean().notNull().default(false),
+    /**
+     * When the session that last registered it signed in (docs/adr/doug-0226-suspend-a-member.md): a workspace that
+     * ended sessions up to later doesn't push to it. Null: `createdAt` stands for it. Added by `EXTRA_COLUMNS`.
+     */
+    signedInAt: timestamp({ withTimezone: true }),
     /** The device's language (`pt-BR`, `en`…): picks the push text. */
     locale: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

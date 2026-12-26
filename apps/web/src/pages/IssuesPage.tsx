@@ -18,10 +18,12 @@ import {
   useIssuesView,
   useSetIssuesView,
   useTaskUnread,
+  useUnreadTasks,
 } from "@contobot/client";
 import { dueLabel, dueTone, joinNames, namesText, stoppedLine } from "@contobot/client/lib/format";
 import { githubLinkLabel } from "@contobot/client/lib/github-link";
 import { NO_PROJECT, projectOfFilter } from "@contobot/client/lib/issue-projects";
+import { unreadElsewhere } from "@contobot/client/lib/issues";
 import {
   clampColumnWidth,
   ISSUE_COLUMN_WIDTHS,
@@ -148,6 +150,9 @@ function useProjectParam(): [string | undefined, (value: string | undefined) => 
   return [value, set];
 }
 
+/** How many of the unread tasks the board leaves out are named at once; reading one brings the next. */
+const UNREAD_NAMED = 3;
+
 /**
  * Tarefas (issues in the code): agents working now, then the tasks as a board or a list, grouped by stage (the org's
  * custom columns in fixed stages), by assignee or by priority, with a details dialog. How the person looks at them
@@ -208,13 +213,24 @@ export function IssuesPage() {
   const { mayDelete } = useIssueDeleting();
   const trash = all.some(mayDelete);
   const listed = all.find((i) => i.number === openNumber) ?? null;
-  // On a project's board a task that isn't in it still opens (a link, or its project changed in its own dialog).
-  const outside = useIssue(
-    org.id,
-    openNumber ?? 0,
-    Boolean(projectParam) && openNumber !== null && issues.isSuccess && !listed,
-  );
-  const opened = listed ?? (projectParam && outside.data?.number === openNumber ? outside.data : null);
+  // A task that isn't among the ones loaded still opens: a link on a project's board, or one past the list's cap.
+  const outside = useIssue(org.id, openNumber ?? 0, openNumber !== null && issues.isSuccess && !listed);
+  const opened = listed ?? (outside.data?.number === openNumber ? outside.data : null);
+  // What the sidebar's count stands for and this board doesn't show, once it is all here (a search hides on purpose).
+  const unreadTasks = useUnreadTasks(org.id).data;
+  const settled = issues.isSuccess && !issues.isPlaceholderData && !viewQuery.isLoading && !q.trim() && !search;
+  const elsewhere = settled
+    ? unreadElsewhere(
+        unreadTasks,
+        filtered.map((i) => i.id),
+      )
+    : [];
+  // The task opened from there, whose dialog starts on its conversation.
+  const [talkOf, setTalkOf] = useState<number | null>(null);
+  const openTalk = (n: number) => {
+    setTalkOf(n);
+    setOpenParam(n);
+  };
   const toggle = (n: number) => setOpenParam(openNumber === n ? null : n);
   // The saved view decides the layout: until it comes, the skeleton (not the default board, then the list).
   const viewLoading = viewQuery.isLoading;
@@ -372,6 +388,17 @@ export function IssuesPage() {
             ) : (
               <LoadingList count={5} avatar={false} trailing />
             ))}
+          {elsewhere.length > 0 && (
+            <div className="issues-unread" role="status">
+              <Icon name="message" size={16} />
+              <span>{t("issues.unreadElsewhere", { count: elsewhere.length })}</span>
+              {elsewhere.slice(0, UNREAD_NAMED).map((u) => (
+                <Button key={u.issueId} size="sm" onClick={() => openTalk(u.number)}>
+                  #{u.number} {u.title}
+                </Button>
+              ))}
+            </div>
+          )}
           {issues.isError && !issues.data && <ErrorState error={issues.error} onRetry={() => void issues.refetch()} />}
           {noIssues && (
             <EmptyState
@@ -444,7 +471,15 @@ export function IssuesPage() {
           )}
         </div>
         {opened && (
-          <IssueDialog issue={opened} focusMessageId={focusParam ?? undefined} onClose={() => setOpenParam(null)} />
+          <IssueDialog
+            issue={opened}
+            focusMessageId={focusParam ?? undefined}
+            startsTalking={talkOf === opened.number}
+            onClose={() => {
+              setTalkOf(null);
+              setOpenParam(null);
+            }}
+          />
         )}
         <NewIssueDialog
           open={creating !== false}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { type Database, eq, schema } from "@contobot/db";
+import { type Database, EXTRA_COLUMNS, eq, schema, sql } from "@contobot/db";
 import { createTestDatabase } from "@contobot/db/testing";
 import {
   COMPANY_CONFIRM_TTL_MS,
@@ -65,6 +65,19 @@ async function lastDeleteToken(db: Database): Promise<string> {
 }
 
 describe("a company's request", () => {
+  test("a server's start leaves a request waiting for its confirmation, and confirms one from before confirmations", async () => {
+    const waiting = await joinCompanyRequests(db, ANA, null);
+    const old = await joinCompanyRequests(db, { ...ANA, email: "bia@auroraold.com" }, null);
+    await db
+      .update(schema.companyRequests)
+      .set({ confirmSentAt: null, confirmTokenHash: null, confirmSends: 0 })
+      .where(eq(schema.companyRequests.id, old.id));
+    for (const statement of EXTRA_COLUMNS.filter((s) => s.includes('"company_requests"')))
+      await db.execute(sql.raw(statement));
+    expect((await companyRequestById(db, waiting.id))?.confirmedAt ?? null).toBeNull();
+    expect((await companyRequestById(db, old.id))?.confirmedAt).toBeTruthy();
+  });
+
   test("joins once, lowercase and trimmed, unconfirmed until its link is opened", async () => {
     const before = new Date("2026-11-18T10:00:00Z");
     const first = await joinCompanyRequests(db, ANA, null, before);

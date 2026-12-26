@@ -24,6 +24,7 @@ export const ptBR: PushStrings = {
   agentUnreachedBody: "Só quem cuida do agente pode falar com ele. Toque para deixar.",
   routineStalledTitle: "Uma tarefa que se repete está esperando o computador",
   routineStalledBody: (c) => `Ela roda quando ${c} voltar.`,
+  routinesWaitingPlanTitle: (n) => `${n} rotinas estão esperando o plano renovar`,
   routineWaitingPlanTitle: "Uma tarefa que se repete está esperando o plano renovar",
   routineWaitingPlanBody: "Ela roda quando ele renovar.",
   planResetUnknownTitle: (p) => `O ${p} não disse quando o limite renova`,

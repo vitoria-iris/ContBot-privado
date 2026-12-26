@@ -4,6 +4,7 @@ import { memoryReviewSettingsOf } from "../context/memory-review";
 import { skillBodyOf } from "../doug-team/protected";
 import { T3_CODER_HEADING } from "../t3-code/playbook";
 import { WHO_GIVES_WORK_HEADING } from "../who-gives-work";
+import { type MemoryLine, memoryLineOf } from "./held-memory";
 import { contextSections } from "./turn-context";
 
 /**
@@ -168,11 +169,18 @@ export async function essentialMemory(
   db: Executor,
   where: { orgId: string; agentId: string; channelId: string },
   budget = ESSENTIAL_MEMORY_BUDGET,
-): Promise<string | null> {
+): Promise<{ text: string; lines: MemoryLine[] } | null> {
   const { contextItems } = schema;
   const reviewActive = (await memoryReviewSettingsOf(db, where.orgId)).interval > 0;
   const rows = await db
-    .select({ kind: contextItems.kind, title: contextItems.title, content: contextItems.content })
+    .select({
+      id: contextItems.id,
+      inclusion: contextItems.inclusion,
+      pinned: contextItems.pinned,
+      createdAt: contextItems.createdAt,
+      title: contextItems.title,
+      content: contextItems.content,
+    })
     .from(contextItems)
     .where(
       and(
@@ -200,18 +208,31 @@ export async function essentialMemory(
       desc(contextItems.updatedAt),
     )
     .limit(200);
-  const lines: string[] = [];
+  const kept: { row: (typeof rows)[number]; line: string }[] = [];
   let room = budget;
   for (const r of rows) {
-    const text = r.content.replace(/\s+/g, " ").trim();
-    if (!text) continue;
-    const line = `- ${r.title ? `${r.title.trim()}: ` : ""}${text}`;
+    const line = memoryLineOf(r);
+    if (!line) continue;
     if (line.length + 1 > room) continue;
-    lines.push(line);
+    kept.push({ row: r, line });
     room -= line.length + 1;
   }
+  // Which ones go in follows their use; the order they are written in doesn't, or each item read would move the
+  // others and the session would be told the same memory again.
+  const first = (r: (typeof rows)[number]) => (r.inclusion === "essential" ? 2 : 0) + (r.pinned ? 1 : 0);
+  const lines = kept
+    .sort(
+      (a, b) =>
+        first(b.row) - first(a.row) ||
+        a.row.createdAt.getTime() - b.row.createdAt.getTime() ||
+        a.row.id.localeCompare(b.row.id),
+    )
+    .map((k) => ({ id: k.row.id, line: k.line }));
   return lines.length > 0
-    ? `${ESSENTIAL_HEADING}\nWhat you keep in mind in every conversation. For anything else, search your memory with search_context before you decide.\n${lines.join("\n")}`
+    ? {
+        text: `${ESSENTIAL_HEADING}\nWhat you keep in mind in every conversation. For anything else, search your memory with search_context before you decide.\n${lines.map((l) => l.line).join("\n")}`,
+        lines,
+      }
     : null;
 }
 

@@ -527,6 +527,8 @@ export type ChannelEvent =
        * model, no plan of the author, no rule): a mention still calls one.
        */
       reason?: string;
+      /** With `no_ai`: it came in on a billing hold, to be routed once the hold lifts. */
+      kept?: true;
       /** The router's step that picked (ADR 0074). */
       decidedBy?: DecidedBy;
       /** With `no_ai`: the Connect step the message asks for (`aiConnectIntent`). */
@@ -546,6 +548,8 @@ export type ChannelEvent =
       status: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled";
       /** `no_ai`: the agent has no AI to think with. */
       reason?: string;
+      /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+      kept?: true;
       /** `failed`: why, for the app to word (`runErrorDetail`). */
       errorCode?: string;
       errorParams?: Record<string, string>;
@@ -865,11 +869,12 @@ export async function publishRouted(
     seenBy: string[];
     runs: Pick<AgentRun, "id" | "agentId" | "threadRootId" | "triggerMessageId" | "replyInThread">[];
     reason?: string;
+    kept?: true;
     decidedBy?: DecidedBy;
     referenced?: string[];
   } & Partial<ConnectIntent>,
 ) {
-  const { strategy, seenBy, runs, reason, decidedBy, referenced, ...intent } = routed;
+  const { strategy, seenBy, runs, reason, kept, decidedBy, referenced, ...intent } = routed;
   await publishChannelEvent(pubsub, {
     type: "message.routed",
     channelId: message.channelId,
@@ -880,6 +885,7 @@ export async function publishRouted(
     strategy,
     ...(referenced?.length ? { referenced } : {}),
     ...(reason ? { reason } : {}),
+    ...(kept ? { kept } : {}),
     ...(decidedBy ? { decidedBy } : {}),
     ...intent,
   });
@@ -906,7 +912,15 @@ export type OrgEvent =
    * `userId` left or was removed: from one channel (`channelId`), or from the whole organization. `quiet` when it
    * wasn't someone else taking them out (they left, deleted their account, or were blocked): their apps say nothing.
    */
-  | { type: "membership.revoked"; orgId: string; userId: string; channelId?: string; quiet?: true }
+  | {
+      type: "membership.revoked";
+      orgId: string;
+      userId: string;
+      channelId?: string;
+      quiet?: true;
+      /** The person is still a member: suspended, or their sessions here ended (docs/adr/doug-0226-suspend-a-member.md). */
+      reason?: "suspended" | "signed_out";
+    }
   /** The channel is gone for everyone. */
   | { type: "channel.archived"; orgId: string; channelId: string }
   /** Something every member of the org may see (org-wide issues, calendar): forwarded as `scope: "org"`. */

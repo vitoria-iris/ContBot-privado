@@ -140,6 +140,30 @@ describe("Notificações", () => {
     expect(title.nextElementSibling?.textContent).toContain("2 não lidas");
   });
 
+  test("routines waiting on a plan: how many and when it comes back, its day when that isn't today", async () => {
+    const waiting = (id: string, count: number, resetsAt?: string) =>
+      notification({
+        id,
+        kind: "routine_waiting_plan",
+        actors: [{ type: "agent", id: ATLAS_ID }],
+        count,
+        source: { routineId: id, label: id },
+        latest: { title: id, plan: "Claude", resetsAt },
+      });
+    const week = new Date(Date.now() + 3 * 86_400_000);
+    const day = new Intl.DateTimeFormat("pt-BR", { weekday: "long" }).format(week).replace(/-feira$/, "");
+    await go(
+      seedState({
+        notifications: [waiting("Backup", 3, week.toISOString()), waiting("Resumo", 1), waiting("Notas", 2, ago(5))],
+      }),
+    );
+    const line = (id: string) => document.querySelector(`[data-n="${id}"]`)?.textContent;
+    expect(line("Backup")).toContain(`3 rotinas esperam o Claude voltar ${day} às `);
+    // No reset known, or one already past: only that it waits.
+    expect(line("Resumo")).toContain("Atlas espera o plano renovar para rodar uma tarefa que se repete");
+    expect(line("Notas")).toContain("Atlas espera o plano renovar para rodar uma tarefa que se repete");
+  });
+
   test("waiting on top with the agent looking up, the rest by day, filters with counts, the badge and the tab title", async () => {
     await go();
     const title = screen().getByRole("heading", { level: 1, name: "Notificações" });

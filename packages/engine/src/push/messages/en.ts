@@ -24,6 +24,7 @@ export interface PushStrings {
   agentUnreachedBody: string;
   routineStalledTitle: string;
   routineStalledBody: (computer: string) => string;
+  routinesWaitingPlanTitle: (count: number) => string;
   routineWaitingPlanTitle: string;
   routineWaitingPlanBody: string;
   planResetUnknownTitle: (plan: string) => string;
@@ -159,6 +160,7 @@ export const en: PushStrings = {
   agentUnreachedBody: "Only the people the agent works with can talk to it. Tap to let it.",
   routineStalledTitle: "A recurring task is waiting for its computer",
   routineStalledBody: (c) => `It runs when ${c} is back.`,
+  routinesWaitingPlanTitle: (n) => `${n} routines are waiting for their plan to reset`,
   routineWaitingPlanTitle: "A recurring task is waiting for its plan to reset",
   routineWaitingPlanBody: "It runs when the plan resets.",
   planResetUnknownTitle: (p) => `${p} didn't say when its limit resets`,

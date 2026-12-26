@@ -8,6 +8,7 @@ import { inDesktopApp } from "@/lib/desktop-env";
 import { type MobileTabId, mobileTabItems } from "./mobile-tab-items";
 import { useNavDrawer } from "./NavDrawer";
 import { useOrg } from "./org-context";
+import { usePortalPlaced } from "./sidebar-setup-hooks";
 
 const LazyPlacesTabBarBadges = lazy(() =>
   import("./PlacesTabBarBadges").then((m) => ({ default: m.PlacesTabBarBadges })),
@@ -61,6 +62,7 @@ export function PlacesTabBar() {
   const badgesReady = useAfterBoot();
   const [counts, setCounts] = useState<Record<MobileTabId, number>>(ZERO_COUNTS);
   const [portalOn, setPortalOn] = useState(true);
+  const portalPlaced = usePortalPlaced();
   const handleCounts = useCallback((next: Record<MobileTabId, number>) => {
     setCounts((prev) =>
       prev.home === next.home &&
@@ -79,7 +81,7 @@ export function PlacesTabBar() {
 
   if (!shown) return null;
 
-  const items = mobileTabItems(t, org.id, pathname, counts, { portalOn, lab });
+  const items = mobileTabItems(t, org.id, pathname, counts, { portalOn, lab, portalPlaced });
 
   return (
     <>

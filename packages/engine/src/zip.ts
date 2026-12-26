@@ -1,4 +1,4 @@
-import { deflateRawSync, inflateRawSync } from "node:zlib";
+import { constants, crc32 as crcOf, deflateRawSync, inflateRawSync } from "node:zlib";
 import { ValidationError } from "./errors";
 
 export interface ZipEntry {
@@ -67,15 +67,34 @@ export function listZip(buffer: Uint8Array): ZipListing[] {
   return files;
 }
 
-/** One file's bytes, inflated to exactly its declared size (so a zip bomb can't grow past what was checked). */
-export function inflateZipEntry(buffer: Uint8Array, entry: ZipListing): Uint8Array {
+function compressedBytes(buffer: Uint8Array, entry: ZipListing): Uint8Array {
   if (entry.flags & 0x1) throw new ValidationError("Encrypted zips are not supported", "skill.bad_zip");
   const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   if (entry.local + 30 > buffer.length || view.getUint32(entry.local, true) !== 0x04034b50) {
     throw new ValidationError("Corrupt zip (local header)", "skill.bad_zip");
   }
   const start = entry.local + 30 + view.getUint16(entry.local + 26, true) + view.getUint16(entry.local + 28, true);
-  const raw = buffer.subarray(start, start + entry.compressed);
+  return buffer.subarray(start, start + entry.compressed);
+}
+
+const ZIP_START_BYTES = 65_536;
+
+export function zipEntryStart(buffer: Uint8Array, entry: ZipListing): Uint8Array {
+  const raw = compressedBytes(buffer, entry);
+  if (entry.method === 0) return raw.subarray(0, 1024);
+  for (let length = 1024; ; length /= 4) {
+    try {
+      const options = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: ZIP_START_BYTES };
+      return new Uint8Array(inflateRawSync(raw.subarray(0, length), options));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ERR_BUFFER_TOO_LARGE") throw error;
+    }
+  }
+}
+
+/** One file's bytes, inflated to exactly its declared size (so a zip bomb can't grow past what was checked). */
+export function inflateZipEntry(buffer: Uint8Array, entry: ZipListing): Uint8Array {
+  const raw = compressedBytes(buffer, entry);
   let data: Uint8Array;
   if (entry.method === 0) data = raw;
   else if (entry.method === 8) data = new Uint8Array(inflateRawSync(raw, { maxOutputLength: Math.max(1, entry.size) }));
@@ -181,4 +200,93 @@ export function zip(files: [string, string | Uint8Array][], options: { store?: (
     at += part.length;
   }
   return out;
+}
+
+export interface ZipSource {
+  path: string;
+  chunks: Iterable<Uint8Array> | AsyncIterable<Uint8Array>;
+}
+
+/**
+ * `zip` written as it is read, for archives too large to hold: entries stored as they are, each one's size and CRC
+ * after its bytes (a data descriptor). No zip64: it fails past 65,535 files or 4 GiB.
+ */
+export function zipStream(entries: AsyncIterable<ZipSource>): ReadableStream<Uint8Array> {
+  const parts = zipParts(entries);
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await parts.next();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    async cancel() {
+      await parts.return(undefined);
+    },
+  });
+}
+
+async function* zipParts(entries: AsyncIterable<ZipSource>): AsyncGenerator<Uint8Array, void, undefined> {
+  const enc = new TextEncoder();
+  const centrals: Uint8Array[] = [];
+  let offset = 0;
+  // UTF-8 names, sizes after the bytes.
+  const flags = 0x0808;
+  const fits = () => {
+    if (offset >= 0xffffffff || centrals.length >= 0xffff) throw new Error("zip: past 4 GiB or 65,535 files");
+  };
+  for await (const entry of entries) {
+    const name = enc.encode(entry.path);
+    const at = offset;
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, flags, true);
+    lv.setUint16(26, name.length, true);
+    local.set(name, 30);
+    offset += local.length;
+    yield local;
+    let crc = 0;
+    let size = 0;
+    for await (const chunk of entry.chunks) {
+      if (!chunk.length) continue;
+      crc = crcOf(chunk, crc);
+      size += chunk.length;
+      offset += chunk.length;
+      fits();
+      yield chunk;
+    }
+    const descriptor = new Uint8Array(16);
+    const dv = new DataView(descriptor.buffer);
+    dv.setUint32(0, 0x08074b50, true);
+    dv.setUint32(4, crc, true);
+    dv.setUint32(8, size, true);
+    dv.setUint32(12, size, true);
+    offset += descriptor.length;
+    yield descriptor;
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, flags, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, at, true);
+    central.set(name, 46);
+    centrals.push(central);
+    fits();
+  }
+  const size = centrals.reduce((n, c) => n + c.length, 0);
+  yield* centrals;
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, centrals.length, true);
+  ev.setUint16(10, centrals.length, true);
+  ev.setUint32(12, size, true);
+  ev.setUint32(16, offset, true);
+  yield end;
 }

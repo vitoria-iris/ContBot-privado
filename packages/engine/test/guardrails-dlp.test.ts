@@ -331,6 +331,7 @@ describe("domain policy", () => {
       "https://f.com/x",
     ]);
     expect(extractUrlsFromToolInput("x", { url: 3, steps: "no" })).toEqual([]);
+    expect(extractUrlsFromToolInput("web_fetch", { urls: ["https://a.com", 3] })).toEqual(["https://a.com"]);
   });
 
   test("off and no addresses allow", () => {

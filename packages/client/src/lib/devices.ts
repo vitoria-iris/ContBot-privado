@@ -102,6 +102,7 @@ const REASONS = new Set([
   "no_driver",
   "os_too_old",
   "adb_offline",
+  "work_failed",
   ...IPHONE_WIFI_REASONS,
 ]);
 /** A reason's key. A phone with no driver reads by the host's system: Windows wants its maker's driver, Linux udev rules. */
@@ -233,6 +234,25 @@ export function computerLine(t: TFunction, d: ComputerDevice): string {
     .join(" · ");
 }
 
+/**
+ * A computer's state as its row and its page's pill say it: online but with agents that can't run anything there, it
+ * needs someone, not "Ready". Busy stays: other agents work there now.
+ */
+export const shownStatus = (d: Pick<ComputerDevice, "status" | "workFailed">): DeviceStatus =>
+  d.workFailed && d.status.kind === "ready" ? { kind: "needs_you", reason: "work_failed" } : d.status;
+
+/**
+ * Agents that can't run anything on a computer that is online: how many and where, what to do, and what the computer
+ * said, for who manages it (null for everyone else).
+ */
+export function workFailedLines(t: TFunction, failed: NonNullable<ComputerDevice["workFailed"]>, computer: string) {
+  return {
+    title: t("devices.workFailed.title", { count: failed.agentIds.length, computer }),
+    next: t("devices.workFailed.next"),
+    said: failed.error ? t("devices.workFailed.said", { error: failed.error }) : null,
+  };
+}
+
 /** ADR 0237: people's computers here lend their internet, so a computer that joins does too (an older server: its own computer). */
 export const lendsInternet = (list: Pick<DevicesList, "devices" | "lendsInternet"> | undefined): boolean =>
   list?.lendsInternet ?? list?.devices.some((d) => d.machineKind === "managed") === true;
@@ -254,9 +274,9 @@ export const lendingDevice = (devices: readonly ComputerDevice[] | undefined) =>
 export const spillDeviceText = (t: TFunction, d: ComputerDevice, plan: string | null) =>
   [statusPill(t, d.status), computerLine(t, d), plan && t("queue.spill.plan", { plan })].filter(Boolean).join(" · ");
 
-/** "Android 16" or "iOS 27.1". */
+/** "Android 16" or "iOS 27.1"; "iOS" alone where the version isn't known or isn't this person's to read. */
 export const phoneSystem = (t: TFunction, p: Pick<PhoneDevice, "platform" | "osVersion">) =>
-  t(p.platform === "ios" ? "devices.system.ios" : "devices.system.android", { version: p.osVersion });
+  t(p.platform === "ios" ? "devices.system.ios" : "devices.system.android", { version: p.osVersion }).trim();
 
 /** How it's reached: "USB", "Wi-Fi", or what it is when it lives on the computer ("Emulator", "Simulator"). */
 export function phoneLink(t: TFunction, p: Pick<PhoneDevice, "phoneKind" | "transport">): string | null {
@@ -1153,6 +1173,10 @@ export function mayTakePhone(p: Pick<PhoneDevice, "mayUse" | "mayManage" | "stat
   if (s.agentId === null) return s.userId === userId;
   return p.mayManage || s.userId === userId;
 }
+
+/** Whether the phone can't take `text` typed from here: Android's `input text` fails on anything but ASCII. */
+export const phoneCantType = (p: Pick<PhoneDevice, "platform">, text: string) =>
+  p.platform === "android" && /\P{ASCII}/u.test(text);
 
 /** A tap, or a swipe from where the finger (or the pointer) went down: a hold in place is a long press. */
 export function screenGesture(

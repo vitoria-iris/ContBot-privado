@@ -50,7 +50,7 @@ import { TeamTemplatesSheet } from "../right-hand/TeamCard";
 import { useFailed } from "../routines/hooks";
 import { useDirectory, useEdition, useMeId } from "../shared/hooks";
 import { useOpenCredits } from "../wallet/hooks";
-import { usePlanHold } from "./parts";
+import { usePaysOnWeb, usePlanHold } from "./parts";
 
 type Answer = "pending" | "answering" | "still_missing";
 
@@ -117,7 +117,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
   const status = useAiStatus(orgId);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const meId = useMeId();
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   // On a self-hosted server, the agent's owner may move it to a computer of theirs whose Claude Code or Codex is
   // signed in, in one press (`ownSignInElsewhere`), as on the web.
   const qc = useQueryClient();
@@ -362,6 +362,8 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
   const thread = useThreadMessages(orgId, m.threadId ? m.channelId : undefined, m.threadId ?? "");
   const messages = m.threadId ? thread.data : channel;
   const started = useRef(false);
+  const edition = useEdition();
+  const paysOnWeb = usePaysOnWeb(org);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [templates, setTemplates] = useState(false);
   const agent = dir.agentById.get(card.agentId);
@@ -388,6 +390,7 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
   const answering = !replied && answer !== null;
   // Not known yet: no moment of "Plano ativo" on a card an AI has long answered.
   if (state === "connect" && !status.data) return null;
+  // `hold` is there: without one the card is past the wall (`keptCardState`).
   const code = hold ?? "payment";
   // With no team yet, the way to one needs no model.
   const noTeam = isRightHand(agent) && can(org, "create_agents") && dir.agents.every(isRightHand);
@@ -439,11 +442,14 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
       <AskNote
         agentId={card.agentId}
         title={t("noAi.kept.title")}
-        hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}
+        // What the plan brings names the computer, which only a server that gives workspaces one has.
+        hint={t(code === "payment" && edition === "cloud" ? "noAi.kept.plan" : "standing.billing.sub")}
         text={
-          paysHere(can(org, "manage_billing"))
+          paysOnWeb
             ? t("common.joinSentences", { a: t(`noAi.kept.wait.${code}`), b: t("connectAi.billingWeb") })
-            : t("noAi.kept.askAdmin")
+            : paysHere(can(org, "manage_billing"))
+              ? t(`noAi.kept.wait.${code}`)
+              : t("noAi.kept.askAdmin")
         }
         foot={
           state === "held" && noTeam ? (

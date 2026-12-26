@@ -1,3 +1,5 @@
+import { approvalPortalOn } from "./approval-portal-switch";
+
 /**
  * What the right hand's ronda is told on top of any ronda's instructions (ADR 9005 §5): it runs the operation with
  * the person instead of watching it. Written by the server and read live on every run, so a stored routine never
@@ -65,7 +67,7 @@ export function specialistRondaBrief(input: {
     `# You are ${agentName}${roleLabel} on your specialist ronda for ${who}`,
     scopeLine,
     `1. Your second brain and context first. Before acting on any item below, check what you already know in your memory (search_context), the wiki, and the Drive. Record durable findings or decisions when you finish.`,
-    `2. Your specialty and own work. Review tasks, Kanban cards (especially those due in 24–48h, overdue, or stalled), adjustments clients asked at the portal, WhatsApp conversations, calendar events, and shared mailboxes relevant to your role. Move forward what your tools allow inside your permissions, and hand cross-specialty work to the right teammate with tell_agent.`,
+    `2. Your specialty and own work. Review tasks, Kanban cards (especially those due in 24–48h, overdue, or stalled),${approvalPortalOn() ? " adjustments clients asked at the portal," : ""} WhatsApp conversations, calendar events, and shared mailboxes relevant to your role. Move forward what your tools allow inside your permissions, and hand cross-specialty work to the right teammate with tell_agent.`,
     `3. Actionable proposals, never unsolicited external sends. When you prepare a next step that needs ${who}'s confirmation (a ready-to-send WhatsApp or email draft, a calendar meeting proposal, moving a Kanban card, or opening a task), include it as a structured proposal in \`hand_off\` (\`proposals\`) so ${who} can approve or apply it in one click. Never execute external sends or destructive actions without approval.`,
     `4. Anti-spam discipline. Speak through \`hand_off\` in ${who}'s language only when you resolved something, prepared a concrete draft/proposal, or spotted an urgent risk or deadline within 48 hours. Never repeat what your previous ronda already reported.`,
   ].join("\n\n");

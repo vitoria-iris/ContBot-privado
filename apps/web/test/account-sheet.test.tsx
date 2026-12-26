@@ -93,3 +93,25 @@ test("Apps conectados counts a server connected by its address too, as its page 
     .querySelector(".vd-acct__count");
   expect(apps?.textContent).toBe(String(state.connections.filter((c) => !c.revokedAt).length + 1));
 });
+
+test("Plano e cobrança is a row right under IA e plano where a billing service runs, only for who manages it", async () => {
+  phone();
+  const state = withChatPrefs(seedState({ authConfig: { billingUrl: "https://billing.example.com" } }));
+  const labels = () =>
+    [...screen().getByRole("dialog", { name: "Sua conta e o workspace" }).querySelectorAll(".vd-acct__label")].map(
+      (l) => l.textContent,
+    );
+  const { router } = await renderApp(`/org/${ORG_ID}/home`, { api: createFakeApi(state) });
+  await settle(8);
+  await click(screen().getByRole("button", { name: "Sua conta e o workspace" }));
+  expect(labels().slice(-3)).toEqual(["IA e plano", "Plano e cobrança", "Dispositivos"]);
+  await click(screen().getByRole("button", { name: "Plano e cobrança" }));
+  expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/billing`);
+  cleanup();
+
+  if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
+  await renderApp(`/org/${ORG_ID}/home`, { api: createFakeApi(state) });
+  await settle(8);
+  await click(screen().getByRole("button", { name: "Sua conta e o workspace" }));
+  expect(labels()).not.toContain("Plano e cobrança");
+});

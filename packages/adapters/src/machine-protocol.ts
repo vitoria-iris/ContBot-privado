@@ -538,6 +538,11 @@ export const OPENCODE_KEY_PROVIDER = "zen";
  */
 export const GROK_PROTOCOL = 43;
 /**
+ * Grok Build's refusal once the plan's weekly balance is spent: `402 {"error":"Grok Build usage balance exhausted"}`,
+ * which the CLI may print with no status. It is the plan's limit, not a billing failure. It names no reset time.
+ */
+export const GROK_BALANCE_EXHAUSTED = /usage[ _-]balance[ _-](?:(?:is|was|has been)[ _-])?exhausted/i;
+/**
  * From this protocol on (ADR 0143): the Antigravity brain. `brain.turn` takes `kind: "antigravity"` (Google's
  * Antigravity CLI, `agy -p --output-format stream-json`, one process per turn), `account` takes `kind: "antigravity"`
  * (a Google sign-in by a pasted code, `agy acp --login`, in the account's own home: a Google AI Pro or Ultra plan, or
@@ -916,6 +921,31 @@ export function parsePermissionNeeds(v: unknown): PermissionNeed[] {
     });
   }
   return out;
+}
+/** At most this many agents are told of, and an error is cut to `WORKER_ERROR_CHARS`. */
+export const WORKER_FAILURES_MAX = 200;
+export const WORKER_ERROR_CHARS = 300;
+
+/** System mode: an agent whose worker can't start on this computer, so nothing it runs there starts (ADR 0096). */
+export interface WorkerFailure {
+  agentId: string;
+  /** When it first failed, since it last worked (ISO). */
+  since: string;
+  /** What the start said, for whoever takes care of the computer. */
+  error: string;
+}
+
+/** `hello.workersFailed` and `workers.changed`: one per agent. */
+export function parseWorkerFailures(v: unknown): WorkerFailure[] {
+  if (!Array.isArray(v)) return [];
+  const out = new Map<string, WorkerFailure>();
+  for (const f of v.slice(0, WORKER_FAILURES_MAX)) {
+    if (!isObject(f) || !isString(f.agentId) || !f.agentId || f.agentId.length > 64 || out.has(f.agentId)) continue;
+    if (!isString(f.since) || Number.isNaN(Date.parse(f.since))) continue;
+    const error = isString(f.error) ? f.error.slice(0, WORKER_ERROR_CHARS) : "";
+    out.set(f.agentId, { agentId: f.agentId, since: f.since, error });
+  }
+  return [...out.values()];
 }
 
 /**
@@ -3619,6 +3649,8 @@ export interface RunnerInfo {
   toolchains?: RunnerToolchains;
   /** `OS_PERMISSIONS_PROTOCOL`: the OS permissions its agents' work waits on now (absent: older runner). */
   permissions?: PermissionNeed[];
+  /** System mode: the agents whose worker can't start there now (absent: an older runner, or not system mode). */
+  workersFailed?: WorkerFailure[];
   /** Protocol 50: the methods a new Claude sign-in for all agents can use here (`claudeLoginMethodsOf`). */
   claudeLoginMethods?: AuthMethod[];
   /** Why this computer doesn't list `cli_login` for all agents though it was switched on (its self-check's answer). */
@@ -4509,6 +4541,8 @@ export type RunnerFrame =
    * ones that just ended because the person allowed them, so the agents that waited go on. An older runner omits it.
    */
   | { type: "permissions.changed"; permissions: PermissionNeed[]; allowed?: OsPermission[] }
+  /** What `hello.workersFailed` said changed (an agent's worker can't start, or works again), whole. An older server drops it. */
+  | { type: "workers.changed"; failed: WorkerFailure[] }
   /** `PHONES_PROTOCOL`: the phones it reaches changed (one came or went, a state or a holder changed), whole. */
   | { type: "phones.changed"; phones: RunnerPhone[] }
   /**
@@ -5086,6 +5120,7 @@ export function parseRunnerFrame(raw: string): RunnerFrame | null {
         ...(Array.isArray(f.phones) ? { phones: parsePhones(f.phones) } : {}),
         ...(isObject(f.toolchains) ? { toolchains: parseToolchains(f.toolchains) } : {}),
         ...(Array.isArray(f.permissions) ? { permissions: parsePermissionNeeds(f.permissions) } : {}),
+        ...(Array.isArray(f.workersFailed) ? { workersFailed: parseWorkerFailures(f.workersFailed) } : {}),
         ...(isObject(f.holds) ? { holds: parseHolds(f.holds) } : {}),
       };
     }
@@ -5158,6 +5193,8 @@ export function parseRunnerFrame(raw: string): RunnerFrame | null {
       return isObject(f.executors) ? { type: "executors.changed", executors: parseExecutors(f.executors) } : null;
     case "toolchains.changed":
       return isObject(f.toolchains) ? { type: "toolchains.changed", toolchains: parseToolchains(f.toolchains) } : null;
+    case "workers.changed":
+      return Array.isArray(f.failed) ? { type: "workers.changed", failed: parseWorkerFailures(f.failed) } : null;
     case "permissions.changed":
       return Array.isArray(f.permissions)
         ? {

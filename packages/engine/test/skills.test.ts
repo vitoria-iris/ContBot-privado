@@ -7,6 +7,7 @@ import { systemText } from "@contobot/providers";
 import {
   createApiKeyConnection,
   createOrganization,
+  createSkillToolSource,
   deleteSkill,
   drainOutbox,
   enabledSkills,
@@ -32,7 +33,9 @@ import {
   saveSkill,
   setAgentAccess,
   setAgentSkills,
+  type ToolContext,
   type TooManyError,
+  updateSkill,
   updateSkillFromSource,
   ValidationError,
 } from "../src";
@@ -258,6 +261,48 @@ describe("import", () => {
       source: "manual",
     });
     expect(again.version).toBe(2);
+  });
+
+  test("an edit of the text or the description keeps the files; a new zip brings its own", async () => {
+    f = await setup();
+    const folder = zip({
+      "relatorio-semanal/SKILL.md": SKILL_MD,
+      "relatorio-semanal/templates/relatorio.md": "# Semana {{n}}",
+      "relatorio-semanal/scripts/build.py": "print('no')",
+    });
+    for (const personal of [false, true]) {
+      const skill = await importSkillZip(skillDeps(), f.owner.id, f.org.id, folder, { personal });
+      const edit = (input: Parameters<typeof updateSkill>[4]) =>
+        updateSkill(skillDeps(), f.owner.id, f.org.id, skill.id, input);
+      const described = await edit({ description: "Quando pedirem o relatório da semana." });
+      expect(described).toMatchObject({ version: 2, description: "Quando pedirem o relatório da semana." });
+      expect(described.files).toEqual(skill.files);
+      const rewritten = await edit({ body: "# Relatório\n\nUse templates/relatorio.md." });
+      expect(rewritten.version).toBe(3);
+      expect(rewritten.files).toEqual(skill.files);
+      const read = await getSkillFile(skillDeps(), f.owner.id, f.org.id, skill.id, "templates/relatorio.md");
+      expect(read).toMatchObject({ version: 3, content: "# Semana {{n}}" });
+      const shorter = zip({ "relatorio-semanal/SKILL.md": SKILL_MD, "relatorio-semanal/novo.md": "novo" });
+      const again = await importSkillZip(skillDeps(), f.owner.id, f.org.id, shorter, { personal });
+      expect(again.files.map((x) => x.path)).toEqual(["novo.md"]);
+    }
+  });
+
+  test("two edits at once: both versions have the files", async () => {
+    f = await setup();
+    const folder = zip({ "relatorio-semanal/SKILL.md": SKILL_MD, "relatorio-semanal/modelo.md": "# Semana" });
+    const skill = await importSkillZip(skillDeps(), f.owner.id, f.org.id, folder);
+    await Promise.all(
+      ["Um texto.", "Outro texto."].map((body) =>
+        updateSkill(skillDeps(), f.owner.id, f.org.id, skill.id, { body: `# Relatório\n\n${body}` }),
+      ),
+    );
+    const rows = await f.db.select().from(schema.skillFiles).where(eq(schema.skillFiles.skillId, skill.id));
+    expect(rows.map((r) => [r.version, r.path]).sort()).toEqual([
+      [1, "modelo.md"],
+      [2, "modelo.md"],
+      [3, "modelo.md"],
+    ]);
   });
 
   test("a folder zipped by the Mac's Finder installs: its __MACOSX copies and .DS_Store are left out", async () => {
@@ -1100,6 +1145,33 @@ describe("runtime", () => {
     expect(results[1]).toMatchObject({ name: "read_skill_file", isError: false });
     expect(results[1]?.content).toContain("# Semana {{n}}");
     expect(results[2]).toMatchObject({ name: "read_skill_file", isError: true });
+  });
+
+  test("a long skill and a long file are read to their end, page by page", async () => {
+    f = await setup({ skillTools: true });
+    const body = `# Guide\n${"Check the totals.\n".repeat(3000)}Last step: sign it.`;
+    const skill = await importSkillZip(
+      skillDeps(),
+      f.owner.id,
+      f.org.id,
+      zip({ "SKILL.md": SKILL_MD, "notes.md": body }),
+    );
+    await f.db.update(schema.skills).set({ body }).where(eq(schema.skills.id, skill.id));
+    await setAgentSkills(f.db, f.owner.id, f.org.id, f.agent.id, [{ skillId: skill.id, enabled: true }]);
+    const at = { channelId: f.general.id, threadRootId: null, triggerMessageId: null };
+    const ctx = { db: f.db, orgId: f.org.id, agentId: f.agent.id, runId: null, ...at } as unknown as ToolContext;
+    const tools = await createSkillToolSource(skillDeps()).tools(ctx);
+    const read = async (name: string, input: Record<string, unknown>) =>
+      (await tools.find((t) => t.name === name)?.execute({ name: skill.name, ...input }, ctx))?.content ?? "";
+    for (const [name, input] of [
+      ["load_skill", {}],
+      ["read_skill_file", { path: "notes.md" }],
+    ] as const) {
+      const first = await read(name, input);
+      expect(first).not.toContain("Last step: sign it.");
+      const offset = Number(/call this again with offset (\d+)\]/.exec(first)?.[1]);
+      expect(await read(name, { ...input, offset })).toContain("Last step: sign it.");
+    }
   });
 
   test("read_skill_file shows an image to a model brain; a PDF is described; files too large say so", async () => {

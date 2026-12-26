@@ -4,13 +4,13 @@ import { setupDom } from "@contobot/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedRoles, seedState } from "./fake-api";
+import { ADA_ID, ATLAS_ID, createFakeApiWithComputer, ENG_ID, ORG_ID, seedRoles, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
 
 const go = async (path: string, state = seedState()) => {
-  const r = await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
+  const r = await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApiWithComputer(state) });
   await settle(4);
   return { ...r, state };
 };

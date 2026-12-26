@@ -56,7 +56,7 @@ import {
   type PlanGate,
   planGate,
   planGateWithoutAgent,
-  planHoldOf,
+  planHoldKey,
   planHoldPhoneLine,
   planLineFix,
   planLineKey,
@@ -357,21 +357,24 @@ describe("the Cloud's plan gate tells the truth", () => {
       ).toEqual({ state: "billing", hold: "payment" });
     }
     expect(gateDims({ state: "billing", hold: "unpaid" })).toBe(true);
-    // A review hold isn't about money, and a self-hosted server has no plan to pay.
+    // A review hold isn't about money.
     expect(gate({ edition: "cloud", standing: { state: "hold", reason: "review" } }).state).not.toBe("billing");
-    expect(gate({ standing: { state: "hold", reason: "payment" } }).state).toBe("ready");
-    expect(planHoldOf("selfhost", { state: "hold", reason: "payment" })).toBeNull();
-    expect(planHoldOf("cloud", { state: "hold", reason: "ended" })).toBe("ended");
-    expect(planHoldOf("cloud", { state: "active", reason: null })).toBeNull();
-    // Before the edition is known a hold counts: no moment of Connect, and no answer started on a saved key.
-    expect(planHoldOf(null, { state: "hold", reason: "payment" })).toBe("payment");
-    expect(planHoldOf(null, { state: "active", reason: null })).toBeNull();
+    // The hold is the workspace's, on a server with no computer provisioner and before the edition is known too.
+    for (const edition of ["selfhost", "cloud", null] as const) {
+      for (const reason of ["payment", "unpaid", "ended"] as const) {
+        expect(gate({ edition, standing: { state: "hold", reason } })).toEqual({ state: "billing", hold: reason });
+      }
+      expect(gate({ edition, standing: { state: "active", reason: null } }).state).not.toBe("billing");
+    }
   });
 
   test("the phone's words for a hold: where to pay for whoever pays, who can for anyone else, never a link", () => {
     const t = ((key: string, o?: { a: string; b: string }) => (o ? `${o.a} ${o.b}` : key)) as unknown as TFunction;
     expect(planHoldPhoneLine(t, true)).toBe("connectAi.billing connectAi.billingWeb");
     expect(planHoldPhoneLine(t, false)).toBe("connectAi.billing standing.billing.askAdmin");
+    // The workspace's computer comes with the plan only where the server gives it one.
+    expect(planHoldKey("cloud")).toBe("connectAi.billing");
+    expect(planHoldPhoneLine(t, false, "plan", "selfhost")).toBe("standing.billing.sub standing.billing.askAdmin");
   });
 
   test("a kept message follows the hold first: a key saved earlier reads as ready and changes nothing", () => {
@@ -551,6 +554,11 @@ describe("withHomeComputer: a self-hosted agent with no computer signs its plan 
   const host = { id: "m2", kind: "host" as const, lastSeenAt: null, createdAt: new Date(NOW - 10_000).toISOString() };
   const gateOf = (choice: PlanChoice, view: AgentBrain | undefined, computer?: AiComputer) =>
     planGate({ choice, edition: "selfhost", setup: null, brain: view, computer });
+
+  test("a last seen kept from who may not read it isn't one that never connected", () => {
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 1 }, NOW)).toBe(true);
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 87 }, NOW)).toBe(false);
+  });
 
   test("Claude, ChatGPT, Gemini and OpenCode sign in on the computer it may have, instead of only an API key", () => {
     for (const choice of ["claude", "chatgpt", "gemini", "zen"] as const)
@@ -1255,6 +1263,28 @@ describe("a card says the real cause, not that the agent has no AI", () => {
       expect(serverBody(pt, "…", wait(code))).toBe(
         "O programa no meu computador precisa ser atualizado para o Codex responder. Respondo assim que ele for atualizado.",
       );
+    // With how to update it, where the note says: by the app there, or by the command for a computer without it.
+    const outdated =
+      "O programa no meu computador precisa ser atualizado para o Codex responder. Respondo assim que ele for atualizado.";
+    const updated = (update: unknown, code = "runner_outdated") => {
+      const meta = wait(code);
+      return serverBody(pt, "…", { ...meta, brainUnavailable: { ...meta.brainUnavailable, update } });
+    };
+    expect(updated({ way: "app", computer: "PC da Nina" })).toBe(
+      `${outdated}\n\nA versão nova do app do ContoBot resolve isto. Para atualizar, abra as configurações do app em PC da Nina e vá em Atualizações.`,
+    );
+    expect(updated({ way: "command", computer: "PC da Nina" })).toBe(
+      `${outdated}\n\nA versão nova do programa do ContoBot resolve isto. Para atualizar, rode \`dougbot-runner update\` em PC da Nina.`,
+    );
+    expect(updated({ way: "installer", computer: "servidor" })).toBe(
+      `${outdated}\n\nA versão nova do programa do ContoBot resolve isto. Para atualizar, rode de novo o comando de instalação em servidor, como root.`,
+    );
+    // A way or a computer it can't tell, or another wait: the line alone.
+    for (const update of [null, { way: "app" }, { way: "later", computer: "PC da Nina" }])
+      expect(updated(update)).toBe(outdated);
+    expect(updated({ way: "app", computer: "PC da Nina" }, "machine_paused")).toBe(
+      "O computador em que o Codex roda está pausado. Respondo quando ele for retomado.",
+    );
     expect(serverBody(pt, "…", wait("plan_not_owner"))).toBe(
       "O Codex está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
     );

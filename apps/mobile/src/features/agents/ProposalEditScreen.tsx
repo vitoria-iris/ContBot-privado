@@ -11,6 +11,7 @@ import { Button, EmptyState, fieldText, GroupedFooter, GroupedHeader, GroupedLis
 import { router } from "@/ui/navigation";
 import { openConnectAi } from "../ai/NoAiCard";
 import { requestComposerText } from "../chat/composer-request";
+import { NewAgentComputerField, openConnectComputer, useNewAgentComputer } from "../computer/NewAgentComputer";
 import { chatHref } from "../links/logic";
 import { useFailed } from "../routines/hooks";
 import { SettingsPage } from "../settings/parts";
@@ -67,7 +68,10 @@ function Form({ proposal: p }: { proposal: NonNullable<ReturnType<typeof useAgen
   // As on the card: only the person it was written for tries it with its first task.
   const firstTask = rightHand && p.forUserId === meId ? p.params.firstTask : undefined;
   const handleOk = AGENT_HANDLE.test(handle);
-  const ready = name.trim().length > 0 && handleOk;
+  const computer = useNewAgentComputer(org, {
+    preferred: draft.ai.kind === "account" ? draft.ai.machineId : null,
+  });
+  const ready = name.trim().length > 0 && handleOk && computer.ready;
   const shownName = name.trim() || draft.name;
   const toggle = (key: string) =>
     setLeft((prev) => {
@@ -81,6 +85,7 @@ function Form({ proposal: p }: { proposal: NonNullable<ReturnType<typeof useAgen
       {
         messageId: p.messageId,
         test: Boolean(firstTask),
+        machineId: computer.machineId,
         edits: { name: name.trim(), handle, role: role.trim(), instructions, leave: [...left] },
       },
       {
@@ -158,6 +163,14 @@ function Form({ proposal: p }: { proposal: NonNullable<ReturnType<typeof useAgen
         scrollEnabled={false}
         maxLength={200}
         accessibilityLabel={t("newAgent.steps.role.name")}
+      />
+
+      <GroupedHeader>{t("newAgent.computer.label")}</GroupedHeader>
+      <NewAgentComputerField
+        org={org}
+        computer={computer}
+        disabled={create.isPending}
+        onConnect={openConnectComputer}
       />
 
       <GroupedHeader>{t("newAgent.instructions")}</GroupedHeader>

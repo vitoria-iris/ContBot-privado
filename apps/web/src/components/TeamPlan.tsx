@@ -52,6 +52,7 @@ import { useTranslation } from "react-i18next";
 import { MESSAGE_STICKER } from "@/chat/ChatMedia";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { usePlanHold } from "@/components/ai/plan-hold";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { useConnectAi } from "@/components/ConnectAi";
 import { useChannelActions } from "@/components/channel-actions";
 import { DougUnavailable } from "@/components/DougUnavailable";
@@ -281,6 +282,7 @@ export function TeamPlanCardView({ message, card }: { message: Message; card: Te
   const connect = useConnectAi();
   const held = usePlanHold() !== null;
   const team = useTeamCard(org.id, { channelId: message.channelId, messageId: message.id });
+  const chooseComputer = useChooseComputer();
   // The agents no longer in the team, each archived one saying whether I manage it: Undo archives them all.
   const former = useFormerAgents(org.id).data;
   // Made here and now, on a hold: the new agents wave, once.
@@ -388,15 +390,17 @@ export function TeamPlanCardView({ message, card }: { message: Message; card: Te
                   variant="primary"
                   loading={team.create.isPending || card.state === "creating"}
                   disabled={team.deny.isPending}
-                  onClick={() =>
-                    team.create.mutate(undefined, {
+                  onClick={async () => {
+                    const on = await chooseComputer(org.id);
+                    if (!on) return;
+                    team.create.mutate(on.machineId, {
                       onSuccess: ({ noAi }) => {
                         if (held) setWave(true);
                         else if (noAi?.length) connect?.open({ agentId: noAi[0], agentIds: noAi });
                       },
                       onError: failed,
-                    })
-                  }
+                    });
+                  }}
                 >
                   {t(card.error ? "teamPlan.card.retry" : modeKey(org, "teamPlan.card.create"))}
                 </Button>
@@ -719,6 +723,7 @@ export function TeamTemplatesDialog({
   const doug = useDougTemplate(org.id, i18n.language, open && !personal);
   const dougAway = useDougUnavailable(org.id, i18n.language, open && !personal);
   const use = useApplyTeamTemplate(org.id);
+  const chooseComputer = useChooseComputer();
   const newAgent = useNewAgent();
   const [picked, setPicked] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -861,10 +866,12 @@ export function TeamTemplatesDialog({
           variant="primary"
           disabled={!chosen || made}
           loading={use.isPending}
-          onClick={() =>
-            chosen &&
+          onClick={async () => {
+            if (!chosen) return;
+            const on = await chooseComputer(org.id);
+            if (!on) return;
             use.mutate(
-              { templateId: chosen.id, locale: i18n.language, basic: chosen.basic },
+              { templateId: chosen.id, locale: i18n.language, basic: chosen.basic, ...on },
               {
                 onSuccess: (out) => {
                   // A step that failed: its reason here, the card stays open in the right hand's DM.
@@ -881,8 +888,8 @@ export function TeamTemplatesDialog({
                 },
                 onError: (e) => setFailed(errorText(t, e)),
               },
-            )
-          }
+            );
+          }}
         >
           {t(modeKey(org, "teamPlan.templates.create"))}
         </Button>

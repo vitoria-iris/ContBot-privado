@@ -235,6 +235,7 @@ export const ptBRRest = {
         "{{name}} não consegue responder agora: o programa no computador do plano precisa ser atualizado.",
       plan_tools:
         "{{name}} parou antes de responder: a IA do plano naquele computador não ficou só nas ferramentas do DougBot.",
+      plan_toolsWhy: "{{name}} parou: a IA do plano tentou usar uma ferramenta fora do agentes.chat ({{why}}).",
       /** `model`: the model whose own limit it is (not the plan's); the plan's other models still work. */
       model_limit:
         "{{name}} não consegue responder agora: o {{model}} chegou ao limite dele no plano. Os outros modelos do plano continuam funcionando.",
@@ -6542,6 +6543,8 @@ export const ptBRRest = {
       audienceNarrowed:
         "Só você fala com <b>{{name}}</b> agora: o plano de outra pessoa saiu, e o seu só responde a você.",
       routineWaitingPlan: "<b>{{name}}</b> espera o plano renovar para rodar uma tarefa que se repete",
+      routineWaitingPlanAt_one: "{{count}} rotina espera o {{plan}} voltar {{when}}",
+      routineWaitingPlanAt_other: "{{count}} rotinas esperam o {{plan}} voltar {{when}}",
       planResetUnknown: "O {{plan}} não disse quando o limite renova. O trabalho de <b>{{name}}</b> segue esperando.",
       aiLimit: "Sua conta <b>{{name}}</b> chegou ao limite. Os agentes nela pararam.",
       whatsappNeedsPerson: "<b>{{name}}</b> passou para você a conversa do WhatsApp com <b>{{chat}}</b>",
@@ -7846,6 +7849,8 @@ export const ptBRRest = {
         provider_unreachable: "A conexão do nosso servidor com {{provider}} falhou. Peça de novo daqui a pouco.",
         provider_failed: "{{provider}} respondeu com um erro. Peça de novo daqui a pouco.",
         provider_said: "A resposta de {{provider}}: {{detail}}",
+        provider_said_small_context:
+          "O servidor de modelos em {{provider}} dá a este modelo pouco contexto para um agente. Aumente o tamanho do contexto lá (recomendamos pelo menos 32.000 tokens) ou escolha outro modelo.",
         canceled: "Alguém parou a tarefa.",
         interrupted: "Interrompida porque o servidor reiniciou.",
         missing_credential: "Falta uma chave {{provider}} no workspace.",
@@ -7876,6 +7881,8 @@ export const ptBRRest = {
         /** The agent's CLI couldn't start its sandbox on its computer (bubblewrap refused), before the model was asked. */
         cli_sandbox:
           "O {{brain}} não consegue abrir o ambiente protegido dele neste computador. Escolha outra IA nas configurações do agente.",
+        cli_full:
+          "O que o agente leu era grande demais para o {{brain}}: um arquivo, uma página ou um resultado. Peça de novo em partes ou diga qual parte importa.",
         account_missing:
           "A conta escolhida para este agente não está mais no computador dele. Escolha outra nas configurações do agente ou adicione de novo.",
         /** A Codex turn on a Windows computer where MXC can't hold its commands (runner `windows_sandbox`). */
@@ -8413,6 +8420,17 @@ export const ptBRRest = {
     },
   },
   newAgent: {
+    computer: {
+      label: "Computador",
+      title: "Em qual computador?",
+      lead: "Os agentes novos trabalham nele. Dá para trocar depois.",
+      placeholder: "Escolha um computador",
+      choose: "Escolha o computador em que o agente vai trabalhar.",
+      none: "Todo agente trabalha em um computador. Conecte um para criar.",
+      connect: "Conectar computador",
+      failed: "Não deu para carregar os computadores.",
+      onItsWay: "em preparo",
+    },
     title: "Criar agente",
     railOrg: "{{org}} · você é {{role}}",
     stepsLabel: "Passos para criar o agente",
@@ -9012,6 +9030,29 @@ export const ptBRRest = {
     },
   },
   members: {
+    hold: {
+      suspended: "Suspenso",
+      suspend: "Suspender",
+      reactivate: "Reativar",
+      signOut: "Encerrar sessões",
+      suspendTitle: "Suspender {{name}}?",
+      suspendText:
+        "{{name}} perde o acesso a este workspace até alguém reativar. Nada é apagado, e os outros workspaces de {{name}} continuam como estão.",
+      signOutTitle: "Encerrar as sessões de {{name}}?",
+      signOutText:
+        "{{name}} precisa entrar de novo para abrir este workspace no navegador, no celular e no computador, e os apps de IA ligados a ele são desconectados. Quem também está em outro workspace continua conectado lá.",
+      suspendedToast: "Acesso de {{name}} suspenso",
+      reactivatedToast: "Acesso de {{name}} reativado",
+      signedOutToast: "Sessões de {{name}} encerradas",
+      pausedTitle: "Seu acesso a {{org}} está suspenso",
+      pausedText: "Nada foi apagado. Quem administra o workspace pode reativar.",
+      endedTitle: "Sua sessão em {{org}} foi encerrada",
+      endedText: "Entre de novo para voltar.",
+      signIn: "Entrar de novo",
+      errorSuspended: "Seu acesso a este workspace está suspenso.",
+      errorSignedOut: "Sua sessão neste workspace foi encerrada. Entre de novo.",
+      errorSelf: "Você não pode fazer isso na sua própria conta.",
+    },
     /** The channel's members column (and its sheet on a phone). */
     column: {
       label: "Membros de #{{channel}}",
@@ -9977,6 +10018,8 @@ export const ptBRRest = {
     activity: "Atividade",
     noActivity: "Nada ainda.",
     discussion: "Discussão",
+    unreadElsewhere_one: "{{count}} tarefa com mensagens não lidas não aparece aqui.",
+    unreadElsewhere_other: "{{count}} tarefas com mensagens não lidas não aparecem aqui.",
     conversation: {
       button: "Conversa",
       toggle_one: "Conversa, {{count}} mensagem",
@@ -11194,6 +11237,7 @@ export const ptBRRest = {
     pausedReason: {
       completed: "Encerrada: o objetivo foi cumprido",
       creator_left: "Pausada: quem criou saiu do workspace",
+      creator_suspended: "Pausada: quem criou está suspenso",
       creator_no_access: "Pausada: quem criou não pode mais falar nessa conversa",
       agent_archived: "Pausada: o agente foi arquivado",
       agent_not_in_channel: "Pausada: o agente não está mais no grupo",
@@ -11269,12 +11313,14 @@ export const ptBRRest = {
       stopped: "Parada por alguém",
       stoppedBy: "Parada por {{name}}",
       stalled: "Liberada: nada andou nela por 20 minutos",
+      ahead_lapsed: "Uma ação aprovada para este horário não aconteceu",
       no_report: "Terminou sem contar o resultado",
       handoff_blocked: "Não pôde contar: a tarefa que se repete foi pausada ou quem criou não pode mais falar ali",
       deleted: "Parou: a tarefa que se repete foi apagada",
       paused: "Parou: a tarefa que se repete foi pausada",
       lost: "Se perdeu no caminho e não terminou",
       creator_left: "Parou: quem criou saiu do workspace",
+      creator_suspended: "Parou: quem criou está suspenso",
       creator_no_access: "Não pôde contar: quem criou não pode mais escrever ali",
       audience: "Não rodou: quem criou não pode mais falar com o agente",
       agent_not_in_channel: "Não rodou: o agente não está mais no grupo",
@@ -12155,6 +12201,8 @@ export const ptBRRest = {
       lastBusiness: "{{every}} no último dia útil",
       yearly_one: "Todo ano em {{date}}",
       yearly_other: "A cada {{count}} anos em {{date}}",
+      yearlyIn_one: "Todo ano em {{months}}",
+      yearlyIn_other: "A cada {{count}} anos em {{months}}",
       at: "às {{times}}",
       from: "a partir das {{time}}",
       until: "até {{date}}",
@@ -12493,6 +12541,7 @@ export const ptBRRest = {
     removeAgents_other: "{{names}} usam esta habilidade e deixam de ter acesso a ela.",
     removeNone: "Nenhum agente usa esta habilidade.",
     removeGone: "Ela sai do workspace e não dá para desfazer.",
+    removeLeaves: "Ela sai do workspace.",
     removed: "{{name}} removida.",
     agentTitle: "Habilidades",
     agentSubtitle: "O que {{name}} pode abrir quando precisar.",
@@ -13791,6 +13840,7 @@ export const ptBRRest = {
     audienceRoles: "Cargos",
     audienceRoleDetail: "Cargo",
     audienceAgentDetail: "Agente",
+    audienceWriter: "Escreveu a maioria destas páginas",
     audiencePeople: "Pessoas",
     audienceNoMatch: "Ninguém com esse nome.",
     audienceSaved: "Pronto. O acesso foi atualizado.",
@@ -17317,6 +17367,7 @@ export const ptBRRest = {
       sendAgain: "O arquivo não chegou inteiro. Envie de novo.",
       serverKey: "Esta chave está definida nas configurações do servidor.",
       input: "Não deu certo. Confira o que preencheu e tente de novo.",
+      card: "Este cartão não pode ser aplicado como está. Peça um novo ao agente.",
       conflict: "Não dá para fazer isso agora. Atualize e tente de novo.",
       computer: "O computador não conseguiu fazer isso agora. Confira se ele está ligado e tente de novo.",
     },
@@ -18202,6 +18253,13 @@ export const ptBRRest = {
     },
   },
   devices: {
+    /** On an online computer's page: agents whose commands, tasks and browser don't start there at all. */
+    workFailed: {
+      title_one: "{{count}} agente não consegue rodar nada em {{computer}}",
+      title_other: "{{count}} agentes não conseguem rodar nada em {{computer}}",
+      next: "Comandos, tarefas e o navegador não abrem lá. Reinicie o computador e, se continuar, atualize o ContoBot nele.",
+      said: "O que ele disse: {{error}}",
+    },
     permission: {
       title: "Aguardando {{permission}} em {{computer}}",
       next: "Permita no app DougBot nesse computador.",
@@ -18323,6 +18381,9 @@ export const ptBRRest = {
       held: "Este workspace está pausado, então o controle espera até ele voltar a ficar ativo.",
       lost: "O controle acabou. Você voltou a assistir {{name}}.",
       typeLabel: "Digitar em {{name}}",
+      /** Um Android só digita o que o `adb shell input text` tem nas teclas. */
+      plainOnly:
+        "Daqui só chegam a {{name}} letras de A a Z sem acento, números e símbolos comuns. Digite o resto no próprio celular.",
     },
     status: {
       ready: "Pronto",
@@ -18385,6 +18446,7 @@ export const ptBRRest = {
       wifi_untrusted: "O iPhone não confia neste Mac",
       other: "Ele precisa de algo no dispositivo",
       iosTooOld: "Ele usa o iOS {{version}}, os agentes precisam do iOS 17 ou mais novo",
+      work_failed: "Os agentes não conseguem rodar nada lá",
     },
     fix: {
       locked: "Desbloqueie",
@@ -18412,6 +18474,7 @@ export const ptBRRest = {
       wifi_asleep: "Acorde e desbloqueie o iPhone",
       tunnel_down: "Deixe perto do Mac ou conecte o cabo",
       wifi_untrusted: "Conecte uma vez e toque em Confiar",
+      work_failed: "Reinicie o computador",
       other: "Veja do que ele precisa",
     },
     facts: {
@@ -19335,6 +19398,9 @@ export const ptBRRest = {
         joined: "Entrou no workspace",
         left: "Saiu do workspace",
         role_changed: "Mudou o cargo de um membro",
+        suspended: "Suspendeu um membro",
+        reactivated: "Reativou um membro",
+        signed_out: "Encerrou as sessões de um membro",
         password_link: "Gerou um link de senha nova para um membro",
       },
       role: {
@@ -19643,7 +19709,7 @@ export const ptBRRest = {
       support: "Quem cuida desta instalação, e como falar com eles.",
       about: "Quem faz, a licença e onde está o código-fonte.",
       generalPersonal: "O que os seus agentes sabem de você, e como este workspace funciona.",
-      usagePersonal: "Quanto de IA os seus agentes usam, e o seu plano.",
+      usagePersonal: "As suas IAs, e quanto os seus agentes usam.",
       connectorsPersonal: "Seus apps, conectados uma vez para os seus agentes.",
       membersPersonal: "Quem está aqui com você.",
       rolesPersonal: "O que cada pessoa daqui pode fazer. Quem é dono pode tudo.",
@@ -19805,6 +19871,11 @@ export const ptBRRest = {
       download: "Baixar o arquivo",
       neverLine: "Nunca leva chaves, senhas, logins nem conversas.",
       whatsIn: "O que vai no arquivo",
+      chooseTitle: "Escolha o que exportar",
+      chooseHint: "Uma tarefa que publica num grupo só vai junto com o grupo.",
+      driveFiles: "Arquivos do Drive",
+      driveLine: "{{size}} · todos os que você vê lá, num .zip à parte",
+      driveTooLarge: "Grande demais para baixar de uma vez ({{size}})",
     },
     readOnly: "Só admins mudam as configurações.",
     default: "Padrão do workspace",
@@ -20784,6 +20855,7 @@ export const ptBRRest = {
       addSiteHint: "exemplo.com ou *.exemplo.com",
       removeSite: "Tirar {{site}}",
       badSite: "Isso não parece um site. Use exemplo.com ou *.exemplo.com.",
+      sitesEmpty: "Adicione pelo menos um site.",
       saveFailed: "Não deu para salvar. Tente de novo.",
       signedIn: "O {{name}} fica com o login feito nos sites em que entrar, neste computador.",
       signedIn_female: "A {{name}} fica com o login feito nos sites em que entrar, neste computador.",
@@ -21093,6 +21165,13 @@ export const ptBRRest = {
       goNotAllowed_female: "Fora dos sites que a {{name}} pode abrir.",
       goBadAddress: "Isso não parece um endereço. Tente loja.com.br.",
       goFailed: "O site não abriu. Confira o endereço.",
+      chromeMissing: "{{computer}} não tem o Google Chrome, que o navegador usa. Instale lá e tente de novo.",
+      chromeMissingAdmin:
+        "{{computer}} não tem o Google Chrome, que o navegador usa. Quem administra precisa rodar o instalador do ContoBot nele de novo.",
+      chromeMissingCloud:
+        "Falta o Google Chrome em {{computer}}, e quem resolve é o ContoBot. Tente de novo mais tarde.",
+      chromeOutdated:
+        "O Google Chrome em {{computer}} é mais antigo que o último em que este navegador rodou. Atualize lá e tente de novo.",
       backTitle: "Devolver ao {{name}}",
       backTitle_female: "Devolver à {{name}}",
       backLabel: "Recado para o {{name}}",
@@ -21164,9 +21243,9 @@ export const ptBRRest = {
       title: "Recomeçar o workspace",
       text: "Apaga o que foi feito nele e começa de novo, com as mesmas pessoas.",
     },
-    goes: "Os agentes, as conversas, as DMs, os arquivos, as tarefas, as tarefas que se repetem e a memória",
+    goes: "O Conti e os outros agentes, as conversas, as DMs, os arquivos, as tarefas, as tarefas que se repetem e a memória",
     stays: "As pessoas, os cargos, os convites, as IAs, os computadores e os apps conectados",
-    fresh: "Depois ele abre como um workspace novo, com a configuração do começo",
+    fresh: "Depois abre a configuração do começo. Um Conti novo, sem histórico, aparece quando você terminar",
     /** Only where plans are billed. */
     plan: "O plano continua o mesmo, sem cobrança nova",
     now: "Acontece na hora e não tem volta.",
@@ -26837,6 +26916,12 @@ export const ptBRRest = {
         "O {{brain}} está desligado no meu computador. Respondo quando quem cuida dele ligar.",
       brain_unavailable_outdated:
         "O programa no meu computador precisa ser atualizado para o {{brain}} responder. Respondo assim que ele for atualizado.",
+      brain_update_app:
+        "A versão nova do app do agentes.chat resolve isto. Para atualizar, abra as configurações do app em {{computer}} e vá em Atualizações.",
+      brain_update_command:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode `dougbot-runner update` em {{computer}}.",
+      brain_update_installer:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode de novo o comando de instalação em {{computer}}, como root.",
       brain_unavailable_plan_owner:
         "O {{brain}} está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
       provider_unavailable: "Meu provedor de IA não está respondendo agora. Respondo assim que ele voltar.",
@@ -26871,6 +26956,9 @@ export const ptBRRest = {
       plan_limit_wait:
         "O plano do {{plan}} chegou ao limite. Vou tentar de novo {{when}} ou antes, se houver saldo disponível.",
       plan_limit_wait_unknown: "O plano do {{plan}} chegou ao limite. Respondo assim que ele renovar.",
+      /** A weekly balance spent, with no reset said (Grok Build). */
+      plan_limit_week_wait_unknown: "Limite semanal do {{plan}} atingido. Respondo assim que ele renovar.",
+      plan_limit_week_cut_unknown: "Limite semanal do {{plan}} atingido. Continuo de onde parei assim que ele renovar.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "A conta {{from}} chegou ao limite. Sigo na conta {{to}}.",
       plan_account_moved_ceiling: "A conta {{from}} atingiu o teto definido no DougBot. Sigo na conta {{to}}.",
@@ -26945,6 +27033,7 @@ export const ptBRRest = {
         "Agora não consigo responder: o programa no computador do meu plano precisa ser atualizado.",
       no_ai_plan_tools:
         "Parei antes de responder: a IA do meu plano naquele computador não ficou só nas ferramentas do DougBot.",
+      no_ai_plan_toolsWhy: "Parei: a IA do meu plano tentou usar uma ferramenta fora do agentes.chat ({{why}}).",
       no_ai_model_limit: "Agora não consigo responder: o {{model}} chegou ao limite dele no meu plano.",
       no_ai_model_region:
         "Não consigo responder: o {{model}} precisa da região Global ligada no OpenCode (Settings\u00a0›\u00a0Privacy).",
@@ -27132,6 +27221,7 @@ export const ptBRRest = {
       waiting_plan: "O plano de {{name}} está no limite.",
       waiting_budget: "O orçamento de {{name}} está no limite.",
       creator_left: "Quem criou saiu do workspace.",
+      creator_suspended: "Quem criou está suspenso.",
       creator_no_access: "Quem criou não tem mais acesso.",
       agent_archived: "{{name}} foi arquivado.",
       audience: "Quem criou não pode mais falar com {{name}}.",

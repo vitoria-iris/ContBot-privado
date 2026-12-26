@@ -519,9 +519,7 @@
     "body": "{{host}} 发起了请求。智能体可以运行命令、使用浏览器和这里的编程工具。文件夹稍后在偏好设置中添加。",
     "allow": "允许",
     "notNow": "以后再说",
-    "offerTitle": "允许 {{org}} 的智能体使用这台 {{device}}？",
-    "keepReady": "保持就绪：登录时打开 DougBot",
-    "offerOnlyIf": "仅当你希望这台 {{device}} 也承担智能体的工作时才需要。选择“以后再说”，你仍可以照常在这里使用 {{org}}。",
+    "autoBody": "你在那里的智能体现在可以使用这台 {{device}}。可在偏好设置中更改。",
     "canDo": "智能体在这里能做什么",
     "foldersLater": "还没有你的文件夹。稍后可在“偏好设置 › 文件夹”中添加。",
     "linkTitle": "将这台 {{device}} 连接到 {{org}}？",
@@ -530,6 +528,7 @@
     "linkBody": "如果不是你发起的请求，请选择“以后再说”。",
     "waiting": "正在等待 {{by}} 允许加入…",
     "done": "已连接到 {{org}}",
+    "already": "这台 {{device}} 已连接到 {{org}}",
     "internet": "智能体使用这台电脑的网络",
     "internetOn": "智能体打开的网站会看到你的位置",
     "internetOff": "已关闭：智能体使用平常的连接",
@@ -540,8 +539,7 @@
     "denied": "{{by}} 没有允许加入。什么都没有改变。",
     "letOrg": "允许 {{org}} 的智能体使用这台 {{device}}",
     "canUse": "智能体可以使用",
-    "notUsing": "该工作区的智能体不使用这台 {{device}}",
-    "already": "这台 {{device}} 已连接到 {{org}}"
+    "notUsing": "该工作区的智能体不使用这台 {{device}}"
   },
   "prepare": {
     "title": "准备好这台 {{device}}",

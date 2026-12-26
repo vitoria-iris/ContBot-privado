@@ -39,7 +39,8 @@ import {
   TASKS_PROTOCOL,
   type Unsubscribe,
 } from "@contobot/adapters";
-import { and, type Database, eq, inArray, lt, schema, sql } from "@contobot/db";
+import { toolCallTimeoutMs } from "@contobot/adapters/call-time";
+import { and, type Database, eq, inArray, lt, or, schema, sql } from "@contobot/db";
 import type { ToolImage } from "@contobot/providers";
 import { getAgentCached } from "./agents";
 import { UUID } from "./authority";
@@ -57,6 +58,7 @@ import {
   storeMachineExecutors,
   storeMachinePermissions,
   storeMachineToolchains,
+  storeMachineWorkers,
 } from "./machine-access";
 import {
   accountsToRemove,
@@ -110,6 +112,7 @@ import {
 import { enqueue } from "./outbox";
 import { isRightHand } from "./right-hand";
 import { SHARED_SEAT } from "./right-hand-seats";
+import { RUN_TOOL_TOKEN_TTL_MS } from "./run-tool-tokens";
 import { assertCanWork, standingRefusal } from "./standing";
 import { within } from "./within";
 
@@ -444,15 +447,16 @@ export interface MachineHubDeps {
  * CLI behind a live socket): it fails instead of keeping the run "working".
  * Every `brain.event`, and every bridge call with the turn's token (a
  * permission prompt polls every few seconds while it waits for a person),
- * restarts it; a long legit turn keeps talking. A dropped socket is caught much
- * sooner: its pending requests fail when it closes, is replaced or stops
- * answering pings.
+ * restarts it; a long legit turn keeps talking, and one waiting on a tool of
+ * ours is alive for as long as that call may take (`toolCallTimeoutMs`). A
+ * dropped socket is caught much sooner: its pending requests fail when it
+ * closes, is replaced or stops answering pings.
  */
 export const BRAIN_IDLE_TIMEOUT_MS = 15 * 60_000;
 
 /**
  * Default time a request may take: a command's own timeout plus slack; an upload 5.5 minutes; a pull 10.5 (the
- * runner's own limit is 10, and says why); the rest 2 minutes.
+ * runner's own limit is 10, and says why); a brain turn as long as its tool token lives; the rest 2 minutes.
  */
 export function requestTimeoutMs(request: MachineRequest) {
   if (request.op === "exec") return (request.timeoutSeconds + 30) * 1000;
@@ -460,8 +464,9 @@ export function requestTimeoutMs(request: MachineRequest) {
   if (request.op === "pull") return 630_000;
   // A clone of a big repository on a slow link: its own deadline plus slack.
   if (request.op === "git.sync") return (Math.max(1, request.timeoutSeconds) + 30) * 1000;
-  // A brain turn may wait on a person (a command approval) for up to 30 minutes, more than once.
-  if (request.op === "brain.turn") return 3 * 3600_000;
+  // A brain turn goes on for as long as it works: what ends a stuck one is its silence (`BRAIN_IDLE_TIMEOUT_MS`).
+  // Past its token's life its tools would be refused, so it ends there.
+  if (request.op === "brain.turn") return RUN_TOOL_TOKEN_TTL_MS;
   // A Maestro flow (with its recording) runs to its own deadline, at most 10 minutes; a recording to its length; an
   // install pushes a big build over USB.
   if (request.op === "phone.flow") return (Math.min(Math.max(1, request.timeoutSeconds), 600) + 120) * 1000;
@@ -599,8 +604,10 @@ export const MACHINE_RPC_KEEP_MS = 60 * 60_000;
 const RPC_REPLY_TRIES = 60;
 
 /**
- * An `mcp.call`'s answer is kept this long by its `callId` (`machine_mcp_calls`): the runner sends a call
- * cut by a reconnect again within its own timeout (6 minutes), and the copy gets the first answer.
+ * An `mcp.call`'s answer is kept this long by its `callId` (`machine_mcp_calls`), from when it was given: the runner
+ * sends a call cut by a reconnect again within its own timeout (`toolCallTimeoutMs`), and the copy gets the first
+ * answer. A call not answered yet keeps its row for as long as its turn's tools work (`RUN_TOOL_TOKEN_TTL_MS`): its
+ * command may run for an hour, and without the row a copy would run it again.
  */
 export const MCP_CALL_KEEP_MS = 10 * 60_000;
 
@@ -981,7 +988,8 @@ export function createMachineHub(deps: MachineHubDeps) {
         frame.apps ||
         frame.claudeLoginMethods ||
         frame.toolchains ||
-        frame.permissions
+        frame.permissions ||
+        frame.workersFailed
           ? {
               executors: {
                 // A runner that hasn't looked yet leaves the CLIs out: the last ones stored stand.
@@ -1000,6 +1008,7 @@ export function createMachineHub(deps: MachineHubDeps) {
                 ...(frame.claudeLoginMethods ? { claudeLoginMethods: frame.claudeLoginMethods } : {}),
                 ...(loginBlocked ? { claudeLoginBlocked: loginBlocked } : {}),
                 ...(frame.authEgressGroup ? { authEgressGroup: true as const } : {}),
+                ...(frame.workersFailed ? { workersFailed: frame.workersFailed } : {}),
                 ...(Object.keys(ownUsage).length > 0 ? { ownUsage } : {}),
                 // A runner whose probe hasn't finished says none: the last ones stored stand.
                 ...((frame.toolchains ?? machine.executors?.toolchains)
@@ -1278,7 +1287,22 @@ export function createMachineHub(deps: MachineHubDeps) {
       (to
         ? once(mcpElsewhere, id, () => callElsewhere(orgId, machineId, to, frame))
         : once(mcpCalls, id, () => answerOnce(orgId, machineId, frame)));
-    void answer.catch(bridgeFailed).then((out) => send(conn, mcpResultFrame(frame.callId, out, conn.protocol)));
+    const waited = keepAwaited(conn, frame);
+    void answer.catch(bridgeFailed).then((out) => {
+      waited();
+      send(conn, mcpResultFrame(frame.callId, out, conn.protocol));
+    });
+  }
+
+  /** A turn waiting on a tool of ours says nothing until it answers: no silence of its own, for as long as it may take. */
+  function keepAwaited(conn: MachineConnection, frame: McpCall) {
+    const until = Date.now() + toolCallTimeoutMs(frame.tool, frame.args);
+    const timer = setInterval(() => {
+      if (conn.closed || Date.now() > until) return clearInterval(timer);
+      touchBrain(conn, (b) => Boolean(frame.token) && b.token === frame.token);
+    }, brainIdleMs / 3);
+    timer.unref?.();
+    return () => clearInterval(timer);
   }
 
   /** A copy of a call this process is answering waits on the same answer. */
@@ -1746,7 +1770,17 @@ export function createMachineHub(deps: MachineHubDeps) {
     lastCleanup = Date.now();
     await db
       .delete(machineRpc)
-      .where(lt(machineRpc.createdAt, new Date(Date.now() - MACHINE_RPC_KEEP_MS)))
+      .where(
+        and(
+          lt(machineRpc.createdAt, new Date(Date.now() - MACHINE_RPC_KEEP_MS)),
+          // The process that asked reads the turn's answer from its row, however long the turn took.
+          or(
+            sql`${machineRpc.request}->>'op' is distinct from 'brain.turn'`,
+            lt(machineRpc.repliedAt, new Date(Date.now() - MACHINE_RPC_KEEP_MS)),
+            lt(machineRpc.createdAt, new Date(Date.now() - RUN_TOOL_TOKEN_TTL_MS - MACHINE_RPC_KEEP_MS)),
+          ),
+        ),
+      )
       .catch(() => undefined);
     await db
       .delete(machineMcpCalls)
@@ -1790,6 +1824,8 @@ export function createMachineHub(deps: MachineHubDeps) {
     };
     options.signal?.addEventListener("abort", onAbort, { once: true });
     const deadline = Date.now() + (options.timeoutMs ?? requestTimeoutMs(request)) + 10_000;
+    // The holder takes a request the moment it hears of it: a turn nobody took by then was never heard of.
+    const takenBy = request.op === "brain.turn" ? Date.now() + BRAIN_IDLE_TIMEOUT_MS : deadline;
     let checkedAt = Date.now();
     try {
       await pubsub.publish(machineRpcTopic(machine.connectedReplica), {
@@ -1843,11 +1879,14 @@ export function createMachineHub(deps: MachineHubDeps) {
             continue;
           }
         }
-        if (Date.now() >= deadline) {
-          await db
+        if (Date.now() >= deadline || (row?.status === "pending" && Date.now() >= takenBy)) {
+          const [untaken] = await db
             .update(machineRpc)
             .set({ status: "failed", repliedAt: new Date() })
-            .where(and(eq(machineRpc.id, rpc.id), eq(machineRpc.status, "pending")));
+            .where(and(eq(machineRpc.id, rpc.id), eq(machineRpc.status, "pending")))
+            .returning({ id: machineRpc.id });
+          // Taken since it was read: it is being answered.
+          if (!untaken && Date.now() < deadline) continue;
           throw new MachineRequestError("timeout", `the computer ${machine.name} did not answer in time`);
         }
         await new Promise<void>((resolve) => {
@@ -1961,7 +2000,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         running.delete(rpcId);
       }
     }
-    // The only record of a turn that may have run for an hour.
+    // The only record of a turn that may have run for an hour. A row its caller ended takes none: nobody reads it.
     await untilWritten(() =>
       db
         .update(machineRpc)
@@ -1970,7 +2009,7 @@ export function createMachineHub(deps: MachineHubDeps) {
           reply: reply as unknown as Record<string, unknown>,
           repliedAt: new Date(),
         })
-        .where(eq(machineRpc.id, rpcId)),
+        .where(and(eq(machineRpc.id, rpcId), eq(machineRpc.status, "running"))),
     );
     await pubsub.publish(machineRpcReplyTopic(rpcId), { type: "machine.rpc.reply", rpcId }).catch(() => undefined);
   }
@@ -2208,6 +2247,10 @@ export function createMachineHub(deps: MachineHubDeps) {
       } else if (frame.type === "permissions.changed") {
         await storeMachinePermissions({ db, pubsub }, conn.machineId, frame.permissions, frame.allowed).catch((error) =>
           deps.log?.warn("permissions.changed failed", { machineId: conn.machineId, error: String(error) }),
+        );
+      } else if (frame.type === "workers.changed") {
+        await storeMachineWorkers({ db, pubsub }, conn.machineId, frame.failed).catch((error) =>
+          deps.log?.warn("workers.changed failed", { machineId: conn.machineId, error: String(error) }),
         );
       } else if (frame.type === "phones.changed") {
         if (conn.protocol >= PHONES_PROTOCOL && conn.orgId) {

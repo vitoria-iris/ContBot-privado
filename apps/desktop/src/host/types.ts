@@ -142,6 +142,8 @@ export interface Host {
    * rejects with `link_expired` (unknown, used or expired) or `unreachable`.
    */
   pairLinkInfo(server: string, code: string): Promise<LinkInfo>;
+  /** Confirms this computer's own code on `server` with the main window's session (the popover's one call there); its id. */
+  confirmPair(server: string, orgId: string, userCode: string): Promise<string>;
   /** The system's own dialog before Preferences pairs this computer with `org` on `server`: false when declined. */
   askToPair(server: string, org: string): Promise<boolean>;
   /**

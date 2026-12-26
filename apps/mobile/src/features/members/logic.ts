@@ -110,22 +110,24 @@ export function roleLine(
 export function memberLine(
   t: TFunction,
   locale: string,
-  person: Pick<Person, "role" | "roleIds" | "online" | "lastSeenAt" | "joinedAt"> & { handle?: string },
+  person: Pick<Person, "role" | "roleIds" | "online" | "lastSeenAt" | "joinedAt" | "suspended"> & { handle?: string },
   roles: readonly OrgRole[],
   now = new Date(),
 ) {
   const handle = person.handle ? `@${person.handle} · ` : "";
+  const held = person.suspended ? `${t("members.hold.suspended")} · ` : "";
   const seen = person.online
     ? t("members.activeNow")
     : person.lastSeenAt
       ? t("members.seen", { when: relativeTime(t, locale, person.lastSeenAt, now) })
       : t("members.joined", { when: formatShortDate(locale, person.joinedAt) });
-  return `${handle}${roleLine(t, person, roles) ?? t("roles.member")} · ${lowerFirst(seen, locale)}`;
+  return `${handle}${held}${roleLine(t, person, roles) ?? t("roles.member")} · ${lowerFirst(seen, locale)}`;
 }
 
 /**
  * What a person's row offers in its menu, in order: a message to anyone but oneself, their cargos when the viewer may
- * give one (P11, "Cargos de Carla"), blocking or unblocking them, then removing them (or leaving, on one's own row) when the viewer may. Empty: the
+ * give one (P11, "Cargos de Carla"), blocking or unblocking them, suspending or reactivating them and ending their
+ * sessions here (`hold`, docs/adr/doug-0226-suspend-a-member.md), then removing them (or leaving, on one's own row) when the viewer may. Empty: the
  * row has no menu.
  */
 export function memberActions(
@@ -134,11 +136,14 @@ export function memberActions(
   cargos = false,
   /** Whether the viewer blocked them (docs/adr/doug-0120-report-and-block.md): null where the server has no blocking. */
   blocked: boolean | null = null,
-): ("dm" | "roles" | "block" | "unblock" | "remove" | "leave")[] {
+  /** What the viewer may do about their access here; null: nothing. */
+  hold: "suspend" | "reactivate" | null = null,
+): ("dm" | "roles" | "block" | "unblock" | "suspend" | "reactivate" | "signOut" | "remove" | "leave")[] {
   return [
     ...(mine ? [] : (["dm"] as const)),
     ...(cargos ? (["roles"] as const) : []),
     ...(mine || blocked === null ? [] : ([blocked ? "unblock" : "block"] as const)),
+    ...(hold ? ([hold, "signOut"] as const) : []),
     ...(removable ? ([mine ? "leave" : "remove"] as const) : []),
   ];
 }

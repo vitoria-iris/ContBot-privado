@@ -51,10 +51,10 @@ export function RightHandIntro({ agent, channelId, waveFrom }: { agent: Agent; c
   const dir = useDirectory();
   const status = useAiStatus(orgId);
   const team = dir.agents.filter((a) => !isRightHand(a));
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const setup = useComputerSetup(orgId);
   const checklist = useFirstRun(agent).state;
-  // A hold is known with the edition: until then no card, so Connect doesn't flash before the checklist.
+  // Until the computer's setup is known too, no card: Connect doesn't flash before the checklist.
   const noAi = aiStateOf(status.data, agent.id) === "no_ai";
   const aiKnown = Boolean(status.data) && !setup.isPending;
   const createsAgents = can(org, "create_agents");

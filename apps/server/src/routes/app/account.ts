@@ -23,6 +23,7 @@ import {
   deriveSecret,
   getOrganization,
   hasPassword,
+  heldWorkspaces,
   hidesBugDesk,
   INVITE_CHOICES_MAX,
   invitationLogoFile,
@@ -48,6 +49,7 @@ import {
   portalHere,
   previewInvitation,
   queueInvitationEmail,
+  reactivateMember,
   removalPreview,
   removeAvatar,
   removeMember,
@@ -71,7 +73,9 @@ import {
   setOrgLogo,
   settleJoinRequests,
   signInOptions,
+  signOutMember,
   soleOwnerRefusal,
+  suspendMember,
   toldReason,
   USER_LOCALES,
   undoEmailChange,
@@ -204,6 +208,13 @@ const Me = z
         }),
     }),
     organizations: z.array(Organization),
+    heldWorkspaces: z
+      .array(z.object({ id: z.string(), name: z.string(), reason: z.enum(["suspended", "signed_out"]) }))
+      .optional()
+      .openapi({
+        description:
+          "Workspaces the person belongs to that this session can't open (docs/adr/doug-0226-suspend-a-member.md): `suspended` by an admin, or `signed_out`, opening again after a new sign-in. Not in `organizations`; absent when there is none.",
+      }),
     clientCode: z.string().nullable().openapi({
       description:
         "This installation's client code (`DOUG_CLIENT_CODE`), shown in Support. Null: none. Never on the sign-in screen (`GET /auth-config`).",
@@ -276,7 +287,11 @@ export function accountRoutes(deps: AppDeps) {
     ownerKey: Boolean(config.OWNER_KEY_SHA256),
   });
   /** `GET /me`'s body; null once the account is deleted. */
-  const meBody = async (user: { id: string; name: string; email: string }): Promise<z.infer<typeof Me> | null> => {
+  /** `signedInAt`: when the session asking signed in; absent for the browser's other accounts. */
+  const meBody = async (
+    user: { id: string; name: string; email: string },
+    signedInAt = new Date(),
+  ): Promise<z.infer<typeof Me> | null> => {
     const [memberships, password, verified, creates, unfinished, account, onThisMac] = await Promise.all([
       listMemberships(db, user.id),
       hasPassword(db, user.id),
@@ -287,6 +302,8 @@ export function accountRoutes(deps: AppDeps) {
       confirmsOnThisMac(proofDeps(), user.id),
     ]);
     if (verified === null) return null;
+    const held = await heldWorkspaces(db, user.id, signedInAt);
+    const heldIds = new Set(held.map((h) => h.orgId));
     const onboardingOf = (orgId: string) => unfinished.find((u) => u.organization.id === orgId);
     const brandWaits = await brandPendingIn(
       db,
@@ -329,7 +346,7 @@ export function accountRoutes(deps: AppDeps) {
       clientCode: config.DOUG_CLIENT_CODE ?? null,
       // The bug reports' workspace is only `/reportabug` for whoever just reports there (docs/adr/doug-0064-report-a-bug.md).
       organizations: memberships
-        .filter((m) => !hidesBugDesk(bugReportDesk(config), m))
+        .filter((m) => !heldIds.has(m.orgId) && !hidesBugDesk(bugReportDesk(config), m))
         .map((m) => {
           const setup = onboardingOf(m.orgId);
           const deleting = deletions.get(m.orgId);
@@ -372,6 +389,7 @@ export function accountRoutes(deps: AppDeps) {
               : {}),
           };
         }),
+      ...(held.length ? { heldWorkspaces: held.map(({ orgId, name, reason }) => ({ id: orgId, name, reason })) } : {}),
       // Absent, not null, on a server with no client: its answer is the build's own, byte for byte (ADR doug-0032).
       ...(deps.client ? { client: { name: deps.client.name, accent: deps.client.accent } } : {}),
       ...(await updateNoticeFor(user.id, memberships)),
@@ -539,7 +557,7 @@ export function accountRoutes(deps: AppDeps) {
             }),
             cloud: z.boolean().openapi({
               description:
-                "One of ContoBot's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
+                "One of ContoBot's own servers (`cloud` in `GET /api/instance`). The apps show About on every server, these included.",
             }),
             sourceDownload: z.string().nullable().openapi({
               description:
@@ -611,7 +629,7 @@ export function accountRoutes(deps: AppDeps) {
           cloud: isAgentesCloud(config.PUBLIC_URL),
           sourceDownload: deps.sourceDownload ?? null,
           landingPage: landingPageOn(config),
-          companyRequests: await signedInOwner(c),
+          companyRequests: config.COMPANY_REQUESTS && (await signedInOwner(c)),
           turnstileSiteKey: deps.adapters.humanCheck?.siteKey ?? null,
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
@@ -962,7 +980,8 @@ export function accountRoutes(deps: AppDeps) {
       responses: { 200: json(Me), 401: errors[401] },
     }),
     async (c) => {
-      const me = await meBody(c.get("user"));
+      const signedIn = (await sessionOf(deps.auth, c.req.raw.headers))?.session.createdAt;
+      const me = await meBody(c.get("user"), signedIn);
       if (!me) return apiError(c, 401, "unauthorized", "Sign in to continue");
       return c.json(me, 200);
     },
@@ -1857,13 +1876,16 @@ export function accountRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId } = c.req.valid("param");
-      await requirePermission(db, c.get("user").id, orgId, "read");
+      const viewer = await requirePermission(db, c.get("user").id, orgId, "read");
+      const manages = can(viewer, "manage_members");
       const members = await listMembers(db, orgId);
       return c.json(
         {
           // Status and availability only go out through `/people`, where a hidden person reads as offline.
-          members: members.map(({ availability, statusText, statusEmoji, statusUntil, ...m }) => ({
+          members: members.map(({ availability, statusText, statusEmoji, statusUntil, suspendedAt, ...m }) => ({
             ...m,
+            // Who is suspended is for who can do something about it.
+            ...(manages && suspendedAt ? { suspended: true } : {}),
             joinedAt: m.joinedAt.toISOString(),
           })),
         },
@@ -1947,6 +1969,41 @@ export function accountRoutes(deps: AppDeps) {
       return c.body(null, 204);
     },
   );
+
+  const MEMBER_ACCESS = [
+    [
+      "suspend",
+      suspendMember,
+      "Suspend a member",
+      "Pauses their access to this workspace and deletes nothing: from then on they are refused it (403 `membership.suspended`) and their sockets there close (4405), while their other workspaces stay. Suspending who already is does nothing.",
+    ],
+    ["reactivate", reactivateMember, "Reactivate a suspended member", "Gives their access back as it was."],
+    [
+      "sign-out",
+      signOutMember,
+      "End a member's sessions in this workspace",
+      "Every browser, phone and desktop app signed in until now has to sign in again to open it (403 `membership.signed_out`, sockets close 4401), and their AI apps and personal tokens here are revoked. Sessions belong to the account, so someone in another workspace stays signed in for it; someone only here is signed out altogether.",
+    ],
+  ] as const;
+  for (const [action, act, summary, description] of MEMBER_ACCESS) {
+    app.openapi(
+      createRoute({
+        method: "post",
+        path: `/organizations/{orgId}/members/{userId}/${action}`,
+        tags,
+        security,
+        summary,
+        description: `${description} Needs \`manage_members\` and someone below you (owners: \`manage_owners\`), never yourself (403 \`member.self\`).`,
+        request: { params: MemberParams },
+        responses: { 204: noContent[204], ...errors },
+      }),
+      async (c) => {
+        const { orgId, userId } = c.req.valid("param");
+        await act(db, c.get("user").id, orgId, userId, { pubsub: deps.adapters.pubsub });
+        return c.body(null, 204);
+      },
+    );
+  }
 
   app.openapi(
     createRoute({

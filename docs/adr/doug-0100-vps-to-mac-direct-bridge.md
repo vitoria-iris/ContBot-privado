@@ -75,3 +75,9 @@ In a hybrid DougBot topology — a VPS hosting the server and workspace agents a
 
 - Live video streaming (`stream.open`) of a personal Mac screen back to the web UI (intentionally excluded for privacy; Notch indicator + physical interruption + Stop button cover local supervision).
 - Fine-grained per-Shortcut allowlists beyond macOS's own Shortcuts TCC gate and DougBot's device access rules.
+
+## Addendum 2026-12-25: AppleScript and a Mac's screen are asked for each time
+
+- `mac_applescript` no longer keeps an "Aprovar sempre" per target app (§5). The `app` field is the title of the script's card; what is approved is the script itself. So a yes covers the script on its card and no other (`rememberTarget` answers null), its card offers no "Aprovar sempre", and a rule kept before stays listed but covers no call: remove it in the agent's approvals if you like.
+- `desktop_do` on a connected Mac keeps no rule, as §6 says, also when the agent has a desktop of its own. There a yes kept for that desktop (`desktop_do` with no `computer`) goes on covering it, and never a Mac's screen.
+- "Nunca perguntar" is unchanged: an agent set to it runs both without a card.

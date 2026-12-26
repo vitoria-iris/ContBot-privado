@@ -87,6 +87,10 @@ export interface MessageReceipt {
   byAgent?: true;
   /** Routed to nobody: the organization has no AI connected (with the Connect step the message asked for). */
   noAi?: { intent?: ConnectIntent; provider?: string };
+  /** With `noAi`: it came in on a billing hold, to be routed once the hold lifts. */
+  kept?: true;
+  /** Agent id → the run a billing hold stopped, its message kept for after it (`keptRunsOf`). */
+  keptRuns?: Record<string, string>;
   /** Routed to nobody: the workspace used up its platform AI for the month, so only @mentions start agents. */
   platformCap?: true;
   /** Who picked the agents (ADR 0074). */
@@ -203,6 +207,52 @@ function withFailure(
   return { ...state, [messageId]: { ...receipt, failures: { ...receipt.failures, [agentId]: why } } };
 }
 
+/** Notes that a billing hold stopped this agent's run on the message (`reason: no_ai` with `kept`). */
+function withKept(
+  state: ReceiptsState,
+  messageId: string,
+  agentId: string,
+  runId: string | undefined,
+  kept: boolean | undefined,
+): ReceiptsState {
+  const receipt = state[messageId];
+  if (!kept || !runId || !receipt || receipt.keptRuns?.[agentId] === runId) return state;
+  return { ...state, [messageId]: { ...receipt, keptRuns: { ...receipt.keptRuns, [agentId]: runId } } };
+}
+
+/**
+ * The runs a billing hold stopped that still keep this message (ADR 0079 §7), by agent: none once another run answers
+ * it, since the receipt follows that one.
+ */
+export const keptRunsOf = (receipt: MessageReceipt | undefined): [agentId: string, runId: string][] =>
+  Object.entries(receipt?.keptRuns ?? {}).filter(
+    ([agentId, runId]) =>
+      receipt?.runOf?.[agentId] === runId && receipt.agents.some(([id, phase]) => id === agentId && phase === "no_ai"),
+  );
+
+/**
+ * My newest message here that a billing hold kept, for an agent that can think now: the one to ask for, since the
+ * server answers with it every message I have kept in that conversation. `asked`: runs already asked for.
+ */
+export function keptToAnswer(
+  messages: readonly Message[],
+  receipts: ReceiptsState,
+  meId: string | null | undefined,
+  thinks: (agentId: string) => boolean,
+  asked: ReadonlySet<string> = new Set(),
+): { messageId: string; runIds: string[] } | null {
+  if (!meId) return null;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.author.type !== "person" || m.author.id !== meId) continue;
+    const runIds = keptRunsOf(receipts[m.id]).flatMap(([agentId, runId]) =>
+      thinks(agentId) && !asked.has(runId) ? [runId] : [],
+    );
+    if (runIds.length > 0) return { messageId: m.id, runIds };
+  }
+  return null;
+}
+
 /**
  * Remembers that `runId` answers `messageId` (so its events land there, not on the thread's root), and that it is
  * the run `agentId`'s receipt there follows.
@@ -282,6 +332,7 @@ export function seedReceipt(state: ReceiptsState, message: Message, fresh = fals
       const follows = existing.runOf?.[h.agentId];
       if (RANK[phase] < RANK.handled || (follows && h.runId && h.runId !== follows)) continue;
       next = linkRun(set(next, message.id, h.agentId, phase), message.id, h.runId, h.agentId);
+      next = withKept(next, message.id, h.agentId, h.runId, h.kept);
       next = withFailure(next, message.id, h.agentId, h);
     }
     return withMentions({ ...next, [message.id]: { ...(next[message.id] ?? existing), server: r } });
@@ -300,6 +351,7 @@ export function seedReceipt(state: ReceiptsState, message: Message, fresh = fals
         h.reason === NO_AI ? "no_ai" : phaseOf(h.status, h.outage, h.computer, h.passed, h.usage),
       );
       next = linkRun(next, message.id, h.runId, h.agentId);
+      next = withKept(next, message.id, h.agentId, h.runId, h.kept);
       next = withFailure(next, message.id, h.agentId, h);
       next = withQuota(next, [message.id], h.agentId, h.quota);
     }
@@ -317,6 +369,7 @@ export function seedReceipt(state: ReceiptsState, message: Message, fresh = fals
         blocked: r.blocked ?? [],
         // The Connect step `message.routed` asked for stays while the server still says "no AI".
         ...(r.noAi ? { noAi: existing?.noAi ?? {} } : {}),
+        ...(r.noAi && r.kept ? { kept: true as const } : {}),
         ...(r.platformCap ? { platformCap: true as const } : {}),
         ...(r.decidedBy ? { decidedBy: r.decidedBy } : {}),
         ...(r.reason === MENTION_NEEDED ? { mentionNeeded: true as const } : {}),
@@ -393,6 +446,7 @@ function applyPhase(
       for (const r of event.runs ?? []) next = linkRun(next, event.messageId, r.runId, r.agentId);
       const {
         noAi: _before,
+        kept: _kept,
         platformCap: _capped,
         picking: _picking,
         decidedBy: _decidedBy,
@@ -412,6 +466,7 @@ function applyPhase(
           ...(referenced ? { referenced } : {}),
           // Routed again once an AI is connected: the decision that replaces it says what happens now.
           ...(event.reason === NO_AI ? { noAi: { intent: event.intent, provider: event.provider } } : {}),
+          ...(event.reason === NO_AI && event.kept ? { kept: true as const } : {}),
           ...(event.reason === PLATFORM_CAP ? { platformCap: true as const } : {}),
           ...(event.decidedBy ? { decidedBy: event.decidedBy } : {}),
           ...(event.reason === MENTION_NEEDED ? { mentionNeeded: true as const } : {}),
@@ -429,15 +484,21 @@ function applyPhase(
       );
     case "message.handled":
       return withFailure(
-        set(
-          linkRun(state, event.messageId, event.runId, event.agentId),
+        withKept(
+          set(
+            linkRun(state, event.messageId, event.runId, event.agentId),
+            event.messageId,
+            event.agentId,
+            event.reason === NO_AI
+              ? "no_ai"
+              : event.status
+                ? phaseOf(event.status, event.outage, event.computer, event.passed, event.usage)
+                : "handled",
+          ),
           event.messageId,
           event.agentId,
-          event.reason === NO_AI
-            ? "no_ai"
-            : event.status
-              ? phaseOf(event.status, event.outage, event.computer, event.passed, event.usage)
-              : "handled",
+          event.runId,
+          event.kept,
         ),
         event.messageId,
         event.agentId,

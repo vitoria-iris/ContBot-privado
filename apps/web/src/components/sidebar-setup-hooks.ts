@@ -1,6 +1,6 @@
 import type { SidebarItem } from "@contobot/client";
 import { useAuthConfig, usePortalOverview } from "@contobot/client";
-import { portalHere } from "@contobot/client/lib/sidebar-items";
+import { portalHere, portalPlaced } from "@contobot/client/lib/sidebar-items";
 import type { IconName } from "@contobot/ui";
 import { useOrgIfAny } from "./org-context";
 
@@ -28,6 +28,9 @@ export const TOOL_PAIR: readonly SidebarItem[] = ["waiting", "portal"];
 
 /** Whether the server's approval portal is this workspace's (ADR 9001 §18): Portal is a tool only there. */
 export const usePortalOn = () => portalHere(useOrgIfAny()?.org, useAuthConfig().data?.approvalPortal);
+
+/** Whether Gestão has a place in the app: false on a server with no approval portal at all (`portalPlaced`). */
+export const usePortalPlaced = () => portalPlaced(useAuthConfig().data?.approvalPortal);
 
 /**
  * A team with no client of the portal (its groups are #general and its HQs: a new workspace) shows its Time before its

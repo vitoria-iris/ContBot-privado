@@ -37,6 +37,7 @@ import {
   diskProblem,
   domainProblem,
   emailFromProblem,
+  envEntries,
   envFlag,
   envName,
   envValue,
@@ -562,6 +563,45 @@ describe(".env", () => {
     expect(envValue(next, "PUBLIC_URL")).toBe("https://box.tail1234.ts.net");
     expect(upsertEnv("", { A: "1" })).toBe("A=1\n");
     expect(upsertEnv("A=1\n", {})).toBe("A=1\n");
+  });
+
+  test("a file with Windows line endings: its keys are read, nothing is written twice and its endings stay", () => {
+    const env = [
+      "# made up for this test",
+      "DOUGBOT_SECRET=invented-secret",
+      "POSTGRES_PASSWORD='invented pass'",
+      'PUBLIC_URL="https://chat.example.com"',
+      "HOST_PORT=3100 # the port",
+      "EMPTY=",
+      "",
+      "",
+    ].join("\r\n");
+    expect(Object.fromEntries(envEntries(env))).toEqual({
+      DOUGBOT_SECRET: "invented-secret",
+      POSTGRES_PASSWORD: "invented pass",
+      PUBLIC_URL: "https://chat.example.com",
+      HOST_PORT: "3100",
+      EMPTY: "",
+    });
+    expect(secretEntries(env)).toEqual({});
+    expect(upsertEnv(env, secretEntries(env))).toBe(env);
+
+    const next = upsertEnv(env, { PUBLIC_URL: "http://localhost:3100", NEW: "v" });
+    expect(next).toBe(
+      [
+        "# made up for this test",
+        "DOUGBOT_SECRET=invented-secret",
+        "POSTGRES_PASSWORD='invented pass'",
+        "PUBLIC_URL=http://localhost:3100",
+        "HOST_PORT=3100 # the port",
+        "EMPTY=",
+        "NEW=v",
+        "",
+      ].join("\r\n"),
+    );
+    // A last line with no line break of its own, and a file that mixes both endings.
+    expect(upsertEnv("A=1\r\nB=2", { C: "3" })).toBe("A=1\r\nB=2\r\nC=3\r\n");
+    expect(upsertEnv("A=1\nB=2\r\n", { A: "3", B: "4" })).toBe("A=3\nB=4\r\n");
   });
 
   test("anything a value holds comes back unchanged", () => {

@@ -1583,6 +1583,7 @@
       "todo": "Da fare",
       "doneToday": "Completate oggi"
     },
+    "unreadElsewhere": "Non lette, assenti dall'elenco qui sotto",
     "filters": "Filtra attività",
     "section": {
       "todo": "Da fare",
@@ -3848,7 +3849,7 @@
     "meHint": "La tua foto è visibile alle persone dei tuoi workspace."
   },
   "brand": {
-    "basedOn": "Basato su DougBot di Codari Global, LLC · AGPL-3.0",
+    "basedOn": "Basato su agentes.chat di Codari Global, LLC · AGPL-3.0",
     "source": "Codice sorgente di ContoBot"
   },
   "live": {

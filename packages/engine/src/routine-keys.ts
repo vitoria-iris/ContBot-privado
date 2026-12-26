@@ -106,3 +106,31 @@ export async function routineKeysKind(
   if (!(await decidesAgentApprovals(db, at.orgId, row.creator, row.owner))) return null;
   return { tool, actions, routineId: at.routineId };
 }
+
+/**
+ * Whether a routine's own actions cover these (`routines.own_actions`, as the gateway's `ownJobCovers` reads them):
+ * every one is listed and its creator still decides the agent's approvals.
+ */
+export async function routineOwnsActions(
+  db: Executor,
+  at: { orgId: string; agentId: string; routineId: string },
+  actions: readonly string[],
+): Promise<boolean> {
+  if (actions.length === 0) return false;
+  const [row] = await db
+    .select({ ownActions: routines.ownActions, creator: routines.createdByUserId, owner: agents.ownerUserId })
+    .from(routines)
+    .innerJoin(agents, and(eq(agents.id, routines.agentId), eq(agents.orgId, routines.orgId)))
+    .where(
+      and(
+        eq(routines.id, at.routineId),
+        eq(routines.orgId, at.orgId),
+        eq(routines.agentId, at.agentId),
+        isNull(routines.deletedAt),
+      ),
+    );
+  if (!row?.creator) return false;
+  const own = new Set(row.ownActions.map((a) => a.toLowerCase()));
+  if (!actions.every((a) => own.has(a.toLowerCase()))) return false;
+  return decidesAgentApprovals(db, at.orgId, row.creator, row.owner);
+}

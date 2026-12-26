@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { and, eq, schema } from "@contobot/db";
-import type { ModelRequest } from "@contobot/providers";
+import { type ModelRequest, systemText } from "@contobot/providers";
 import {
   addChannelMember,
   agentSearchChannels,
@@ -39,7 +39,7 @@ const seen = (req: ModelRequest) => JSON.stringify(req.messages);
 test("a routine fires in its own room: the brief by its creator, the agent alone, nothing in the conversation", async () => {
   f = await setup({ reply: () => ({ chunks: ["Nada novo: 0 avaliações."] }) });
   const routine = await channelRoutine(f);
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
 
   const [brief] = await briefs(f);
@@ -70,7 +70,7 @@ test("a routine fires in its own room: the brief by its creator, the agent alone
       deliverTo: { channelId: f.general.id, threadId: null },
       access: "act",
       report: "when_new",
-      trigger: "manual",
+      trigger: "schedule",
       dueAt: rr.at.toISOString(),
     },
   });
@@ -87,9 +87,33 @@ test("a routine fires in its own room: the brief by its creator, the agent alone
   expect(rr.finishedAt).not.toBeNull();
 
   // The next firing uses the same room.
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
   expect(new Set((await briefs(f)).map((b) => b.channelId))).toEqual(new Set([brief.channelId]));
+});
+
+test("a firing never reads an earlier firing's work as done", async () => {
+  const prompts: string[] = [];
+  f = await setup({
+    issueTools: true,
+    reply: (req: ModelRequest) => {
+      if (JSON.stringify(req.messages.at(-1)?.content).includes("tool_result")) return { chunks: ["Conferi."] };
+      prompts.push(systemText(req.system ?? ""));
+      return { chunks: [], toolUses: [{ name: "list_issues", input: {} }] };
+    },
+  });
+  const routine = await channelRoutine(f);
+  const firing = async () => {
+    await fire(f, routine.id, new Date(), "schedule");
+    await drainOutbox(f.db, f.handlers);
+    return prompts.at(-1) ?? "";
+  };
+  await firing();
+  // The next day's: the first one's record, not its calls under "This really happened".
+  const next = await firing();
+  expect(prompts).toHaveLength(2);
+  expect(next).toContain("Conferi.");
+  expect(next).not.toContain("@dev list_issues →");
 });
 
 test("a routine's room is read only by its own runs: other runs' searches never reach it", async () => {
@@ -209,7 +233,8 @@ test("hand_off with wake_me delivers to the conversation the routine reports to,
       routineId: routine.id,
       routineRunId: rr?.id,
       routineName: "Avaliações",
-      report: "when_new",
+      // Started by hand: its answer is owed, whatever the routine's own policy is.
+      report: "always",
     },
   });
   expect(talk?.triggerMessageId).toBe(general[0]?.id);

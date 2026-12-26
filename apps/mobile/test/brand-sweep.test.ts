@@ -42,7 +42,9 @@ test("welcome uses the build name on both screen sizes and in shared strings", (
     expect(strings?.title).toBe("ContoBot");
     const mobile = strings?.mobile as typeof mobileEn & typeof featureKeysEn;
     expect(mobile.auth.where.title).toContain("ContoBot");
-    expect(mobile.brand.basedOn).toContain("DougBot");
+    expect(mobile.brand.basedOn).toContain("agentes.chat");
+    expect(mobile.brand.basedOn).toContain("Codari Global, LLC");
+    expect(mobile.brand.basedOn).not.toContain("DougBot");
     const copy = JSON.stringify(mobile, (key, value) => (key === "basedOn" ? undefined : value));
     expect(copy).not.toMatch(/":\s*"[^"]*Doug/);
   }

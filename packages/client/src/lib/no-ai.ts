@@ -60,7 +60,7 @@ export interface NoAiCard {
   model?: string;
   /** With those: "Automático" picked the model, and the line names "Automático". */
   modelAuto?: true;
-  /** With `planLine` `cli_failed`: what the plan's CLI said, the cause its line names. */
+  /** The cause its line names: with `cli_failed` what the plan's CLI said, with `plan_tools` the tool it reached for. */
   why?: string;
   /** Not "no AI": its computer has no such CLI installed, or it has no computer at all. */
   missing?: "cli_missing" | "no_computer";
@@ -172,7 +172,9 @@ export function noAiCardOf(meta: Record<string, unknown> | null | undefined): No
       : {}),
     ...(typeof o.model === "string" && o.model ? { model: o.model } : {}),
     ...(o.modelAuto === true ? { modelAuto: true as const } : {}),
-    ...(o.reason === "cli_failed" && typeof o.why === "string" && o.why ? { why: o.why } : {}),
+    ...((o.reason === "cli_failed" || o.reason === "plan_tools") && typeof o.why === "string" && o.why
+      ? { why: o.why }
+      : {}),
     ...(o.reason === "cli_missing" || o.reason === "no_computer" ? { missing: o.reason } : {}),
     ...(o.reason === "plan_hold" ? { held: true } : {}),
     ...(o.reason === "plans_not_yours" && typeof o.owner === "string" && o.owner
@@ -218,8 +220,8 @@ export function keptCardState(s: { hold: BillingHold | null; paid: boolean; read
  * model's own refusal in "Automático"'s words, naming no model, where it picked the model.
  */
 export const planLineKey = (line: RightHandPlanLine, why?: string, modelAuto?: boolean) =>
-  line === "cli_failed" && why
-    ? ("noAi.rightHand.cli_failedWhy" as const)
+  why && (line === "cli_failed" || line === "plan_tools")
+    ? (`noAi.rightHand.${line}Why` as const)
     : modelAuto && (line === "model_limit" || line === "model_region" || line === "model_off")
       ? (`noAi.rightHand.${line}Auto` as const)
       : (`noAi.rightHand.${line}` as const);
@@ -501,13 +503,11 @@ export const PLAN_MARKS = ["claude", "openai", "zai", "kimi"] as const;
 export const KEY_MARKS = ["claude", "openai", "gemini", "openrouter"] as const;
 
 /**
- * The billing hold that stops a plan: only the Cloud has an agentes.chat plan, so a self-hosted server never has one.
- * Not known yet (`edition` null) it counts: no moment of Connect or "Plano ativo" on a workspace on hold.
+ * What a billing hold stops, said where a plan would sign in. Only the Cloud's plan brings the workspace's computer: a
+ * server with billing and no computer provisioner (ADR 0079 §6) says only that the agents come back with the plan.
  */
-export const planHoldOf = (
-  edition: Edition | null,
-  standing: Pick<OrgStanding, "state" | "reason"> | null | undefined,
-) => (edition === "selfhost" ? null : billingHoldOf(standing));
+export const planHoldKey = (edition: Edition | null) =>
+  edition === "selfhost" ? ("standing.billing.sub" as const) : ("connectAi.billing" as const);
 
 /** What a plan's panel can do now for one agent: sign in, or why not yet. */
 export type PlanGate =
@@ -526,7 +526,7 @@ export type PlanGate =
     }
   /** `owner`: the viewer doesn't own the agent; `computer`: only whoever connected it adds a sign-in there. */
   | { state: "locked"; who: "owner" | "computer" }
-  /** The Cloud's workspace is on a billing hold: it has no computer to sign in on until its agentes.chat plan is active. */
+  /** The workspace is on a billing hold (`billingHoldOf`), on any server: nothing thinks until its plan is active. */
   | { state: "billing"; hold: BillingHold }
   | { state: "ready" };
 
@@ -583,7 +583,7 @@ export function planGate({
   standing?: Pick<OrgStanding, "state" | "reason"> | null;
   now?: number;
 }): PlanGate {
-  const hold = planHoldOf(edition, standing);
+  const hold = billingHoldOf(standing);
   if (hold) return { state: "billing", hold };
   if (edition === "cloud" && setupPending(setup)) return { state: "preparing", view: setup };
   if (!brain || !edition) return { state: "loading" };
@@ -626,7 +626,7 @@ export function planGateWithoutAgent({
   standing?: Pick<OrgStanding, "state" | "reason"> | null;
   now?: number;
 }): { gate: PlanGate; computer?: AiComputer } {
-  const hold = planHoldOf(edition, standing);
+  const hold = billingHoldOf(standing);
   if (hold) return { gate: { state: "billing", hold } };
   if (edition === "cloud" && setupPending(setup)) return { gate: { state: "preparing", view: setup } };
   const computers = machineId === undefined ? available : available?.filter((c) => c.machineId === machineId);
@@ -762,18 +762,24 @@ export const gateRechecks = (gate: PlanGate, edition: Edition | null) =>
  */
 export const HOST_CONNECT_WAIT_MS = 5 * 60_000;
 
+type HostRow = Pick<Machine, "kind" | "lastSeenAt" | "protocol" | "createdAt">;
+
 /**
  * The server's own computer (ADR 0060 §3), added with a new workspace and not connected yet: its row exists before the
  * runner here gets its token, so a plan's panel says it is connecting, with its steps waiting, instead of offline.
  */
-export const hostConnecting = (
-  gate: PlanGate,
-  machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined,
-  now = Date.now(),
-) => gate.state === "offline" && hostJoining(machine, now);
+export const hostConnecting = (gate: PlanGate, machine: HostRow | null | undefined, now = Date.now()) =>
+  gate.state === "offline" && hostJoining(machine, now);
 
-const hostJoining = (machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined, now: number) =>
-  machine?.kind === "host" && machine.lastSeenAt === null && now - Date.parse(machine.createdAt) < HOST_CONNECT_WAIT_MS;
+/**
+ * Never connected: `lastSeenAt` is null too for who may not read it (ADR 0025), so the row must also have the protocol
+ * it was made with, 1, which no runner that serves a host says.
+ */
+const hostJoining = (machine: HostRow | null | undefined, now: number) =>
+  machine?.kind === "host" &&
+  machine.lastSeenAt === null &&
+  (machine.protocol ?? 1) === 1 &&
+  now - Date.parse(machine.createdAt) < HOST_CONNECT_WAIT_MS;
 
 /**
  * A self-hosted agent with no computer, as its plan's panel reads it: on a computer of the workspace the person may
@@ -784,7 +790,7 @@ const hostJoining = (machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt">
 export function withHomeComputer(
   brain: AgentBrain | undefined,
   computers: readonly AiComputer[] | undefined,
-  machines: readonly Pick<Machine, "id" | "kind" | "lastSeenAt" | "createdAt">[] | undefined,
+  machines: readonly (HostRow & Pick<Machine, "id">)[] | undefined,
   edition: Edition | null,
   now = Date.now(),
 ): AgentBrain | undefined {
@@ -898,13 +904,12 @@ export function dimmedLine(
     machine?: Partial<Pick<Machine, "lastSeenAt" | "kind">> | null;
   },
 ) {
-  if (gate.state === "billing") return t("connectAi.billing");
+  if (gate.state === "billing") return t(planHoldKey(where.edition));
   return gateLine(t, { gate, ...where })?.text ?? t("aiAccounts.connect.noComputer");
 }
 
 /** What a hold stops, said first on the phone: a plan's sign-in, the keys, or the team the onboarding just made. */
 const HOLD_LEAD = {
-  plan: "connectAi.billing",
   keys: "connectAi.key.closed",
   team: "standing.billing.teamReady",
 } as const;
@@ -913,9 +918,14 @@ const HOLD_LEAD = {
  * The phone's words for what a billing hold stops: paying has no button or link there (ADR 0079 §6, App Store 3.1.1),
  * so whoever pays reads where, and anyone else who can.
  */
-export const planHoldPhoneLine = (t: TFunction, mayPay: boolean, lead: keyof typeof HOLD_LEAD = "plan") =>
+export const planHoldPhoneLine = (
+  t: TFunction,
+  mayPay: boolean,
+  lead: "plan" | keyof typeof HOLD_LEAD = "plan",
+  edition: Edition | null = null,
+) =>
   t("common.joinSentences", {
-    a: t(HOLD_LEAD[lead]),
+    a: t(lead === "plan" ? planHoldKey(edition) : HOLD_LEAD[lead]),
     b: t(mayPay ? "connectAi.billingWeb" : "standing.billing.askAdmin"),
   });
 

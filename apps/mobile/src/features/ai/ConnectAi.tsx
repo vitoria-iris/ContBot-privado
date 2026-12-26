@@ -187,7 +187,7 @@ export function ConnectAiSheet() {
     !params.agentId && params.forNew !== "1" && (params.addAccount === "1" || Boolean(params.assign));
   // An API key is the organization's (admins); a plan is the person's, for every agent it serves (ADR 0059 §3).
   const mayAddKey = can(org, "manage_credentials");
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   // From the create-agent step: for the agent being made, never one I have.
   // The team's right hand thinks with each person's own AI (ADR 0137 §11): everyone's to connect for their DM.
   const mine = addingAccount || params.forNew === "1" ? [] : dir.agents.filter((a) => connectsByDefault(a, meId));

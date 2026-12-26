@@ -25,6 +25,7 @@ export const strings: Partial<PushStrings> = {
   agentUnreachedBody: "С агентом могут говорить только те, с кем он работает. Нажмите, чтобы разрешить.",
   routineStalledTitle: "Регулярная задача ждёт свой компьютер",
   routineStalledBody: (c) => `Она запустится, когда ${c} снова будет на связи.`,
+  routinesWaitingPlanTitle: (n) => `Регулярные задачи ждут обновления лимита тарифа: ${n}`,
   routineWaitingPlanTitle: "Регулярная задача ждёт обновления лимита тарифа",
   routineWaitingPlanBody: "Она запустится, когда лимит обновится.",
   planResetUnknownTitle: (p) => `${p} не сообщает, когда обновится лимит`,

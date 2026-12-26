@@ -12,6 +12,9 @@ const FIREFOX = "@supports not selector(::-webkit-scrollbar)";
 /** Where the kit draws ours: a touch screen keeps the platform's indicator, which takes no room. */
 const POINTER = "@media (hover: hover) and (pointer: fine)";
 
+/** When a column hides its thumb: no pointer on it and no keyboard in it (a caret in a field moves through no list). */
+const QUIET = ":not(:hover,:has(:focus-visible:not(textarea,input,[contenteditable])))";
+
 const read = (file: string) => Bun.file(path.join(ROOT, file)).text();
 /** Every stylesheet of the web app, the kit and the desktop app, as [path, text]. */
 async function sheets() {
@@ -22,7 +25,7 @@ async function sheets() {
   return out;
 }
 /** What a quiet column says: its thumb clear, and by its name the thumb of what scrolls inside it. */
-const QUIET: [string, string][] = [
+const QUIET_SAYS: [string, string][] = [
   ["container-name", "scroll-column"],
   ["--scroll-thumb", "transparent"],
 ];
@@ -355,8 +358,8 @@ describe("the collapsed sidebar", () => {
   test("its scrollbar shows only while the pointer is on the list or the keyboard moves through it", async () => {
     const layout = topLevel(await read("apps/web/src/layout.css"));
     // Through the token: Chrome repaints a scrollbar on a change to its element's style, not to its pseudo-elements'.
-    const quiet = rules(layout).find((r) => r.selectors.some((s) => s.endsWith(":not(:hover,:has(:focus-visible))")));
-    expect(quiet?.declarations).toEqual(QUIET);
+    const quiet = rules(layout).find((r) => r.selectors.some((s) => s.endsWith(QUIET)));
+    expect(quiet?.declarations).toEqual(QUIET_SAYS);
     expect(quiet?.selectors[0]).toContain(".sidebar__scroll");
   });
 });
@@ -406,18 +409,18 @@ describe("columns that scroll on their own", () => {
   ];
   test("each hides its thumb until the pointer or the keyboard is on it, with its room kept", async () => {
     const layout = topLevel(await read("apps/web/src/layout.css"));
-    const quiet = rules(layout).find((r) => r.selectors.some((s) => s.endsWith(":not(:hover,:has(:focus-visible))")));
-    const listed = (quiet?.selectors[0] ?? "").replace(/^:is\(|\):not\(:hover,:has\(:focus-visible\)\)$/g, "");
+    const quiet = rules(layout).find((r) => r.selectors.some((s) => s.endsWith(QUIET)));
+    const listed = (quiet?.selectors[0] ?? "").slice(":is(".length, -(QUIET.length + 1));
     expect(listed.split(",")).toEqual(COLUMNS);
     // The scrollbar stays drawn (clear), so nothing moves when it shows.
-    expect(quiet?.declarations).toEqual(QUIET);
+    expect(quiet?.declarations).toEqual(QUIET_SAYS);
   });
   test("the color doesn't inherit, so whatever else scrolls in the web app is named to ask its column for it", async () => {
     const kit = await read(KIT);
     expect(kit).toMatch(/@property --scroll-thumb \{\s*syntax: "\*";\s*inherits: false;/);
     const columns = rules(topLevel(await read("apps/web/src/layout.css")))
-      .find((r) => r.selectors.some((s) => s.endsWith(":not(:hover,:has(:focus-visible))")))
-      ?.selectors[0]?.replace(/^:is\(|\):not\(:hover,:has\(:focus-visible\)\)$/g, "")
+      .find((r) => r.selectors.some((s) => s.endsWith(QUIET)))
+      ?.selectors[0]?.slice(":is(".length, -(QUIET.length + 1))
       .split(",") as string[];
     const names = await named();
     const strips = await selectorsWith((p, v) => p === "scrollbar-width" && v === "none");

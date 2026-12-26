@@ -9,6 +9,7 @@ import {
   isLoopbackHost,
   setCookieJar,
 } from "../../electron/main/cookies";
+import { CLOUD_SERVER } from "../../electron/main/servers";
 import * as w from "../../electron/main/workspaces";
 import type { Org, ServerWorkspaces } from "../../electron/shared/types";
 
@@ -87,6 +88,19 @@ const server = (s: string, signedIn: boolean, orgs: Org[]): ServerWorkspaces => 
 });
 
 describe("workspaces across servers", () => {
+  test("the popover's one call: this computer's code confirmed, and nothing else gets through", async () => {
+    expect(w.sitePathAllowed("POST", "/api/app/organizations/org_1/machines/device/ABCDEFGH/confirm")).toBe(true);
+    for (const [org, code] of [
+      ["../x", "ABCDEFGH"],
+      ["org_1", "../deny"],
+      ["org_1", "AB/CD"],
+    ] as const)
+      await expect(w.confirmPair("https://chat.example.com", org, code)).rejects.toBe("not allowed");
+    await expect(w.confirmPair("https://chat.example.com", "org_1", "ABCDEFGH")).rejects.toBe(
+      "not a server of this app",
+    );
+  });
+
   test("workspaces from /me", () => {
     const me = {
       organizations: [
@@ -191,10 +205,7 @@ describe("workspaces across servers", () => {
       "Oficina · agentes.exemplo.com.br",
       "3 notificações novas",
     ]);
-    expect(w.noticeText(labels, "https://dougbot.app", false, "Acme", 1)).toEqual([
-      "Acme · DougBot",
-      "1 notificação nova",
-    ]);
+    expect(w.noticeText(labels, CLOUD_SERVER, false, "Acme", 1)).toEqual(["Acme · DougBot", "1 notificação nova"]);
     expect(w.noticeText(labels, "https://macbook-air.tail1234.ts.net", true, "Oficina", 1)).toEqual([
       "Oficina · O DougBot neste Mac",
       "1 notificação nova",

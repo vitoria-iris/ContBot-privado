@@ -16,6 +16,14 @@ describe("mentions", () => {
     expect(firstMentioned("mande para lia@acme.com.br", team)).toBeUndefined();
     expect(firstMentioned("bom dia, time", team)).toBeUndefined();
   });
+
+  test("an accented name mentions nobody by its first letters; a word in another script right after a handle does", () => {
+    const team = [{ handle: "jo" }];
+    for (const text of ["@João, pode ver?", "@João".normalize("NFD"), "@Joệ viu"])
+      expect(firstMentioned(text, team)).toBeUndefined();
+    for (const text of ["@joさん", "@jo你好", "@jo님", "@jo — viu", "“@jo”"])
+      expect(firstMentioned(text, team)).toBe(team[0]);
+  });
 });
 
 const TABLE = [
@@ -141,6 +149,11 @@ test("a title's `code` and **bold**, the rest as typed: no link or mention, noth
     { text: " no " },
     { text: "CI", mark: "bold" },
     { text: " de https://example.com @ana" },
+  ]);
+  expect(codeAndBoldParts("**Run `bun test`, see [docs](https://example.com)**")).toEqual([
+    { text: "Run ", mark: "bold" },
+    { text: "bun test", mark: "code" },
+    { text: ", see [docs](https://example.com)", mark: "bold" },
   ]);
   expect(codeAndBoldParts("um ` sozinho e **meio")).toEqual([{ text: "um ` sozinho e **meio" }]);
   expect(codeAndBoldParts("vazio: ``")).toEqual([{ text: "vazio: ``" }]);

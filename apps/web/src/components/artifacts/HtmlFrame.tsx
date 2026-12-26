@@ -1,3 +1,4 @@
+import { newClientId } from "@contobot/client";
 import { isolatedPage, PAGE_SANDBOX } from "@contobot/client/lib/isolated-page";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,17 @@ export function withShim(html: string): string {
   return isolatedPage(html, SHIM);
 }
 
+/**
+ * What the frame's address holds where a blob is refused: a few lines that ask us for the page and write it in their
+ * place. Never the page itself: WebKit keeps every frame's address in each entry of the back-forward list, in the
+ * app's own process, so a page in the address was copied there again at every navigation while it showed.
+ */
+const loaderUrl = (key: string) =>
+  `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><script>
+addEventListener("message",function(e){if(e.source!==parent||!e.data||typeof e.data.agentesPage!=="string")return;
+document.open();document.write(e.data.agentesPage);document.close()});
+parent.postMessage({agentesLoad:"${key}"},"*")</script>`)}`;
+
 type Load = "blob" | "data" | "base64" | "failed";
 
 /** `page` as a base64 data URL: a third longer, whatever it is written in, so a large one stays an address. */
@@ -55,7 +67,8 @@ function base64Url(page: string) {
 }
 
 /**
- * How a page gets into its frame: a blob URL, a data URL where that is refused, and `failed` if neither started.
+ * How a page gets into its frame: a blob URL, a data URL that asks for it where that is refused, and `failed` if
+ * neither started.
  * `nullOrigin`: a data URL alone. In a sandboxed blob frame `location.origin` still reads as our own address, which
  * libraries written for MCP apps take for a real one and break on; in a data URL it reads `"null"`.
  */
@@ -76,8 +89,15 @@ export function usePageUrl(page: string, ready: boolean, { nullOrigin = false } 
       return;
     }
     if (load === "data" || typeof URL.createObjectURL !== "function") {
-      setUrl(`data:text/html;charset=utf-8,${encodeURIComponent(page)}`);
-      return;
+      // Only this frame knows the key. It asks again if the page reloads itself, so we listen while it shows.
+      const key = newClientId();
+      const onAsk = (e: MessageEvent) => {
+        if ((e.data as { agentesLoad?: unknown } | null)?.agentesLoad !== key) return;
+        (e.source as Window | null)?.postMessage({ agentesPage: page }, "*");
+      };
+      window.addEventListener("message", onAsk);
+      setUrl(loaderUrl(key));
+      return () => window.removeEventListener("message", onAsk);
     }
     const next = URL.createObjectURL(new Blob([page], { type: "text/html" }));
     setUrl(next);

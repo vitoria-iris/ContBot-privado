@@ -138,18 +138,19 @@ const textWidth = (text: string, font: FontKey, size: number) =>
 /** Inline Markdown: **bold**, *italic* / _italic_, `code`, [text](url). */
 function inlineRuns(text: string, base: FontKey = "F1"): Run[] {
   const runs: Run[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|_[^_\s][^_]*_|\[[^\]]+\]\([^)]+\))/g;
+  const re =
+    /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|(?<![\p{L}\p{M}\p{N}_])_[^_\s][^_]*_(?![\p{L}\p{M}\p{N}_])|\[[^\]]+\]\([^)]+\))/gu;
   let last = 0;
   for (const m of text.matchAll(re)) {
     const token = m[0];
     const at = m.index ?? 0;
     if (at > last) runs.push({ text: text.slice(last, at), font: base });
-    if (token.startsWith("**")) runs.push({ text: token.slice(2, -2), font: "F2" });
+    if (token.startsWith("**")) runs.push(...inlineRuns(token.slice(2, -2), "F2"));
     else if (token.startsWith("`")) runs.push({ text: token.slice(1, -1), font: "F3" });
     else if (token.startsWith("[")) {
       const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
       runs.push({ text: link ? `${link[1]} (${link[2]})` : token, font: base });
-    } else runs.push({ text: token.slice(1, -1), font: "F4" });
+    } else runs.push(...inlineRuns(token.slice(1, -1), "F4"));
     last = at + token.length;
   }
   if (last < text.length) runs.push({ text: text.slice(last), font: base });
@@ -188,16 +189,24 @@ function wrap(runs: Run[], size: number, width: number): Run[][] {
       line = [];
       used = 0;
     }
-    // Never on an empty remainder: in a width below 0 not even that fits, and the loop would never end.
-    while (text && wWidth > width) {
-      let cut = text.length;
-      while (cut > 1 && textWidth(text.slice(0, cut), w.font, size) > width - used) cut--;
-      push(text.slice(0, cut), w.font);
-      lines.push(line);
-      line = [];
-      used = 0;
-      text = text.slice(cut);
-      wWidth = textWidth(text, w.font, size);
+    // Wider than a whole line: its letters fill one line after another, in one pass over them, so a long address or key
+    // takes no longer than the same letters in words.
+    if (wWidth > width) {
+      text = "";
+      let units = 0;
+      for (const ch of w.text) {
+        const own = charWidth(ch, w.font);
+        if (text && ((units + own) * size) / 1000 > width) {
+          push(text, w.font);
+          lines.push(line);
+          line = [];
+          text = "";
+          units = 0;
+        }
+        text += ch;
+        units += own;
+      }
+      wWidth = (units * size) / 1000;
     }
     push(text, w.font);
     used += wWidth;

@@ -289,9 +289,18 @@ const Settings = z
 
 /** A member as `viewerId` sees them: a hidden person is offline to everyone else (ADR 0084). */
 const personView = (
-  { availability, statusText, statusEmoji, statusUntil, ...m }: Awaited<ReturnType<typeof listMembers>>[number],
+  {
+    availability,
+    statusText,
+    statusEmoji,
+    statusUntil,
+    suspendedAt,
+    ...m
+  }: Awaited<ReturnType<typeof listMembers>>[number],
   online: Set<string>,
   viewerId: string,
+  /** Who is suspended is said only to who manages members. */
+  manages = false,
 ) => {
   const presence = memberPresence({ availability, statusUntil }, online.has(m.userId), m.userId === viewerId);
   return {
@@ -302,6 +311,7 @@ const personView = (
     presence,
     status: memberStatus({ statusText, statusEmoji, statusUntil }),
     ...(m.userId === viewerId ? { availability: availabilityNow({ availability, statusUntil }) } : {}),
+    ...(manages && suspendedAt ? { suspended: true } : {}),
   };
 };
 
@@ -347,6 +357,9 @@ const Person = z
     timezone: z
       .string()
       .openapi({ description: "The person's time zone (the organization's if they didn't pick one)." }),
+    suspended: z.boolean().optional().openapi({
+      description: "Their access to this workspace is paused. Only there, and only for who has `manage_members`.",
+    }),
   })
   .openapi("Person");
 
@@ -887,10 +900,11 @@ export function managementRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId } = c.req.valid("param");
-      await requirePermission(db, c.get("user").id, orgId, "read");
+      const viewer = await requirePermission(db, c.get("user").id, orgId, "read");
+      const manages = can(viewer, "manage_members");
       const online = new Set(await adapters.presence.online(orgId));
       const rows = await listMembers(db, orgId);
-      return c.json({ people: rows.map((m) => personView(m, online, c.get("user").id)) }, 200);
+      return c.json({ people: rows.map((m) => personView(m, online, c.get("user").id, manages)) }, 200);
     },
   );
 

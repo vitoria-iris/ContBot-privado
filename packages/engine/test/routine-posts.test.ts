@@ -6,7 +6,7 @@ import { runAuthorityById } from "../src/authority";
 import { reachNote, reachOf } from "../src/reach";
 import { routineCreatorOf } from "../src/requester";
 import { addMember, type Fixture, setup } from "./fixtures";
-import { channelRoutine, messagesIn, notificationsOf, routineDeps } from "./routine-fixtures";
+import { channelRoutine, fire, messagesIn, notificationsOf, routineDeps } from "./routine-fixtures";
 
 /** ADR 0053 §4 (amended): a routine's message is the message; hand-off only when the agent must act there. */
 
@@ -66,10 +66,10 @@ test("a routine that posts again in the same place the same day adds to its firs
     },
   });
   const routine = await channelRoutine(f, { name: "Testes", prompt: "Rode os testes e diga como foram." });
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
   const notified = (await f.db.select().from(schema.notifications)).length;
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
 
   const posted = await messagesIn(f, f.general.id);
@@ -89,7 +89,7 @@ test("a routine that posts again in the same place the same day adds to its firs
     .update(schema.messages)
     .set({ meta: { ...posted[0]?.meta, confidential: true } })
     .where(eq(schema.messages.id, posted[0]?.id ?? ""));
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
   expect((await messagesIn(f, f.general.id)).map((m) => m.body)).toEqual([`${said[0]}\n\n${said[1]}`, night]);
 });
@@ -160,7 +160,7 @@ test("a watch routine with news that needs the agent hands off once: one notice,
 test("a when-new routine that found nothing posts nothing", async () => {
   f = await setup({ handOff: true, reply: () => ({ chunks: ["Nada novo: 0 erros desde ontem."] }) });
   const routine = await channelRoutine(f);
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
 
   // Its final text is its record, and the routine is told that record is never posted.

@@ -103,6 +103,13 @@ export function allowSteps(p: OsPermission, system?: string | null): AllowStep[]
 }
 
 /** The site's This computer paired it: the welcome window takes this once and shows the Prepare step. */
+/** What `PREPARE_PREF` holds; with the computer's id there, its internet switch shows too (ADR 0237). */
+export interface PrepareFor {
+  org: string;
+  server: string;
+  orgId?: string;
+  machineId?: string;
+}
 export const PREPARE_PREF = "prepare";
 
 /**

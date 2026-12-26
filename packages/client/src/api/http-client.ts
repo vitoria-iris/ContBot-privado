@@ -409,7 +409,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
     reminders: lazyNamespace(loadFeatures, "reminders"),
     roles: lazyNamespace(loadFeatures, "roles"),
     agentGroups: lazyNamespace(loadFeatures, "agentGroups"),
-    imports: lazyNamespace(loadFeatures, "imports", { exportUrl: (orgId) => `${base}${org(orgId)}/export` }),
+    imports: lazyNamespace(loadFeatures, "imports", {
+      exportUrl: (orgId) => `${base}${org(orgId)}/export`,
+      driveExportUrl: (orgId) => `${base}${org(orgId)}/export/drive`,
+    }),
     fixedIp: lazyNamespace(loadFeatures, "fixedIp"),
     houseAi: lazyNamespace(loadFeatures, "houseAi"),
     liveVoice: lazyNamespace(loadFeatures, "liveVoice"),

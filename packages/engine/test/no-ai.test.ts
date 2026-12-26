@@ -26,6 +26,7 @@ import {
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
+import { channelRoutine, fire } from "./routine-fixtures";
 
 /**
  * ADR 0061 §2 and §5: a run that can't think fails with `no_ai` right after its agent is read (no judge,
@@ -555,4 +556,30 @@ test("an agent's message: only a no_ai run starts again, never a run that failed
   expect(failed).toMatchObject({ agentId: qa.id, status: "failed" });
   expect(await answerNow(deps(), f.owner.id, f.org.id, handed.id)).toEqual({ runs: [] });
   expect(await runs()).toMatchObject([{ id: failed?.id, status: "failed" }]);
+});
+
+test("a routine's run with no AI says so where it reports only when a person started it by hand", async () => {
+  f = await setup();
+  await revokeKeys();
+  const routine = await channelRoutine(f);
+  await fire(f, routine.id, new Date(), "schedule");
+  await drainOutbox(f.db, f.handlers);
+  expect(await cards()).toEqual([]);
+  await fire(f, routine.id, new Date());
+  await drainOutbox(f.db, f.handlers);
+  expect((await runs()).map((r) => [r.status, r.error])).toEqual([
+    ["failed", "no_ai"],
+    ["failed", "no_ai"],
+  ]);
+  const posted = await cards();
+  expect(posted).toHaveLength(1);
+  expect(posted[0]).toMatchObject({
+    channelId: f.general.id,
+    threadId: null,
+    meta: { noAi: { reason: "no_key" } },
+  });
+  // Pressed again soon after: answered again, whatever card is already there.
+  await fire(f, routine.id, new Date());
+  await drainOutbox(f.db, f.handlers);
+  expect(await cards()).toHaveLength(2);
 });

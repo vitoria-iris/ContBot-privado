@@ -1,4 +1,5 @@
 import { type Database, eq, schema, sql } from "@contobot/db";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { caches } from "./cache";
 
 const { issues, organizations, portalClients, portalClientSettings } = schema;
@@ -17,6 +18,7 @@ export const PORTAL_NAMES_BLOCK = `# Gestão and Portal
 
 /** The block above for an agent of a workspace that uses the board (a client, or a card's task), else nothing. */
 export async function portalNamesBlock(db: Database, orgId: string): Promise<string> {
+  if (!approvalPortalOn()) return "";
   // One small read, kept for a minute: it runs on every run and almost never changes.
   const here = await caches.portalInUse.getOrLoad(`${orgId}:portal`, () => portalInUse(db, orgId));
   return here ? PORTAL_NAMES_BLOCK : "";

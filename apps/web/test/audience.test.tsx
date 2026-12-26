@@ -7,7 +7,16 @@ import type { Agent, OrgSummary } from "@contobot/client";
 import { audienceNotice, audienceSummary, canEditAudience, canTalk, listsAgent } from "@contobot/client/lib/audience";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
-import { ADA_ID, ADMIN_ROLE_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedRoles, seedState } from "./fake-api";
+import {
+  ADA_ID,
+  ADMIN_ROLE_ID,
+  createFakeApiWithComputer,
+  ENG_ID,
+  ORG_ID,
+  seedDm,
+  seedRoles,
+  seedState,
+} from "./fake-api";
 import { hintOf, shownText } from "./hint";
 import { proceed, startAs } from "./new-agent-flow";
 import { renderApp, screen, settle } from "./render";
@@ -20,7 +29,7 @@ const typeIn = (el: HTMLTextAreaElement, value: string) =>
     fireEvent.change(el, { target: { value, selectionStart: value.length, selectionEnd: value.length } });
   });
 const go = async (path: string, state = seedState()) => {
-  await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
+  await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApiWithComputer(state) });
   await settle(8);
   return state;
 };

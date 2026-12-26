@@ -1400,14 +1400,8 @@
   "pair.notNow": {
     "value": "Not now"
   },
-  "pair.offerTitle": {
-    "value": "Let {{org}}'s agents use this {{device}}?"
-  },
-  "pair.keepReady": {
-    "value": "Keep it ready: open DougBot at login"
-  },
-  "pair.offerOnlyIf": {
-    "value": "Only if you want this {{device}} to do agents' work too. With Not now you still use {{org}} here as usual."
+  "pair.autoBody": {
+    "value": "Your agents there can use this {{device}} now. Change it in Preferences."
   },
   "pair.canDo": {
     "value": "What agents can do here"
@@ -1432,6 +1426,9 @@
   },
   "pair.done": {
     "value": "Connected to {{org}}"
+  },
+  "pair.already": {
+    "value": "This {{device}} is already connected to {{org}}"
   },
   "pair.internet": {
     "value": "Agents use this computer's internet"
@@ -2749,8 +2746,5 @@
   },
   "menu.downloaded": {
     "value": "Download complete"
-  },
-  "pair.already": {
-    "value": "This {{device}} is already connected to {{org}}"
   }
 }

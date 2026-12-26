@@ -66,7 +66,7 @@ describe("the agent's approval cards in # Your open requests", () => {
     expect(block).toContain(`- ${newer}: an approval card, "Deploy api", in #ops`);
     expect(block).toContain(`- ${older}: an approval card, "Merge PR #1", in #general`);
     expect(block.indexOf(newer)).toBeLessThan(block.indexOf(older));
-    expect(block).toContain("you can't withdraw them");
+    expect(block).toContain("You can't withdraw one from another conversation");
     // Nothing to withdraw: the withdraw rule is said only with requests that can be.
     expect(block).not.toContain("withdraw the request at once");
     // `withdraw_request` and the other readers still see only what can be withdrawn.

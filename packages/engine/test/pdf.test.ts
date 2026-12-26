@@ -72,6 +72,24 @@ test("a valid PDF with Portuguese text, standard fonts (the fallback), and pages
   checkXref(many);
 });
 
+test("a link and code inside bold or italic read as they do outside; underscores inside words stay", () => {
+  const pdf = latin1(
+    markdownToPdf(
+      "**See [plan](https://example.com/a) run `bun` my_file_name até_já_é** then *open [notes](https://example.com/b)*",
+      { fonts: "standard" },
+    ),
+  );
+  const drawn = [...pdf.matchAll(/\/(F\d) \S+ Tf .*? Td \((.*?)\) Tj/g)].map((m) => [m[1], m[2]?.replaceAll("\\", "")]);
+  const said = (font: string) =>
+    drawn
+      .filter(([f]) => f === font)
+      .map(([, words]) => words)
+      .join("");
+  expect(said("F2")).toBe("See plan (https://example.com/a) run my_file_name até_já_é ");
+  expect(said("F3")).toBe("bun ");
+  expect(said("F4")).toBe("open notes (https://example.com/b)");
+});
+
 test("a table wider than the page goes on in tables below it: 61 and 100 columns, every cell drawn", () => {
   // In a child process with a deadline: a test's own timeout can't stop a loop that never yields.
   const source = fileURLToPath(new URL("../src/pdf.ts", import.meta.url));
@@ -96,6 +114,18 @@ test("a table wider than the page goes on in tables below it: 61 and 100 columns
     checkXref(pdf);
   });
 }, 20_000);
+
+test("a word longer than a line goes on over the next ones, none of it lost, in the time its letters take", () => {
+  const letters = "abcdefghijklmnopqrstuvwxyz0123456789".repeat(10);
+  const pdf = latin1(markdownToPdf(`Key: ${letters} end`, { fonts: "standard" }));
+  const drawn = [...pdf.matchAll(/\(([^()]*)\) Tj/g)].map((m) => m[1]);
+  expect(drawn.join("")).toContain(letters);
+  expect(drawn.filter((text) => text && letters.includes(text)).length).toBeGreaterThan(2);
+
+  const started = performance.now();
+  markdownToPdf(`${"a".repeat(20_000)}\n\n| a |\n| --- |\n| ${"b".repeat(20_000)} |`);
+  expect(performance.now() - started).toBeLessThan(5000);
+});
 
 test("a document artifact downloads as PDF; tables too; other kinds can't", async () => {
   f = await setup();

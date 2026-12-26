@@ -200,6 +200,8 @@ export interface MarketplaceOperationMember {
 }
 
 export interface InstallMarketplaceOperationInput {
+  /** The computer the new agents work on (`useNewAgentComputers`); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   project: string;
   startNow?: boolean;
   locale?: string;
@@ -233,6 +235,8 @@ export interface MarketplaceCatalogQuery {
 }
 
 export interface ImportMarketplaceBotInput {
+  /** The computer the new agents work on (`useNewAgentComputers`); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   name?: string;
   handle?: string;
   includeSkills?: boolean;
@@ -437,6 +441,8 @@ export interface PublicMarketplaceCard {
 export type PublicMarketplaceItem = Omit<SharedMarketplaceItem, "shareId"> & { id: string; shareId: string | null };
 
 export interface ImportSharedMarketplaceItemInput {
+  /** The computer the new agents work on (`useNewAgentComputers`); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   handle?: string;
   /** A skill's agents. */
   agentIds?: string[];

@@ -519,9 +519,7 @@
     "body": "{{host}} memintanya. Agen dapat perintah, browser, dan alat coding di sini. Folder ditambahkan nanti di Preferensi.",
     "allow": "Izinkan",
     "notNow": "Nanti saja",
-    "offerTitle": "Izinkan agen {{org}} memakai {{device}} ini?",
-    "keepReady": "Tetap siap: buka DougBot saat login",
-    "offerOnlyIf": "Hanya jika kamu ingin {{device}} ini juga mengerjakan tugas agen. Dengan Nanti saja, kamu tetap memakai {{org}} di sini seperti biasa.",
+    "autoBody": "Agenmu di sana kini bisa memakai {{device}} ini. Ubah di Preferensi.",
     "canDo": "Yang bisa dilakukan agen di sini",
     "foldersLater": "Belum ada folder milikmu. Tambahkan nanti di Preferensi › Folder.",
     "linkTitle": "Hubungkan {{device}} ini ke {{org}}?",
@@ -530,6 +528,7 @@
     "linkBody": "Kalau kamu tidak memintanya, pilih Nanti saja.",
     "waiting": "Menunggu {{by}} mengizinkannya masuk…",
     "done": "Terhubung ke {{org}}",
+    "already": "{{device}} ini sudah terhubung ke {{org}}",
     "internet": "Agen memakai internet komputer ini",
     "internetOn": "Situs yang dibuka agen melihat lokasimu",
     "internetOff": "Mati: agen memakai koneksi biasa mereka",
@@ -540,8 +539,7 @@
     "denied": "{{by}} tidak mengizinkannya masuk. Tidak ada yang berubah.",
     "letOrg": "Izinkan agen {{org}} memakai {{device}} ini",
     "canUse": "Agen bisa memakainya",
-    "notUsing": "Agennya tidak memakai {{device}} ini",
-    "already": "{{device}} ini sudah terhubung ke {{org}}"
+    "notUsing": "Agennya tidak memakai {{device}} ini"
   },
   "prepare": {
     "title": "Siapkan {{device}} ini",

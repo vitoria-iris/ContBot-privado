@@ -1,4 +1,4 @@
-import type { AuthConfig } from "../api/types";
+import type { AuthConfig, Instance } from "../api/types";
 
 /**
  * The About screen's links (AGPL-3.0's Appropriate Legal Notices and the attribution its section 7(b) term asks for,
@@ -19,7 +19,19 @@ export const FIRECRAWL_SOURCE_URL = "https://github.com/firecrawl/firecrawl";
 export const selfHosted = (server: AuthConfig | undefined) => server !== undefined && server.cloud !== true;
 
 /**
- * Whether the About screen shows: on every self-hosted server, for everyone; on ContoBot's own servers only when they
- * offer their source (docs/adr/doug-0125-source-offer.md), which About then carries.
+ * Whether the About screen shows: on every server, ContoBot's own included, for everyone, once the server's config
+ * arrives. NOTICE asks for the attribution where everyone who uses a work based on agentes.chat can find it, over a
+ * network too, so nothing about the server hides it (docs/adr/doug-0125-source-offer.md, addendum 2026-12-25).
  */
-export const showsAbout = (server: AuthConfig | undefined) => selfHosted(server) || Boolean(server?.sourceDownload);
+export const showsAbout = (server: AuthConfig | undefined) => server !== undefined;
+
+/**
+ * Where About's "Source code" leads: what the server says (its own archive when it has one, else its `SOURCE_URL`), and
+ * the public repository for a server that says nothing or whose answer failed. Null only while the answer is on its way.
+ */
+export const aboutSource = (
+  instance: Pick<Instance, "sourceUrl"> | undefined,
+  server: AuthConfig | undefined,
+  failed = false,
+): string | null =>
+  instance?.sourceUrl || server?.sourceDownload || (instance !== undefined || failed ? PUBLIC_SOURCE_URL : null);

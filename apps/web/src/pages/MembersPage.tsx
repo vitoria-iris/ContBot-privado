@@ -79,6 +79,9 @@ type MenuItemEntry = Extract<MenuEntry, { kind: "item" }>;
  * pessoas" (the workspace's one invite dialog) on top, and what waits on them in the Convites tab; a member who may not
  * invite suggests someone here. Then the people and the agents.
  */
+/** What a person's row menu takes from their right click: what acts on them here. */
+const ROW_ACTIONS = ["dm", "suspend", "reactivate", "signOut", "remove"];
+
 export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
@@ -188,9 +191,9 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
               const linksPassword = !isMe && makesPasswordLinks;
               // The row's own menu: of the person's right-click menu, what acts on them here.
               const acts = personEntries(m).filter(
-                (e): e is MenuItemEntry => e.kind === "item" && (e.id === "dm" || e.id === "remove"),
+                (e): e is MenuItemEntry => e.kind === "item" && ROW_ACTIONS.includes(e.id),
               );
-              const out = acts.filter((e) => e.id === "remove");
+              const out = acts.filter((e) => e.id !== "dm");
               return (
                 <div key={m.userId} className="ac-list__row members-person" {...entityMenu(() => personEntries(m))}>
                   <ProfileTrigger
@@ -220,8 +223,9 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
                       <span>{m.email}</span>
                     </span>
                   </span>
-                  {!ownRoles && (m.role === "owner" || held.length > 0) && (
+                  {((!ownRoles && (m.role === "owner" || held.length > 0)) || m.suspended) && (
                     <span className="members-roles">
+                      {m.suspended && <Chip icon="pause">{t("members.hold.suspended")}</Chip>}
                       {m.role === "owner" && (
                         <Chip icon="audienceOwner" title={t("roles.ownerTitle")}>
                           {t("roles.owner")}

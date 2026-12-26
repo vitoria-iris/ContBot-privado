@@ -25,9 +25,13 @@ export const locales = readyLocales().map((l) => ({ code: l.code, label: l.nativ
 /**
  * `<Trans>` props for values people typed (a name): interpolated escaped, then shown as the same text. The app's
  * `escapeValue: false` leaves escaping to React, but `<Trans>` parses the interpolated string first, so a typed
- * `<strong>` would become an element.
+ * `<strong>` would become an element. `context: undefined` changes nothing on the screen: react-i18next's types ask
+ * for the property whenever `tOptions` is given.
  */
-export const TYPED_VALUES = { tOptions: { interpolation: { escapeValue: true } }, shouldUnescape: true };
+export const TYPED_VALUES = {
+  tOptions: { context: undefined, interpolation: { escapeValue: true } },
+  shouldUnescape: true,
+};
 
 /** This browser's language choice: a code, or "auto" (the browser's own). */
 const STORAGE_KEY = "agentes.locale";
@@ -307,7 +311,13 @@ export function translateTabTitle(instance: I18n, { title = true }: { title?: bo
   let writing = title;
   if (title) document.title = shown;
   const swap = () => {
-    for (const was of earlier) if (document.title.includes(was)) document.title = document.title.replace(was, shown);
+    // The longest name first, the one shown now among them: a name that holds another ("ContoBot Padaria") is read
+    // whole and stays as it is, so writing the title never gives the observer below one more name to swap.
+    const names = [shown, ...earlier]
+      .sort((a, b) => b.length - a.length)
+      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const next = document.title.replace(new RegExp(names.join("|"), "g"), () => shown);
+    if (next !== document.title) document.title = next;
   };
   instance.on("languageChanged", () => {
     earlier.add(shown);

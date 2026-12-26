@@ -126,11 +126,29 @@ export function passwordLinkCommand(email: string, service: string = APP_SERVICE
 export const passwordLinkCommands = (email: string, service: string | null | undefined) =>
   (service ? [service] : APP_SERVICE_NAMES).map((name) => passwordLinkCommand(email, name));
 
-/** "40", "40,5", "40.5" → 40.5; anything else → NaN. */
+/**
+ * An amount as typed: "40", "40,5", "40.5" → 40.5; "1.000", "1,000", "1 000" and "1.234,56" with their thousands, as
+ * either way of writing them groups; anything else → NaN. A lone separator before exactly three digits groups them
+ * ("1.500" is 1500), unless the number starts with 0 ("0.125"): `amountText` writes a decimal no reading mistakes.
+ */
 export function parseAmount(value: string) {
-  const normalized = value.trim().replace(/\s/g, "").replace(",", ".");
+  const typed = value.trim().replace(/\s/g, "");
+  const normalized = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(typed)
+    ? typed.replaceAll(".", "").replace(",", ".")
+    : /^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(typed)
+      ? typed.replaceAll(",", "")
+      : typed.replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(normalized)) return Number.NaN;
   return Number(normalized);
+}
+
+/**
+ * A saved amount as an editable field starts with it: never grouped, the locale's decimal sign ("." without one), and
+ * `parseAmount` always reads it back as the same number (three decimals take a zero: "1.1250").
+ */
+export function amountText(amount: number, locale?: string) {
+  const text = String(amount).replace(/\.\d{3}$/, "$&0");
+  return locale && new Intl.NumberFormat(locale).format(1.5).includes(",") ? text.replace(".", ",") : text;
 }
 
 /** The text ended as a sentence: a full stop added unless it already ends with one, "!", "?" or "…". */

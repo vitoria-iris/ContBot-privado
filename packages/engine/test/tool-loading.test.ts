@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { useToolInput } from "@contobot/adapters/call-time";
 import { asc, eq, schema } from "@contobot/db";
 import { COMPATIBLE_MAX_TOOLS, ProviderError, systemText } from "@contobot/providers";
 import {

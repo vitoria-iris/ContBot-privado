@@ -196,6 +196,16 @@ test("publicHttpsFetch connects to the address it checked (IPv4 first), never fo
   expect(await refusal(moved("https://vault.acme.example/api/sync"))).toBeInstanceOf(TypeError);
 });
 
+test("publicHttpsFetch: a status `Response` can't hold (999, some sites' answer to robots) fails instead of hanging", async () => {
+  const guarded = publicHttpsFetch({
+    resolve: async () => [{ address: "93.184.216.34", family: 4 }],
+    request: fakeHttps({ status: 999, headers: {}, body: "no" }).request,
+  });
+  const said = await refusal(guarded("https://robots.example.com/"));
+  expect(said).toBeInstanceOf(TypeError);
+  expect((said as Error).message).toBe("robots.example.com answered with status 999");
+});
+
 test("MCP_PRIVATE_SERVERS lets only its exact origins through as internal servers", async () => {
   const before = process.env.MCP_PRIVATE_SERVERS;
   process.env.MCP_PRIVATE_SERVERS = "http://host.docker.internal:8977, http://bad entry";

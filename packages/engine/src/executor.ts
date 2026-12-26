@@ -2,6 +2,7 @@ import {
   type BrainIdleTier,
   type BrainTurnTimings,
   CODEX_FOLDER_PROTOCOL,
+  GROK_BALANCE_EXHAUSTED,
   PERMISSION_TOOL,
   type PlanUsage,
   type ProviderFailureCause,
@@ -188,6 +189,7 @@ import {
   type ToolResult,
 } from "./brains/types";
 import { splitLastQuestion } from "./brakes";
+import { browserElsewhere } from "./browser/handoff";
 import { agentBrowserProfiles } from "./browser/profiles";
 import { browserPlacePrompt, browsersPrompt } from "./browser/tools";
 import { BROWSER_SCOPE } from "./browser/types";
@@ -231,7 +233,7 @@ import { holdForLane } from "./cli-session/lanes";
 import { jobSkills } from "./cli-session/lean";
 import { pieceOf } from "./cli-session/pieces";
 import { catalogBrain } from "./cli-session/tool-catalog";
-import { type CliSessionTurn, cliSessionTurn } from "./cli-session/turn-context";
+import { type CliSessionTurn, cliSessionTurn, forgetSaid } from "./cli-session/turn-context";
 import { kickRoomQueue, publishQueueChanged, roomGate, roomHead } from "./computer-queue";
 import {
   announceConsultationChange,
@@ -252,6 +254,7 @@ import {
   isConversationBlock,
   restatesReaction,
   stableFirst,
+  standingTexts,
   teammatesNowAgain,
   thisTurnParts,
   type WorkspaceComputer,
@@ -326,6 +329,7 @@ import {
 } from "./events";
 import { type Feedback, queueFeedback } from "./feedback";
 import type { PendingFeedbackOffer } from "./feedback-offers";
+import { withOwnFileLinks } from "./file-links";
 import { pickOnReply } from "./file-pick";
 import { comesBackHere, FOLLOW_UP_TOOL, wakesLater } from "./follow-through";
 import { cutMarked, cutText, hasQuestionMark } from "./format";
@@ -389,6 +393,7 @@ import {
   getMessage,
   insertMessage,
   type Message,
+  mentionedHere,
   messageView,
   parseMentionHandles,
   unreachedAgents,
@@ -423,6 +428,7 @@ import { openRequestNudge, openRequestsOf, WITHDRAW_REQUEST_TOOL } from "./open-
 import { enqueue, PermanentJobError } from "./outbox";
 import { type OutsideMemo, personWords, runReadOutside } from "./outside";
 import { hiddenInPageRef } from "./page-ref";
+import { steeredFollow } from "./parallel-work";
 import { type LoadIssue, PartLoads } from "./part-loads";
 import { assertPersonUnderLimit } from "./person-usage";
 import { createProfiler, type StageTiming } from "./profile";
@@ -469,7 +475,12 @@ import { seatState } from "./right-hand-seats";
 import { createPlanJudge, withPlanCheck } from "./router-plan";
 import { runOriginOf, withRoutineBrain } from "./routine-brain";
 import { routineBriefOf } from "./routine-brief";
-import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
+import {
+  missStaleRoutineRun,
+  routineRunAnswered,
+  routineRunWaitingForComputer,
+  routineRunWaitingForPlan,
+} from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import {
   learnScript,
@@ -482,6 +493,7 @@ import {
 } from "./routine-script";
 import { type RunGoal, SET_GOAL_TOOL } from "./run-goal";
 import {
+  backToInboxSinceHold,
   personAmong,
   type ReleaseReason,
   releaseHeldInbox,
@@ -518,6 +530,7 @@ import {
   takeBridgeResult,
   waitOf,
 } from "./run-tools";
+import { noteUpdateWay } from "./runner-update";
 import {
   type AgentRun,
   addRunStep,
@@ -527,9 +540,11 @@ import {
   cliFailureText,
   cliRefusedStart,
   cliWords,
+  contextFull,
   DISK_FULL,
   guardrailPausedRunError,
   isTerminal,
+  KEPT_ON_HOLD,
   keyRefused,
   NO_AI,
   OUR_ERROR,
@@ -543,6 +558,7 @@ import {
   runErrorDetail,
   STUCK_ERROR,
   stopNote,
+  stoppedForTools,
   transitionRun,
 } from "./runs";
 import { SANDBOX_SCOPE, truncateOutput } from "./sandbox";
@@ -650,6 +666,7 @@ import {
 } from "./usage-pause";
 import { savedVaultItemForRequest } from "./vault";
 import { waitsOnTakeover } from "./waits";
+import { PARALLEL_WEB_READS, WEB_READ_TOOLS } from "./web-tools";
 import { recordWikiReads, retrieveWikiForRun } from "./wiki";
 import { RESTRICTED_HERE, sendHeldToDm } from "./wiki-dm";
 import { withWikiLinks } from "./wiki-links";
@@ -1286,6 +1303,11 @@ export interface Transcript {
    * on in a fresh session in the agent's own folder, whose first turn is told so (`sessionLostNote`).
    */
   sessionLost?: string;
+  /**
+   * Its computer session couldn't hold the work (`contextFull`): the run went on in a fresh one, once, whose first turn
+   * reads what was already done (`contextFullNote`).
+   */
+  contextFull?: string[];
   /** The expected CLI session was not found on disk (`session_not_found`): replaced with a fresh session and handoff. */
   sessionReplaced?: boolean;
   /** Codex refused the agent's model before anything ran (`codexModelRefused`): switched to default model in a fresh session. */
@@ -1351,13 +1373,20 @@ export class BrainFailure extends Error {
 export const sessionLostNote = (folder: string) =>
   `# Your session\nYour previous session on the computer was lost: the folder it worked in (${folder}) isn't there anymore. This is a fresh session in your own folder: it knows this conversation, not what you ran before. Look at what is on disk before you go on, and tell the person if work was lost.`;
 
+/** What a computer brain reads when its session couldn't hold the work and a fresh one took the turn. */
+export const contextFullNote = (done: readonly string[]) =>
+  `# Your session\nYour previous session filled up: something you read (a file, a page, a command's output) was too large for it. This is a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on, and read large things in parts: a range of lines, a search, or their output cut short.`;
+
+const alreadyDone = (done: readonly string[]) =>
+  done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : "";
+
 /**
  * What a computer brain reads first in the fresh session of the account its run moved to (`Transcript.accountMove`):
  * `done`, what the run already ran, as a dropped turn's resume names it.
  */
 const MOVED_NOTE_HEAD = "# Your session\nYour plan's account hit its limit";
 export const movedSessionNote = (done: readonly string[]) =>
-  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : ""} Look at what is on disk before you go on.`;
+  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on.`;
 
 /**
  * What a mission's main session reads when its agent's settings changed since it started (`BrainPlan.settingsChanged`);
@@ -2084,6 +2113,8 @@ async function executeRunInner(
       return null;
     });
   };
+  /** The run ends keeping its message for after a billing hold (`failNoAi`): its receipt says so. */
+  let keptOnHold = false;
   /** `outage`: parked on a provider outage (`parkOutage`), the apps say the provider is down, not that it asks. */
   const finished = async (
     status: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled",
@@ -2211,6 +2242,7 @@ async function executeRunInner(
       runId: run.id,
       status,
       ...(error === NO_AI ? { reason: NO_AI } : {}),
+      ...(error === NO_AI && keptOnHold ? { kept: true as const } : {}),
       ...(status === "failed" && error !== NO_AI ? runErrorDetail(error) : {}),
       ...(outage ? { outage, ...quotaWait() } : {}),
       ...(computer ? { computer } : {}),
@@ -2389,12 +2421,26 @@ async function executeRunInner(
     await publishChannelEvent(deps.pubsub, event("failed", reason));
     await finished("failed", reason);
     // An archived agent answers nobody, nor does a paused workspace or agent; any other failure leaves the
-    // waiting messages a run of their own.
-    if (reason !== "agent_archived" && !standingErrorDetail(reason)) await redispatchPending("failed");
+    // waiting messages a run of their own. On a billing hold too: that run keeps them for after it (`failNoAi`),
+    // with what people sent since the hold that this one had already read and will never answer.
+    if (reason === "agent_archived") return;
+    if (standingErrorDetail(reason)) {
+      if ((await billingHold(db, run.orgId).catch(() => null)) === null) return;
+      if (!run.background) await backToInboxSinceHold(db, run).catch(() => {});
+      const next = await redispatchPending("failed");
+      // Their receipts follow the run that keeps them, not the one that stopped.
+      if (next) await steeredFollow(db, run, next.runId).catch(() => {});
+      return;
+    }
+    await redispatchPending("failed");
   };
+  /** A background run's routine, from the message that started it. */
+  const routineBrief = async () =>
+    run.background ? routineBriefOf((await getMessage(db, run.orgId, run.triggerMessageId))?.meta) : null;
   /**
    * Nothing to think with (ADR 0061): the run fails with `no_ai`, and the conversation gets its agent's
-   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20).
+   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20), but
+   * for a run started by hand, which its routine says where it reports.
    */
   const failNoAi = async (
     why: NoAiCardReason,
@@ -2404,44 +2450,52 @@ async function executeRunInner(
     notYours?: Pick<AgentAi, "owner" | "plan">,
     modelAuto?: boolean,
   ) => {
-    if (!run.background) {
+    // Said where the routine reports: a person who started the run by hand waits for it.
+    if (!run.background || (await routineBrief())?.trigger === "manual") {
       const cardDeps = { db, pubsub: deps.pubsub, gateway: deps.gateway, machines: deps.machines };
       await postNoAiCard({ ...cardDeps, judge: deps.context?.judge }, run, why, own, model, said, notYours, modelAuto)
         .catch((error) => addRunStep(db, run, "error", { reason: "no_ai_card", message: String(error) }))
         .catch(() => {});
     }
+    keptOnHold = why === KEPT_ON_HOLD;
     await fail(NO_AI, { code: NO_AI, detail: why });
   };
 
   /**
    * The person behind the run is at their monthly AI limit (ADR 0141): the conversation gets the agent's card ("Você
    * chegou ao seu limite", Pedir mais, Ver meu uso, for that person only) and the run ends with `person_limit`, which
-   * nobody is notified of: the card is the news. A raise turns the card into "pode continuar"; the person asks again.
+   * nobody is notified of: the card is the news. A routine's run posts it only when a person started it by hand, where
+   * the routine reports (a widget's refresh never). A raise turns the card into "pode continuar"; the person asks again.
    * ponytail: the run ends instead of waiting for the raise like a budget's wait does; parking it would need a usage
    * wait of its own (`USAGE_WAIT_CODES`).
    */
   const failPersonLimit = async (forUserId: string) => {
-    if (!run.background) {
-      const card = await db.transaction(async (tx) =>
-        post(
-          tx,
-          replyThreadId,
-          serverText(await lineLocale(tx, run.orgId, forUserId, run.id), "chat.body.person_limit"),
-          {
-            ...bodyCode("person_limit"),
-            actionCard: {
-              kind: "person_limit",
-              state: "limited",
-              userId: forUserId,
-              agentId: run.agentId,
-              runId: run.id,
-              renewsAt: new Date(nextMonthStart(Date.now())).toISOString(),
-            },
+    const brief = await routineBrief();
+    if (!run.background || (brief?.trigger === "manual" && !brief.widget)) {
+      const card = await db.transaction(async (tx) => {
+        const body = serverText(await lineLocale(tx, run.orgId, forUserId, run.id), "chat.body.person_limit");
+        const meta = {
+          ...bodyCode("person_limit"),
+          actionCard: {
+            kind: "person_limit",
+            state: "limited",
+            userId: forUserId,
+            agentId: run.agentId,
+            runId: run.id,
+            renewsAt: new Date(nextMonthStart(Date.now())).toISOString(),
           },
-          undefined,
-          true,
-        ),
-      );
+        };
+        // A routine works in its room, which no person reads.
+        return brief
+          ? insertMessage(tx, {
+              orgId: run.orgId,
+              ...brief.deliverTo,
+              author: { type: "agent", agentId: run.agentId, runId: run.id, hop: run.hop },
+              body,
+              meta,
+            })
+          : post(tx, replyThreadId, body, meta, undefined, true);
+      });
       const [view] = await withWikiLinks(db, run.orgId, [messageView(card)]);
       if (view) await publishMessageCreated(deps.pubsub, view);
     }
@@ -3139,7 +3193,8 @@ async function executeRunInner(
   const publishable = async (tx: Executor, threadId: string | null, words: string) => {
     // A line in the answer lines' shape that draws nothing is never kept (docs/adr/doug-0054-rich-answers.md): the
     // next turn would read it back and write it again. A reply of nothing else stays, read without it.
-    const body = withoutStrayDirectives(words) || words;
+    // A Google address made up from a file's id here is the file's own link (`withOwnFileLinks`).
+    const body = await withOwnFileLinks(tx, run.orgId, withoutStrayDirectives(words) || words);
     // The house's material is used, never handed over (docs/adr/doug-0063-protected-house-material.md).
     if (copiesHouseMaterial(body)) return withheldFor(body);
     // A card still waiting for a tap, or an email that didn't go: the reply never says it happened. Only a run that
@@ -3318,7 +3373,7 @@ async function executeRunInner(
     // A run of a closed session answering after the pencil: its session's written summary takes the reply too.
     if (!note && !run.background) await foldLateReply(tx, run, m);
     if (!note && transcript) {
-      transcript.lastPosted = body.trim();
+      if (!shown.pauseLead) transcript.lastPosted = body.trim();
       if (proof) transcript.proof = { ...proof.mark, calls };
       // Its words went out, the held reply with them or in their place (`heldWords`), or before them (`closeWith`).
       delete transcript.held;
@@ -3355,6 +3410,11 @@ async function executeRunInner(
     // A blind give-up (`heldBlind`) is never joined to what the retry got: only kept when the retry adds nothing.
     if (transcript?.heldBlind && transcript.executedCalls) return read === "held" ? held : words;
     return read === "reply" ? words : read === "held" ? held : `${held}\n\n${words}`;
+  };
+  const pauseWords = async (lead: string, asksQuestion: boolean) => {
+    const said = await heldWords(lead);
+    const forTeam = Boolean(said && said === lead && !asksQuestion && fromApp(await authority()));
+    return { said, mark: forTeam ? { pauseLead: true as const } : {} };
   };
 
   const saveTranscript = (tx: Executor, t: Transcript) =>
@@ -3415,7 +3475,9 @@ async function executeRunInner(
           ? agentBrowserProfiles(db, run.orgId, agent.id).then((p) => browsersPrompt(p, agent.browserProfileId))
           : "",
         granted.some((t) => t.name === "browser_open")
-          ? browserPlacePrompt(db, agent.browserMachineId ?? agent.machineId).catch(() => "")
+          ? browserElsewhere(db, agent)
+              .then((at) => browserPlacePrompt(db, at ?? agent.machineId))
+              .catch(() => "")
           : "",
       ]).then((parts) => parts.filter(Boolean).join(" ")),
       // Listed in every run of the agent (`EVERY_TOOL`): the prompt speaks of them only where they apply.
@@ -4020,8 +4082,8 @@ async function executeRunInner(
           // The approvals screen shows it ran (and what came back).
           const [ran] = await db.select().from(approvals).where(eq(approvals.id, approval.id));
           if (ran) await publishApproval({ db, pubsub: deps.pubsub }, ran, "approval.decided").catch(() => {});
-        } else if (approval?.status === "canceled" && approval.supersededById && mootText) {
-          // Replaced by its newer request (`supersedeApprovals`): nothing was decided here.
+        } else if (approval?.status === "canceled" && mootText) {
+          // Replaced by its newer request (`supersedeApprovals`) or withdrawn (`withdrawApproval`): nothing was decided here.
           result = { isError: false, content: mootText };
         } else {
           result = toolResultFor(approval, approval?.status === "refused" ? decider : undefined);
@@ -5829,7 +5891,11 @@ async function executeRunInner(
         options.failed?.(new BrainFailure(u.code, u.message, true));
       }
       const said =
-        line === "cli_failed" ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message) : "";
+        line === "cli_failed"
+          ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message)
+          : line === "plan_tools"
+            ? stoppedForTools(u.message)
+            : "";
       // A model "Automático" picked is never named: the card names "Automático" (docs/adr/doug-0122).
       const picked = autoBrain && ownModel !== null;
       const named = picked ? AUTOMATIC_PICK : ownModel?.label;
@@ -5901,6 +5967,10 @@ async function executeRunInner(
       (busy && Date.now() - (t.roomWaitSince ?? Date.now()) < COMPUTER_QUEUE_NOTE_MS);
     const workOffline = Boolean(run.workId && u.code === "machine_offline");
     const noteThreadId = workOffline ? workThread() : replyThreadId;
+    // A program there to update says how, to whoever can: the app, or the command for a computer connected without it.
+    const outdated =
+      u.code === "runner_outdated" && !quiet ? await deps.machines?.status(machineId).catch(() => null) : null;
+    const way = outdated ? noteUpdateWay(outdated) : null;
     const note = quiet
       ? null
       : await db.transaction(async (tx) => {
@@ -5952,6 +6022,7 @@ async function executeRunInner(
                 agentId: agent.id,
                 ...(busy ? { long: true } : {}),
                 ...(u.resetsAt ? { resetsAt: u.resetsAt } : {}),
+                ...(outdated && way ? { update: { way, computer: outdated.name } } : {}),
               },
             },
             undefined,
@@ -6182,14 +6253,15 @@ async function executeRunInner(
     // A background run never posts by itself (ADR 0053 §5): its cards speak for it.
     if (run.background || repeatsLastPost(text)) text = "";
     const takeover = await tellTakeover(t, text);
-    if (!takeover) text = await heldWords(text);
+    let mark: { pauseLead?: true } = {};
+    if (!takeover) ({ said: text, mark } = await pauseWords(text, asked !== null));
     // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
     delete t.heldWording;
     // The bridge posted its cards when it asked: what it says goes with them.
     const message = takeover
       ? await takeover(db)
       : text
-        ? await post(db, workThread(), text, withFallback(t, takeMemoryUpdates(t)), at)
+        ? await post(db, workThread(), text, withFallback(t, { ...takeMemoryUpdates(t), ...mark }), at)
         : null;
     if (message) t.postedCount++;
     t.postedUpTo = t.messages.length;
@@ -6238,7 +6310,9 @@ async function executeRunInner(
     // The apps show `brainInterrupted.text`: held to what happened, as the body is (`publishable`).
     const said = wrote && t.checkClaims ? await holdUnmadeClaims(db, run.orgId, run.id, wrote) : wrote;
     // What the CLI said goes where everyone in the conversation reads it: without its paths, stack or secrets.
-    const why = cliErrorWords(failure.message);
+    const why = contextFull(failure.message)
+      ? "what it read was too large for it to hold"
+      : cliErrorWords(failure.message);
     const note = `_${name} stopped before finishing (${why}). Already done, not repeated: ${executed.join(", ")}._`;
     await addRunStep(db, run, "error", {
       reason: "brain_interrupted",
@@ -6806,6 +6880,8 @@ async function executeRunInner(
           const modelWords: Record<string, string> = ownModel
             ? { ...(picked ? {} : { model: ownModel.label }), agent: agent.name }
             : {};
+          // Grok Build's spent balance is its week's: the note says so (it names no reset to say when).
+          const weekly = plan.kind === "grok" && !known && GROK_BALANCE_EXHAUSTED.test(u.message);
           const code = budget
             ? "budget_wait"
             : ownModel && scope === "region"
@@ -6828,13 +6904,17 @@ async function executeRunInner(
                         ? known
                           ? "plan_limit_all_wait"
                           : "plan_limit_all_wait_unknown"
-                        : cut
-                          ? known
-                            ? "plan_limit_cut"
-                            : "plan_limit_cut_unknown"
-                          : known
-                            ? "plan_limit_wait"
-                            : "plan_limit_wait_unknown";
+                        : weekly
+                          ? cut
+                            ? "plan_limit_week_cut_unknown"
+                            : "plan_limit_week_wait_unknown"
+                          : cut
+                            ? known
+                              ? "plan_limit_cut"
+                              : "plan_limit_cut_unknown"
+                            : known
+                              ? "plan_limit_wait"
+                              : "plan_limit_wait_unknown";
           const params = {
             plan: name,
             ...modelWords,
@@ -6935,9 +7015,13 @@ async function executeRunInner(
       if (view) await publishMessageCreated(deps.pubsub, view);
     }
     if (joined) await publishMessageCreated(deps.pubsub, messageView(joined));
-    // A routine's run says nothing in the conversation: its people hear it once per outage instead, and a widget's
+    // A routine's run says nothing in the conversation: its people hear it in the plan's one row instead, and a widget's
     // refresh says on its widget what it waits for.
-    if (firstPark && !budget) await routineRunWaitingForPlan({ db, pubsub: deps.pubsub }, run).catch(() => {});
+    await routineRunWaitingForPlan(
+      { db, pubsub: deps.pubsub },
+      run,
+      budget ? null : { key, plan: name, resetsAt },
+    ).catch(() => {});
     await widgetRunWaitChanged({ db, pubsub: deps.pubsub }, run).catch(() => {});
     // The account's own limit with nothing to stand in: its owner sees the alert to change the AI or add a backup
     // (ADR doug-0003, addendum 2026-11-27). Never a model's own limit (another model goes on) nor a pause.
@@ -7930,6 +8014,7 @@ async function executeRunInner(
               : {}),
           }),
           loads,
+          { compactFirst },
         );
         // Where the weight is (cli-session/weight.ts): the sizes of what this session's turn sends, its first turn.
         const cliWeight = sessionTurn.weight;
@@ -8047,6 +8132,8 @@ async function executeRunInner(
               sessionCompaction = outcome.next;
               if (outcome.awaitingPostCompactionUsage) awaitingPostCompactionUsage = true;
               later(() => saveBrainSessionBudget(db, run.orgId, activeSessionId, outcome.next));
+              if (ev.status === "completed" && sessionTurn?.bound)
+                later(() => forgetSaid(db, run.orgId, run.agentId, activeSessionId));
               if (outcome.notice) {
                 const brake = outcome.notice;
                 later(() =>
@@ -8292,6 +8379,7 @@ async function executeRunInner(
             if (!wokeElsewhere) {
               wokeElsewhere = true;
               later(() => wakeLimitWaitsElsewhere(db, run.orgId, agent.id, key));
+              later(() => routineRunAnswered({ db, pubsub: deps.pubsub }, run));
             }
           }
           turnLimited = false;
@@ -8433,6 +8521,27 @@ async function executeRunInner(
             transcript.codexModelRefused = true;
             await saveTranscript(db, transcript);
             continue;
+          }
+          // Its session can't hold the work anymore. The run leaves that session either way, so no later turn picks it
+          // up; the first time it goes on in a fresh one. A mission's session is the mission's to keep.
+          if (error instanceof BrainFailure && contextFull(error.message) && plan.session && !plan.missionId) {
+            const oldSessionId = plan.session.id;
+            const fresh = Bun.randomUUIDv7();
+            await db.update(agentRuns).set({ brainSessionId: fresh }).where(eq(agentRuns.id, run.id));
+            if (agent.cliSession === true) {
+              await replaceBoundSession(db, run.orgId, agent.id, oldSessionId, fresh);
+            }
+            if (!transcript.contextFull) {
+              transcript.contextFull = [...new Set([...(await doneInRun()), ...executed.map((c) => c.label)])].slice(
+                -60,
+              );
+              delete transcript.interruptedTurn;
+              plan = { ...plan, session: { ...plan.session, id: fresh, resume: false } };
+              nextPrompt = prompt;
+              await saveTranscript(db, transcript);
+              later(() => addRunStep(db, run, "context", { contextFull: true }));
+              continue;
+            }
           }
           // The folder its session works in isn't on the computer anymore: every later turn would be refused the
           // same way. A fresh session takes the turn in the agent's own folder, told the one before was lost. A
@@ -8969,63 +9078,66 @@ async function executeRunInner(
         ? prefixCheck(result.prefix, transcript.prefix ?? (await previousPrefix()))
         : undefined;
       if (result.prefix) transcript.prefix = result.prefix;
-      // Independent writes in parallel (different rows).
-      const [counted] = await Promise.all([
-        db
-          .update(agentRuns)
-          .set({ turns: sql`${agentRuns.turns} + 1` })
-          .where(eq(agentRuns.id, run.id))
-          .returning(),
-        addRunStep(db, run, "model_call", {
-          model: result.model,
-          ...(turnPlan.kind !== "model"
-            ? {
-                provider:
-                  turnPlan.kind === "antigravity" ? "Antigravity" : planName(turnPlan.kind, turnPlan.account?.provider),
-                accountId: turnPlan.account?.id,
-                resumed: turnPlan.session?.resume,
-              }
-            : {}),
-          ...(route ? { route } : {}),
-          ...(ranItself > 0 ? { executed: ranItself } : {}),
-          ...(toolSearches > 0 ? { toolSearches } : {}),
-          stopReason: result.stopReason,
-          usageRecordId: result.usageRecordId,
-          costNanoUsd: result.costNanoUsd,
-          ...result.usage,
-          thinking: result.thinking,
-          turn,
-          ...(narration ? { narration: cutText(narration, 4000) } : {}),
-          // Taken up again after the output limit cut it, and whether it is still incomplete (doug-0208).
-          ...(result.cut ? { cut: result.cut } : {}),
-          ...(prefix ? { prefix } : {}),
-          // The share of the prompt read from the cache, and whether the conversation's frozen prefix held (ADR 0050).
-          ...(turnPlan.kind === "model" && result.usage
-            ? {
-                cacheHitRate: promptCacheOf([
-                  {
-                    input: result.usage.inputTokens ?? 0,
-                    cacheRead: result.usage.cacheReadTokens ?? 0,
-                    cacheWrite: result.usage.cacheWriteTokens ?? 0,
-                  },
-                ]).cacheHitRate,
-              }
-            : {}),
-          ...(turnPlan.kind === "model" && transcript.frozenPrompt
-            ? {
-                epoch: transcript.frozenPrompt.epoch,
-                prefixReused: transcript.frozenPrompt.reused,
-                prefix_changed: transcript.frozenPrompt.changed,
-              }
-            : {}),
-        }),
-      ]);
+      const [counted] = await db
+        .update(agentRuns)
+        .set({ turns: sql`${agentRuns.turns} + 1` })
+        .where(eq(agentRuns.id, run.id))
+        .returning();
       moveReason = undefined;
-      if (counted[0]) run = counted[0];
-      await ensureWorkAdopted();
+      if (counted) run = counted;
       // A computer brain's call through the bridge paused the run during the turn: it waits now.
-      if (turnPlan.kind !== "model" && (run.status === "waiting_approval" || run.status === "waiting_input")) {
-        return suspendedByBridge(run.status, turnText, deltas.text() ? deltas.textBefore : undefined);
+      const pausedAs =
+        turnPlan.kind !== "model" && (run.status === "waiting_approval" || run.status === "waiting_input")
+          ? run.status
+          : null;
+      await addRunStep(db, run, "model_call", {
+        model: result.model,
+        ...(turnPlan.kind !== "model"
+          ? {
+              provider:
+                turnPlan.kind === "antigravity" ? "Antigravity" : planName(turnPlan.kind, turnPlan.account?.provider),
+              accountId: turnPlan.account?.id,
+              resumed: turnPlan.session?.resume,
+            }
+          : {}),
+        ...(route ? { route } : {}),
+        ...(ranItself > 0 ? { executed: ranItself } : {}),
+        ...(toolSearches > 0 ? { toolSearches } : {}),
+        stopReason: result.stopReason,
+        usageRecordId: result.usageRecordId,
+        costNanoUsd: result.costNanoUsd,
+        ...result.usage,
+        thinking: result.thinking,
+        turn,
+        ...(narration ? { narration: cutText(narration, 4000) } : {}),
+        // Taken up again after the output limit cut it, and whether it is still incomplete (doug-0208).
+        ...(result.cut ? { cut: result.cut } : {}),
+        ...(prefix ? { prefix } : {}),
+        // The share of the prompt read from the cache, and whether the conversation's frozen prefix held (ADR 0050).
+        ...(turnPlan.kind === "model" && result.usage
+          ? {
+              cacheHitRate: promptCacheOf([
+                {
+                  input: result.usage.inputTokens ?? 0,
+                  cacheRead: result.usage.cacheReadTokens ?? 0,
+                  cacheWrite: result.usage.cacheWriteTokens ?? 0,
+                },
+              ]).cacheHitRate,
+            }
+          : {}),
+        ...(turnPlan.kind === "model" && transcript.frozenPrompt
+          ? {
+              epoch: transcript.frozenPrompt.epoch,
+              prefixReused: transcript.frozenPrompt.reused,
+              prefix_changed: transcript.frozenPrompt.changed,
+            }
+          : {}),
+        // Its work goes on after the pause: a restart then still tells the agent what this turn did.
+        ...(pausedAs ? { paused: true } : {}),
+      });
+      await ensureWorkAdopted();
+      if (pausedAs) {
+        return suspendedByBridge(pausedAs, turnText, deltas.text() ? deltas.textBefore : undefined);
       }
 
       // Canceled while the model answered: its tool calls never run. A shutdown ends the step below instead: its
@@ -9110,9 +9222,8 @@ async function executeRunInner(
             batch.push(next);
             useIndex++;
           }
-          const outcomes = await mapWithConcurrency(batch, MAX_PARALLEL_READ_CALLS, (call) =>
-            invokeWithChip(toolScope, call),
-          );
+          const atOnce = batch.every((b) => WEB_READ_TOOLS.has(b.name)) ? PARALLEL_WEB_READS : MAX_PARALLEL_READ_CALLS;
+          const outcomes = await mapWithConcurrency(batch, atOnce, (call) => invokeWithChip(toolScope, call));
           // Absorb in the order the model wrote the calls so cards, sources and memory updates keep their order.
           for (let i = 0; i < batch.length; i++)
             await handleToolOutcome(batch[i] as (typeof orderedUses)[number], outcomes[i] as InvokeResult);
@@ -9234,14 +9345,14 @@ async function executeRunInner(
         const spoken = run.background ? "" : asks.length > 0 ? text : pauseLead(text);
         const own = repeatsLastPost(spoken) ? "" : spoken;
         const takeover = await tellTakeover(t, own);
-        const said = takeover ? "" : await heldWords(own);
+        const { said, mark } = takeover ? { said: "", mark: {} } : await pauseWords(own, asks.length > 0);
         // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
         delete t.heldWording;
         const posted = await db.transaction(async (tx) => {
           const lead = takeover
             ? await takeover(tx)
             : said
-              ? await post(tx, workThread(), said, withFallback(t, takeMemoryUpdates(t)))
+              ? await post(tx, workThread(), said, withFallback(t, { ...takeMemoryUpdates(t), ...mark }))
               : null;
           // The cards, the same way a computer brain's bridged call posts them (`postPauseCards`).
           const pause = await postPauseCards(tx, run, {
@@ -9816,6 +9927,21 @@ async function executeRunInner(
       // nothing it needs (a status note, an optional offer, a question it already asked): it is its answer, never a
       // nudge to ask nor a question card the run would wait on. On a judge error the rule stands.
       const checker = judge && !noConductJudges ? judge : undefined;
+      // The same for one it puts to an agent it mentions earlier in the message, with no @ in the question itself: the
+      // agent reads the whole message and answers, so no person is asked.
+      const endWords = text || judged;
+      const mentioned =
+        checker &&
+        !betweenAgents &&
+        endWords.includes("@") &&
+        (decision.outcome === "ask_card" || decision.rule === "ask" || LIFTS_QUESTION.has(decision.rule))
+          ? await mentionedHere(db, {
+              orgId: run.orgId,
+              channelId: run.channelId,
+              authorAgentId: run.agentId,
+              body: endWords,
+            }).catch(() => [])
+          : [];
       const askedFor = async (
         judge: NonNullable<typeof checker>,
         question = judged,
@@ -9831,15 +9957,26 @@ async function executeRunInner(
               question,
               request,
               ...(reply ? { reply } : {}),
+              agents: mentioned,
               ...judging.evidence,
             }).catch(() => onError ?? (saysNeedsNothing(question) ? ("none" as const) : ("person" as const)));
       let asks: Awaited<ReturnType<typeof askedFor>> | null = null;
+      let closingRead = false;
       if (checker && (decision.rule === "ask" || decision.rule === "ask_card")) {
         asks = await askedFor(checker);
+        // A long reply may hand an agent work at the top and still close with a question for the person, which the check
+        // may not even see (it keeps only the start): it is the agent's only when its closing question, read by itself,
+        // is too. With none to read, the decision stands.
+        if (asks === "agent" && endWords.length > QUESTION_MAX_CHARS) {
+          const closing = splitLastQuestion(endWords);
+          asks = closing ? await askedFor(checker, closing.question, closing.lead) : "person";
+          closingRead = true;
+        }
         if (asks === "none") decision = { outcome: "done", rule: "asks_nothing", verdict: "done" };
+        if (asks === "agent") decision = { outcome: "done", rule: "asks_agent", verdict: "done" };
       }
       // A card holds one short question: a longer reply is never one (its closing question may be, below).
-      if (decision.outcome === "ask_card" && (text || judged).length > QUESTION_MAX_CHARS)
+      if (decision.outcome === "ask_card" && endWords.length > QUESTION_MAX_CHARS)
         decision = { outcome: "done", rule: "ask_long", verdict: decision.verdict };
       // The harness's self-check (docs/adr/doug-0199-harness-per-model-family.md): the reply that follows a check is read
       // for whether the agent changed it, and a reply about to end the run is held once for the model family's check.
@@ -9885,7 +10022,6 @@ async function executeRunInner(
       // for a card, still waits on them where they look: its last question becomes the card (inbox, the waiting mark, a
       // push) and the rest is posted above it. Otherwise the run reads as done and the question, under all that text,
       // is tracked by nothing. A short reply is its question already; one for someone it names is a hand-off.
-      const endWords = text || judged;
       const lifted =
         checker &&
         decision.outcome === "done" &&
@@ -9901,8 +10037,10 @@ async function executeRunInner(
           ? lifted
           : null;
       // The ask check reads the lifted question itself (it keeps only the start of a long text) with the rest as what
-      // led to it; a judge error leaves the turn done.
-      if (lift && checker && (asks ?? (await askedFor(checker, lift.question, lift.lead, "none"))) === "person")
+      // led to it; a judge error leaves the turn done. Read whole already, it is read again when the message mentions
+      // agents, unless it was read by itself above: who the question is for shows only in the question itself.
+      const known = closingRead || mentioned.length === 0 ? asks : null;
+      if (lift && checker && (known ?? (await askedFor(checker, lift.question, lift.lead, "none"))) === "person")
         decision = { outcome: "ask_card", rule: "ask_lifted", verdict: decision.verdict };
       turnEnd = decision;
       // From the model's answer to the turn's decision (its judgments included): where a run's end waits shows apart.
@@ -10262,6 +10400,8 @@ function brainTurnOf(
     // The turn that starts the session taking over from a lost one reads why, whole; its later turns don't.
     const lost: ContextBlock[] =
       t.sessionLost && !plan.session?.resume ? [{ turn: true, found: true, text: sessionLostNote(t.sessionLost) }] : [];
+    if (t.contextFull && !plan.session?.resume)
+      lost.push({ turn: true, found: true, text: contextFullNote(t.contextFull) });
     return thisTurnParts([...t.system, ...lost], new Date(), options);
   };
   return {
@@ -10300,6 +10440,9 @@ function brainTurnOf(
     },
     get thisTurnFound() {
       return turnParts()?.found || undefined;
+    },
+    get thisTurnStanding() {
+      return plan.kind === "model" ? undefined : standingTexts(t.system);
     },
     get messages() {
       return cutOldToolSteps(t.messages, tools).map((m) => ({ role: m.role, content: flattenContent(m.content) }));
@@ -10447,86 +10590,92 @@ async function thinkOnce(
   const limitFailure = (message: string, worked?: boolean) =>
     new BrainFailure("plan_limit", message, false, limit?.resetsAt, false, worked);
   const events = brain.run(turn, io)[Symbol.asyncIterator]();
-  for (;;) {
-    // After a `limit`, a turn that fails or goes quiet past the deadline was cut: either way it ends here.
-    const next: IteratorResult<BrainEvent> | "timeout" = limit
-      ? await withTimeout(
-          events.next(),
-          Math.max(0, limit.deadline - Date.now()),
-          "the turn after its plan limit",
-        ).catch(() => "timeout" as const)
-      : await events.next();
-    if (next === "timeout") {
-      void events.return?.()?.catch(() => {});
-      throw limitFailure(`The plan limit was reached${limit?.resetsAt ? ` until ${limit.resetsAt}` : ""}.`);
-    }
-    if (next.done) {
-      // Ended after a `limit` without an answer: the plan cut it (it worked only if a call ran in it).
-      if (limit && text === null)
-        throw limitFailure(
-          `The plan limit was reached${limit.resetsAt ? ` until ${limit.resetsAt}` : ""}.`,
-          executedCount > 0 || toolCalls.length > 0,
-        );
-      break;
-    }
-    const event: BrainEvent = next.value;
-    if (!taken && event.type !== "error") {
-      taken = true;
-      await hooks.onTaken?.();
-    }
-    if (event.type === "text_delta") onDelta(event.text);
-    else if (event.type === "tool_started") hooks.onStarted?.(event);
-    else if (event.type === "stalled") hooks.onStalled?.(event);
-    else if (event.type === "plan") hooks.onPlan?.(event.items);
-    else if (event.type === "tool_call") {
-      // Executed elsewhere (a computer brain through the runner bridge, which recorded its steps): shown only.
-      if (event.executed) {
-        executedCount++;
-        hooks.onExecuted?.({ id: event.id, name: event.name, input: event.input, result: event.executed });
-      } else toolCalls.push({ id: event.id, name: event.name, input: (event.input ?? {}) as Record<string, unknown> });
-    } else if (event.type === "usage") {
-      usage = event;
-      if (event.source === "plan") hooks.onUsage?.(event);
-    }
-    // Plan limit: the plan is marked limited, and the turn is read on: its `done` is posted, its error is the cut.
-    else if (event.type === "limit") {
-      if (!limit) {
-        hooks.onLimit?.(event.resetsAt);
-        limit = {
-          ...(event.resetsAt ? { resetsAt: event.resetsAt } : {}),
-          deadline: Date.now() + (hooks.limitGraceMs ?? PLAN_LIMIT_GRACE_MS),
-        };
+  try {
+    for (;;) {
+      // After a `limit`, a turn that fails or goes quiet past the deadline was cut: either way it ends here.
+      const next: IteratorResult<BrainEvent> | "timeout" = limit
+        ? await withTimeout(
+            events.next(),
+            Math.max(0, limit.deadline - Date.now()),
+            "the turn after its plan limit",
+          ).catch(() => "timeout" as const)
+        : await events.next();
+      if (next === "timeout") {
+        throw limitFailure(`The plan limit was reached${limit?.resetsAt ? ` until ${limit.resetsAt}` : ""}.`);
       }
-    } else if (event.type === "error") {
-      // After a `limit`, whatever ended the turn was the plan's refusal. Without one, only before anything ran: the
-      // words of a later failure can be a command's own.
-      const untouched = executedCount === 0 && toolCalls.length === 0;
-      if (limit) throw limitFailure(event.message, event.worked);
-      if (event.code === "claude_failed" && untouched && hooks.refusedByPlan?.(event.message))
-        throw limitFailure(event.message, false);
-      throw new BrainFailure(
-        event.code,
-        event.message,
-        event.retryable === true,
-        undefined,
-        event.serverStop === true,
-        event.worked,
-        {
-          ...(event.cause ? { cause: event.cause } : {}),
-          ...(event.httpStatus ? { httpStatus: event.httpStatus } : {}),
-        },
-      );
-    } else if (event.type === "steer_read") hooks.onSteerRead?.(event.uuids);
-    else if (event.type === "turn_started") hooks.onTurnStarted?.();
-    else if (event.type === "file") hooks.onFile?.(event.path);
-    else if (event.type === "speed_fallback") hooks.onSpeedFallback?.(event.message);
-    else if (event.type === "compaction") hooks.onCompaction?.(event);
-    else if (event.type === "provider_retry") hooks.onRetry?.(event);
-    // `event.session`: computer brains keep a stable session per conversation (`brainSessionId`); nothing to store.
-    else if (event.type === "done") {
-      text = event.text;
-      timings = event.timings;
+      if (next.done) {
+        // Ended after a `limit` without an answer: the plan cut it (it worked only if a call ran in it).
+        if (limit && text === null)
+          throw limitFailure(
+            `The plan limit was reached${limit.resetsAt ? ` until ${limit.resetsAt}` : ""}.`,
+            executedCount > 0 || toolCalls.length > 0,
+          );
+        break;
+      }
+      const event: BrainEvent = next.value;
+      if (!taken && event.type !== "error") {
+        taken = true;
+        await hooks.onTaken?.();
+      }
+      if (event.type === "text_delta") onDelta(event.text);
+      else if (event.type === "tool_started") hooks.onStarted?.(event);
+      else if (event.type === "stalled") hooks.onStalled?.(event);
+      else if (event.type === "plan") hooks.onPlan?.(event.items);
+      else if (event.type === "tool_call") {
+        // Executed elsewhere (a computer brain through the runner bridge, which recorded its steps): shown only.
+        if (event.executed) {
+          executedCount++;
+          hooks.onExecuted?.({ id: event.id, name: event.name, input: event.input, result: event.executed });
+        } else
+          toolCalls.push({ id: event.id, name: event.name, input: (event.input ?? {}) as Record<string, unknown> });
+      } else if (event.type === "usage") {
+        usage = event;
+        if (event.source === "plan") hooks.onUsage?.(event);
+      }
+      // Plan limit: the plan is marked limited, and the turn is read on: its `done` is posted, its error is the cut.
+      else if (event.type === "limit") {
+        if (!limit) {
+          hooks.onLimit?.(event.resetsAt);
+          limit = {
+            ...(event.resetsAt ? { resetsAt: event.resetsAt } : {}),
+            deadline: Date.now() + (hooks.limitGraceMs ?? PLAN_LIMIT_GRACE_MS),
+          };
+        }
+      } else if (event.type === "error") {
+        // After a `limit`, whatever ended the turn was the plan's refusal. Without one, only before anything ran: the
+        // words of a later failure can be a command's own.
+        const untouched = executedCount === 0 && toolCalls.length === 0;
+        if (limit) throw limitFailure(event.message, event.worked);
+        if (event.code === "claude_failed" && untouched && hooks.refusedByPlan?.(event.message))
+          throw limitFailure(event.message, false);
+        throw new BrainFailure(
+          event.code,
+          event.message,
+          event.retryable === true,
+          undefined,
+          event.serverStop === true,
+          event.worked,
+          {
+            ...(event.cause ? { cause: event.cause } : {}),
+            ...(event.httpStatus ? { httpStatus: event.httpStatus } : {}),
+          },
+        );
+      } else if (event.type === "steer_read") hooks.onSteerRead?.(event.uuids);
+      else if (event.type === "turn_started") hooks.onTurnStarted?.();
+      else if (event.type === "file") hooks.onFile?.(event.path);
+      else if (event.type === "speed_fallback") hooks.onSpeedFallback?.(event.message);
+      else if (event.type === "compaction") hooks.onCompaction?.(event);
+      else if (event.type === "provider_retry") hooks.onRetry?.(event);
+      // `event.session`: computer brains keep a stable session per conversation (`brainSessionId`); nothing to store.
+      else if (event.type === "done") {
+        text = event.text;
+        timings = event.timings;
+      }
     }
+  } finally {
+    // A turn left before its end is closed: its brain still listens for the run, which would keep the whole run in
+    // memory for as long as this process lives.
+    void events.return?.()?.catch(() => {});
   }
   if (text === null) throw new Error(`The ${brain.kind} brain ended the turn without an answer`);
   if (brain instanceof ModelBrain && brain.last) {
@@ -10752,23 +10901,26 @@ export interface CutTurnContext {
   results: string[];
 }
 
-/** The most call results a resumed turn reads again, each cut to `CUT_RESULT_CHARS`: its prompt stays short. */
+/** The latest call results a resumed turn reads again, each cut to `CUT_RESULT_CHARS`: its prompt stays short. */
 const CUT_RESULTS_MAX = 8;
 const CUT_RESULT_CHARS = 300;
 
 /**
  * What the turns cut since the run's last finished one left, from its steps (a finished turn writes a `model_call`
- * step, a cut one never does): its lines on the way (`say_now`, the ones posted), the messages people sent that it
- * read mid-turn (live steering) and what its calls through the bridge returned. The session the turn comes back in
- * may have kept none of it (its CLI died with the turn), and a posted line is a promise people still wait on. A
- * result from outside (a page, a mail) or of a confidential thread is never written back into the prompt.
+ * step, a cut one never does, and one that paused for a person marks its own `paused`): its lines on the way
+ * (`say_now`, the ones posted), the messages people sent that it read mid-turn (live steering) and what its calls
+ * through the bridge returned. The session the turn comes back in may have kept none of it (its CLI died with the
+ * turn), and a posted line is a promise people still wait on. A result from outside (a page, a mail) or of a
+ * confidential thread is never written back into the prompt.
  */
 async function cutTurnContext(db: Executor, run: Pick<AgentRun, "id" | "orgId" | "workId">): Promise<CutTurnContext> {
   const steps = schema.agentRunSteps;
   const [last] = await db
     .select({ seq: sql<number | null>`max(${steps.seq})` })
     .from(steps)
-    .where(and(eq(steps.runId, run.id), eq(steps.kind, "model_call")));
+    .where(
+      and(eq(steps.runId, run.id), eq(steps.kind, "model_call"), sql`${steps.data}->>'paused' is distinct from 'true'`),
+    );
   const rows = await db
     .select({ kind: steps.kind, data: steps.data })
     .from(steps)
@@ -10802,14 +10954,14 @@ async function cutTurnContext(db: Executor, run: Pick<AgentRun, "id" | "orgId" |
       continue;
     }
     if (data.external === true || extra.outside === true || extra.confidential === true) continue;
-    if (results.length < CUT_RESULTS_MAX && typeof data.content === "string") {
+    if (typeof data.content === "string") {
       const text = cutMarked(data.content.replace(/\s+/g, " ").trim(), CUT_RESULT_CHARS);
       results.push(`${executedLabel(data.name, id ? inputs.get(id) : undefined)}: ${text}`);
     }
   }
   const heard =
     heardIds.size > 0 ? await renderSteered(db, run.orgId, [...heardIds], { workId: run.workId ?? null }) : [];
-  return { said, heard: heard.map((m) => m.text), results };
+  return { said, heard: heard.map((m) => m.text), results: results.slice(-CUT_RESULTS_MAX) };
 }
 
 /** Identity of a run for tool access from outside the model loop (the runner MCP bridge). */

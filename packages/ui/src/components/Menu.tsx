@@ -1,8 +1,46 @@
 import { DropdownMenu } from "radix-ui";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useInsertionEffect, useRef, useState } from "react";
 import { cx } from "../cx";
 import { EDGE_ROOM } from "../floating";
 import { Icon, type IconName } from "../icons/Icon";
+
+/** How long after a finger lifts its click may still come. */
+const CLICK_WAIT_MS = 350;
+
+/**
+ * Behind an open menu or select, over the page and any dialog it opened from: the press that closes it reaches nothing.
+ * No React portal: a press on one goes up to whatever holds the menu, where a row would open and a bar that stops
+ * presses would keep the menu from closing. An insertion effect runs before the list is put in the body: on one layer,
+ * what comes later is on top.
+ *
+ * A finger's press closes the list as it goes down, and its click comes once it lifts: the sheet stays until then, or
+ * the click would land on what is under it.
+ */
+export function MenuScrim() {
+  useInsertionEffect(() => {
+    const sheet = document.createElement("div");
+    sheet.className = "ac-menu__scrim";
+    let held = false;
+    let closed = false;
+    const release = () => {
+      held = false;
+      if (closed) sheet.remove();
+    };
+    sheet.addEventListener("pointerdown", (event) => {
+      held = event.pointerType === "touch";
+    });
+    sheet.addEventListener("click", release);
+    sheet.addEventListener("pointercancel", release);
+    // A long press lifts with no click.
+    sheet.addEventListener("pointerup", () => setTimeout(release, CLICK_WAIT_MS));
+    document.body.append(sheet);
+    return () => {
+      closed = true;
+      if (!held) sheet.remove();
+    };
+  }, []);
+  return null;
+}
 
 /** Dropdown menu (Radix DropdownMenu: arrow keys, typeahead, Esc, focus return). */
 export function Menu({
@@ -27,9 +65,17 @@ export function Menu({
   /** Notified whenever the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu.Root onOpenChange={onOpenChange}>
+    <DropdownMenu.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange?.(next);
+      }}
+    >
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+      {open && <MenuScrim />}
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           className={cx("ac-menu ac-menu--dropdown", className)}

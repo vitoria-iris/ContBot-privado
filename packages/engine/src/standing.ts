@@ -545,6 +545,12 @@ export async function isUserBlocked(db: Executor, userId: string) {
  */
 export const accountInUse = sql<boolean>`(${users.blockedAt} is null and ${users.deletionDueAt} is null)`;
 
+/**
+ * An account in use that this workspace hasn't suspended (docs/adr/doug-0226-suspend-a-member.md): for queries that
+ * join `organization_members` (not under an alias) with `users`.
+ */
+export const memberInUse = sql<boolean>`(${accountInUse} and ${organizationMembers.suspendedAt} is null)`;
+
 /** Whether this account can't join or make anything: blocked, or waiting for its deletion. */
 export async function accountClosed(db: Executor, userId: string) {
   const [row] = await db.select({ open: accountInUse }).from(users).where(eq(users.id, userId));

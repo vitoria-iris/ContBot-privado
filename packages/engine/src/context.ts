@@ -23,6 +23,7 @@ import type { Agent } from "./agents";
 import { readerOf, readerOfMessage } from "./agents-dm-reads";
 import type { AiStatusDeps } from "./ai-status";
 import { portalNamesBlock } from "./approval-portal-names";
+import { approvalPortalOn, NO_PORTAL_BLOCK } from "./approval-portal-switch";
 import { findsAgent, NO_PERSON, speakerFor, viaAgent } from "./audience";
 import { runAuthority, UUID } from "./authority";
 import { type BlockSpecReader, blockStateNotes } from "./block-state";
@@ -33,6 +34,7 @@ import { channelLeadPrompt, resolveChannelLead } from "./channel-lead";
 import { channelBrowserRuleLine, ISOLATED_MEMORY_RULE } from "./channel-policies";
 import { peopleAllIn } from "./channels";
 import { creativeStudioPlaybook } from "./chess-studio";
+import { THIS_TURN_INTRO } from "./cli-session/said";
 import {
   commonInstructionsBlock,
   commonInstructionsForOrg,
@@ -444,6 +446,11 @@ export interface ContextBlock extends SystemBlock {
    * Without `turn` the model brain reads it among the stable blocks, where it always was.
    */
   found?: boolean;
+  /**
+   * It holds until its words change (how to answer the person, where the conversation is): a bound CLI session that
+   * read it isn't told again, and the turn's first line names it by this (`cli-session/said.ts`).
+   */
+  standing?: string;
   /** The "# Now" block's inputs, so each turn renders the time it runs at (`gapMs`: since the message before). */
   now?: { zone: string; who: string | null; gapMs: number | null };
   /** The agents "# Your teammates now" lists, so a run that resumes reads how they are then (`teammatesNowAgain`). */
@@ -500,8 +507,6 @@ export const stableFirst = <T extends SystemBlock>(system: T[]): T[] => [
   ...system.filter(isTurnBlock),
 ];
 
-const THIS_TURN_INTRO = "What is true now, for this turn (it replaces what earlier turns said here):";
-
 /** How long the fixed part of "# This turn" may be: the time, where it is, why it was called, a routine's time line. */
 export const THIS_TURN_MAX_CHARS = 2000;
 
@@ -545,6 +550,12 @@ export function thisTurnText(
   const { head, found } = thisTurnParts(system, now, options);
   return [head, found].filter(Boolean).join("\n\n");
 }
+
+/** The per-turn blocks that hold until they change, as `thisTurnParts` writes them. */
+export const standingTexts = (system: readonly ContextBlock[]): { name: string; text: string }[] =>
+  system.flatMap((b) =>
+    b.standing && isComputerTurnBlock(b) && !b.found ? [{ name: b.standing, text: b.text.replace(/^# /, "## ") }] : [],
+  );
 
 /** `thisTurnText` in two: the clipped part (time, place, why) and what was found for the trigger after it. */
 export function thisTurnParts(
@@ -1118,7 +1129,33 @@ export async function buildRunContext(
   const noticePerson = watchedFor(trigger.meta);
   const speakerPerson = trigger.authorUserId ?? incidentAccountable ?? noticePerson;
 
-  const [names, members, zone, talks, personBlocks, origins] = await Promise.all([
+  // The task's or file's brief, read beside the names and members below rather than after them.
+  const briefsRead = (async () => {
+    // A task's conversation (ADR 0145), or an older work thread in a DM (asked to implement it): the task, read from
+    // the issue now, never shown in the chat. In the conversation an assignee works on it; another agent was called in.
+    const issueWork = root ? issueWorkOf(root.meta) : null;
+    // A thread a task holds (ADR doug-0018) is its conversation too, though its root is an ordinary message.
+    const taskHere = root
+      ? (taskConversationOf(root.meta) ??
+        (await taskOfThread(db, run.orgId, root.id).then((t) => (t ? { issueId: t.id } : null))))
+      : null;
+    const workIssueId = issueWork && issueWork.agentId === agent.id ? issueWork.issueId : null;
+    const taskAsked = taskHere ? await assignedTo(db, run.orgId, taskHere.issueId, agent.id) : false;
+    const issueBrief = workIssueId
+      ? await issueWorkBrief(db, run.orgId, workIssueId, { inConversation: false, personal }).catch(() => null)
+      : taskHere
+        ? await issueWorkBrief(db, run.orgId, taskHere.issueId, { asked: taskAsked, personal }).catch(() => null)
+        : null;
+    // A live file's conversation (ADR 0199): the file in focus, read from the artifact now.
+    const fileBrief =
+      root && channel.kind === "file"
+        ? await fileConversationBrief(db, run.orgId, root.meta, agent.id).catch(() => null)
+        : null;
+    return { issueBrief, fileBrief, workIssueId, taskAsked, taskHere };
+  })();
+  briefsRead.catch(() => {});
+
+  const [names, members, zone, talks, personBlocks, origins, teamRows] = await Promise.all([
     authorNames(db, history),
     caches.channelMembers.getOrLoad(`${run.orgId}:${run.channelId}`, () =>
       db
@@ -1166,12 +1203,14 @@ export async function buildRunContext(
     // No person reads the agents' DM: the asking agent words the answer for its person.
     personNotes(db, run, trigger.authorUserId ?? noticePerson, { language: !background, style: !agentsDm }),
     originNotes(db, run.orgId, agent.id, run.channelId, history, trigger.authorUserId),
+    options.team ? loadTeam(db, run.orgId) : [],
   ]);
+  const routineRead = background ? routineContext(db, run, agent, trigger, zone, personal) : null;
+  routineRead?.catch(() => {});
   // What the other agents here can do, so this one never answers for them.
   const requester = trigger.authorUserId;
   const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
   const here = new Set(others.map((m) => m.agentId as string));
-  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
   const teamPerson = requester ?? incidentAccountable ?? noticePerson;
   // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
   const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
@@ -1191,6 +1230,22 @@ export async function buildRunContext(
       : Promise.resolve(new Map<string, TeamMachine>()),
   ]);
   teammatesRead.catch(() => {});
+  // The router (or the addressee check of a message mentioning several agents) sent this message to
+  // several agents (ADR 0034): each answers its own part, at the same time.
+  const routedRead =
+    (run.trigger === "router" || run.trigger === "mention") && others.length > 0
+      ? db
+          .select({ selected: schema.routingDecisions.selectedAgentIds })
+          .from(schema.routingDecisions)
+          .where(
+            and(
+              eq(schema.routingDecisions.orgId, run.orgId),
+              eq(schema.routingDecisions.messageId, run.triggerMessageId),
+            ),
+          )
+          .execute()
+      : null;
+  routedRead?.catch(() => {});
   // One statement, two parts: what agents already did in this thread (or DM),
   // and this agent's own work in other conversations the requester is in.
   // Another agent's request made for a person: this agent's work with that person elsewhere counts too.
@@ -1204,10 +1259,15 @@ export async function buildRunContext(
   // looking inside `data` (often stored out of line). `offset 0` keeps the sort and filter apart.
   const RECENT_RUNS_READ = 50;
   const readsElsewhere = !!workedFor && !options.routine && !background;
+  // Each firing of a routine is a conversation of its own in the routine's room (ADR 0053 §4), under its brief: read
+  // as done here, an earlier firing's work passes for this one's, and the run ends without doing any.
+  const routineRoom = isRoutineRoomKey(channel.dmKey);
   const ownRuns = sql`r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid and ${
-    channel.kind === "channel" && !flat
-      ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
-      : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
+    routineRoom
+      ? sql`r.org_id = ${run.orgId}::uuid and r.thread_root_id = ${run.threadRootId}::uuid`
+      : channel.kind === "channel" && !flat
+        ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
+        : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
   }${session ? sql` and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`;
   // In their own DM with the agent the person it works for is the only reader, and a member of every conversation read.
   const othersRead = !workedFor || channel.dmKey !== personAgentDmKey(workedFor, agent.id);
@@ -1355,20 +1415,7 @@ export async function buildRunContext(
       return `${m.agentName} (@${m.agentHandle}${m.agentRole ? `, ${m.agentRole}` : ""}${computer ? `, on ${machineWords(computer)}` : ""}): ${summarizeScopes(scopes)}`;
     })
     .join("; ");
-  // The router (or the addressee check of a message mentioning several agents) sent this message to
-  // several agents (ADR 0034): each answers its own part, at the same time.
-  const [routed] =
-    (run.trigger === "router" || run.trigger === "mention") && others.length > 0
-      ? await db
-          .select({ selected: schema.routingDecisions.selectedAgentIds })
-          .from(schema.routingDecisions)
-          .where(
-            and(
-              eq(schema.routingDecisions.orgId, run.orgId),
-              eq(schema.routingDecisions.messageId, run.triggerMessageId),
-            ),
-          )
-      : [];
+  const [routed] = (await routedRead) ?? [];
   const alsoAnswering = others
     .filter((m) => m.agentId && routed?.selected.includes(m.agentId))
     .map((m) => `@${m.agentHandle}`);
@@ -1406,29 +1453,10 @@ export async function buildRunContext(
     )
     .join(", ");
 
-  // A task's conversation (ADR 0145), or an older work thread in a DM (asked to implement it): the task, read from
-  // the issue now, never shown in the chat. In the conversation an assignee works on it; another agent was called in.
-  const issueWork = root ? issueWorkOf(root.meta) : null;
-  // A thread a task holds (ADR doug-0018) is its conversation too, though its root is an ordinary message.
-  const taskHere = root
-    ? (taskConversationOf(root.meta) ??
-      (await taskOfThread(db, run.orgId, root.id).then((t) => (t ? { issueId: t.id } : null))))
-    : null;
-  const workIssueId = issueWork && issueWork.agentId === agent.id ? issueWork.issueId : null;
-  const taskAsked = taskHere ? await assignedTo(db, run.orgId, taskHere.issueId, agent.id) : false;
-  const issueBrief = workIssueId
-    ? await issueWorkBrief(db, run.orgId, workIssueId, { inConversation: false, personal }).catch(() => null)
-    : taskHere
-      ? await issueWorkBrief(db, run.orgId, taskHere.issueId, { asked: taskAsked, personal }).catch(() => null)
-      : null;
-  // A live file's conversation (ADR 0199): the file in focus, read from the artifact now.
-  const fileBrief =
-    root && channel.kind === "file"
-      ? await fileConversationBrief(db, run.orgId, root.meta, agent.id).catch(() => null)
-      : null;
+  const { issueBrief, fileBrief, workIssueId, taskAsked, taskHere } = await briefsRead;
 
   // A routine's background run: its routine block, time line and where it reports (ADR 0053 §4).
-  const routine = background ? await routineContext(db, run, agent, trigger, zone, personal) : null;
+  const routine = background ? await routineRead : null;
   const previous = history[history.findIndex((m) => m.id === trigger.id) - 1];
   const nowFor: NonNullable<ContextBlock["now"]> = routine
     ? { zone: routine.zone, who: null, gapMs: null }
@@ -1585,6 +1613,7 @@ export async function buildRunContext(
             agent.instructions.trim() ? `# Your own instructions\n${demoteEmbeddedH1(agent.instructions.trim())}` : "",
             WHO_GIVES_WORK,
             houseMaterialHere ? HOUSE_SECRECY : INSTRUCTIONS_PRIVATE,
+            houseMaterialHere && !approvalPortalOn() ? NO_PORTAL_BLOCK : "",
             houseAway,
             whatsappDirections,
           ]
@@ -1599,6 +1628,7 @@ export async function buildRunContext(
             // What it is for and when its work is done (docs/adr/doug-0162-agent-goal.md).
             agentGoalBlock(agentGoalOf(agent.goal)),
             houseMaterialHere ? HOUSE_SECRECY : INSTRUCTIONS_PRIVATE,
+            houseMaterialHere && !approvalPortalOn() ? NO_PORTAL_BLOCK : "",
             houseAway,
             whatsappDirections,
             !isRightHand(agent) && options.t3Code && isT3CoderAgent(agent) ? T3_CODER_PLAYBOOK : "",
@@ -1736,6 +1766,7 @@ export async function buildRunContext(
     {
       turn: true,
       section: "where",
+      standing: "where you are",
       ...(routedHere ? { perMessage: routedHere } : {}),
       text: routine
         ? routine.whereYouAre
@@ -2087,9 +2118,7 @@ async function routineContext(
       .join("\n");
   // Another agent's record is not this agent's memory of the routine: dropped when the agent changed.
   const record = last && (last.agentId === null || last.agentId === run.agentId) ? last : null;
-  // A person ran it now and it never ran before (one made on connecting an app starts so, ADR 0242): they wait to see
-  // what it does, so this run speaks even when nothing is news.
-  const speaks = brief.report === "always" || (brief.trigger === "manual" && !last);
+  const speaks = brief.report === "always";
   const lastAt = last ? (last.startedAt ?? last.at) : null;
   const event = current?.event && Object.keys(current.event).length > 0 ? current.event : null;
   const name = brief.name || row?.name || "routine";
@@ -2137,7 +2166,7 @@ async function routineContext(
       : "Nothing of this routine is open on Início now.",
     `When it speaks: ${
       speaks
-        ? `${brief.report === "always" ? "every run" : "this run"}. Call hand_off once, even when nothing changed, with \`message\` (when nothing changed, say so in a line and set nothing_new in the report, with its headline, so nobody is notified) and the \`alerts\` as they are now. If you end without it, your final record is handed to you in ${place} instead, to tell the people from.`
+        ? `${brief.trigger === "manual" ? "this run" : "every run"}. Call hand_off once, even when nothing changed, with \`message\` (when nothing changed, say so in a line${brief.trigger === "manual" ? "" : " and set nothing_new in the report, with its headline, so nobody is notified"}) and the \`alerts\` as they are now. If you end without it, your final record is handed to you in ${place} instead, to tell the people from.`
         : "only when what needs a person changed: call hand_off once with the new `alerts` list. When its instructions ask for a message every time (a greeting, a digest, a reminder), give `message` too. Otherwise just finish: nothing is posted and what is open stays open. What is open already, or what you reported before (your last record), is not news."
     }`,
     `What hand_off's message posts: as-is, as your own message in ${place}. Write the message itself, to the people, in their language: what its instructions ask them to be told (the greeting, the digest, the reminder, or what you found, why it matters and what you recommend or already did). Never talk about this routine or its runs (that it ran, that it is the first run, that there is nothing earlier to compare with) and never bring in matters from other conversations its instructions don't ask for. Set wake_me only when what you found needs you to act or decide in ${place} (its instructions say so, or there is work you can only do there): then your message is a note to yourself there, and you tell the people when you wake.`,
@@ -2394,7 +2423,7 @@ async function personNotes(
     const line = want.style
       ? agentStyleLine(await agentStyleOf(db, run.orgId, wikiPersonOf(await runAuthority(db, run))))
       : null;
-    return line ? [{ turn: true, text: line }] : [];
+    return line ? [{ turn: true, standing: "reply style", text: line }] : [];
   }
   if (!want.language && !want.style) return [];
   const { organizationMembers } = schema;
@@ -2412,8 +2441,8 @@ async function personNotes(
       : null;
   const style = want.style ? agentStyleLine(isAgentStyle(row?.style) ? row.style : null) : null;
   return [
-    ...(language ? [{ turn: true, language: true, text: language }] : []),
-    ...(style ? [{ turn: true, text: style }] : []),
+    ...(language ? [{ turn: true, standing: "reply language", language: true, text: language }] : []),
+    ...(style ? [{ turn: true, standing: "reply style", text: style }] : []),
   ];
 }
 

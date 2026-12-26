@@ -155,17 +155,15 @@ export async function usageSummary(db: Database, actorId: string, orgId: string,
 }
 
 /**
- * Recomputes an agent's spend counter for this month from its usage records
- * (when a budget is set or changed, so earlier spend counts). Open
- * reservations are kept.
+ * Makes sure an agent's spend counter for this month exists (when it is made, or its budget changes), starting from
+ * its usage records. A counter already there stays: the gateway adds every billed call to it, and the records can't
+ * give it back. A background call billed to the agent is recorded under another kind than its own calls, and a call
+ * settled between the sum and the write would be lost.
  */
-export async function resyncBudgetCounter(db: Database, orgId: string, agentId: string, now = new Date()) {
+export async function ensureBudgetCounter(db: Database, orgId: string, agentId: string, now = new Date()) {
   const spent = await agentSpendThisMonth(db, orgId, agentId, now);
   await db
     .insert(schema.agentBudgetPeriods)
     .values({ orgId, agentId, periodStart: monthStartUtc(now).toISOString().slice(0, 10), spentNanoUsd: spent })
-    .onConflictDoUpdate({
-      target: [schema.agentBudgetPeriods.agentId, schema.agentBudgetPeriods.periodStart],
-      set: { spentNanoUsd: spent, updatedAt: now },
-    });
+    .onConflictDoNothing();
 }

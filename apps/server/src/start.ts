@@ -129,6 +129,8 @@ import {
   retireMillionSendMailboxes,
   SealedTextsNeedKeyError,
   serverLending,
+  setAgentComputerRequired,
+  setApprovalPortalOn,
   setCliSessionDefault,
   setDougTeamTexts,
   setDougTeamTrouble,
@@ -177,7 +179,8 @@ import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
-import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
+import { createOperatorApp, OPERATOR_API_PREFIX, type OperatorDeps, serveOperatorApi } from "./operator/app";
+import { internalOperatorApi } from "./operator/internal-host";
 import { isLoopbackUrl, peopleUrl } from "./people-url";
 import { apnsKeyGaps, directPushSenders, liveActivitySender, phonePushMode, relayServeSender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
@@ -275,10 +278,10 @@ export function portalCardFilesOf(portal: ApprovalPortal | null) {
 
 /**
  * The approval portal's adapters (ADR 9001, docs/adr/doug-0031-embedded-approval-portal.md): the installation's bridge
- * when it has one, else the portal kept in this server's own database. `APPROVAL_PORTAL_URL` without
- * `APPROVAL_PORTAL_TOKEN` is a misconfiguration, never a reason to fall back to the embedded one: the server says so
- * (a warning, once) and keeps the bridge's portal off, so nobody's surprise is another operation's portal. With both
- * set, nothing of the embedded portal is made.
+ * when it has one, else the portal kept in this server's own database where `APPROVAL_PORTAL_EMBEDDED` turns it on,
+ * else none. `APPROVAL_PORTAL_URL` without `APPROVAL_PORTAL_TOKEN` is a misconfiguration, never a reason to fall back
+ * to the embedded one: the server says so (a warning, once) and keeps the bridge's portal off, so nobody's surprise is
+ * another operation's portal. With both set, nothing of the embedded portal is made.
  */
 export function approvalPortalAdapters(
   config: Config,
@@ -296,10 +299,12 @@ export function approvalPortalAdapters(
   }
   if (config.APPROVAL_PORTAL_URL) {
     log.warn("APPROVAL_PORTAL_URL is set with no APPROVAL_PORTAL_TOKEN: no approval portal is on", {
-      fix: "set APPROVAL_PORTAL_TOKEN, or unset APPROVAL_PORTAL_URL for the installation's own portal",
+      fix: "set APPROVAL_PORTAL_TOKEN, or unset APPROVAL_PORTAL_URL and set APPROVAL_PORTAL_EMBEDDED=true for the installation's own portal",
     });
     return { approvalPortal: null };
   }
+  // Off by default: no portal of any kind, and what an earlier start kept of it stays in the database untouched.
+  if (!config.APPROVAL_PORTAL_EMBEDDED) return { approvalPortal: null };
   return {
     approvalPortal: createEmbeddedApprovalPortal({
       db,
@@ -647,8 +652,8 @@ async function boot(
           : null,
     walletRelay,
     // The approval portal (ADR 9001): through the installation's bridge when it has one, else the portal kept in this
-    // server's own database (docs/adr/doug-0031-embedded-approval-portal.md), so every installation has its own, served
-    // at its own address. An address without its token is a setup mistake, not "no bridge": the server says so and
+    // server's own database where `APPROVAL_PORTAL_EMBEDDED` turns it on (docs/adr/doug-0031-embedded-approval-portal.md),
+    // else none. An address without its token is a setup mistake, not "no bridge": the server says so and
     // keeps the bridge's portal off, instead of quietly turning on the embedded one and reading another operation's
     // portal differently than expected. With both set nothing of the embedded one is made.
     ...approvalPortalAdapters(config, database.db, platformBlobs, log),
@@ -824,6 +829,8 @@ async function boot(
     log.warn("the models a scan learned could not be loaded", { error });
   }
   applyBootSwitches(config);
+  // Every new agent works on a computer someone chose (docs/adr/doug-0228-new-agent-computer.md), whatever the config.
+  setAgentComputerRequired(true);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
   if (config.OPERATOR_API_TOKEN) {
     // Before the API serves a page: a caller restarting after a restore must find these rows first.
@@ -976,6 +983,8 @@ async function boot(
     }),
   };
   log.info("job slots", { start: slots, upTo: outbox.limits ?? "fixed", memoryBytes, role: config.SERVER_ROLE });
+  // What agents read of the portal in the database and in fixed texts, only where this server has one.
+  setApprovalPortalOn(Boolean(adapters.approvalPortal));
   // Files the portal's cards carry open for every agent of its workspace (docs/adr/doug-0071-doug-reads-everything.md).
   setPortalCardFiles(portalCardFilesOf(adapters.approvalPortal ?? null));
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
@@ -995,6 +1004,8 @@ async function boot(
       : undefined;
   const workers = startWorkers({
     db: database.db,
+    // By the signal a deploy sends: the same way out, with its drain and its hand-back.
+    ...(worker && { startOver: () => void process.kill(process.pid, "SIGTERM") }),
     modelScan: config.MODEL_SCAN === "on",
     marketplaceFeed: marketplaceFeedSourceOf(config),
     ...(sandboxes ? { sandboxes } : {}),
@@ -1174,7 +1185,7 @@ async function boot(
     machines: createMachineSockets(engine.machineHub),
     browserLive: engine.browserLive,
     liveVoice: engine.liveVoice,
-    streams: createStreamSockets({ db: database.db, auth, config, broker: engine.streams }),
+    streams: createStreamSockets({ db: database.db, auth, config, broker: engine.streams, pubsub: adapters.pubsub }),
     live: liveSockets,
     ...(walletRelayVoice ? { walletRelayVoice } : {}),
     typing: (where) => void engine.cliPrewarm.typing(where).catch(() => undefined),
@@ -1195,6 +1206,8 @@ async function boot(
     const { pathname, search } = new URL(req.url);
     return Response.redirect(new URL(pathname + search, publicUrl).href, 302);
   };
+  // The operator API on this port too, for its private name alone: set below, with the API itself.
+  let operatorOnThisPort: ReturnType<typeof internalOperatorApi> | null = null;
   // A worker answers its health check alone: the image's check reads it, and a deploy waits for it.
   const server = worker
     ? Bun.serve({
@@ -1218,6 +1231,9 @@ async function boot(
         // A conversation's file streams in up to 2 GB; each route still caps its own body (`apiBodyLimit`).
         maxRequestBodySize: SERVER_BODY_BYTES,
         fetch: (req, srv) => {
+          // Before the forwarding headers go: they are how a request that came through a proxy is told apart.
+          const operatorAnswer = operatorOnThisPort?.(req);
+          if (operatorAnswer) return operatorAnswer;
           // Before anything reads it: who the client is, as the connection says unless a proxy opened it.
           settleForwardedHeaders(
             req.headers,
@@ -1246,22 +1262,28 @@ async function boot(
   });
   // Listening first: the audit trail's one-time chaining runs behind it (doug-0152).
   void prepareAuditTrail(database.db, log).catch((error) => log.error("audit trail preparation failed", { error }));
-  const operator = worker
-    ? null
-    : serveOperatorApi({
-        db: database.db,
-        config,
-        version: release,
-        log,
-        pubsub: adapters.pubsub,
-        hub: engine.machineHub,
-        emails: adapters.email.delivers,
-        humanCheck: adapters.humanCheck,
-        sessions: engine.sessions,
-        composio: config.COMPOSIO_API_KEY ? (adapters.mail?.composio?.client ?? null) : null,
-      });
+  const operatorDeps: OperatorDeps = {
+    db: database.db,
+    config,
+    version: release,
+    log,
+    pubsub: adapters.pubsub,
+    hub: engine.machineHub,
+    emails: adapters.email.delivers,
+    humanCheck: adapters.humanCheck,
+    sessions: engine.sessions,
+    composio: config.COMPOSIO_API_KEY ? (adapters.mail?.composio?.client ?? null) : null,
+  };
+  const operator = worker ? null : serveOperatorApi(operatorDeps);
   if (operator) {
     log.info("operator API listening", { url: `http://${config.HOST}:${operator.port}${OPERATOR_API_PREFIX}` });
+  }
+  if (operator && config.OPERATOR_API_INTERNAL_HOST && config.OPERATOR_API_TOKEN) {
+    const operatorApp = createOperatorApp(operatorDeps, config.OPERATOR_API_TOKEN, config.OPERATOR_API_READ_TOKEN);
+    operatorOnThisPort = internalOperatorApi(config.OPERATOR_API_INTERNAL_HOST, (r) => operatorApp.fetch(r), log);
+    log.info("operator API also on the main port, for its internal host alone", {
+      host: config.OPERATOR_API_INTERNAL_HOST,
+    });
   }
   if (engine.sessions) log.info("session screening on: screens are read while people are in control (ADR 0076)");
 
@@ -1304,6 +1326,7 @@ async function boot(
     // The switch is the process's: a server started after this one sets its own.
     allowPrivateOutbound(false);
     setServerLending(false);
+    setApprovalPortalOn(true);
     // `/api/health` answers 503 from now on: the proxy's health check takes this instance out before it stops
     // listening, and holds new requests for the next one instead of failing them.
     if (config.SHUTDOWN_DELAY_MS > 0) await Bun.sleep(config.SHUTDOWN_DELAY_MS);
@@ -1326,8 +1349,9 @@ async function boot(
     // Runs in progress get up to 20 s to finish (`SHUTDOWN_RUN_DRAIN_MS`); the rest are checkpointed and resume on the next instance. The other
     // jobs running here get as long, 5 s at least, then go back to the queue, due at once, instead of waiting out
     // their lease. A task's call cut by the stop is sent again to the next instance, which answers it from what is
-    // stored: the calls still running here get as long too, 5 s at least, to store their answers. All at once, so the
-    // whole stop fits the container's stop grace (40 s in docker-compose.yml).
+    // stored: the calls still running here get as long too, 5 s at least, to store their answers. The runs that just let
+    // go get up to 2 s more for their jobs to be written back (`HAND_BACK_MS`). All at once, so the whole stop fits the
+    // container's stop grace (40 s in docker-compose.yml).
     const runs = drainLocalRuns(
       config.SHUTDOWN_RUN_DRAIN_MS ?? (config.INSTALL_MODE === "desktop" ? DESKTOP_RUN_DRAIN_MS : RUN_DRAIN_MS),
     );

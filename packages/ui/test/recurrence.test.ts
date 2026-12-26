@@ -48,4 +48,14 @@ describe("next occurrences", () => {
       "2026-03-31 09:00",
     ]);
   });
+
+  test("a yearly rule on a day of the week runs on that day, only in its months", () => {
+    const rule: RecurrenceRule = { freq: "yearly", interval: 1, times: ["09:00"], timezone: SP, start: "2026-01-01" };
+    const from = "2026-01-01T00:00:00-03:00";
+    expect(local({ ...rule, byMonth: [5], byWeekday: ["TU"], bySetPos: 2 }, from, 3)).toEqual([
+      "2026-05-12 09:00",
+      "2027-05-11 09:00",
+      "2028-05-09 09:00",
+    ]);
+  });
 });

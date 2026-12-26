@@ -10,6 +10,16 @@ import { organizations } from "./tenancy";
 export interface CliSessionDelivered {
   system: string;
   sections: Record<string, string>;
+  /**
+   * What "# This turn" already told it, as hashes (`cli-session/said.ts`): the blocks that hold until they change, by
+   * name; the built-in guides named.
+   */
+  said?: { standing?: Record<string, string>; guides?: string };
+  /**
+   * The agent's memory it holds, by the item's id (`cli-session/held-memory.ts`), and when it was last told: later
+   * turns say only what is new. Absent on a session told before this was kept, or with a memory it was told to drop.
+   */
+  memory?: { at: string; held: Record<string, { hash: string; name: string }> };
 }
 
 /**

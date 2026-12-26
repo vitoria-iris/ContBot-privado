@@ -164,8 +164,15 @@ async function insertRun(
   return null;
 }
 
-/** What became of an event: a new run, joined to a queued one, gathered for later, or a repeat. */
-export type EventOutcome = "queued" | "merged" | "gathered" | "duplicate";
+/**
+ * What became of an event: a new run, joined to a queued one, gathered for later, a repeat, or dropped since its routine
+ * had its day's runs from other routines (`dailyCap`).
+ */
+export type EventOutcome = "queued" | "merged" | "gathered" | "duplicate" | "capped";
+
+/** A run holds an event no person made (its `origin`, said by who fires it): another routine's work, alone or gathered. */
+const chainedSql = sql<boolean>`(${routineRuns.event} @@ '$.origin != "person"'
+  or ${routineRuns.event} @@ 'exists($.events[*].origin ? (@ != "person"))')`;
 
 /**
  * An event for a routine (§6.3, §6.5): a repeat of an event it already got is dropped; else it joins
@@ -183,6 +190,11 @@ export async function queueEventRun(
     merge?: EventMerge;
     at?: Date;
     immediate?: boolean;
+    /**
+     * The event is another routine's work: with this many runs from such events in the last day, one that needs a run
+     * of its own is dropped. It still joins a run already waiting, and people's own events never count.
+     */
+    dailyCap?: number;
   },
 ): Promise<{ outcome: EventOutcome; runId: string | null }> {
   const merge = input.merge ?? mergeEvents;
@@ -233,6 +245,19 @@ export async function queueEventRun(
       if (waits) return { outcome: "gathered" as const, runId: pending.id };
       await enqueueRoutineJob(tx, { id: pending.id, orgId: routine.orgId });
       return { outcome: "queued" as const, runId: pending.id };
+    }
+    if (input.dailyCap !== undefined) {
+      const [chained] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(routineRuns)
+        .where(
+          and(
+            eq(routineRuns.routineId, routine.id),
+            sql`${routineRuns.createdAt} > now() - interval '1 day'`,
+            chainedSql,
+          ),
+        );
+      if (Number(chained?.n ?? 0) >= input.dailyCap) return { outcome: "capped" as const, runId: null };
     }
     const row = await insertRun(tx, routine, {
       at: input.at ?? new Date(),

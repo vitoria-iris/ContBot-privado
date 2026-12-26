@@ -44,6 +44,7 @@ import {
   lifeAreaTemplate,
   readAboutYou,
 } from "@contobot/client/lib/team-plan";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -597,9 +598,9 @@ function HowStep({ agent }: { agent: Agent }) {
   // Money is for who sees it (admins): the agent's own limit, else the workspace's.
   const seesBudget = onApi && managesAgent(agent) && agent.monthlyBudgetUsd !== undefined;
   const [instructions, setInstructions] = useState(agent.instructions);
-  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
-  const typed = budget.trim().replace(",", ".");
-  const amount = typed === "" ? null : Number(typed);
+  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
+  const typed = budget.trim();
+  const amount = typed === "" ? null : parseAmount(typed);
   const budgetOk = amount === null || (Number.isFinite(amount) && amount >= 0);
   const save = () =>
     run(async () => {

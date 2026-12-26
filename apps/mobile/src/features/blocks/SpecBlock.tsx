@@ -74,6 +74,7 @@ import { useRowGrows } from "../chat/ClippedMessage";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
+import { usePortalPlaced } from "../portal/hooks";
 import { botColor } from "../shared/bot-color";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
@@ -217,7 +218,11 @@ export function SpecBlock({
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
   const thousand = t("mobile.blocks.thousand");
-  const words = useMemo<BlockWords>(() => ({ locale: i18n.language, thousand }), [i18n.language, thousand]);
+  const board = usePortalPlaced();
+  const words = useMemo<BlockWords>(
+    () => ({ locale: i18n.language, thousand, board }),
+    [i18n.language, thousand, board],
+  );
   const view = useMemo(
     () => (compiled ? viewBlock(compiled, values.state, words) : null),
     [compiled, values.state, words],

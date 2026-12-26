@@ -25,6 +25,7 @@ import {
 import { PORTAL_SEND_FILES, personPortalReader, portalAuthorOf, sendForApproval } from "./approval-portal";
 import { portalClientNaming } from "./approval-portal-clients";
 import { withoutFinance } from "./approval-portal-private";
+import { approvalPortalOn } from "./approval-portal-switch";
 import {
   type PortalTaskDeps,
   portalHere,
@@ -1200,9 +1201,10 @@ function recommendationWords(ctx: PipelineContext, picks: Picks) {
         },
         handoff_agent_only: {
           headline: `Passar para ${agent ?? "quem produz"}`,
-          reason: ctx.portalActive
-            ? `${agent ?? "Quem produz"} recebe a copy e a direção de arte aqui na conversa.`
-            : `${agent ?? "Quem produz"} recebe a copy e a direção de arte aqui na conversa. A Gestão não está ligada, então nada vai para um card.`,
+          reason:
+            ctx.portalActive || !approvalPortalOn()
+              ? `${agent ?? "Quem produz"} recebe a copy e a direção de arte aqui na conversa.`
+              : `${agent ?? "Quem produz"} recebe a copy e a direção de arte aqui na conversa. A Gestão não está ligada, então nada vai para um card.`,
         },
         batch_schedule_cards: {
           headline: count
@@ -1244,9 +1246,10 @@ function recommendationWords(ctx: PipelineContext, picks: Picks) {
         },
         handoff_agent_only: {
           headline: `Hand to ${agent ?? "the producer"}`,
-          reason: ctx.portalActive
-            ? `${agent ?? "The producer"} gets the copy and the art direction here in the conversation.`
-            : `${agent ?? "The producer"} gets the copy and the art direction here in the conversation. Gestão isn't on, so nothing goes on a card.`,
+          reason:
+            ctx.portalActive || !approvalPortalOn()
+              ? `${agent ?? "The producer"} gets the copy and the art direction here in the conversation.`
+              : `${agent ?? "The producer"} gets the copy and the art direction here in the conversation. Gestão isn't on, so nothing goes on a card.`,
         },
         batch_schedule_cards: {
           headline: count ? `Put ${count} ${count === 1 ? "post" : "posts"} on the schedule` : "Put it on the schedule",

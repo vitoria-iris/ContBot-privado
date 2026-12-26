@@ -236,13 +236,21 @@ export interface ResolvedPlace extends PlaceItem {
   glyph: TabGlyph;
 }
 
+/** The places of this server's bar: Gestão only where the server has an approval portal (`portalPlaced`). */
+export const placesHere = (portalPlaced: boolean) => PLACES.filter((p) => p.place !== "portal" || portalPlaced);
+
 /**
- * The bar's items: each place's word, its badge (what waits there) and what a screen reader hears of it. Portal is
- * there in every workspace: where the approval portal isn't this one's (`portalOn` false) it opens "Em breve", with no
- * badge.
+ * The bar's items: each place's word, its badge (what waits there) and what a screen reader hears of it. A server with
+ * an approval portal has Gestão in every workspace: where the portal isn't this one's (`portalOn` false) it opens "Em
+ * breve", with no badge. A server with none (`portalPlaced` false) has no such place.
  */
-export function placeItems(t: TFunction, counts: Record<Place, number>, portalOn: boolean): PlaceItem[] {
-  return PLACES.map((p) => {
+export function placeItems(
+  t: TFunction,
+  counts: Record<Place, number>,
+  portalOn: boolean,
+  portalPlaced = true,
+): PlaceItem[] {
+  return placesHere(portalPlaced).map((p) => {
     const count = p.place === "portal" && !portalOn ? 0 : Math.max(0, Math.floor(counts[p.place] || 0));
     const label = p.place === "home" ? t("home.start.home") : t(`mobile.vidro.place.${p.place}`);
     const badge = tabBadge(count);
@@ -255,9 +263,14 @@ export function placeItems(t: TFunction, counts: Record<Place, number>, portalOn
 }
 
 /** Resolves the places in bar order with their icons, labels, badges and a11y copy for both native and web bars. */
-export function resolvedPlaces(t: TFunction, counts: Record<Place, number>, portalOn: boolean): ResolvedPlace[] {
-  const items = placeItems(t, counts, portalOn);
-  return PLACES.map((p, i) => {
+export function resolvedPlaces(
+  t: TFunction,
+  counts: Record<Place, number>,
+  portalOn: boolean,
+  portalPlaced = true,
+): ResolvedPlace[] {
+  const items = placeItems(t, counts, portalOn, portalPlaced);
+  return placesHere(portalPlaced).map((p, i) => {
     const item = items[i] ?? { key: p.route, label: "" };
     return { ...item, place: p.place, route: p.route, sf: p.sf, glyph: p.glyph };
   });

@@ -10,6 +10,7 @@ import type {
   WebPushSender,
 } from "@contobot/adapters";
 import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@contobot/db";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { ACCOUNT_CONTACT_JOB, saveAccountContact } from "./account-contacts";
 import { AGENT_MEDIA_JOB, enqueueAgentMedia, maybeSendAgentMedia } from "./agent-media";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";
@@ -127,7 +128,7 @@ import { KEEP_GOING_JOB, keepMissionGoing, type MissionEngine } from "./missions
 import { notifyAudienceNarrowed, notifyMessage } from "./notification-producers";
 import { ORG_FILES_PURGE_ATTEMPTS, ORG_FILES_PURGE_JOB, USER_FILES_PURGE_JOB } from "./organizations";
 import { outOfOfficeIds } from "./out-of-office";
-import { enqueue, type JobHandlers, type OutboxJob, PermanentJobError } from "./outbox";
+import { completeJob, enqueue, type JobHandlers, type OutboxJob, PermanentJobError } from "./outbox";
 import { checkParkedRun, EARLY_CHECK_JOB, scheduleParkedChecks } from "./parked-asks";
 import { PARTNER_WAITLIST_CONTACT_JOB, savePartnerWaitlistContact } from "./partner-waitlist";
 import { notifyPersonLimit, PERSON_LIMIT_JOB } from "./person-usage";
@@ -658,12 +659,14 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       reason?: string,
       intent?: ConnectIntent,
       decidedBy?: DecidedBy,
+      kept?: boolean,
     ) =>
       publishRouted(deps.pubsub, message, {
         strategy,
         seenBy,
         runs,
         ...(reason ? { reason } : {}),
+        ...(kept ? { kept: true as const } : {}),
         ...(decidedBy ? { decidedBy } : {}),
         ...intent,
       });
@@ -690,7 +693,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       const intent = res.held
         ? undefined
         : await aiConnectIntent(deps.context?.judge, { orgId: message.orgId, text: message.body });
-      return routed("none", [], [], NO_AI, intent);
+      return routed("none", [], [], NO_AI, intent, undefined, res.held);
     }
     await routed(res.seenBy ? "router" : "none", res.seenBy ?? [], res.runs, res.reason, undefined, res.decidedBy);
   }
@@ -1119,10 +1122,15 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       await ensureThreadSummary(deps.context, orgId, threadRootId, { force: true });
     },
     "context.feedback": async (job) => {
-      await applyReactionFeedback(deps.db, {
-        orgId: orgOf(job),
-        messageId: String(job.payload.messageId),
-        reaction: String(job.payload.reaction),
+      // Feedback and completion commit together: a retry must not apply the same reaction twice.
+      // The fenced completion also locks the row and refuses a superseded worker's claim.
+      await deps.db.transaction(async (tx) => {
+        if (!(await completeJob(tx, job))) return;
+        await applyReactionFeedback(tx, {
+          orgId: orgOf(job),
+          messageId: String(job.payload.messageId),
+          reaction: String(job.payload.reaction),
+        });
       });
     },
     "routine.run": async (job) => {
@@ -1584,7 +1592,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // A Vault connection read again (ADR 0144); a source's refusal stays on the connection, never retried here.
     [VAULT_SYNC_JOB]: async (job) => {
       if (!deps.vault) return;
-      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId));
+      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId), job.createdAt);
     },
     "context.consolidate": async (job) => {
       if (!deps.context) return;
@@ -1630,8 +1638,10 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
   return handlers;
 }
 
+const OPENING_MENTIONS = new RegExp(`^\\s*((?:@[\\w.-]+${HANDLE_END}[\\s,]*)+)`);
+
 /** The message opens by addressing `handle` ("@ada …", after any other leading mentions). */
 export function opensWith(body: string, handle: string): boolean {
-  const lead = /^\s*((?:@[\w.-]+[\s,]*)+)/.exec(body)?.[1] ?? "";
+  const lead = OPENING_MENTIONS.exec(body)?.[1] ?? "";
   return (lead.match(/@([\w.-]+)/g) ?? []).some((m) => m.slice(1).toLowerCase() === handle.toLowerCase());
 }

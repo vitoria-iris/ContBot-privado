@@ -49,6 +49,8 @@ import { useApi } from "@/api/context";
 import { failedOffline } from "@/chat/offline";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ClientSteps } from "@/components/AiApps";
+import { useChooseComputer } from "@/components/ChooseComputer";
+import { ExportDialog } from "@/components/ExportDialog";
 import { HelpLink } from "@/components/HelpLink";
 import { ImportFailureNote } from "@/components/ImportFailure";
 import { useOrg } from "@/components/org-context";
@@ -97,7 +99,6 @@ import {
 import { hasFiles } from "@/lib/obsidian";
 import { useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
-import { saveExport } from "@/lib/workspace-export";
 import "./import-flow.css";
 
 const KIND_ICON: Record<ImportItemKind, IconName> = {
@@ -148,6 +149,7 @@ export function useImportFlow(orgId: string | null) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const toast = useToast();
+  const chooseComputer = useChooseComputer();
   const [card, pickCard] = useState<ImportCard | null>(null);
   const [busy, setBusy] = useState<"reading" | "planning" | null>(null);
   const [failure, setFailure] = useState<ImportFailure | null>(null);
@@ -333,12 +335,16 @@ export function useImportFlow(orgId: string | null) {
     if (!orgId || !planned) return [];
     const ids = picksOf(planned.items, pick, blockedItems(planned.bundle, planned.items, pick));
     if (ids.length === 0) return [];
+    // Agents the import makes work on a computer; what is already here, or no agent, asks for none.
+    const makes = planned.items.some((i) => i.kind === "agent" && i.action === "create" && ids.includes(itemId(i)));
+    const on = makes ? await chooseComputer(orgId) : {};
+    if (!on) return [];
     setProgress({ done: 0, total: ids.length });
     try {
       const items = await applyInChunks(
         api,
         orgId,
-        { bundle: prepare ? prepare(planned.bundle) : planned.bundle, pick: ids },
+        { bundle: prepare ? prepare(planned.bundle) : planned.bundle, pick: ids, ...on },
         done.current,
         (n) => setProgress({ done: n, total: ids.length }),
       );
@@ -1754,10 +1760,9 @@ export function ImportReport({
 export function ImportExportSection() {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const api = useApi();
   const flow = useImportFlow(org.id);
+  const [exporting, setExporting] = useState(false);
   if (!can(org, "create_agents")) return null;
-  const download = () => saveExport(api, org.id);
   return (
     <>
       {makesAgents(org) && (
@@ -1772,7 +1777,7 @@ export function ImportExportSection() {
           id="imp-export-title"
           title={t("settings.import.exportTitle")}
           action={
-            <Button icon="download" onClick={download}>
+            <Button icon="download" onClick={() => setExporting(true)}>
               {t("settings.import.download")}
             </Button>
           }
@@ -1787,6 +1792,7 @@ export function ImportExportSection() {
           </HelpLink>
         </p>
       </Card>
+      {exporting && <ExportDialog orgId={org.id} onClose={() => setExporting(false)} />}
     </>
   );
 }

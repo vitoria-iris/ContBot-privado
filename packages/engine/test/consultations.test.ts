@@ -117,6 +117,87 @@ const consultReply = (infraSays: (req: ModelRequest) => ReturnType<typeof answer
 const answer = (text: string) => ({ chunks: [text] });
 
 describe("ask_agent", () => {
+  test("optional advice has one slot per run and includes the requested contribution", async () => {
+    f = await setup({
+      askAgent: true,
+      reply: (req) => {
+        if (inAgentDm(req)) return answer("Use the staging script.");
+        if (lastText(req).includes("tool_result") || lastText(req).includes("your question")) return answer("Thanks.");
+        return {
+          chunks: [],
+          toolUses: ["staging", "preview"].map((env) => ({
+            name: "ask_agent",
+            input: { agent: "@infra", question: "Check " + env, optional_contribution: "Verify the release log" },
+          })),
+        };
+      },
+    });
+    await addInfra();
+    await post("@dev deploy");
+    await drainOutbox(f.db, f.handlers);
+    const rows = await consultations();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.question).toContain("Verify the release log");
+  });
+  test("an agent asks another in their private DM, carries on, and relays the answer when it comes", async () => {
+    f = await setup({ askAgent: true, reply: consultReply(() => answer("Staging deploys with deploy.sh")) });
+    const infra = await addInfra();
+    const events = f.listen(f.general.id);
+    await post("@dev how do we deploy to staging?");
+    await drainOutbox(f.db, f.handlers);
+
+    const [c] = await consultations();
+    expect(c).toMatchObject({
+      askerAgentId: f.agent.id,
+      targetAgentId: infra.id,
+      question: "How is staging deployed?",
+      status: "answered",
+      answer: "Staging deploys with deploy.sh",
+      chain: [f.agent.id],
+    });
+    // The DM has the two agents only: no person reads it, nor sees it in their DMs.
+    const [dm] = await f.db
+      .select()
+      .from(schema.channels)
+      .where(eq(schema.channels.id, c?.channelId ?? ""));
+    expect(dm?.kind).toBe("dm");
+    expect(dm?.dmKey).not.toContain("u:");
+    const members = await f.db
+      .select({ agentId: schema.channelMembers.agentId, userId: schema.channelMembers.userId })
+      .from(schema.channelMembers)
+      .where(eq(schema.channelMembers.channelId, c?.channelId ?? ""));
+    expect(members.map((m) => m.agentId).sort()).toEqual([f.agent.id, infra.id].sort());
+    expect(members.every((m) => m.userId === null)).toBe(true);
+    expect((await listDms(f.db, f.owner.id, f.org.id)).map((d) => d.channelId)).not.toContain(c?.channelId);
+
+    // The asking run never paused: it told the person and ended. The answer came as a notice where it
+    // was asked, and a run of the asker relayed it there.
+    const all = await runs();
+    expect(all.every((r) => r.status === "done")).toBe(true);
+    expect(all.some((r) => r.status === "waiting_input")).toBe(false);
+    const timeline = await listMessages(f.db, f.owner.id, f.org.id, f.general.id);
+    const told = timeline.findIndex((m) => m.body.startsWith("Asked @infra"));
+    const notice = timeline.findIndex(
+      (m) => (m.meta as { notice?: { kind?: string } }).notice?.kind === "consult_reply",
+    );
+    expect(told).toBeGreaterThanOrEqual(0);
+    expect(notice).toBeGreaterThan(told);
+    // The people see it as the consultation it was: who asked whom, the question and the answer apart.
+    const meta = timeline[notice]?.meta as { notice?: { refs?: Record<string, string> } } | undefined;
+    const refs = meta?.notice?.refs;
+    expect(refs).toMatchObject({ askerAgentId: f.agent.id, agentId: infra.id, status: "answered" });
+    expect(refs?.question).toBeTruthy();
+    expect(refs?.answer).toBeTruthy();
+    const reply = timeline.at(-1);
+    expect(reply?.body).toBe("Relaying: Staging deploys with deploy.sh");
+    await Bun.sleep(5);
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: "agent.consulting", agentId: f.agent.id, consultedAgentId: infra.id }),
+    );
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: "agent.consulted", agentId: f.agent.id, consultedAgentId: infra.id }),
+    );
+  });
   test("both agents show the same exchange only to the person behind it while the origin is readable", async () => {
     f = await setup({ askAgent: true, reply: consultReply(() => answer("Use staging.sh")) });
     const infra = await addInfra();
@@ -203,6 +284,16 @@ describe("ask_agent", () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: "agent.consulted", agentId: f.agent.id, consultedAgentId: infra.id }),
     );
+  });
+
+  test("an answer too long to pass on whole says it was cut", async () => {
+    f = await setup({ askAgent: true, reply: consultReply(() => answer("Step by step. ".repeat(1500))) });
+    await addInfra();
+    await post("@dev how do we deploy to staging?");
+    await drainOutbox(f.db, f.handlers);
+    const [c] = await consultations();
+    expect(c?.status).toBe("answered");
+    expect(c?.answer).toEndWith("…");
   });
 
   test("the consulted run has no tool that posts on its own; its answer goes back to the asker, which relays it", async () => {
@@ -2805,7 +2896,8 @@ describe("tell_agent: what comes of work handed off comes back by itself (ADR 00
         author: { type: "agent", agentId: f.agent.id, runId: devRuns[0]?.id ?? null, hop: 1, stretchId: null },
         body: "Check Y?",
       });
-      const fakeAskerRun = devRuns[1] as AgentRun;
+      // Another run than the one that asked X: `runsOf` gives no order, and that one's answer is already handled.
+      const fakeAskerRun = devRuns.find((r) => r.id !== cReal?.askerRunId) as AgentRun;
       const synthId = Bun.randomUUIDv7();
       await f.db.insert(schema.agentConsultations).values({
         id: synthId,

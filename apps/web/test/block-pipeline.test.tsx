@@ -75,9 +75,9 @@ type Before = (api: ApiClient, artifactId: string) => Promise<void>;
 async function renderBlock(
   title: string,
   spec: Record<string, unknown>,
-  { before, tweak }: { before?: Before; tweak?: (api: ApiClient) => void } = {},
+  { before, tweak, portal }: { before?: Before; tweak?: (api: ApiClient) => void; portal?: boolean } = {},
 ) {
-  const state = seedState();
+  const state = seedState(portal === undefined ? {} : { authConfig: { approvalPortal: portal } });
   const api = createFakeApi(state);
   tweak?.(api);
   const replies: string[] = [];
@@ -526,6 +526,15 @@ describe("a content block's next step (Jev pipeline)", () => {
       const inPanel = within(panelOf(block));
       expect(inPanel.getByText("A Gestão não está ligada neste workspace.")).toBeTruthy();
       expect(inPanel.getByRole("button", { name: "Encaminhar para Rosa" })).toBeTruthy();
+    });
+
+    test("a server with no approval portal: the hand-off alone, and no word of Gestão", async () => {
+      configureMockPipeline({ ...GESTAO, portalEnabled: false });
+      const { block } = await renderBlock("Carrossel Cold Brew", CAROUSEL, { portal: false });
+      fireEvent.click(within(block).getByRole("button", { name: "Aprovar copy" }));
+      await settle(10);
+      expect(within(panelOf(block)).getByRole("button", { name: "Encaminhar para Rosa" })).toBeTruthy();
+      expect(block.textContent).not.toMatch(/Gestão|Cronograma/);
     });
 
     test("the server fails: the panel says what happened and Tentar de novo brings the step", async () => {

@@ -268,6 +268,7 @@ import type {
   Message,
   MessageCard,
   MessagePin,
+  MigrationBundle,
   Mission,
   MissionBrain,
   MissionCommand,
@@ -588,6 +589,12 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       removal: (orgId, userId) => request<RemovalPreview>(`${org(orgId)}/members/${enc(userId)}/removal`),
       removeMember: (orgId, userId, via) =>
         request<void>(`${org(orgId)}/members/${enc(userId)}`, { method: "DELETE", query: via ? { via } : {} }),
+      suspendMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/suspend`, { method: "POST", json: {} }),
+      reactivateMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/reactivate`, { method: "POST", json: {} }),
+      signOutMember: (orgId, userId) =>
+        request<void>(`${org(orgId)}/members/${enc(userId)}/sign-out`, { method: "POST", json: {} }),
       passwordLink: (orgId, userId) =>
         request<{ url: string; expiresAt: string }>(`${org(orgId)}/members/${enc(userId)}/password-link`, {
           method: "POST",
@@ -625,7 +632,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       instinct: (orgId) => request<InstinctMode>(`${org(orgId)}/instinct`),
       setInstinct: (orgId, input) => request<InstinctMode>(`${org(orgId)}/instinct`, { method: "PUT", json: input }),
       xReplies: (orgId) => request<XReplies>(`${org(orgId)}/x-replies`),
-      setUpXReplies: (orgId) => request<XReplies>(`${org(orgId)}/x-replies`, { method: "POST" }),
+      setUpXReplies: (orgId, machineId) => request<XReplies>(`${org(orgId)}/x-replies`, { json: { machineId } }),
       turnOffXReplies: (orgId) => request<XReplies>(`${org(orgId)}/x-replies`, { method: "DELETE" }),
       commonInstructions: (orgId) => request<CommonInstructions>(`${org(orgId)}/common-instructions`),
       setCommonInstructions: (orgId, instructions) =>
@@ -777,13 +784,19 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       createProposed: (orgId, messageId, options) =>
         request<{ agent: Agent; proposal: AgentProposal; ai: SuggestedAi["kind"]; testChannelId?: string | null }>(
           `${org(orgId)}/agent-proposals/${enc(messageId)}/create`,
-          { json: { ...(options?.test ? { test: true } : {}), ...(options?.edits ? { edits: options.edits } : {}) } },
+          {
+            json: {
+              ...(options?.test ? { test: true } : {}),
+              ...(options?.edits ? { edits: options.edits } : {}),
+              ...(options?.machineId ? { machineId: options.machineId } : {}),
+            },
+          },
         ),
       askProposal: (orgId, messageId) =>
         request<AgentProposal>(`${org(orgId)}/agent-proposals/${enc(messageId)}/ask`, { json: {} }),
-      createTeam: (orgId, messageId) =>
+      createTeam: (orgId, messageId, machineId) =>
         request<{ card: TeamProposalCard; noAi?: string[] }>(`${org(orgId)}/team-proposals/${enc(messageId)}/create`, {
-          json: {},
+          json: machineId ? { machineId } : {},
         }),
       denyTeam: (orgId, messageId) =>
         request<{ card: TeamProposalCard }>(`${org(orgId)}/team-proposals/${enc(messageId)}/deny`, { json: {} }),
@@ -810,7 +823,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         }>(`${org(orgId)}/team-templates`, { query: { with: "doug", ...(locale ? { locale } : {}) } });
         return { ...(doug ? { doug } : {}), ...(dougUnavailable ? { unavailable: dougUnavailable } : {}) };
       },
-      applyTeamTemplate: (orgId, templateId, locale, handles, basic, add) =>
+      applyTeamTemplate: (orgId, templateId, locale, handles, basic, add, machineId) =>
         request<{
           channelId: string;
           messageId: string;
@@ -824,6 +837,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
             ...(handles ? { handles } : {}),
             ...(basic ? { basic } : {}),
             ...(add ? { add } : {}),
+            ...(machineId ? { machineId } : {}),
           },
         }),
       decideCostly: (orgId, signalId, decision) =>
@@ -1800,6 +1814,9 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         return files.upload<ImportedFile>(`${org(orgId)}/imports/files`, form);
       },
       exportUrl: (orgId) => `${base}${org(orgId)}/export`,
+      exportBundle: (orgId) => request<MigrationBundle>(`${org(orgId)}/export`),
+      driveExportSummary: (orgId) => request(`${org(orgId)}/export/drive/summary`),
+      driveExportUrl: (orgId) => `${base}${org(orgId)}/export/drive`,
     },
     fixedIp: {
       get: (orgId) => request<FixedIp>(`${org(orgId)}/fixed-ip`),

@@ -1,11 +1,14 @@
 import {
   type DecidedBy,
+  keptRunsOf,
   type Message,
   type MessageReceipt,
   quotaText,
+  type ReceiptsState,
   receiptView,
   useAiStatus,
   useApi,
+  useKeptAnswers,
   useReactions,
   useSteerState,
 } from "@contobot/client";
@@ -20,15 +23,15 @@ import {
   runFailureLine,
 } from "@contobot/client/lib/errors";
 import { sentAtLine } from "@contobot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
+import { aiStateOf, mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
 import { helpUrl } from "@contobot/client/lib/server";
-import * as WebBrowser from "expo-web-browser";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { openLink } from "@/lib/open-link";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -115,9 +118,15 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
   const steer = useSteerState(orgId, m.channelId, m.id);
   const inset = useQuietInset();
   const [retrying, setRetrying] = useState(false);
-  const held = usePlanHold(orgId, org) !== null;
-  const line = held ? keptLine(receiptLine(receipt)) : receiptLine(receipt);
-  const aiStatus = useAiStatus(orgId, line?.words?.key === "noAi.receipt").data;
+  const held = usePlanHold(org) !== null;
+  const read = receiptLine(receipt);
+  const aiStatus = useAiStatus(orgId, read?.words?.key === "noAi.receipt").data;
+  // The hold lifted and an AI is there: the message it kept is about to be answered (`useKeptAnswers`).
+  const waitsAnswer = keptRunsOf(receipt).some(([id]) => {
+    const state = aiStateOf(aiStatus, id);
+    return state !== undefined && state !== "no_ai";
+  });
+  const line = held || waitsAnswer ? keptLine(read) : read;
   if (!receiptShows(line, Boolean(steer))) return null;
   const name = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const say = (w: ReceiptLine["label"]) => {
@@ -132,11 +141,15 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
   const why = failedAgent && failure ? runFailureLine(t, name(failedAgent), failure, i18n.language) : null;
   const fix =
     failedAgent && failure
-      ? failedRunFix(failure.code, {
-          keys: can(org, "manage_credentials") && !held,
-          admin: managesAgent(dir.agentById.get(failedAgent)),
-          owner: meId !== null && dir.agentById.get(failedAgent)?.ownerUserId === meId,
-        })
+      ? failedRunFix(
+          failure.code,
+          {
+            keys: can(org, "manage_credentials") && !held,
+            admin: managesAgent(dir.agentById.get(failedAgent)),
+            owner: meId !== null && dir.agentById.get(failedAgent)?.ownerUserId === meId,
+          },
+          failure.params,
+        )
       : null;
   const only = line.faces.length === 1 && line.more === 0 ? line.faces[0] : undefined;
   // Every plan here serves only someone else: the agent's card has the way out, so the line only says whose.
@@ -221,7 +234,7 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
           variant="secondary"
           size="sm"
           label={t("receipts.openProviderLink")}
-          onPress={() => void WebBrowser.openBrowserAsync(planLinkOf(failure) as string)}
+          onPress={() => openLink(planLinkOf(failure) as string)}
         />
       ) : null}
       {act && (action !== "connect" || connectInline) ? (
@@ -247,7 +260,7 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
           }
         />
       ) : null}
-      {mine && !held && receipt?.noAi && receipt.server?.kept ? <KeptAnswer messageId={m.id} /> : null}
+      {mine && !held && receipt?.noAi && receipt.kept ? <KeptAnswer messageId={m.id} /> : null}
     </Animated.View>
   );
   return plain;
@@ -289,6 +302,19 @@ export const EveryoneLine = memo(function EveryoneLine({
     </View>
   );
 });
+
+/** Nothing on screen: the open conversation asks for my messages a billing hold kept (`useKeptAnswers`). */
+export function KeptAnswers({
+  messages,
+  receipts,
+}: {
+  messages: readonly Message[] | undefined;
+  receipts: ReceiptsState;
+}) {
+  const { orgId, org } = useOrg();
+  useKeptAnswers({ orgId, meId: useMeId(), messages, receipts, held: usePlanHold(org) !== null });
+  return null;
+}
 
 /** What this run of the app already asked to be answered (`KeptAnswer`). */
 const keptAsked = new Set<string>();
@@ -422,7 +448,7 @@ function ReceiptsSheet({
   const { orgId, org } = useOrg();
   const dir = useDirectory();
   const sheet = useSheet();
-  const held = usePlanHold(orgId, org) !== null;
+  const held = usePlanHold(org) !== null;
   const reactions = useReactions(orgId, m.id, false).data ?? m.reactions;
   const rows = receiptRows(
     receipt,
@@ -454,7 +480,7 @@ function ReceiptsSheet({
             subtitle={
               r.phase === "outage" && receipt?.quota?.[r.agentId]
                 ? quotaText(t, i18n.language, receipt.quota[r.agentId])
-                : t(phaseKey(r.phase, held))
+                : t(phaseKey(r.phase, held || keptRunsOf(receipt).some(([id]) => id === r.agentId)))
             }
           />
         ))}

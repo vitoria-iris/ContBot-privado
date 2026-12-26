@@ -150,6 +150,16 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (config.OPERATOR_API_READ_TOKEN && config.OPERATOR_API_READ_TOKEN === config.OPERATOR_API_TOKEN) {
     throw new ConfigError(["OPERATOR_API_READ_TOKEN must differ from OPERATOR_API_TOKEN"]);
   }
+  if (config.OPERATOR_API_INTERNAL_HOST && !config.OPERATOR_API_TOKEN) {
+    throw new ConfigError(["OPERATOR_API_INTERNAL_HOST needs OPERATOR_API_TOKEN"]);
+  }
+  // Everyone's requests carry that name: the operator API would answer the internet.
+  if (
+    config.OPERATOR_API_INTERNAL_HOST &&
+    config.OPERATOR_API_INTERNAL_HOST.replace(/:\d+$/, "") === new URL(config.PUBLIC_URL).hostname
+  ) {
+    throw new ConfigError(["OPERATOR_API_INTERNAL_HOST can't be the host of PUBLIC_URL, which everyone uses"]);
+  }
   if (config.MACHINE_PROVISIONING === "server" && config.HOST_COMPUTER_TOKEN) {
     throw new ConfigError([
       "HOST_COMPUTER_TOKEN can't be set with MACHINE_PROVISIONING=server: this server already starts each workspace's own computer",

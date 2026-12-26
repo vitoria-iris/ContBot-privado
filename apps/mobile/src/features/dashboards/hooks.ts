@@ -97,10 +97,10 @@ export function useWidgetAiWay(
   reason?: string | null,
 ): { connect: () => void } | { locked: string } | null {
   const { t } = useTranslation();
-  const { orgId, org } = useOrg();
+  const { org } = useOrg();
   const dir = useDirectory();
   const meId = useMeId();
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   const agent = agentId ? dir.agentById.get(agentId) : undefined;
   if (!agent || hold) return null;
   if (maySetAgentAi(agent, meId, org))
