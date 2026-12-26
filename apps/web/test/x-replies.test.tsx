@@ -33,7 +33,7 @@ describe("Respostas no X", () => {
     xRepliesFeature.shown = false;
     const state = seedState({ connections: [] });
     state.xReplies = { agent: { id: "agent-x", name: "X", handle: "x-agent" }, handles: [], canSetUp: true };
-    await renderApp(`/org/${ORG_ID}/settings/connectors`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/settings/connectors`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     await click(screen().getByRole("button", { name: "Conectar um app" }));
     expect(document.body.textContent).toContain("Canva");
