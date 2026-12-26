@@ -633,23 +633,28 @@ export class AppControl {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
-/** Keeps ContoBot (and any window showing it) out of `list-apps` and `list-windows` replies too. */
+/**
+ * Keeps ContoBot (and any window showing it) out of `list-apps` and `list-windows` replies too: `list-windows` answers
+ * with the list itself, `list-apps` with `{ apps }`.
+ */
 function filterOwnEntries(
   reply: Extract<AppsRunReply, { ok: true }>,
   command: "list-apps" | "list-windows",
 ): AppsRunReply {
-  if (!isRecord(reply.data)) return reply;
   const key = command === "list-apps" ? "apps" : "windows";
-  const items = reply.data[key];
+  // The list comes alone or under a key of its own.
+  const alone = Array.isArray(reply.data);
+  const items = alone ? reply.data : isRecord(reply.data) ? reply.data[key] : null;
   if (!Array.isArray(items)) return reply;
   const isOwn = (entry: unknown) => {
     if (!isRecord(entry)) return false;
-    for (const field of [entry.name, entry.app, entry.bundle_id, entry.title]) {
+    for (const field of [entry.name, entry.app, entry.app_name, entry.bundle_id, entry.title]) {
       if (typeof field === "string" && (OURS.test(field) || OUR_WINDOW.test(field))) return true;
     }
     return false;
   };
-  return { ok: true, data: { ...reply.data, [key]: items.filter((entry) => !isOwn(entry)) } };
+  const kept = items.filter((entry) => !isOwn(entry));
+  return { ok: true, data: alone ? kept : { ...(reply.data as Record<string, unknown>), [key]: kept } } as AppsRunReply;
 }
 
 function windowOf(data: Record<string, unknown>): Snapshot["window"] {

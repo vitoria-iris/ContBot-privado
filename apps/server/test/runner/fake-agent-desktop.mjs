@@ -41,6 +41,15 @@ if (failure) {
   });
   process.exit(1);
 }
+// What version 1.3.1 really printed for a window, but for its name and ids.
+const WINDOW = {
+  accessible: true,
+  bounds: { height: 269.0, width: 310.0, x: 485.0, y: 265.0 },
+  is_focused: false,
+  minimized: false,
+  process_instance: "a3c47970:105657237",
+  visible: true,
+};
 const appArg = argv.includes("--app") ? argv[argv.indexOf("--app") + 1] : undefined;
 const snapshotId = state.snapshot ?? "s1abc";
 switch (command) {
@@ -89,12 +98,12 @@ switch (command) {
   case "list-windows":
     print({
       ok: true,
-      data: {
-        windows: [
-          { id: "w-1", title: "Inbox", app: "Mail" },
-          { id: "w-2", title: "Settings · ContoBot", app: "DougBot" },
-        ],
-      },
+      // As version 1.3.1 answers: the list itself, each program in `app_name`. `state.windows` is the older shape.
+      data: state.windows ?? [
+        { ...WINDOW, id: "w-1", title: "Inbox", app_name: "Mail", pid: 10 },
+        { ...WINDOW, id: "w-2", title: "Settings · ContoBot", app_name: "Google Chrome", pid: 20 },
+        { ...WINDOW, id: "w-3", title: "Preferences", app_name: "ContoBot.exe", pid: 30 },
+      ],
     });
     break;
   default:
