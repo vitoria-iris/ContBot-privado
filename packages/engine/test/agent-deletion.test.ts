@@ -343,12 +343,15 @@ describe("deleting an agent", () => {
     f = await setup();
     await ask("@dev oi");
     await drainOutbox(f.db, f.handlers);
+    const [before] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
+    const appearance = before?.appearance;
+    expect(appearance).toBeTruthy();
     await remove();
     const messages = await listMessages(f.db, f.owner.id, f.org.id, f.general.id);
     const reply = messages.find((m) => m.author.type === "agent");
     expect(reply?.author.id).toBe(f.agent.id);
-    expect(await listFormerAgents(f.db, f.owner.id, f.org.id)).toEqual([
-      { id: f.agent.id, name: "Dev", role: "Developer", appearance: null, photo: null, deleted: true },
+    expect<unknown>(await listFormerAgents(f.db, f.owner.id, f.org.id)).toEqual([
+      { id: f.agent.id, name: "Dev", role: "Developer", appearance, photo: null, deleted: true },
     ]);
   });
 

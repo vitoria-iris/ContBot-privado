@@ -81,7 +81,7 @@ test("a link only asks: the same link every time, no sign-up from it, and an app
     kind: "link",
     invitedBy: "owner",
     mode: "team",
-    agents: [{ id: agentId, name: "Dev", appearance: null }],
+    agents: [{ id: agentId, name: "Dev", appearance: expect.any(Object) }],
   });
   // The link's token never opens sign-up, nor joins anyone.
   const header = await anon("/api/auth/sign-up/email", {
