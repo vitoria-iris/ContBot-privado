@@ -2014,8 +2014,7 @@ function ProfileWaitCover({ wait, waiter }: { wait: BrowserProfileWait; waiter: 
           </span>
           <small>
             <Trans
-              i18nKey="browser.profiles.waitingNext"
-              context={w.context}
+              i18nKey={w.context === "female" ? "browser.profiles.waitingNext_female" : "browser.profiles.waitingNext"}
               values={{ holder: holderName }}
               components={{ who: <AgentWho agentId={waiter.agentId} name={waiter.name} /> }}
             />

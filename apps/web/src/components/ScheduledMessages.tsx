@@ -18,6 +18,7 @@ import {
   Locked,
   Textarea,
 } from "@contobot/ui";
+import type { TFunction } from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -122,7 +123,7 @@ function formatScheduledTime(iso: string, timezone: string, locale: string) {
   }
 }
 
-function statusLabel(t: ReturnType<typeof useTranslation>["t"], status: ScheduledMessage["status"]): string {
+function statusLabel(t: TFunction, status: ScheduledMessage["status"]): string {
   switch (status) {
     case "scheduled":
       return t("channel.schedule.status.scheduled");

@@ -15683,6 +15683,7 @@ export const enRest = {
     needsApp:
       "This server has no {{name}} app yet: whoever runs it registers one with {{name}} and sets its variables (docs/social-apps-checklist.md).",
   },
+  // Only looked up by names made at run time (tool-labels.ts, tool-review.ts): out of the typed key union, see LooseWords.
   toolNames: {
     /**
      * How a tool's name is built, kept in English: "modifiers-first" (Get campaign budget), "head-first" (pt-BR: Ver
@@ -16631,7 +16632,7 @@ export const enRest = {
       get_post_status: "See upload status",
       upload_draft: "Send to drafts",
     },
-  },
+  } as unknown as LooseWords,
   toolReview: {
     title: "Review what the agent can do on its own",
     lead_one: "We sorted the {{count}} tool of {{name}}. Check only what needs you.",
