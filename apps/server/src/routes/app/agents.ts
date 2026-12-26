@@ -390,6 +390,10 @@ const AgentFields = z.object({
     description:
       "How messages sent while this agent is busy are handled (docs/adr/doug-0091-steer-like-lab.md). Null follows the workspace default. Needs `manage_agents`.",
   }),
+  workPlace: z.enum(["computer_first", "computer_only", "server", "auto"]).nullable().optional().openapi({
+    description:
+      "Where it works (docs/adr/doug-0229-where-an-agent-works.md): the person's computer first with the server as reserve, only that computer, only the server, or its own choice (the default, null). Its owner or who manages it sets it.",
+  }),
   neverAskReason: z.string().max(1000).nullable().optional().openapi({
     description:
       'Why it may act without asking (docs/adr/doug-0152-auditable-ai-governance.md, part 2): required with `approvalsLevel` "never" when the agent has none yet (`aiGov.neverAskReasonRequired`), kept when the level changes. Needs `manage_agents`.',

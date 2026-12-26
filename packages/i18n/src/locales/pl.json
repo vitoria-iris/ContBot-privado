@@ -5387,6 +5387,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Gdzie pracuje",
+    "computer_first": {
+      "title": "Najpierw twój komputer",
+      "text": "Serwer przejmuje pracę, gdy twój komputer nie jest połączony, a odpowiedź mówi, czego zabrakło."
+    },
+    "computer_only": {
+      "title": "Tylko twój komputer",
+      "text": "Gdy jest odłączony, informuje o tym i przerywa."
+    },
+    "server": {
+      "title": "Na serwerze",
+      "text": "Nie korzysta z twojego komputera, ekranu, logowań ani plików."
+    },
+    "auto": {
+      "title": "Sam wybiera",
+      "text": "Korzysta z połączonego komputera, gdy go potrzebuje."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Zespół Douga bez materiałów domu",
@@ -16294,6 +16313,7 @@
       "agent_archived": "Agent został zarchiwizowany",
       "interrupted": "Przerwane przez restart serwera",
       "no_ai": "Agent nie miał dostępnej AI",
+      "computer_offline": "Nie uruchomiono: komputer, na którym pracuje, nie jest połączony",
       "person_limit": "Nie uruchomiono: twórca osiągnął limit użycia w tym miesiącu",
       "usage_cap": "Pominięto: osiągnięto limit użycia",
       "org_paused": "Nie uruchomiono: agenci przestrzeni roboczej byli wstrzymani",
@@ -29505,6 +29525,9 @@
       "work_end_canceled": "Zatrzymano po {{minutes}} min.",
       "work_end_canceledBy": "Zatrzymane przez: {{name}} po {{minutes}} min.",
       "work_computer_dropped": "Mój komputer rozłączył się w trakcie pracy. wrócę do niej, gdy tylko znów będzie dostępny.",
+      "computer_only_offline": "Nie zrobiłem tego: komputer {{computer}} nie jest połączony, a pracuję tylko na nim. Poproś ponownie, gdy wróci, albo zmień miejsce mojej pracy.",
+      "computer_only_none": "Nie zrobiłem tego: pracuję tylko na twoim komputerze, a żaden nie jest połączony. Połącz go albo zmień miejsce mojej pracy.",
+      "computer_only_dropped": "Przerwałem: komputer {{computer}} się rozłączył, a pracuję tylko na nim. Już zrobione i nie będzie powtórzone: {{done}}.",
       "work_computer_resumed": "Wróciłem. wznawiam przerwane zadanie.",
       "no_ai": "Nie mogę jeszcze odpowiadać: nie mam połączonego AI.",
       "person_limit": "Osoba, która prosiła, osiągnęła limit użycia w tym miesiącu.",

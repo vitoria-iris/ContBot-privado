@@ -4970,6 +4970,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Waar hij werkt",
+    "computer_first": {
+      "title": "Eerst jouw computer",
+      "text": "De server neemt het over als jouw computer niet verbonden is, en het antwoord zegt wat ontbreekt."
+    },
+    "computer_only": {
+      "title": "Alleen jouw computer",
+      "text": "Is die losgekoppeld, dan zegt hij dat en stopt."
+    },
+    "server": {
+      "title": "Op de server",
+      "text": "Hij gebruikt nooit jouw computer, scherm, aanmeldingen of bestanden."
+    },
+    "auto": {
+      "title": "Hij kiest",
+      "text": "Hij gebruikt de verbonden computer als dat nodig is."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Doug-team zonder het materiaal van het huis",
@@ -15336,6 +15355,7 @@
       "agent_archived": "De agent is gearchiveerd",
       "interrupted": "Onderbroken door een herstart van de server",
       "no_ai": "De agent had geen AI beschikbaar",
+      "computer_offline": "Niet uitgevoerd: de computer is niet verbonden",
       "person_limit": "Niet uitgevoerd: wie hem maakte, heeft de gebruikslimiet voor deze maand bereikt",
       "usage_cap": "Overgeslagen: gebruikslimiet bereikt",
       "org_paused": "Niet gedraaid: de agents van de werkruimte waren gepauzeerd",
@@ -28120,6 +28140,9 @@
       "work_end_canceled": "Gestopt na {{minutes}} min.",
       "work_end_canceledBy": "Gestopt door {{name}} na {{minutes}} min.",
       "work_computer_dropped": "Mijn computer viel midden in het werk weg. ik ga verder zodra hij weer terug is.",
+      "computer_only_offline": "Ik heb dit niet gedaan: de computer {{computer}} is niet verbonden en ik werk alleen daarop. Vraag het opnieuw als hij terug is, of verander waar ik werk.",
+      "computer_only_none": "Ik heb dit niet gedaan: ik werk alleen op jouw computer en er is er geen verbonden. Verbind er een, of verander waar ik werk.",
+      "computer_only_dropped": "Ik ben gestopt: de computer {{computer}} is losgekoppeld en ik werk alleen daarop. Al gedaan en niet herhaald: {{done}}.",
       "work_computer_resumed": "Ik ben weer terug. ik pak op waar ik gebleven was.",
       "no_ai": "Ik kan nog niet antwoorden: ik heb geen AI gekoppeld.",
       "person_limit": "Wie het vroeg, heeft de gebruikslimiet voor deze maand bereikt.",

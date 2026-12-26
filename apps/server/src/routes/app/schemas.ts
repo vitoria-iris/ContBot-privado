@@ -766,6 +766,9 @@ export const Agent = z
       description:
         "Whether `approvalsLevel` is the agent's own choice. False: it follows the workspace's (`approvalsLevel` in the workspace's settings) and changes with it.",
     }),
+    workPlace: z.enum(["computer_first", "computer_only", "server", "auto"]).optional().openapi({
+      description: "Where it works (docs/adr/doug-0229-where-an-agent-works.md); absent from an older server (`auto`).",
+    }),
     busyMessageMode: BusyMessageMode.nullable().optional().openapi({
       description:
         "Per-agent busy-message mode override (docs/adr/doug-0091-steer-like-lab.md). Null follows the workspace's `busyMessageMode`.",

@@ -4957,6 +4957,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Wo er arbeitet",
+    "computer_first": {
+      "title": "Zuerst dein Computer",
+      "text": "Der Server übernimmt, wenn dein Computer nicht verbunden ist, und die Antwort nennt, was fehlt."
+    },
+    "computer_only": {
+      "title": "Nur dein Computer",
+      "text": "Ist er getrennt, sagt er das und hält an."
+    },
+    "server": {
+      "title": "Auf dem Server",
+      "text": "Er nutzt nie deinen Computer, Bildschirm, Anmeldungen oder Dateien."
+    },
+    "auto": {
+      "title": "Er entscheidet",
+      "text": "Er nutzt den verbundenen Computer, wenn er ihn braucht."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Doug-Team ohne das Material des Hauses",
@@ -15241,6 +15260,7 @@
       "agent_archived": "Der Agent wurde archiviert",
       "interrupted": "Durch einen Serverneustart unterbrochen",
       "no_ai": "Der Agent hatte keine KI verfügbar",
+      "computer_offline": "Nicht ausgeführt: Der Computer ist nicht verbunden",
       "person_limit": "Nicht gelaufen: Die erstellende Person hat ihr Nutzungslimit für diesen Monat erreicht",
       "usage_cap": "Übersprungen: Nutzungslimit erreicht",
       "org_paused": "Nicht gelaufen: Die Agenten des Workspace waren pausiert",
@@ -27944,6 +27964,9 @@
       "work_end_canceled": "Nach {{minutes}} Min. gestoppt.",
       "work_end_canceledBy": "Von {{name}} nach {{minutes}} Min. gestoppt.",
       "work_computer_dropped": "Mein Computer ist mitten in der Arbeit ausgefallen. ich mache weiter, sobald er wieder da ist.",
+      "computer_only_offline": "Ich habe das nicht gemacht: Der Computer {{computer}} ist nicht verbunden und ich arbeite nur auf ihm. Frag erneut, wenn er zurück ist, oder ändere, wo ich arbeite.",
+      "computer_only_none": "Ich habe das nicht gemacht: Ich arbeite nur auf deinem Computer und keiner ist verbunden. Verbinde einen oder ändere, wo ich arbeite.",
+      "computer_only_dropped": "Ich habe angehalten: Der Computer {{computer}} wurde getrennt und ich arbeite nur auf ihm. Bereits erledigt und nicht wiederholt: {{done}}.",
       "work_computer_resumed": "Ich bin wieder da und mache dort weiter, wo ich aufgehört habe.",
       "no_ai": "Ich kann noch nicht antworten: Ich habe keine KI verbunden.",
       "person_limit": "Die anfragende Person hat ihr Nutzungslimit für diesen Monat erreicht.",

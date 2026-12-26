@@ -42,6 +42,7 @@ import { ErrorState, LoadingLine } from "@/components/Loading";
 import { MachineChip } from "@/components/machine-bits";
 import { useOrg } from "@/components/org-context";
 import { ReconnectThisMacButton, useIsThisMac } from "@/components/ThisMac";
+import { WorkPlaceChoice } from "@/components/WorkPlaceChoice";
 import { SetupProgress, useComputerEdition } from "@/components/WorkspaceComputer";
 import { useToast } from "@/lib/toast";
 
@@ -176,6 +177,7 @@ export function AgentComputerPanel({ agent, machineNote }: { agent: Agent; machi
           {machineNote}
         </div>
       )}
+      {!isRightHand(agent) && <WorkPlaceChoice agent={agent} />}
       {target.kind === "machine" && <AgentMachineFolders agent={agent} machineId={target.machineId} />}
     </div>
   );

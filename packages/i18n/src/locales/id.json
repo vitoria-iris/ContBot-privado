@@ -4737,6 +4737,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Tempat bekerja",
+    "computer_first": {
+      "title": "Komputer Anda dulu",
+      "text": "Server mengambil alih saat komputer Anda tidak tersambung, dan jawabannya menyebut apa yang terlewat."
+    },
+    "computer_only": {
+      "title": "Hanya komputer Anda",
+      "text": "Jika terputus, ia memberi tahu lalu berhenti."
+    },
+    "server": {
+      "title": "Di server",
+      "text": "Tidak memakai komputer Anda, layarnya, login, atau filenya."
+    },
+    "auto": {
+      "title": "Biar ia memilih",
+      "text": "Memakai komputer yang tersambung saat diperlukan."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Tim Doug tanpa materi bawaan",
@@ -14777,6 +14796,7 @@
       "agent_archived": "Agennya diarsipkan",
       "interrupted": "Terputus karena server dimulai ulang",
       "no_ai": "Agen ini tidak punya AI yang tersedia",
+      "computer_offline": "Tidak dijalankan: komputer yang dipakai tidak tersambung",
       "person_limit": "Tidak dijalankan: pembuatnya sudah mencapai batas pemakaian bulan ini",
       "usage_cap": "Dilewati: batas penggunaan tercapai",
       "org_paused": "Tidak jalan: agen ruang kerja sedang dijeda",
@@ -27267,6 +27287,9 @@
       "work_end_canceled": "Dihentikan setelah {{minutes}} menit.",
       "work_end_canceledBy": "Dihentikan oleh {{name}} setelah {{minutes}} menit.",
       "work_computer_dropped": "Komputer saya terputus di tengah pekerjaan. saya akan melanjutkannya segera setelah kembali.",
+      "computer_only_offline": "Tidak saya kerjakan: komputer {{computer}} tidak tersambung dan saya hanya bekerja di sana. Minta lagi saat sudah kembali, atau ubah tempat saya bekerja.",
+      "computer_only_none": "Tidak saya kerjakan: saya hanya bekerja di komputer Anda dan tidak ada yang tersambung. Sambungkan satu, atau ubah tempat saya bekerja.",
+      "computer_only_dropped": "Saya berhenti: komputer {{computer}} terputus dan saya hanya bekerja di sana. Sudah selesai, tidak diulang: {{done}}.",
       "work_computer_resumed": "Saya kembali. melanjutkan pekerjaan yang sempat tertunda.",
       "no_ai": "Aku belum bisa menjawab: aku belum punya AI yang terhubung.",
       "person_limit": "Orang yang meminta sudah mencapai batas pemakaiannya bulan ini.",

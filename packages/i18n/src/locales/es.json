@@ -5129,6 +5129,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Dónde trabaja",
+    "computer_first": {
+      "title": "Tu equipo primero",
+      "text": "El servidor es la reserva cuando tu equipo no está conectado, y la respuesta dice qué quedó fuera."
+    },
+    "computer_only": {
+      "title": "Solo tu equipo",
+      "text": "Si está desconectado, avisa y se detiene."
+    },
+    "server": {
+      "title": "En el servidor",
+      "text": "No usa tu equipo, su pantalla, sus sesiones ni sus archivos."
+    },
+    "auto": {
+      "title": "Que elija",
+      "text": "Usa el equipo conectado cuando lo necesita."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Equipo Doug sin el material de la casa",
@@ -15730,6 +15749,7 @@
       "agent_archived": "El agente se archivó",
       "interrupted": "Interrumpida por un reinicio del servidor",
       "no_ai": "El agente no tenía una IA disponible",
+      "computer_offline": "No se ejecutó: el equipo en el que trabaja no está conectado",
       "person_limit": "No se ejecutó: quien la creó llegó a su límite de uso de este mes",
       "usage_cap": "Omitida: límite de uso alcanzado",
       "org_paused": "No se ejecutó: los agentes del espacio de trabajo estaban en pausa",
@@ -28637,6 +28657,9 @@
       "work_end_canceled": "Detenido después de {{minutes}} min.",
       "work_end_canceledBy": "Detenido por {{name}} después de {{minutes}} min.",
       "work_computer_dropped": "Mi computadora se desconectó en medio del trabajo. lo retomo en cuanto vuelva.",
+      "computer_only_offline": "No lo hice: el equipo {{computer}} no está conectado y solo trabajo en él. Pídelo de nuevo cuando vuelva, o cambia dónde trabajo.",
+      "computer_only_none": "No lo hice: solo trabajo en tu equipo y no hay ninguno conectado. Conecta uno, o cambia dónde trabajo.",
+      "computer_only_dropped": "Me detuve: el equipo {{computer}} se desconectó y solo trabajo en él. Ya hecho, sin repetir: {{done}}.",
       "work_computer_resumed": "Volví. retomando lo que quedó a medias.",
       "no_ai": "Todavía no puedo responder: no tengo una IA conectada.",
       "person_limit": "Quien pidió llegó a su límite de uso de este mes.",

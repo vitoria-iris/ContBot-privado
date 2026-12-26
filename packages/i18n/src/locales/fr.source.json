@@ -12580,6 +12580,33 @@
   "settings.media.giphy.jevLink": {
     "value": "Set up Jev"
   },
+  "workPlace.title": {
+    "value": "Where it works"
+  },
+  "workPlace.computer_first.title": {
+    "value": "Your computer first"
+  },
+  "workPlace.computer_first.text": {
+    "value": "The server takes over when your computer isn't connected, and the answer says what was left out."
+  },
+  "workPlace.computer_only.title": {
+    "value": "Only your computer"
+  },
+  "workPlace.computer_only.text": {
+    "value": "With it disconnected, it says so and stops."
+  },
+  "workPlace.server.title": {
+    "value": "On the server"
+  },
+  "workPlace.server.text": {
+    "value": "It never uses your computer, its screen, logins or files."
+  },
+  "workPlace.auto.title": {
+    "value": "Let it choose"
+  },
+  "workPlace.auto.text": {
+    "value": "It uses the connected computer when it needs to."
+  },
   "dougTeam.away.title": {
     "value": "Doug Team without the house material"
   },
@@ -36954,6 +36981,9 @@
   },
   "routines.code.no_ai": {
     "value": "The agent had no AI available"
+  },
+  "routines.code.computer_offline": {
+    "value": "Didn't run: the computer it works on isn't connected"
   },
   "routines.code.person_limit": {
     "value": "Didn't run: its creator reached their usage limit for this month"
@@ -68013,6 +68043,15 @@
   },
   "chat.body.work_end_canceledBy": {
     "value": "Stopped by {{name}} after {{minutes}} min."
+  },
+  "chat.body.computer_only_offline": {
+    "value": "I didn't do this: the computer {{computer}} isn't connected and I only work on it. Ask again when it's back, or change where I work."
+  },
+  "chat.body.computer_only_none": {
+    "value": "I didn't do this: I only work on your computer and none is connected. Connect one, or change where I work."
+  },
+  "chat.body.computer_only_dropped": {
+    "value": "I stopped: the computer {{computer}} disconnected and I only work on it. Already done, not repeated: {{done}}."
   },
   "chat.body.no_ai": {
     "value": "I can't answer yet: I have no AI connected."

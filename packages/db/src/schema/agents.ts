@@ -313,6 +313,11 @@ export const agents = pgTable(
      */
     machineId: uuid(),
     /**
+     * Where it works (docs/adr/doug-0229-where-an-agent-works.md): `computer_first`, `computer_only`, `server` or
+     * `auto`; null reads as `auto`. Validated in code. Created by `EXTRA_COLUMNS`.
+     */
+    workPlace: text().$type<"computer_first" | "computer_only" | "server" | "auto">(),
+    /**
      * The autonomy its new missions start with (`always | low_risk_auto |
      * never`, validated in code; "Usar como padrão"). Null = `low_risk_auto`.
      */

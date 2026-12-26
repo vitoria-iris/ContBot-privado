@@ -1330,6 +1330,8 @@ export interface Agent {
   neverAskReasonSet?: boolean;
   /** Per-agent busy-message mode override (`steer` | `queue`), or null to inherit the workspace default. */
   busyMessageMode?: BusyMessageMode | null;
+  /** Where it works (docs/adr/doug-0229-where-an-agent-works.md); absent from an older server (`auto`). */
+  workPlace?: AgentWorkPlace;
   /**
    * Its setup checklist at the top of its chat (ADR 0155 §2): the ready-made role it started from and the steps a
    * person confirmed. Null or absent: an agent made before it (none shows).
@@ -1579,12 +1581,17 @@ export interface AgentInput {
   neverAskReason?: string | null;
   /** Per-agent busy-message mode override (docs/adr/doug-0091-steer-like-lab.md); null follows the workspace's. */
   busyMessageMode?: BusyMessageMode | null;
+  /** Where it works; null: it chooses (the default). Its owner or who manages it sets it. */
+  workPlace?: AgentWorkPlace | null;
   /**
    * Creating only: the ready-made role it starts from, for its setup checklist (ADR 0155 §2), and what its card said
    * (ADR 0164): how it introduced itself, the personal starter it began as, the apps it will use at their levels.
    */
   setup?: { role: RoleId | null; hello?: string; starter?: string; apps?: Record<string, "read" | "write"> };
 }
+
+/** Where an agent works: `computer_first` keeps the server as reserve. */
+export type AgentWorkPlace = "computer_first" | "computer_only" | "server" | "auto";
 
 /** A person's answer to an agent's proposal of costly work nobody asked for (ADR 0131 §3). */
 export type CostlyDecision = "go" | "not_now" | "never" | "always";

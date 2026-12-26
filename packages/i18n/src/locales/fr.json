@@ -5139,6 +5139,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Où il travaille",
+    "computer_first": {
+      "title": "Votre ordinateur d’abord",
+      "text": "Le serveur prend le relais quand votre ordinateur n’est pas connecté, et la réponse dit ce qui manque."
+    },
+    "computer_only": {
+      "title": "Seulement votre ordinateur",
+      "text": "S’il est déconnecté, il le dit et s’arrête."
+    },
+    "server": {
+      "title": "Sur le serveur",
+      "text": "Il n’utilise jamais votre ordinateur, son écran, ses sessions ni ses fichiers."
+    },
+    "auto": {
+      "title": "Il choisit",
+      "text": "Il utilise l’ordinateur connecté quand il en a besoin."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "L'équipe Doug sans le matériel de la maison",
@@ -15783,6 +15802,7 @@
       "agent_archived": "L'agent a été archivé",
       "interrupted": "Interrompue par un redémarrage du serveur",
       "no_ai": "L'agent n'avait aucune IA disponible",
+      "computer_offline": "Non exécutée : l’ordinateur utilisé n’est pas connecté",
       "person_limit": "Non lancée : la personne qui l'a créée a atteint sa limite d'utilisation ce mois-ci",
       "usage_cap": "Ignorée : plafond d'utilisation atteint",
       "org_paused": "Pas exécutée : les agents de l'espace de travail étaient en pause",
@@ -28781,6 +28801,9 @@
       "work_end_canceled": "Arrêté au bout de {{minutes}} min.",
       "work_end_canceledBy": "Arrêté par {{name}} au bout de {{minutes}} min.",
       "work_computer_dropped": "Mon ordinateur s’est déconnecté en plein travail. je reprends dès qu’il revient.",
+      "computer_only_offline": "Je ne l’ai pas fait : l’ordinateur {{computer}} n’est pas connecté et je ne travaille que sur lui. Redemandez quand il sera de retour, ou changez où je travaille.",
+      "computer_only_none": "Je ne l’ai pas fait : je ne travaille que sur votre ordinateur et aucun n’est connecté. Connectez-en un, ou changez où je travaille.",
+      "computer_only_dropped": "Je me suis arrêté : l’ordinateur {{computer}} s’est déconnecté et je ne travaille que sur lui. Déjà fait, sans répéter : {{done}}.",
       "work_computer_resumed": "Je suis de retour. je reprends là où je me suis arrêté.",
       "no_ai": "Je ne peux pas encore répondre : je n'ai aucune IA connectée.",
       "person_limit": "La personne qui a demandé a atteint sa limite d'utilisation ce mois-ci.",
