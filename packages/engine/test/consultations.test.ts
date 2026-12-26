@@ -2896,7 +2896,8 @@ describe("tell_agent: what comes of work handed off comes back by itself (ADR 00
         author: { type: "agent", agentId: f.agent.id, runId: devRuns[0]?.id ?? null, hop: 1, stretchId: null },
         body: "Check Y?",
       });
-      const fakeAskerRun = devRuns[1] as AgentRun;
+      // Another run than the one that asked X: `runsOf` gives no order, and that one's answer is already handled.
+      const fakeAskerRun = devRuns.find((r) => r.id !== cReal?.askerRunId) as AgentRun;
       const synthId = Bun.randomUUIDv7();
       await f.db.insert(schema.agentConsultations).values({
         id: synthId,

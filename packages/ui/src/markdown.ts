@@ -115,6 +115,13 @@ const SUMMARY = /^\s*<summary>(.*?)<\/summary>(.*)$/i;
 export const DETAILS_CLOSE = /<\/details>\s*$/i;
 const FENCE = /^\s*```/;
 
+/** The line that opens a code block and its language, or null: a backtick after the fence makes it plain text. */
+function fenceOf(line: string): { lang: string } | null {
+  // Two steps, each one pass: one rule for the whole line goes back over every space when a backtick ends it.
+  const open = line.match(/^\s*```\s*([\w+#.-]*)/);
+  return open && !line.includes("`", open[0].length) ? { lang: open[1] ?? "" } : null;
+}
+
 /**
  * A collapsed block starting at `lines[i]`, written as HTML's `<details>` (ADR 0147: agents put what only some want
  * to read there): `<details>`, a `<summary>…</summary>` (on that line or the next), the body in Markdown, and
@@ -192,13 +199,13 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
     start = i;
     const line = lines[i] as string;
     // An info string may follow the language ("```ts title=a.ts", "```c#", "```ts:src/a.ts"), never a backtick.
-    const fence = line.match(/^\s*```\s*([\w+#.-]*)[^`]*$/);
+    const fence = fenceOf(line);
     if (fence) {
       const body: string[] = [];
       i++;
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i] as string)) body.push(lines[i++] as string);
       i = Math.min(i + 1, lines.length);
-      push({ type: "code", lang: fence[1] ?? "", text: body.join("\n") });
+      push({ type: "code", lang: fence.lang, text: body.join("\n") });
       continue;
     }
     if (!line.trim()) {
