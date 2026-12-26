@@ -1,0 +1,4 @@
+[test]
+# As apps/web/bunfig.toml: `bun test` started here gets the same preloads as the root run (the DOM and its libraries
+# loaded before any test, which Testing Library needs). Keep this list equal to the root's.
+preload = ["../../packages/db/test/preload.ts", "../../packages/db/test/memory-guard.ts", "../../packages/engine/test/doug-team-texts.ts", "../../packages/ui/testing/preload.ts", "../../packages/ui/testing/preload-done.ts"]
