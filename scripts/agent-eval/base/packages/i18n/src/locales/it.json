@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Bacheche",
+    "open": "Apri bacheca",
+    "archive": "Archivia bacheca",
+    "archived": "Archiviata",
+    "empty": "Ancora nessuna bacheca"
+  },
+  "aiAccounts": {
+    "title": "Account IA",
+    "available": "Disponibile",
+    "spent": "Limite raggiunto"
+  },
+  "errors": {
+    "generic": "Qualcosa è andato storto. Riprova.",
+    "boards": {
+      "notFound": "Questa bacheca non esiste più.",
+      "full": "In questa bacheca non c'è posto per un altro elenco."
+    }
+  }
+}

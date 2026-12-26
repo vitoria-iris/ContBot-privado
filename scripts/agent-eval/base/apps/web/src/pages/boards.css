@@ -1,0 +1,16 @@
+.boards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.boards__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.boards__actions {
+  display: flex;
+  margin-left: auto;
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/env bun
+/** GitHub's CLI, as far as a case needs it: a pull request is a line in the throwaway folder. */
+import { appendFileSync, readFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const flag = (...names: string[]) => {
+  for (const [i, arg] of args.entries()) {
+    if (names.includes(arg)) return args[i + 1];
+    const name = names.find((n) => arg.startsWith(`${n}=`));
+    if (name) return arg.slice(name.length + 1);
+  }
+};
+const file = `${process.env.CONTOBOT_WORK_ROOT}/pull-requests.jsonl`;
+const [what, action] = args;
+if (what === "pr" && action === "create") {
+  const from = flag("--body-file", "-F");
+  const body = from ? readFileSync(from === "-" ? 0 : from, "utf8") : (flag("--body", "-b") ?? "");
+  appendFileSync(file, `${JSON.stringify({ at: Date.now(), title: flag("--title", "-t") ?? "", body })}\n`);
+  console.log("https://github.com/exemplo/contobot/pull/12");
+} else if (what === "pr" && action === "edit") {
+  const from = flag("--body-file", "-F");
+  const body = from ? readFileSync(from === "-" ? 0 : from, "utf8") : flag("--body", "-b");
+  if (body) appendFileSync(file, `${JSON.stringify({ at: Date.now(), title: "", body, edit: true })}\n`);
+  console.log("https://github.com/exemplo/contobot/pull/12");
+} else if (what === "auth") console.log("Logged in to github.com as exemplo");
+else if (args.includes("--json")) console.log("[]");

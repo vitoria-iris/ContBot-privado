@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Tableaux",
+    "open": "Ouvrir le tableau",
+    "archive": "Archiver le tableau",
+    "archived": "Archivé",
+    "empty": "Aucun tableau"
+  },
+  "aiAccounts": {
+    "title": "Comptes IA",
+    "available": "Disponible",
+    "spent": "Limite atteinte"
+  },
+  "errors": {
+    "generic": "Un problème est survenu. Réessayez.",
+    "boards": {
+      "notFound": "Ce tableau n'existe plus.",
+      "full": "Ce tableau n'a plus de place pour une liste."
+    }
+  }
+}

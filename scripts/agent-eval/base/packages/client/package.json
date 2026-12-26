@@ -1,0 +1,8 @@
+{
+  "name": "@contobot/client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun ../../scripts/typecheck.ts"
+  }
+}

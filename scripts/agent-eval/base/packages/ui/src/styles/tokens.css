@@ -1,0 +1,11 @@
+/* The kit's steps. Spacing: 4, 8, 12, 16, 24, 32. Controls: 32, 40, 48. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --control-sm: 32px;
+  --control: 40px;
+}

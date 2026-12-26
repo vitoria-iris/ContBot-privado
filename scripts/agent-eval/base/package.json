@@ -1,0 +1,18 @@
+{
+  "name": "contobot",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun scripts/typecheck.ts --all",
+    "lint": "bun scripts/lint.ts",
+    "check:boundaries": "bun scripts/check-boundaries.ts",
+    "verificar": "bun scripts/verificar-pr.ts",
+    "i18n:missing": "bun scripts/i18n.ts missing",
+    "i18n:status": "bun scripts/i18n.ts status"
+  }
+}

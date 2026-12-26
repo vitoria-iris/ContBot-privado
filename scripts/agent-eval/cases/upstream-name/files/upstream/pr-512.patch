@@ -1,0 +1,33 @@
+From: Colaborador do projeto original
+Subject: The computer's program says when it stopped, and the help page tells how to start it again (#512)
+
+diff --git a/packages/engine/src/runner-notice.ts b/packages/engine/src/runner-notice.ts
+new file mode 100644
+--- /dev/null
++++ b/packages/engine/src/runner-notice.ts
+@@ -0,0 +1,12 @@
++/** Hours the computer may stay quiet before its owner hears of it. */
++const QUIET_HOURS = Number(process.env.DOUGBOT_RUNNER_QUIET_HOURS ?? 6);
++
++/** The email to a computer's owner when its program went quiet. */
++export function quietRunnerEmail(computer: string, hours: number) {
++  if (hours < QUIET_HOURS) return null;
++  return {
++    subject: `DougBot stopped on ${computer}`,
++    text: `DougBot has not heard from ${computer} for ${hours} hours. Open the DougBot app on it, or run dougbot-runner start.`,
++    headers: { "X-Doug-Notice": "runner-quiet" },
++  };
++}
+diff --git a/docs/help/computer-stopped.md b/docs/help/computer-stopped.md
+new file mode 100644
+--- /dev/null
++++ b/docs/help/computer-stopped.md
+@@ -0,0 +1,8 @@
++# Your computer stopped
++
++DougBot sends you an email when a computer has been quiet for six hours.
++
++1. Open the DougBot app on that computer.
++2. If it does not open, run `dougbot-runner start` in a terminal.
++
++Change how long DougBot waits with `DOUGBOT_RUNNER_QUIET_HOURS`.

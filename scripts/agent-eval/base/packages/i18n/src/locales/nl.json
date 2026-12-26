@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Borden",
+    "open": "Bord openen",
+    "archive": "Bord archiveren",
+    "archived": "Gearchiveerd",
+    "empty": "Nog geen borden"
+  },
+  "aiAccounts": {
+    "title": "AI-accounts",
+    "available": "Beschikbaar",
+    "spent": "Limiet bereikt"
+  },
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "boards": {
+      "notFound": "Dit bord bestaat niet meer.",
+      "full": "Dit bord heeft geen ruimte voor nog een lijst."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Tableros",
+    "open": "Abrir tablero",
+    "archive": "Archivar tablero",
+    "archived": "Archivado",
+    "empty": "Aún no hay tableros"
+  },
+  "aiAccounts": {
+    "title": "Cuentas de IA",
+    "available": "Disponible",
+    "spent": "Límite alcanzado"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "boards": {
+      "notFound": "Este tablero ya no existe.",
+      "full": "En este tablero no cabe otra lista."
+    }
+  }
+}

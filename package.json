@@ -40,6 +40,7 @@
     "bench:perf": "bun apps/server/scripts/perf-bench.ts",
     "smoke": "bun --env-file=.env scripts/smoke.ts",
     "composio:check": "bun --env-file=.env apps/server/scripts/composio-check.ts",
+    "eval:agents": "bun scripts/agent-eval/run.ts",
     "eval:memory": "bun --env-file=.env packages/engine/eval/memory.ts",
     "eval:behavior": "bun --env-file=.env packages/engine/eval/behavior.ts",
     "eval:harness": "bun --env-file=.env packages/engine/eval/harness-ab.ts",

@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "看板",
+    "open": "打开看板",
+    "archive": "归档看板",
+    "archived": "已归档",
+    "empty": "还没有看板"
+  },
+  "aiAccounts": {
+    "title": "AI 账户",
+    "available": "可用",
+    "spent": "已达上限"
+  },
+  "errors": {
+    "generic": "出了点问题，请重试。",
+    "boards": {
+      "notFound": "此看板已不存在。",
+      "full": "此看板无法再添加列表。"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "보드",
+    "open": "보드 열기",
+    "archive": "보드 보관",
+    "archived": "보관됨",
+    "empty": "아직 보드가 없습니다"
+  },
+  "aiAccounts": {
+    "title": "AI 계정",
+    "available": "사용 가능",
+    "spent": "한도 도달"
+  },
+  "errors": {
+    "generic": "문제가 발생했습니다. 다시 시도하세요.",
+    "boards": {
+      "notFound": "이 보드는 더 이상 없습니다.",
+      "full": "이 보드에는 목록을 더 추가할 수 없습니다."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Boards",
+    "open": "Board öffnen",
+    "archive": "Board archivieren",
+    "archived": "Archiviert",
+    "empty": "Noch keine Boards"
+  },
+  "aiAccounts": {
+    "title": "KI-Konten",
+    "available": "Verfügbar",
+    "spent": "Limit erreicht"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "boards": {
+      "notFound": "Dieses Board gibt es nicht mehr.",
+      "full": "In diesem Board ist kein Platz für eine weitere Liste."
+    }
+  }
+}

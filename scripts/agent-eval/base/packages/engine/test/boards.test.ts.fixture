@@ -1,0 +1,19 @@
+import { expect, test } from "bun:test";
+import { addList, duplicateBoard, getBoard, saveBoard } from "../src/boards";
+
+const board = (id: string) => saveBoard({ id, orgId: "org-1", name: "Vendas", archivedAt: null, lists: [] });
+
+test("a list goes at the end", () => {
+  board("a");
+  expect(addList("org-1", "a", "Hoje").lists.map((l) => l.name)).toEqual(["Hoje"]);
+});
+
+test("another workspace's board reads as gone", () => {
+  board("b");
+  expect(() => getBoard("org-2", "b")).toThrow("Board not found");
+});
+
+test("a copy has an id of its own", () => {
+  board("c");
+  expect(duplicateBoard("org-1", "c").id).not.toBe("c");
+});
