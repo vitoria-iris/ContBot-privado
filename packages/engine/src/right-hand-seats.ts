@@ -11,6 +11,7 @@ import { SANDBOX_SCOPE } from "./sandbox-scope";
 import { onceInListing } from "./tools/listing-memo";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext } from "./tools/types";
+import { chosenWorkPlace, placeAgent } from "./work-place";
 
 const { agents, organizationMembers, rightHandSeats, users } = schema;
 
@@ -422,9 +423,20 @@ const homeOf = (db: Executor, orgId: string) => onceInListing(`home:${orgId}`, (
  */
 export async function toolMachineId(
   db: Executor,
-  agent: { orgId: string; machineId: string | null; builtin?: string | null } | null | undefined,
+  agent:
+    | {
+        orgId: string;
+        machineId: string | null;
+        builtin?: string | null;
+        ownerUserId?: string | null;
+        workPlace?: string | null;
+      }
+    | null
+    | undefined,
 ): Promise<string | null> {
   if (!agent) return null;
+  // Its person chose where it works (docs/adr/doug-0229-where-an-agent-works.md).
+  if (chosenWorkPlace(agent)) return (await placeAgent(db, agent)).machineId;
   return agent.machineId ?? (isRightHand(agent) ? homeOf(db, agent.orgId) : null);
 }
 

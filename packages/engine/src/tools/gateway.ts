@@ -42,6 +42,7 @@ import {
   UUID,
 } from "../authority";
 import { type CostKind, costlyGate, costlyKind, LONG_STEPS, unrequested } from "../brakes";
+import { BROWSER_SCOPE, DESKTOP_SCOPE } from "../browser/types";
 import { countToolCall } from "../connector-usage";
 import { actionLevel, nameWords, openEnded } from "../connectors/classify";
 import { activeConnections, toolPrefixOfConnection } from "../connectors/connections";
@@ -95,6 +96,7 @@ import { routineReadKey } from "../routine-script";
 import type { AgentRun } from "../runs";
 import { addRunStep } from "../runs";
 import { getSandboxSettings } from "../sandbox";
+import { SANDBOX_SCOPE } from "../sandbox-scope";
 import { describeWhen } from "../schedule";
 import { REQUEST_SECRET_TOOL } from "../secrets";
 import {
@@ -111,6 +113,7 @@ import { carriesCredential, promptAnswer, redactCredentials, toolCommand, toolDe
 import { reuseUnchangedRead } from "../unchanged-read";
 import { untrustedBlock } from "../untrusted";
 import { isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../whatsapp/web-first";
+import { offlineHint } from "../work-place";
 import { workHomePlace } from "../works";
 import { checkToolCall } from "./checks";
 import { BROWSER_CONNECTOR_FIRST, browserFirst, browserOpens, connectorFirst } from "./connector-first";
@@ -169,6 +172,9 @@ import type {
 
 const { approvals, agents, agentConsultations, agentRuns, agentRunSteps, messages, routines } = schema;
 type AuditOutcome = schema.AuditOutcome;
+
+/** The scopes whose tools run on a computer. */
+const COMPUTER_SCOPES: ReadonlySet<string> = new Set([SANDBOX_SCOPE, BROWSER_SCOPE, DESKTOP_SCOPE]);
 
 /**
  * The audit action of a tool result that carried hidden instructions for agents (ADR doug-0136). Not `guardrails.…`:
@@ -1225,6 +1231,14 @@ export function createToolGateway(deps: {
     return output;
   }
 
+  /** A computer call that failed with the person's computer gone says how to go on (docs/adr/doug-0229). */
+  async function withOfflineHint(tool: ToolDefinition, output: ToolOutput, ctx: ToolContext): Promise<ToolOutput> {
+    if (tool.connectionId || !COMPUTER_SCOPES.has(tool.scope)) return output;
+    const agent = await getAgentCached(ctx.db, ctx.orgId, ctx.agentId);
+    const hint = agent ? await offlineHint(ctx.db, agent).catch(() => "") : "";
+    return hint ? { ...output, content: `${output.content}\n${hint}` } : output;
+  }
+
   async function outputOf(tool: ToolDefinition, input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
     const done = startInFlight(`tool ${tool.name}`, ctx.runId);
     try {
@@ -1246,7 +1260,8 @@ export function createToolGateway(deps: {
         ...output,
         content: text.length > MAX_RESULT_CHARS ? `${cutText(text, MAX_RESULT_CHARS)}\n[truncated]` : text,
       };
-      return withHiddenCue(tool.external ? { ...capped, content: wrapExternal(tool.name, capped.content) } : capped);
+      const shown = tool.external ? { ...capped, content: wrapExternal(tool.name, capped.content) } : capped;
+      return withHiddenCue(shown.isError ? await withOfflineHint(tool, shown, ctx) : shown);
     } catch (error) {
       const message = pgSafeText(failureWords(error));
       // Our own reading of a failed connector call opens the message; only the rest is the server's.
@@ -1263,7 +1278,7 @@ export function createToolGateway(deps: {
         errorNumber(error, "code", -32768, -32000) ??
         errorNumber(error, "status", 100, 599);
       // An MCP server's error text is its own words too.
-      return {
+      const failed: ToolOutput = {
         content: `Tool failed: ${lead && said !== message ? `${lead}\n` : ""}${
           tool.external ? wrapExternal(tool.name, said) : said
         }${hint && `\n${hint}`}`,
@@ -1274,6 +1289,7 @@ export function createToolGateway(deps: {
           ...(error instanceof ToolOffError ? { toolOff: error.toolOff } : {}),
         },
       };
+      return withOfflineHint(tool, failed, ctx);
     } finally {
       done();
     }

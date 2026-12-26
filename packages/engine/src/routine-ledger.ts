@@ -21,6 +21,7 @@ import {
 } from "./routine-state";
 import { type AgentRun, canceledBy, runErrorDetail, STALLED_ERROR } from "./runs";
 import { USAGE_CAP_ERROR } from "./usage-caps";
+import { COMPUTER_AWAY } from "./work-place";
 
 const { routineRuns, routines, agentRuns, outbox } = schema;
 
@@ -397,7 +398,8 @@ export async function afterRoutineRunEnded(
       await resolveRoutineTrouble(deps, ended.orgId, ended.routineId).catch(() => {});
       const { resolveTeamIncidentsForRoutine } = await import("./team-incidents");
       await resolveTeamIncidentsForRoutine(db, ended.orgId, ended.routineId).catch(() => {});
-    } else if (status === "failed" && ended.code !== USAGE_CAP_ERROR) {
+    } else if (status === "failed" && ended.code !== USAGE_CAP_ERROR && ended.code !== COMPUTER_AWAY) {
+      // A computer that naps is no failing routine: the run said so itself (docs/adr/doug-0229).
       const [r] = await db
         .update(routines)
         .set({ failuresInRow: sql`${routines.failuresInRow} + 1` })

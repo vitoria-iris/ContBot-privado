@@ -12580,6 +12580,33 @@
   "settings.media.giphy.jevLink": {
     "value": "Set up Jev"
   },
+  "workPlace.title": {
+    "value": "Where it works"
+  },
+  "workPlace.computer_first.title": {
+    "value": "Your computer first"
+  },
+  "workPlace.computer_first.text": {
+    "value": "The server takes over when your computer isn't connected, and the answer says what was left out."
+  },
+  "workPlace.computer_only.title": {
+    "value": "Only your computer"
+  },
+  "workPlace.computer_only.text": {
+    "value": "With it disconnected, it says so and stops."
+  },
+  "workPlace.server.title": {
+    "value": "On the server"
+  },
+  "workPlace.server.text": {
+    "value": "It never uses your computer, its screen, logins or files."
+  },
+  "workPlace.auto.title": {
+    "value": "Let it choose"
+  },
+  "workPlace.auto.text": {
+    "value": "It uses the connected computer when it needs to."
+  },
   "dougTeam.away.title": {
     "value": "Doug Team without the house material"
   },
@@ -28798,9 +28825,6 @@
   "agentPage.activity.errors.budget_exceeded": {
     "value": "The monthly budget ran out."
   },
-  "agentPage.activity.errors.cli_full": {
-    "value": "What the agent read was too large for {{brain}}: a file, a page or a result. Ask again in parts, or say which part matters."
-  },
   "agentPage.activity.errors.too_many_tool_calls": {
     "value": "Went over the tool limit for one run."
   },
@@ -28938,6 +28962,9 @@
   },
   "agentPage.activity.errors.cli_sandbox": {
     "value": "The {{brain}} program can't start its sandbox on this computer. Choose another AI in the agent's settings."
+  },
+  "agentPage.activity.errors.cli_full": {
+    "value": "What the agent read was too large for {{brain}}: a file, a page or a result. Ask again in parts, or say which part matters."
   },
   "agentPage.activity.errors.account_missing": {
     "value": "The account chosen for this agent isn't on its computer anymore. Choose another one in the agent's settings, or add it again."
@@ -36918,6 +36945,9 @@
   },
   "routines.code.no_ai": {
     "value": "The agent had no AI available"
+  },
+  "routines.code.computer_offline": {
+    "value": "Didn't run: the computer it works on isn't connected"
   },
   "routines.code.person_limit": {
     "value": "Didn't run: its creator reached their usage limit for this month"
@@ -67977,6 +68007,15 @@
   },
   "chat.body.work_end_canceledBy": {
     "value": "Stopped by {{name}} after {{minutes}} min."
+  },
+  "chat.body.computer_only_offline": {
+    "value": "I didn't do this: the computer {{computer}} isn't connected and I only work on it. Ask again when it's back, or change where I work."
+  },
+  "chat.body.computer_only_none": {
+    "value": "I didn't do this: I only work on your computer and none is connected. Connect one, or change where I work."
+  },
+  "chat.body.computer_only_dropped": {
+    "value": "I stopped: the computer {{computer}} disconnected and I only work on it. Already done, not repeated: {{done}}."
   },
   "chat.body.no_ai": {
     "value": "I can't answer yet: I have no AI connected."

@@ -3,6 +3,16 @@ import { aiGovEn, type LooseWords } from "./ai-gov";
 
 export const enRest = {
   /** The Doug team template (docs/adr/doug-0030-time-doug.md): the gallery's first card, its channels, each agent's words and hello, and the brand step's tones. */
+  workPlace: {
+    title: "Where it works",
+    computer_first: {
+      title: "Your computer first",
+      text: "The server takes over when your computer isn't connected, and the answer says what was left out.",
+    },
+    computer_only: { title: "Only your computer", text: "With it disconnected, it says so and stops." },
+    server: { title: "On the server", text: "It never uses your computer, its screen, logins or files." },
+    auto: { title: "Let it choose", text: "It uses the connected computer when it needs to." },
+  },
   dougTeam: {
     /** A server given the house's texts and without them now: what an agent made from them, and its owner, are told. */
     away: {
@@ -11377,6 +11387,7 @@ export const enRest = {
       agent_archived: "The agent was archived",
       interrupted: "Interrupted by a server restart",
       no_ai: "The agent had no AI available",
+      computer_offline: "Didn't run: the computer it works on isn't connected",
       person_limit: "Didn't run: its creator reached their usage limit for this month",
       usage_cap: "Skipped: usage cap reached",
       org_paused: "Didn't run: the workspace's agents were paused",
@@ -27275,6 +27286,12 @@ export const enRest = {
       work_end_canceledBy: "Stopped by {{name}} after {{minutes}} min.",
       work_computer_dropped:
         "My computer went offline in the middle of the work. I'll pick it back up as soon as it's back.",
+      computer_only_offline:
+        "I didn't do this: the computer {{computer}} isn't connected and I only work on it. Ask again when it's back, or change where I work.",
+      computer_only_none:
+        "I didn't do this: I only work on your computer and none is connected. Connect one, or change where I work.",
+      computer_only_dropped:
+        "I stopped: the computer {{computer}} disconnected and I only work on it. Already done, not repeated: {{done}}.",
       work_computer_resumed: "I'm back. Picking up where I left off.",
       no_ai: "I can't answer yet: I have no AI connected.",
       person_limit: "The person who asked reached their usage limit for this month.",

@@ -4728,6 +4728,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "工作位置",
+    "computer_first": {
+      "title": "优先使用你的电脑",
+      "text": "电脑未连接时由服务器接手，回答中会说明缺了什么。"
+    },
+    "computer_only": {
+      "title": "仅使用你的电脑",
+      "text": "电脑断开时会告知并停止。"
+    },
+    "server": {
+      "title": "在服务器上",
+      "text": "不使用你的电脑、屏幕、登录状态或文件。"
+    },
+    "auto": {
+      "title": "由它决定",
+      "text": "需要时使用已连接的电脑。"
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Doug 团队缺少内置资料",
@@ -14761,6 +14780,7 @@
       "agent_archived": "智能体已归档",
       "interrupted": "因服务器重启而中断",
       "no_ai": "智能体当时没有可用的 AI",
+      "computer_offline": "未运行：它使用的电脑未连接",
       "person_limit": "未运行:创建者已达到本月的使用额度",
       "usage_cap": "已跳过：达到使用上限",
       "org_paused": "未运行：工作区的智能体已暂停",
@@ -27331,6 +27351,9 @@
       "work_end_canceled": "{{minutes}} 分钟后停止。",
       "work_end_canceledBy": "{{minutes}} 分钟后由 {{name}} 停止。",
       "work_computer_dropped": "我的电脑在工作途中掉线了，恢复后我会马上继续。",
+      "computer_only_offline": "我没有执行：电脑 {{computer}} 未连接，而我只在它上面工作。等它恢复后再让我做，或更改我的工作位置。",
+      "computer_only_none": "我没有执行：我只在你的电脑上工作，但目前没有连接任何电脑。请连接一台，或更改我的工作位置。",
+      "computer_only_dropped": "我已停止：电脑 {{computer}} 已断开，而我只在它上面工作。已完成且不会重复：{{done}}。",
       "work_computer_resumed": "我回来了，正在继续之前未完成的工作。",
       "no_ai": "我暂时无法回答：我还没有连接 AI。",
       "person_limit": "提出请求的人已达到本月的使用额度。",

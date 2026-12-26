@@ -4,6 +4,16 @@ import type { LocaleStrings } from "./plurals";
 
 export const ptBRRest = {
   /** The Doug team template (docs/adr/doug-0030-time-doug.md): the gallery's first card, its channels, each agent's words and hello, and the brand step's tones. */
+  workPlace: {
+    title: "Onde trabalha",
+    computer_first: {
+      title: "Seu computador primeiro",
+      text: "O servidor é a reserva quando seu computador não está conectado, e a resposta diz o que ficou de fora.",
+    },
+    computer_only: { title: "Só o seu computador", text: "Com ele desconectado, avisa e para." },
+    server: { title: "No servidor", text: "Não usa seu computador, a tela, os logins nem os arquivos dele." },
+    auto: { title: "Ele escolhe", text: "Usa o computador conectado quando precisa." },
+  },
   dougTeam: {
     /** A server given the house's texts and without them now: what an agent made from them, and its owner, are told. */
     away: {
@@ -11340,6 +11350,7 @@ export const ptBRRest = {
       agent_archived: "O agente foi arquivado",
       interrupted: "Interrompida porque o servidor reiniciou",
       no_ai: "O agente estava sem uma IA disponível",
+      computer_offline: "Não rodou: o computador em que trabalha não está conectado",
       person_limit: "Não rodou: quem criou chegou ao limite de uso deste mês",
       usage_cap: "Pulada: teto de uso atingido",
       org_paused: "Não rodou: os agentes do workspace estavam pausados",
@@ -27012,6 +27023,12 @@ export const ptBRRest = {
       work_end_canceled: "Parado aos {{minutes}} min.",
       work_end_canceledBy: "Parado por {{name}} aos {{minutes}} min.",
       work_computer_dropped: "Meu computador caiu no meio do trabalho. Retomo assim que ele voltar.",
+      computer_only_offline:
+        "Não fiz: o computador {{computer}} não está conectado e eu só trabalho nele. Peça de novo quando ele voltar, ou mude onde eu trabalho.",
+      computer_only_none:
+        "Não fiz: eu só trabalho no seu computador e não há nenhum conectado. Conecte um, ou mude onde eu trabalho.",
+      computer_only_dropped:
+        "Parei: o computador {{computer}} desconectou e eu só trabalho nele. Já feito, sem repetir: {{done}}.",
       work_computer_resumed: "Voltei. Retomando o que ficou pela metade.",
       no_ai: "Ainda não consigo responder: não tenho uma IA conectada.",
       person_limit: "Quem pediu chegou ao limite de uso deste mês.",

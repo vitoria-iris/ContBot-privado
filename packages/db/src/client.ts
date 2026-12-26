@@ -2034,6 +2034,8 @@ export const EXTRA_COLUMNS = [
   // Busy-message steering mode (docs/adr/doug-0091-steer-like-lab.md): workspace default and per-agent override.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "busy_message_mode" text NOT NULL DEFAULT 'steer'`,
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "busy_message_mode" text`,
+  // Where an agent works (docs/adr/doug-0229-where-an-agent-works.md).
+  `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "work_place" text`,
   // Background memory and skill reviewer (docs/adr/doug-0096-memory-reviewer.md): workspace settings, memory
   // inclusion/user control, review epoch, per-conversation state, immutable skill revisions and reversible cleanup.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "memory_review_interval" integer`,

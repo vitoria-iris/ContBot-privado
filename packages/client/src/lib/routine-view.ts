@@ -85,6 +85,7 @@ export const RUN_CODES = [
   "ronda_judge_down",
   "previous_waiting",
   "waiting_computer",
+  "computer_offline",
   "waiting_plan",
   "waiting_budget",
   "superseded",

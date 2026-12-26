@@ -4934,6 +4934,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Nerede çalışır",
+    "computer_first": {
+      "title": "Önce bilgisayarınız",
+      "text": "Bilgisayarınız bağlı değilken sunucu devreye girer ve yanıt neyin dışarıda kaldığını söyler."
+    },
+    "computer_only": {
+      "title": "Yalnızca bilgisayarınız",
+      "text": "Bağlı değilse bunu söyler ve durur."
+    },
+    "server": {
+      "title": "Sunucuda",
+      "text": "Bilgisayarınızı, ekranını, oturumlarını ve dosyalarını kullanmaz."
+    },
+    "auto": {
+      "title": "Kendisi seçsin",
+      "text": "Gerektiğinde bağlı bilgisayarı kullanır."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Doug Ekibi kurum malzemesi olmadan",
@@ -15169,6 +15188,7 @@
       "agent_archived": "Ajan arşivlendi",
       "interrupted": "Sunucu yeniden başlatıldığı için kesildi",
       "no_ai": "Ajanın kullanılabilir bir yapay zekâsı yoktu",
+      "computer_offline": "Çalışmadı: çalıştığı bilgisayar bağlı değil",
       "person_limit": "Çalışmadı: oluşturan kişi bu ayki kullanım limitine ulaştı",
       "usage_cap": "Atlandı: kullanım sınırına ulaşıldı",
       "org_paused": "Çalışmadı: çalışma alanının ajanları duraklatılmıştı",
@@ -27858,6 +27878,9 @@
       "work_end_canceled": "{{minutes}} dk sonra durduruldu.",
       "work_end_canceledBy": "{{minutes}} dk sonra {{name}} durdurdu.",
       "work_computer_dropped": "Çalışmanın ortasında bilgisayarım çevrimdışı oldu. geri gelir gelmez kaldığım yerden devam edeceğim.",
+      "computer_only_offline": "Bunu yapmadım: {{computer}} bilgisayarı bağlı değil ve yalnızca onda çalışıyorum. Geri geldiğinde tekrar isteyin veya nerede çalışacağımı değiştirin.",
+      "computer_only_none": "Bunu yapmadım: yalnızca sizin bilgisayarınızda çalışıyorum ve bağlı bilgisayar yok. Birini bağlayın veya nerede çalışacağımı değiştirin.",
+      "computer_only_dropped": "Durdum: {{computer}} bilgisayarının bağlantısı koptu ve yalnızca onda çalışıyorum. Yapılanlar tekrarlanmayacak: {{done}}.",
       "work_computer_resumed": "Geri döndüm. yarım kalan işe devam ediyorum.",
       "no_ai": "Henüz yanıt veremiyorum: bağlı bir yapay zekam yok.",
       "person_limit": "İsteyen kişi bu ayki kullanım limitine ulaştı.",

@@ -72,6 +72,7 @@ import {
 } from "./tools/scopes";
 import { ensureBudgetCounter, orgDefaultAgentBudget } from "./usage";
 import { resumeBudgetWaits, wakeAgentsBrainWaits } from "./usage-pause";
+import { type AgentWorkPlace, isWorkPlace, WORK_PLACES } from "./work-place";
 import { workspaceApprovalsLevel } from "./workspace-approvals";
 import { isPersonalWorkspace } from "./workspace-mode";
 
@@ -155,6 +156,8 @@ export interface AgentInput {
   neverAskReason?: string | null;
   /** How messages arriving mid-turn are handled (docs/adr/doug-0091-steer-like-lab.md); null follows the workspace's. */
   busyMessageMode?: BusyMessageMode | null;
+  /** Where it works (docs/adr/doug-0229-where-an-agent-works.md); null or `auto`: it chooses, as before. */
+  workPlace?: AgentWorkPlace | null;
   /** What it is for and when its work is done (docs/adr/doug-0162-agent-goal.md), from the card that proposed it. */
   goal?: RunGoal | null;
 }
@@ -219,6 +222,9 @@ export async function validateAgentFields(db: Database, orgId: string, input: Pa
   }
   if (input.busyMessageMode != null && !isBusyMessageMode(input.busyMessageMode)) {
     throw new ValidationError(`busyMessageMode must be one of: ${BUSY_MESSAGE_MODES.join(", ")}`);
+  }
+  if (input.workPlace != null && !isWorkPlace(input.workPlace)) {
+    throw new ValidationError(`workPlace must be one of: ${WORK_PLACES.join(", ")}`);
   }
   if (
     input.mediaMonthlyCredits !== undefined &&
@@ -600,8 +606,8 @@ function refuseRightHandFields(agent: Pick<Agent, "builtin">, patch: Partial<Age
   if (fixed.length > 0 && isRightHand(agent)) throw rightHandPermanent(`changed this way (${fixed.join(", ")})`);
 }
 
-/** What an agent's owner may change besides who manages it: its API model, among the keys the workspace connected. */
-const OWNER_MODEL_FIELDS: ReadonlySet<string> = new Set(["model", "credentialId"]);
+/** What an agent's owner may change besides who manages it: its API model, among the keys the workspace connected, and where it works. */
+const OWNER_MODEL_FIELDS: ReadonlySet<string> = new Set(["model", "credentialId", "workPlace"]);
 
 /** What whoever edits an agent changes (`editsAgent`, ADR 0085 addendum of 2026-11-17): how it works, not its reach. */
 const EDITOR_FIELDS: ReadonlySet<string> = new Set(["instructions", "role", "skipCommonInstructions"]);
@@ -818,6 +824,10 @@ export async function updateAgent(
         reason: "owner_changed",
       },
     });
+    await wakeAgentsBrainWaits({ db, pubsub: options.pubsub }, orgId, [agentId]);
+  }
+  // A run parked waiting for its computer is tried again where the agent now works.
+  if (stored.workPlace !== undefined && stored.workPlace !== current.workPlace) {
     await wakeAgentsBrainWaits({ db, pubsub: options.pubsub }, orgId, [agentId]);
   }
   // Which fields changed, not the instructions' text (they can be long and say anything); the rest as set.
@@ -1188,6 +1198,8 @@ export const agentView = (a: Agent) => ({
   neverAskReasonSet: !!a.neverAskReason?.trim(),
   /** Per-agent busy-message override (`steer` | `queue`), or null to inherit the workspace default. */
   busyMessageMode: isBusyMessageMode(a.busyMessageMode) ? a.busyMessageMode : null,
+  /** Where it works (docs/adr/doug-0229-where-an-agent-works.md). */
+  workPlace: isWorkPlace(a.workPlace) ? a.workPlace : ("auto" as const),
   createdAt: a.createdAt,
 });
 

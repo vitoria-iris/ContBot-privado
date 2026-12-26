@@ -5161,6 +5161,25 @@
       }
     }
   },
+  "workPlace": {
+    "title": "Dove lavora",
+    "computer_first": {
+      "title": "Prima il tuo computer",
+      "text": "Il server subentra quando il tuo computer non è connesso, e la risposta dice cosa è rimasto fuori."
+    },
+    "computer_only": {
+      "title": "Solo il tuo computer",
+      "text": "Se è scollegato, lo dice e si ferma."
+    },
+    "server": {
+      "title": "Sul server",
+      "text": "Non usa mai il tuo computer, lo schermo, gli accessi o i file."
+    },
+    "auto": {
+      "title": "Sceglie lui",
+      "text": "Usa il computer connesso quando serve."
+    }
+  },
   "dougTeam": {
     "away": {
       "title": "Squadra Doug senza il materiale della casa",
@@ -15789,6 +15808,7 @@
       "agent_archived": "L'agente è stato archiviato",
       "interrupted": "Interrotta da un riavvio del server",
       "no_ai": "L'agente non aveva un'IA disponibile",
+      "computer_offline": "Non eseguita: il computer su cui lavora non è connesso",
       "person_limit": "Non eseguita: chi l'ha creata ha raggiunto il suo limite di utilizzo di questo mese",
       "usage_cap": "Saltata: limite di utilizzo raggiunto",
       "org_paused": "Non eseguita: gli agenti dello spazio di lavoro erano in pausa",
@@ -28776,6 +28796,9 @@
       "work_end_canceled": "Fermato dopo {{minutes}} min.",
       "work_end_canceledBy": "Fermato da {{name}} dopo {{minutes}} min.",
       "work_computer_dropped": "Il mio computer si è scollegato a metà lavoro. riprendo appena torna disponibile.",
+      "computer_only_offline": "Non l’ho fatto: il computer {{computer}} non è connesso e lavoro solo su quello. Richiedilo quando torna, o cambia dove lavoro.",
+      "computer_only_none": "Non l’ho fatto: lavoro solo sul tuo computer e nessuno è connesso. Collegane uno, o cambia dove lavoro.",
+      "computer_only_dropped": "Mi sono fermato: il computer {{computer}} si è scollegato e lavoro solo su quello. Già fatto, non ripetuto: {{done}}.",
       "work_computer_resumed": "Sono tornato. riprendo da dove ero rimasto.",
       "no_ai": "Non posso ancora rispondere: non ho un'IA collegata.",
       "person_limit": "Chi ha chiesto ha raggiunto il suo limite di utilizzo di questo mese.",

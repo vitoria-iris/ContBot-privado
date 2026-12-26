@@ -141,6 +141,7 @@ import { waitingOnPerson, waitingOnPersonBlock } from "./waiting";
 import { whatsappDirectionLine } from "./whatsapp/direction-line";
 import { whatsappGroupLine } from "./whatsapp/group-line";
 import { WHO_GIVES_WORK } from "./who-gives-work";
+import { type Placement, workPlaceBlock } from "./work-place";
 import { workBrief } from "./works";
 import { workspaceMode } from "./workspace-mode";
 
@@ -881,6 +882,8 @@ export async function buildRunContext(
     ai?: Omit<AiStatusDeps, "db">;
     /** Each workspace gets its own computer here; absent: people connect theirs. */
     workspaceComputer?: WorkspaceComputer;
+    /** Where the person chose it works (docs/adr/doug-0229), resolved for this run; absent: it chooses. */
+    workPlace?: Placement;
   },
 ): Promise<RunContext> {
   const loads = options.loads ?? new PartLoads();
@@ -1763,6 +1766,28 @@ export async function buildRunContext(
         ]
       : []),
     ...(answersForEveryone(run, trigger) ? [{ turn: true, text: WHY_ANSWER_FOR_EVERYONE }] : []),
+    ...(options.workPlace
+      ? [{ turn: true, text: workPlaceBlock(options.workPlace) }]
+      : await Promise.resolve(computer).then((status) =>
+          // It chooses: a computer someone connected as its own is said, at no extra read.
+          status && status.kind === "connected" && !isRightHand(agent)
+            ? [
+                {
+                  turn: true,
+                  text: workPlaceBlock({
+                    preference: "auto",
+                    computer: {
+                      id: status.id,
+                      name: status.name,
+                      os: status.os,
+                      online: status.online && !status.paused,
+                    },
+                    away: false,
+                  }),
+                },
+              ]
+            : [],
+        )),
     {
       turn: true,
       section: "where",
