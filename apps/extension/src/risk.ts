@@ -121,6 +121,7 @@ const CHANGE = new RegExp(
     "\\b(aprov(ar|e|ando|acao)|approve|registr(ar|e|ando)|lanc(ar|e|ando)|contabiliz(ar|e|ando|acao)|escriturar|escriture",
     "(dar|de|dando|efetuar|fazer|realizar) baixa|baixa (de|do|da|dos|das|automatica|manual|parcial|total|em lote)",
     "baix(ar|e|ando)( \\w+){0,2} (titulos?|duplicatas?|parcelas?|contas?|lancamentos?|pagamentos?|recebimentos?|debitos?|estoque)",
+    "(efetiv|concili|integr|sincroniz)(ar|e|ando|acao)",
     "(re)?process(ar|e|ando|amento)|consolid(ar|e|ando|acao)|liber(ar|e|ando|acao)|inclu(ir|a|indo|sao)|alter(ar|e|ando|acao)",
     "atualiz(ar|e|ando|acao)( \\w+){0,2} (cadastr\\w*|dados|registros?|clientes?|empresas?|fornecedor(es)?|socios?|funcionari[oa]s?|enderecos?|contratos?|planos?|saldos?|valor(es)?|notas?|lancamentos?|aliquotas?|tabelas?)",
     "(recus|rejeit)(ar|e|ando)(?! (tudo|todos|todas|opcionais|(os )?cookies))",
@@ -204,7 +205,7 @@ function yesRisk(f: ControlFacts): RiskLevel {
  * its address and the page's own name for it order nothing either.
  */
 const ACTS =
-  "(transmiss|emiss|admiss|demiss|rescis|exclus|inclus|retificac|importac|exportac|declarac|compensac|homologac|aprovac|liberac|alterac|consolidac|gravac|substituic|escriturac|opc)";
+  "(transmiss|emiss|admiss|demiss|rescis|exclus|inclus|retificac|importac|exportac|declarac|compensac|homologac|aprovac|liberac|alterac|consolidac|gravac|substituic|escriturac|opc|efetivac|conciliac|integrac|sincronizac)";
 const ACT = `(${ACTS}(ao|oes)|adesao|adesoes|(encerr|fech|parcel|process|pag|cancel|lanc)amentos?|estornos?|envios?|entregas?)`;
 const SCREEN = new RegExp(
   `^((periodos?|datas?|mes|meses|tipos?|relatorios?|consultas?|historicos?|listas?|listagem|situacao|status|calendario|agenda|parametros) d[aeo]s? ${ACT}|${ACTS}oes|adesoes|(encerr|fech|parcel|process|pag|cancel|lanc)amentos|folhas? de pagamentos?)( d[aeo]s? \\w+| \\w+(ad|id)[ao]s| pendentes| anteriores| recentes){0,2}$`,

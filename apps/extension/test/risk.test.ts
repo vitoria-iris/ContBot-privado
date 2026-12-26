@@ -200,6 +200,18 @@ const SENDS = [
   "Recusar",
   "Rejeitar",
   "Rejeitar documento",
+  "Efetivar",
+  "Efetivar lançamentos",
+  "Efetivação",
+  "Conciliar",
+  "Conciliar extrato",
+  "Conciliação automática",
+  "Integrar",
+  "Integrar com a contabilidade",
+  "Integração",
+  "Sincronizar",
+  "Sincronizar agora",
+  "Sincronização",
 ];
 
 describe("what asks", () => {
@@ -294,7 +306,14 @@ describe("what asks", () => {
   test("a menu's link to a screen goes on only when it can do nothing else", () => {
     const link = (name: string, over: Partial<ControlFacts> = {}) =>
       click({ kind: "link", name, href: "https://exemplo.test/fiscal/tela", opens: true, ...over });
-    for (const name of [...MENU, "Transmissões pendentes", "Relatório de emissões", "Parcelamentos"])
+    for (const name of [
+      ...MENU,
+      "Transmissões pendentes",
+      "Relatório de emissões",
+      "Parcelamentos",
+      "Conciliações",
+      "Integrações",
+    ])
       expect([name, link(name)]).toEqual([name, "none"]);
     expect(link("Transmissões", { href: "https://exemplo.test/transmissoes", hint: "menuTransmissoes" })).toBe("none");
     for (const name of MENU) {
@@ -426,6 +445,13 @@ describe("what goes on without asking", () => {
       "Ambiente de homologação",
       "Optante pelo Simples",
       "Rejeitar cookies",
+      "Apurar",
+      "Apurar impostos",
+      "Calcular",
+      "Calcular folha",
+      "Valor efetivo",
+      "Tempo integral",
+      "Conciliados",
     ])
       expect([name, click({ name })]).toEqual([name, "none"]);
     expect(click({ kind: "link", name: "", href: "https://exemplo.test/clientes/12" })).toBe("none");

@@ -22,7 +22,9 @@ let the step go.
 - **"Aprovar envios" is the default**, also before the settings are read. Whoever chose "Automático" keeps it: only that
   choice was ever stored as `auto`. It asks about what sends, saves, records, imports, reopens, reverses, declares,
   publishes, approves, posts, writes off, processes, consolidates, releases, adds, changes, activates, blocks, undoes or
-  clears entries, and about all that is critical. "Baixar" asks unless it names a file ("Baixar PDF").
+  clears entries, and about all that is critical. "Efetivar", "Conciliar", "Integrar" and "Sincronizar" ask too: they
+  usually write. "Apurar" and "Calcular" don't: they mostly show a result, and a question each time tires people into
+  saying yes. "Baixar" asks unless it names a file ("Baixar PDF").
 - **Critical asks in "Automático" too**: paying, filing (a return or the books), amending, closing, issuing, replacing or
   voiding an invoice, accepting or refusing one or a service, joining or leaving an installment plan, offsetting,
   confirming with the authorities (homologar, protocolar), hiring and dismissing, choosing the Simples, deleting, giving
