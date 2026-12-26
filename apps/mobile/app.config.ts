@@ -4,7 +4,7 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * ContoBot's Expo config (the fork of agentes.chat by Codari Global, LLC, AGPL-3.0; identity in
  * identidade/dougbot-identidade). The app's Expo config. Builds: the "Android build" and "iOS build" workflows on GitHub Actions, or EAS (see
  * README.md). The native projects are made from this file by `expo prebuild` and never committed.
- * - `EXPO_PUBLIC_API_URL`: the server the app talks to by default (production: https://dougbot.app); people
+ * - `EXPO_PUBLIC_API_URL`: the server the app talks to by default (production: https://app.contobot.com.br); people
  *   can pick their own.
  * - `EAS_PROJECT_ID`: the EAS project (the iPhone's Expo push tokens need it). Not set here on purpose: `eas init`
  *   creates the owner's own project on expo.dev and writes its id below (`DOUGBOT_EAS_PROJECT_ID`), or the build's
@@ -30,7 +30,7 @@ const appleTargets = (process.env.CONTOBOT_APPLE_TARGETS ?? process.env.DOUGBOT_
 // The app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off until Apple gives the team the entitlement: with it on, a
 // device build asks for a provisioning profile that has it.
 const carPlay = (process.env.CONTOBOT_CARPLAY ?? process.env.DOUGBOT_CARPLAY) === "1";
-const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://dougbot.app";
+const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://app.contobot.com.br";
 // Links to this host open the app (universal links / App Links); the server publishes the matching /.well-known
 // files (apps/server/src/app-links.ts).
 const linkHost = new URL(apiUrl).host;

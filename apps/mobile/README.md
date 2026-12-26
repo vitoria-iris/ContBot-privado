@@ -4,7 +4,7 @@ This is the ContoBot phone app (AGPL-3.0, see NOTICE). Its rainbow mark follows 
 
 - **Brand**: name ContoBot, bundle id / package `app.dougbot` (`.preview`, `.development`), scheme `dougbot` (plus
   `agenteschat`, which the server trusts for sign-in, OAuth returns and its QR codes), default server
-  `https://dougbot.app` (`EXPO_PUBLIC_API_URL` in eas.json, fallback in app.config.ts and `src/config.ts`).
+  `https://app.contobot.com.br` (`EXPO_PUBLIC_API_URL` in eas.json, fallback in app.config.ts and `src/config.ts`).
   The EAS project is not set: `eas init` creates the owner's own and writes its id into `DOUGBOT_EAS_PROJECT_ID`
   (app.config.ts), or the build's `EAS_PROJECT_ID` gives it. Step by step for TestFlight: `TESTFLIGHT.md` beside the
   repo (`doug-mobile`).
@@ -150,7 +150,7 @@ on expo.dev (EAS environment variables) for EAS:
 
 | Variable | What | Default |
 | --- | --- | --- |
-| `EXPO_PUBLIC_API_URL` | The default server. **Must be the server's `PUBLIC_URL` host** (see below). | `https://dougbot.app` |
+| `EXPO_PUBLIC_API_URL` | The default server. **Must be the server's `PUBLIC_URL` host** (see below). | `https://app.contobot.com.br` |
 | `EAS_PROJECT_ID` | EAS project, for those who build with EAS. | ours (`8514d5b3-…`) |
 | `GOOGLE_SERVICES_JSON` | Path to Firebase's `google-services.json` (the Android workflow writes it from a secret): push on Android (FCM). | none |
 | `ANDROID_VERSION_CODE` | The build's version code (the Android workflow's run). | from the config |

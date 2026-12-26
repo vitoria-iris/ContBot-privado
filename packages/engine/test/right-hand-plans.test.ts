@@ -324,7 +324,7 @@ test("its plan's CLI failing and nothing to stand in: its line says what the CLI
   );
 });
 
-test('its plan\'s "Automático" refused on the model it tried: its card names "Automático", never that model', async () => {
+test('its plan\'s "Automático" refused on the model it tried: it waits, and its note names "Automático", never that model', async () => {
   const { fx, deps, lodi, noStandIn } = await world();
   await noStandIn();
   const [claude] = await fx.db.select().from(schema.machineAccounts).where(eq(schema.machineAccounts.id, ANAS));
@@ -367,12 +367,14 @@ test('its plan\'s "Automático" refused on the model it tried: its card names "A
   const dm = await openPersonAgentDm(fx.db, fx.org.id, fx.owner.id, agent.id);
   await postPersonMessage({ db: fx.db, pubsub: fx.pubsub }, fx.owner.id, fx.org.id, dm.id, { body: "oi" });
   await drainOutbox(fx.db, handlers);
-  const cards = (await fx.db.select().from(schema.messages).where(eq(schema.messages.channelId, dm.id))).filter(
-    (m) => m.meta.bodyCode === "no_ai",
+  // It waits as any agent does on its plan's refusal, with a note that says what to do, not a "no AI" card.
+  const posted = (await fx.db.select().from(schema.messages).where(eq(schema.messages.channelId, dm.id))).filter(
+    (m) => m.meta.bodyCode,
   );
-  expect(cards.map((m) => m.meta.noAi)).toMatchObject([{ reason: "model_off", model: "Automatic", modelAuto: true }]);
+  expect(posted.map((m) => m.meta.bodyCode)).toEqual(["plan_model_auto_off_wait"]);
+  expect(posted[0]?.meta.bodyParams).toEqual({ plan: "OpenCode Go", agent: agent.name });
   expect(tried.length).toBeGreaterThan(0);
-  expect(JSON.stringify(cards.map((m) => [m.body, m.meta]))).not.toMatch(/GLM|MiniMax|DeepSeek|Kimi|Qwen/i);
+  expect(JSON.stringify(posted.map((m) => [m.body, m.meta]))).not.toMatch(/GLM|MiniMax|DeepSeek|Kimi|Qwen/i);
 });
 
 test("a request no person made, on a plan that answers only its owner: its line never says to connect a plan", async () => {
