@@ -3,6 +3,7 @@
  * them (`mascotEyes`), not the form. No new art: the form's own tone is its `{forma}-detalhes.png`; the other is the
  * delivered eyes of a form that has it (Pentágono's white, Nuvem's black) laid where this form's eyes are. A finished
  * render whose baked eyes are not its default color's tone gets them laid over too.
+ * The small WebPs the web app draws come from these pictures, so they are made again at the end (`mascot-small.ts`).
  *
  * `bun scripts/mascot-eyes.ts`
  */
@@ -16,6 +17,7 @@ import {
   mascotEyes,
 } from "../packages/tokens/src/look";
 import { decodePng, encodePng, type Picture } from "./lib/png";
+import { writeSmallPictures } from "./mascot-small";
 
 const root = path.join(import.meta.dir, "..");
 const served = path.join(root, "apps/web/public/mascotes");
@@ -149,4 +151,5 @@ if (import.meta.main) {
     const copy = path.join(cover, `${shape}.png`);
     if (existsSync(copy)) copyFileSync(file(served, shape, "-mini"), copy);
   }
+  await writeSmallPictures();
 }
