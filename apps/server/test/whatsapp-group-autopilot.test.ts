@@ -18,7 +18,7 @@ async function start() {
   const gateway = createFakeWhatsAppGateway();
   const server = await createTestServer({
     whatsapp: gateway,
-    env: { WHATSAPP_HOOK_URL: "http://dougbot:3000", DOUGBOT_SECRET: "a-test-secret-that-is-long-enough-000" },
+    env: { WHATSAPP_HOOK_URL: "http://dougbot:3000", CONTOBOT_SECRET: "a-test-secret-that-is-long-enough-000" },
   });
   t = server;
   const owner = browser(server);

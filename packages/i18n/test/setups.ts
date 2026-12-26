@@ -257,6 +257,11 @@ export const SHOWN_ONLY: Record<Condition, readonly string[]> = {
     "serverOutdated.run",
     "serverOutdated.runPinned",
     "help.selfhost.install-on-a-server.sections.10.blocks.2",
+    // The commands of the two self-hosting guides, typed on the Linux server they are about.
+    "help.selfhost.install-on-a-server.sections.0.blocks.3.code",
+    "help.selfhost.install-on-a-server.sections.8.blocks.1.code",
+    "help.selfhost.install-on-a-server.sections.10.blocks.1.code",
+    "help.selfhost.run-on-your-computer.sections.12.blocks.2.list.2",
     // A computer's performance card shows only on a Mac's page (docs/adr/doug-0076-computer-calibration.md).
     "calibration.",
     // A computer's own servers are "From this Mac" only on a Mac (`osScopeLabel`, docs/adr/doug-0152-cli-mcps.md).
@@ -348,6 +353,7 @@ export const ANYWHERE: readonly string[] = [
   // People connect their own computers and phones in every setup, the Cloud included.
   "devices.",
   "mobile.devices.",
+  "rightHand.connect.locked",
 ];
 
 /** A key's agent-gender variant (`_female`, ADR 0122) goes where its base key goes. */

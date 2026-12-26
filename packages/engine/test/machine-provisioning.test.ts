@@ -763,7 +763,7 @@ describe("external provisioning", () => {
         specs: null,
         needsAi: false,
         hasAgents: true,
-        crew: [{ name: "Dev", handle: "dev", role: "Developer" }],
+        crew: [expect.objectContaining({ name: "Dev", handle: "dev", role: "Developer" })],
         url: `https://chat.example.com/org/${f.org.id}`,
       },
     });

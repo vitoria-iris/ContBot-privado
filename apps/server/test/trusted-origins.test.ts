@@ -36,7 +36,7 @@ describe("EXTRA_TRUSTED_ORIGINS", () => {
   test("unset: the trusted origins are exactly the ones there were before", async () => {
     const s = await server();
     expect(APP_SCHEME).toBe("dougbot://");
-    expect(APP_SCHEMES).toEqual(["dougbot://", "agenteschat://"]);
+    expect(APP_SCHEMES).toEqual(["contobot://", "contbot://", "dougbot://", "agenteschat://"]);
     expect(s.config.EXTRA_TRUSTED_ORIGINS).toBeUndefined();
     expect(s.auth.options.trustedOrigins).toEqual(WITHOUT_EXTRAS);
     expect([...allowedOrigins(s.config)]).toEqual([ORIGIN, ...extensionOrigins(s)]);

@@ -102,7 +102,7 @@ describe("Conversas as one list (the web's lab shape)", () => {
     expect(screen).toContain("shouldShowPinnedConto(");
     expect(screen).toContain("withoutPinnedLab(");
     expect(screen).toContain("<PinnedContoCard");
-    expect(screen.indexOf("<PinnedContoCard")).toBeLessThan(screen.indexOf("labView ? ("));
+    expect(screen.indexOf("<PinnedContoCard")).toBeLessThan(screen.indexOf("{labView ?? cleanView}"));
     const menus = readFileSync(join(import.meta.dir, "../../src/features/chats/lab-menus.tsx"), "utf8");
     // The person's own categories, saved with their sidebar view, the same on every device.
     expect(menus).toContain("setView((now) => ({ ...now, folders: change(now.folders ?? []) }));");

@@ -22,7 +22,7 @@ test("Electron packaging keeps ContoBot independent from the upstream update fee
     author?: { name?: string };
   };
   expect(pkg.version).toMatch(SEMVER);
-  expect(pkg.author?.name).toBe("DougBot");
+  expect(pkg.author?.name).toBe("ContoBot");
 
   const config = Bun.YAML.parse(await Bun.file(join(desktop, "electron-builder.yml")).text()) as {
     appId: string;
