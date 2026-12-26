@@ -1,6 +1,7 @@
 import type { Agent } from "@contobot/client";
 import { useSetXReplies, useXReplies } from "@contobot/client";
 import { errorText } from "@contobot/client/lib/errors";
+import { extensionStoreUrl } from "@contobot/i18n/brand";
 import { Button, Chip, Dialog, DialogBody, DialogFooter, Icon } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -22,8 +23,11 @@ import { useToast } from "@/lib/toast";
 /** DougBot's account on X, until the server says which (`X_REPLY_HANDLES`, docs/adr/doug-0148-x-replies.md). */
 export const X_HANDLE = "dougbotapp";
 
-/** DougBot's extension on the Chrome Web Store (docs/adr/doug-0078-browser-extension.md, addendum 2026-12-04). */
-export const CHROME_EXTENSION_URL = "https://chromewebstore.google.com/detail/faacnnilogpdgohkdemnppmmbfjnfkgf";
+/**
+ * Off everywhere: ContoBot has no account on X to call yet, and the extension doesn't watch X
+ * (docs/adr/doug-0228-extension-for-accounting-and-the-store.md). What a workspace set up is kept.
+ */
+export const xRepliesFeature = { shown: false };
 
 const X_MARK = { iconUrl: "/connectors/x.svg", brandColor: null };
 
@@ -62,6 +66,7 @@ export function XRepliesFlow({ open, onClose }: { open: boolean; onClose: () => 
   const toast = useToast();
   const navigate = useNavigate();
   const [step, setStep] = useState<0 | 1>(0);
+  const store = extensionStoreUrl();
   if (!open) return null;
   const close = () => {
     setStep(0);
@@ -147,8 +152,12 @@ export function XRepliesFlow({ open, onClose }: { open: boolean; onClose: () => 
             <ExtensionSteps handle={handle} />
           </DialogBody>
           <DialogFooter>
-            <Button icon="external" onClick={() => window.open(CHROME_EXTENSION_URL, "_blank", "noopener,noreferrer")}>
-              {t("connectors.xReplies.getExtension")}
+            <Button
+              icon="external"
+              disabled={!store}
+              onClick={() => store && window.open(store, "_blank", "noopener,noreferrer")}
+            >
+              {store ? t("connectors.xReplies.getExtension") : t("common.soon")}
             </Button>
             <Button variant="primary" onClick={() => setStep(1)}>
               {t("connectors.xReplies.next")}

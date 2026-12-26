@@ -5,6 +5,7 @@ import {
   cleanRead,
   cleanViewport,
   originPattern,
+  serverCandidates,
   serverOrigin,
   siteMessage,
   TAG,
@@ -64,6 +65,14 @@ describe("the server's address", () => {
     expect(serverOrigin("ftp://dougbot.app")).toBeNull();
     expect(serverOrigin("doug")).toBeNull();
     expect(serverOrigin("")).toBeNull();
+  });
+  test("a typed address's candidates: https alone in public, http first on the person's own network", () => {
+    expect(serverCandidates("contobot.empresa.com")).toEqual(["https://contobot.empresa.com"]);
+    expect(serverCandidates("http://contobot.empresa.com")).toEqual(["http://contobot.empresa.com"]);
+    expect(serverCandidates("192.168.0.10:3000")).toEqual(["http://192.168.0.10:3000", "https://192.168.0.10:3000"]);
+    expect(serverCandidates("servidor:3000")).toEqual(["http://servidor:3000", "https://servidor:3000"]);
+    expect(serverCandidates("servidor")).toEqual([]);
+    expect(serverCandidates("file:///etc/passwd")).toEqual([]);
   });
   test("the permission pattern has no port", () => {
     expect(originPattern("http://localhost:3000")).toBe("http://localhost/*");

@@ -8,6 +8,8 @@
  * value after a colon, a password's value never.
  */
 
+import type { ControlFacts } from "./risk";
+
 export interface Snapshot {
   snapshot: string;
   url: string;
@@ -435,56 +437,244 @@ export function viewport(): { width: number; height: number; x: number; y: numbe
 }
 
 /**
- * Whether a click (or Enter) is the step that can't be undone: a form's submit, or a control whose words say send, pay,
- * buy, delete, publish and the like (docs/adr/doug-0079-person-browser.md, "Aprovar envios"). `label`: its words, for
- * the panel's question. Enter counts when it sends a form (a one-line field in one, or Control+Enter).
+ * What a click on this target, or a key pressed now (`target` null), falls on: the facts `risk.ts` reads before the
+ * step is done. For a ref, what is really under its center, where the click lands; nothing is guessed: a control in
+ * another page inside this one (an iframe) reads as `frame`. `{ error }`: the target is gone or covered.
  */
-export function finalOf(
-  target: { ref?: string; x?: number; y?: number } | null,
-  key: string | null,
-): { final: boolean; label: string } {
-  const KEY = Symbol.for("doug.refs");
-  const map = (window as unknown as Record<symbol, { map: Map<string, Element> } | undefined>)[KEY]?.map;
-  const FINAL =
-    /\b(enviar|envie|envio|send|submit|pagar|pague|pagamento|pay|comprar|compre|buy|purchase|checkout|finalizar|concluir|confirmar|confirm|excluir|exclua|delete|apagar|apague|remover|remove|publicar|publish|postar|post|assinar|sign|transferir|transfer|reservar|book|order|pedido|contratar|cancelar assinatura|unsubscribe)\b/i;
-  const words = (el: Element | null) => {
-    if (!el) return "";
-    const h = el as HTMLInputElement;
-    const text =
-      el.getAttribute("aria-label") ||
-      (el.tagName === "INPUT" ? h.value || h.name : (el as HTMLElement).innerText) ||
-      el.getAttribute("title") ||
-      "";
-    return text.replace(/\s+/g, " ").trim().slice(0, 80);
+export function factsOf(target: { ref: string } | { x: number; y: number } | null): ControlFacts | { error: string } {
+  const w = window as unknown as Record<symbol, unknown>;
+  const refs = (w[Symbol.for("doug.refs")] as { map: Map<string, Element> } | undefined)?.map;
+  const MARKS = Symbol.for("contobot.marks");
+  if (!w[MARKS]) w[MARKS] = { of: new WeakMap<Element, number>(), n: 0 };
+  const marks = w[MARKS] as { of: WeakMap<Element, number>; n: number };
+  const markOf = (el: Element) => {
+    let n = marks.of.get(el);
+    if (n === undefined) {
+      n = ++marks.n;
+      marks.of.set(el, n);
+    }
+    return `${performance.timeOrigin}:${location.href}:${n}`;
   };
-  const submitOf = (form: HTMLFormElement | null) =>
-    form?.querySelector('button:not([type]), button[type="submit"], input[type="submit"], input[type="image"]') ?? null;
-  if (key !== null) {
-    const parts = key.toLowerCase().split("+");
-    if (parts[parts.length - 1] !== "enter") return { final: false, label: "" };
-    const focused = document.activeElement as HTMLElement | null;
-    const form = focused?.closest("form") ?? null;
-    const oneLine = focused?.tagName === "INPUT";
-    const sends =
-      form !== null && (oneLine || parts.includes("control") || parts.includes("ctrl") || parts.includes("meta"));
-    return { final: sends, label: words(submitOf(form)) || words(focused) || "Enter" };
+  const clean = (s: string | null | undefined, n = 300) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const up = (el: Element): Element | null => el.parentElement ?? (el.getRootNode() as ShadowRoot).host ?? null;
+  const within = (el: Element | null, outer: Element) => {
+    for (let e = el; e; e = up(e)) if (e === outer) return true;
+    return false;
+  };
+  const hitAt = (x: number, y: number) => {
+    let hit = document.elementFromPoint(x, y);
+    while (hit?.shadowRoot) {
+      const inner = hit.shadowRoot.elementFromPoint(x, y);
+      if (!inner || inner === hit) break;
+      hit = inner;
+    }
+    return hit;
+  };
+
+  let start: Element | null;
+  if (!target) {
+    start = document.activeElement;
+    while (start?.shadowRoot?.activeElement) start = start.shadowRoot.activeElement;
+    if (start === document.body || start === document.documentElement) start = null;
+  } else if ("x" in target) start = hitAt(target.x, target.y);
+  else {
+    const el = refs?.get(target.ref.replace(/^@/, ""));
+    if (!el?.isConnected) return { error: `${target.ref} is no longer on the page: read it again` };
+    el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" as ScrollBehavior });
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return { error: `${target.ref} has no size on the page (it is hidden)` };
+    const hit = hitAt(
+      r.left + Math.min(r.width / 2, Math.max(1, r.width - 1)),
+      r.top + Math.min(r.height / 2, Math.max(1, r.height - 1)),
+    );
+    const label = hit?.closest("label") as HTMLLabelElement | null | undefined;
+    if (hit && !within(hit, el) && !within(el, hit) && label?.control !== el)
+      return { error: `${target.ref} is covered by something else on the page: read it again` };
+    start = hit ?? el;
   }
-  if (!target) return { final: false, label: "" };
-  const at =
-    target.ref !== undefined
-      ? (map?.get(target.ref.replace(/^@/, "")) ?? null)
-      : document.elementFromPoint(target.x ?? 0, target.y ?? 0);
-  if (!at) return { final: false, label: "" };
-  const control =
-    at.closest(
-      'button, a, input[type="submit"], input[type="button"], input[type="image"], [role="button"], [role="link"]',
-    ) ?? at;
+
+  const CONTROLS =
+    'button,a,input,select,textarea,summary,label,option,[contenteditable=""],[contenteditable=true],[role=button],[role=link],[role=checkbox],[role=radio],[role=switch],[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=option],[role=combobox],[role=textbox],[role=searchbox],[role=spinbutton],[role=slider]';
+  let control: Element | null = null;
+  for (let e = start; e && !control; e = up(e)) if (e.matches(CONTROLS)) control = e;
+  // A label's click is its field's.
+  if (control?.tagName === "LABEL") control = (control as HTMLLabelElement).control ?? null;
+
+  const labelled = (el: Element) =>
+    (el.getAttribute("aria-labelledby") ?? "")
+      .split(/\s+/)
+      .map((id) => (id ? (document.getElementById(id)?.textContent ?? "") : ""))
+      .join(" ");
+  const read = (el: Element) => {
+    const h = el as HTMLInputElement;
+    const accessible = clean(el.getAttribute("aria-label") || labelled(el) || el.getAttribute("title"));
+    const pictured = clean(
+      el.querySelector("img[alt]")?.getAttribute("alt") || el.querySelector("svg title")?.textContent || "",
+    );
+    const pressed = el.tagName === "INPUT" && ["button", "submit", "reset", "image"].includes(h.type);
+    const typed = !pressed && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+    let text = "";
+    if (pressed) text = clean(h.value || h.alt || (h.type === "submit" ? "Enviar" : ""));
+    else if (typed) text = clean([...(h.labels ?? [])].map((l) => l.innerText).join(" ") || h.placeholder);
+    else if (!(el as HTMLElement).isContentEditable) text = clean((el as HTMLElement).innerText || el.textContent);
+    const says = /[\p{L}\p{N}]/u;
+    const name = says.test(text) ? text : accessible || pictured || text;
+    const hint = [
+      el.id,
+      el.getAttribute("name"),
+      el.getAttribute("data-testid"),
+      el.getAttribute("data-action"),
+      el.getAttribute("formaction"),
+      accessible === name ? "" : accessible,
+      pictured === name ? "" : pictured,
+      // An icon with no words is known by its class alone (`fa-trash`).
+      says.test(name) ? "" : `${el.getAttribute("class") ?? ""} ${el.firstElementChild?.getAttribute("class") ?? ""}`,
+    ];
+    return { name, hint: clean(hint.filter(Boolean).join(" "), 400) };
+  };
+
+  /** A field's caption ("Valor a pagar") says what goes in it, not what the form does. A box's is a sentence. */
+  const caption = (at: Element) => {
+    const c = at.closest("label")?.control as HTMLInputElement | null | undefined;
+    return Boolean(c) && !["checkbox", "radio"].includes((c as HTMLInputElement).type);
+  };
+  /** The visible words of a part of the page, its buttons', links' and field captions left out. */
+  const said = (root: Element, max: number) => {
+    const out: string[] = [];
+    let size = 0;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n && size <= max; n = walker.nextNode()) {
+      const text = clean(n.textContent, max);
+      const at = n.parentElement;
+      if (!text || !at || at.closest("button,a,script,style,noscript,option,textarea,[role=button],[role=menuitem]"))
+        continue;
+      if (caption(at)) continue;
+      if (at.checkVisibility && !at.checkVisibility({ visibilityProperty: true })) continue;
+      out.push(text);
+      size += text.length;
+    }
+    return { text: out.join(" ").slice(0, max), whole: size <= max };
+  };
+  const contextOf = (el: Element) => {
+    let form: Element | null = null;
+    for (let e = up(el); e && e !== document.body; e = up(e)) {
+      if (
+        e.matches(
+          'dialog,[role=dialog],[role=alertdialog],[aria-modal=true],[class*="modal" i],[class*="dialog" i],[class*="swal" i]',
+        )
+      ) {
+        const words = said(e, 1500).text;
+        if (words) return words;
+      }
+      if (!form && e.tagName === "FORM") form = e;
+    }
+    if (form) {
+      // An old system's whole page is one form: there only what is beside the control counts.
+      const all = said(form, 1500);
+      if (all.whole) return all.text;
+    }
+    for (let e = up(el), n = 0; e && e !== document.body && n < 6; e = up(e), n++) {
+      const near = said(e, 600);
+      if (!near.whole) return "";
+      if (near.text.length > 12) return near.text;
+    }
+    return "";
+  };
+
+  const base = {
+    name: "",
+    hint: "",
+    context: "",
+    submits: false,
+    pointer: false,
+    href: "",
+    opens: false,
+    search: false,
+    multiline: false,
+    form: null,
+    mark: "",
+  };
+  if (!start) {
+    const open = !target && document.querySelector("dialog[open],[role=alertdialog],[aria-modal=true]");
+    return { ...base, kind: "none", context: open ? said(open, 1500).text : "" };
+  }
+  if (["IFRAME", "FRAME", "OBJECT", "EMBED", "CANVAS"].includes(start.tagName))
+    return { ...base, kind: "frame", mark: markOf(start) };
+
+  if (!control) {
+    const pointer = getComputedStyle(start).cursor === "pointer" || start.hasAttribute("onclick");
+    let at = start;
+    let r = read(at);
+    for (let e = up(at), n = 0; pointer && !r.name && e && n < 4; e = up(e), n++) {
+      if (getComputedStyle(e).cursor !== "pointer") break;
+      const next = read(e);
+      at = e;
+      r = { name: next.name, hint: clean(`${r.hint} ${next.hint}`, 400) };
+    }
+    return { ...base, ...r, kind: "plain", pointer, context: contextOf(at), mark: markOf(at) };
+  }
+
+  const input = control as HTMLInputElement;
   const tag = control.tagName;
-  const type = (control.getAttribute("type") ?? "").toLowerCase();
-  const submits =
-    ((tag === "BUTTON" && (type === "" || type === "submit")) ||
-      (tag === "INPUT" && (type === "submit" || type === "image"))) &&
-    control.closest("form") !== null;
-  const label = words(control);
-  return { final: submits || FINAL.test(label), label };
+  const role = (control.getAttribute("role") ?? "").split(/\s+/)[0] ?? "";
+  const type = tag === "INPUT" ? input.type : "";
+  let kind: ControlFacts["kind"] = "button";
+  if (role === "switch") kind = "switch";
+  else if (["checkbox", "radio"].includes(type) || ["checkbox", "radio"].includes(role)) kind = "box";
+  else if (tag === "SELECT") kind = "select";
+  else if (tag === "OPTION" || role === "option") kind = "option";
+  else if (tag === "TEXTAREA" || (tag === "INPUT" && !["button", "submit", "reset", "image"].includes(type)))
+    // A file field's click opens the computer's own picker, where the person chooses.
+    kind = "field";
+  else if (["button", "menuitem", "menuitemcheckbox", "menuitemradio", "tab"].includes(role)) kind = "button";
+  else if (["textbox", "searchbox", "combobox", "spinbutton", "slider"].includes(role)) kind = "field";
+  else if ((control as HTMLElement).isContentEditable && !["BUTTON", "A", "SUMMARY"].includes(tag)) kind = "field";
+  else if (tag === "A" || role === "link") kind = "link";
+
+  const form = (input.form ?? control.closest("form")) as HTMLFormElement | null;
+  const submitter = form?.querySelector<HTMLElement>(
+    "button:not([type]),button[type=submit],input[type=submit],input[type=image]",
+  );
+  const r = read(control);
+  const looksUp =
+    kind === "field" &&
+    (type === "search" ||
+      role === "searchbox" ||
+      Boolean(control.closest("[role=search]")) ||
+      /^(q|query|search|busca|pesquisa|filtro|filter)$/i.test(input.name || control.id) ||
+      /^\s*(pesquis|busca|buscar|procur|search|filtr)/i.test(r.name));
+  /** An address of its own, and no sign that the click does something else than go there. */
+  const opens = () => {
+    const a = control as HTMLAnchorElement;
+    if (tag !== "A" || role || !/^https?:$/.test(a.protocol)) return false;
+    const here = a.href.split("#")[0] === location.href.split("#")[0];
+    if (here && !/^#!?\//.test(a.hash)) return false;
+    if (a.hasAttribute("download")) return false;
+    for (let e: Element | null = a, n = 0; e && n < 4; e = up(e), n++)
+      for (const { name } of e.attributes)
+        if (
+          /^(on(?!load)|@|v-on|ng-|\(|x-on|hx-|jsaction|wire:|data-(method|confirm|remote|action|ajax|toggle))/i.test(
+            name,
+          )
+        )
+          return false;
+    return true;
+  };
+  return {
+    ...base,
+    ...r,
+    kind,
+    opens: opens(),
+    pointer: true,
+    context: contextOf(control),
+    submits:
+      form !== null &&
+      ((tag === "BUTTON" && !["button", "reset"].includes(control.getAttribute("type")?.toLowerCase() ?? "")) ||
+        ["submit", "image"].includes(type)),
+    href: tag === "A" ? (control as HTMLAnchorElement).href : "",
+    search: looksUp,
+    multiline: kind === "field" && (tag === "TEXTAREA" || (control as HTMLElement).isContentEditable),
+    form: form ? (submitter ? read(submitter) : { name: "", hint: "" }) : null,
+    mark: markOf(control),
+  };
 }

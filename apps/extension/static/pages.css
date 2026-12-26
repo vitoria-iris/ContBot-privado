@@ -147,8 +147,8 @@ body {
 }
 
 .status-dot[data-state="connected"] {
-  background: #22c55e;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+  background: var(--cb-sucesso);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cb-sucesso) 18%, transparent);
 }
 
 .status-dot[data-state="signed-out"],
@@ -396,7 +396,7 @@ body {
 }
 
 .note[data-tone="ok"] {
-  color: #22c55e;
+  color: var(--cb-sucesso);
 }
 
 .note[data-tone="warn"] {
@@ -553,9 +553,9 @@ body {
 }
 
 .step[data-state="done"] .step__num {
-  background: #22c55e;
-  border-color: #22c55e;
-  color: #ffffff;
+  background: var(--cb-sucesso);
+  border-color: var(--cb-sucesso);
+  color: var(--cb-primaria-tinta);
 }
 
 .step__title {
@@ -567,6 +567,10 @@ body {
   margin: 0 0 12px;
   font-size: 13.5px;
   color: var(--db-texto-2);
+}
+
+.step__lead--or {
+  margin-top: 16px;
 }
 
 .step__done-row {
@@ -582,7 +586,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #22c55e;
+  color: var(--cb-sucesso);
   font-weight: 600;
 }
 

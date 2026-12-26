@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { EXTENSION_STORE_ID } from "@contobot/i18n/brand";
 import { z } from "zod";
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
@@ -74,14 +75,13 @@ function isOrigin(value: string): boolean {
 const modelId = z.string().regex(/^[a-z0-9][a-z0-9.-]*$/, "must be a model id such as claude-sonnet-5-5");
 
 /** ContoBot's own browser extension (apps/extension) loaded unpacked: the id the key in its manifest gives it. */
-export const CONTOBOT_EXTENSION_ID = "hildbhfekmjjhjfbhcjoofmmgnckbjnj";
+export const CONTOBOT_EXTENSION_ID = "jdmijbgffogiahbbmbjlbmnaocdponlg";
 
-/** The same extension installed from the Chrome Web Store, which gives it its own id (the store package has no key). */
-export const CONTOBOT_STORE_EXTENSION_ID = "faacnnilogpdgohkdemnppmmbfjnfkgf";
-
-/** Legacy aliases kept for backwards compatibility with older callers. */
-export const DOUGBOT_EXTENSION_ID = CONTOBOT_EXTENSION_ID;
-export const DOUGBOT_STORE_EXTENSION_ID = CONTOBOT_STORE_EXTENSION_ID;
+/**
+ * The extensions accepted by default: the one from the Chrome Web Store, once it is there (`EXTENSION_STORE_ID`, the
+ * only place its id is written), and the unpacked one.
+ */
+const OWN_EXTENSION_IDS = [EXTENSION_STORE_ID, CONTOBOT_EXTENSION_ID].filter(Boolean).join(",");
 
 export const envVars = {
   NODE_ENV: {
@@ -152,7 +152,7 @@ export const envVars = {
     schema: z
       .string()
       // ContoBot's own extension: from the Chrome Web Store, and unpacked from apps/extension (its manifest's key).
-      .default(`${CONTOBOT_STORE_EXTENSION_ID},${CONTOBOT_EXTENSION_ID}`)
+      .default(OWN_EXTENSION_IDS)
       .transform((value) =>
         value
           .split(",")
@@ -161,7 +161,7 @@ export const envVars = {
       )
       .pipe(z.array(z.string().regex(/^[a-p]{32}$/, "must be a Chrome extension id: 32 letters from a to p"))),
     description:
-      "The ContoBot browser extensions that may show this server's app in Chrome's side panel, comma-separated (their ids, from chrome://extensions or the Chrome Web Store), docs/adr/doug-0078-browser-extension.md. Only these may frame the app's pages (`frame-ancestors`); every other site still may not. In development any extension may. Default: ContoBot's own extension, from the Chrome Web Store (faacnnilogpdgohkdemnppmmbfjnfkgf) and unpacked (hildbhfekmjjhjfbhcjoofmmgnckbjnj, the id the key in its manifest gives). A list replaces it: name them there too to keep them.",
+      "The ContoBot browser extensions that may show this server's app in Chrome's side panel, comma-separated (their ids, from chrome://extensions or the Chrome Web Store), docs/adr/doug-0078-browser-extension.md. Only these may frame the app's pages (`frame-ancestors`); every other site still may not. In development any extension may. Default: ContoBot's own extension, from the Chrome Web Store once it is published there and unpacked (the id the key in its manifest gives). A list replaces it: name them there too to keep them.",
     section: "Server",
     example: "abcdefghijklmnopabcdefghijklmnop",
   },

@@ -60,3 +60,8 @@ describe("replies on X (docs/adr/doug-0148-x-replies.md)", () => {
     expect(xReplyBody({ ask: "@dougbotapp what?", posts: [post("a", "3", "")] }, "Link:")).toContain("> @a");
   });
 });
+
+it("ContoBot's extension leaves X alone (docs/adr/doug-0228)", async () => {
+  const { X_REPLIES_ON } = await import("../src/x-replies");
+  expect(X_REPLIES_ON).toBe(false);
+});

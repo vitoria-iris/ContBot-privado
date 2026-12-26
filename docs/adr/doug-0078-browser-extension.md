@@ -141,3 +141,8 @@ with no setting.
 The side panel is now per tab and draws its own conversation instead of framing the app at `/?surface=extension`;
 see docs/adr/doug-0079-person-browser.md, addendum 2026-12-07. The framed surface stays for older versions of the
 extension until they update.
+
+## Addendum 2026-12-26: ContoBot's own identity (doug-0228)
+
+The ids above are the original project's. ContoBot's manifest carries a key of its own, the server accepts that id, and
+the store's id has one place, `EXTENSION_STORE_ID` in `packages/i18n/src/brand.ts`, empty until the extension is there.

@@ -1,7 +1,7 @@
 import { createNetworkWatch, SETTLE_MAX_MS, settlePlan } from "./network-watch";
 import {
   chooseOption,
-  finalOf,
+  factsOf,
   pageLoaded,
   pointOf,
   type Snapshot,
@@ -13,6 +13,7 @@ import {
   viewport,
 } from "./page-scripts";
 import { webUrl } from "./protocol";
+import { needsCheck, type Risk, riskOf, UNCHECKED } from "./risk";
 import { armSound, disarmSound, type Sound, type SoundTake, soundOf, takeSound } from "./sound-scripts";
 
 /*
@@ -191,14 +192,21 @@ async function pointFor(tabId: number, at: Target): Promise<{ x: number; y: numb
   return p;
 }
 
+/** Called right before the click or key goes, with the very point of a click: throws when the step may not be done any more (agents.ts). */
+export type Gate = (at?: { x: number; y: number }) => Promise<void>;
+const OPEN_GATE: Gate = async () => undefined;
+
 async function mouse(
   tabId: number,
   at: { x: number; y: number },
+  gate: Gate,
   button: "left" | "right" = "left",
   clicks = 1,
 ): Promise<void> {
   const base = { x: at.x, y: at.y, button, buttons: button === "left" ? 1 : 2 };
   await send(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x, y: at.y, button: "none" });
+  // After the pointer is there: a page may change what is under it as it arrives.
+  await gate(at);
   for (let n = 1; n <= clicks; n++) {
     await send(tabId, "Input.dispatchMouseEvent", { ...base, type: "mousePressed", clickCount: n });
     await send(tabId, "Input.dispatchMouseEvent", { ...base, type: "mouseReleased", clickCount: n });
@@ -288,7 +296,7 @@ async function press(tabId: number, combo: string) {
   await send(tabId, "Input.dispatchKeyEvent", { type: "keyUp", ...key, windowsVirtualKeyCode: key.keyCode });
 }
 
-async function act(tabId: number, action: TabAction): Promise<void> {
+async function act(tabId: number, action: TabAction, gate: Gate): Promise<void> {
   switch (action.kind) {
     case "open": {
       const url = webUrl(action.url);
@@ -305,11 +313,11 @@ async function act(tabId: number, action: TabAction): Promise<void> {
       await sleep(Math.min(action.ms, 30_000));
       return;
     case "click":
-      return mouse(tabId, await aim(tabId, action.at, action.kind));
+      return mouse(tabId, await aim(tabId, action.at, action.kind), gate);
     case "double_click":
-      return mouse(tabId, await aim(tabId, action.at, action.kind), "left", 2);
+      return mouse(tabId, await aim(tabId, action.at, action.kind), gate, "left", 2);
     case "right_click":
-      return mouse(tabId, await aim(tabId, action.at, action.kind), "right");
+      return mouse(tabId, await aim(tabId, action.at, action.kind), gate, "right");
     case "hover": {
       const p = await aim(tabId, action.at, action.kind);
       await send(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x, y: p.y, button: "none" });
@@ -320,11 +328,12 @@ async function act(tabId: number, action: TabAction): Promise<void> {
       if ("x" in action.at) throw new Error("a box is ticked by its element, not by a point on the page");
       const s = await run(tabId, stateOf, action.at.ref.replace(/^@/, ""));
       if ("error" in s) throw new Error(s.error);
-      if (s.checked !== (action.kind === "check")) await mouse(tabId, await aim(tabId, action.at, action.kind));
+      if (s.checked !== (action.kind === "check")) await mouse(tabId, await aim(tabId, action.at, action.kind), gate);
       return;
     }
     case "select": {
       if ("x" in action.at) throw new Error("a list is picked by its element, not a point on the page");
+      await gate();
       const out = await run(tabId, chooseOption, action.at.ref.replace(/^@/, ""), action.value);
       if ("error" in out) throw new Error(out.error);
       return;
@@ -333,6 +342,8 @@ async function act(tabId: number, action: TabAction): Promise<void> {
       if (!("x" in action.at)) {
         const s = await run(tabId, stateOf, action.at.ref.replace(/^@/, ""));
         if ("error" in s) throw new Error(s.error);
+        // The clicking below has the gate of its own.
+        if (s.select || !s.field) await gate();
         if (s.select) {
           const out = await run(tabId, chooseOption, action.at.ref.replace(/^@/, ""), action.text);
           if ("error" in out) throw new Error(out.error);
@@ -342,7 +353,7 @@ async function act(tabId: number, action: TabAction): Promise<void> {
         if ("error" in picked) throw new Error(picked.error);
         if ("set" in picked) return;
       }
-      await mouse(tabId, await aim(tabId, action.at, action.kind));
+      await mouse(tabId, await aim(tabId, action.at, action.kind), gate);
       if (!("x" in action.at)) await run(tabId, selectContents, action.at.ref.replace(/^@/, ""));
       else await press(tabId, "Control+a");
       if (action.text) await send(tabId, "Input.insertText", { text: action.text });
@@ -350,10 +361,11 @@ async function act(tabId: number, action: TabAction): Promise<void> {
       return;
     }
     case "type":
-      if (action.at) await mouse(tabId, await aim(tabId, action.at, action.kind));
+      if (action.at) await mouse(tabId, await aim(tabId, action.at, action.kind), gate);
       await send(tabId, "Input.insertText", { text: action.text });
       return;
     case "press":
+      await gate();
       return press(tabId, action.key);
     case "scroll": {
       const v = await run(tabId, viewport);
@@ -396,10 +408,15 @@ async function settle(tabId: number, lateMs: number, start: number) {
 }
 
 /** One action; with `settle`, waits until the page stops changing and reads it again. */
-export async function perform(tabId: number, action: TabAction, settleAfter: boolean): Promise<Snapshot | null> {
+export async function perform(
+  tabId: number,
+  action: TabAction,
+  settleAfter: boolean,
+  gate: Gate = OPEN_GATE,
+): Promise<Snapshot | null> {
   if (settleAfter) await watchNetwork(tabId);
   const start = performance.now();
-  await act(tabId, action);
+  await act(tabId, action, gate);
   if (!settleAfter) return null;
   const plan = settlePlan(action.kind);
   await settle(tabId, plan.lateMs, start);
@@ -448,7 +465,7 @@ async function fetchSound(url: string): Promise<Sound> {
  * The sound behind a control of the page (a voice message's play button) or an `<audio>`, without playing it: the page
  * is asked to play as a person would ask it, and what it was about to play is kept instead (`armSound`).
  */
-export async function listen(tabId: number, ref: string): Promise<Sound> {
+export async function listen(tabId: number, ref: string, gate: Gate = OPEN_GATE): Promise<Sound> {
   const id = ref.replace(/^@/, "");
   const own = await run(tabId, soundOf, id);
   if ("error" in own) throw new Error(own.error);
@@ -458,7 +475,7 @@ export async function listen(tabId: number, ref: string): Promise<Sound> {
     const at = await aim(tabId, { ref: id }, "click");
     await runInPage(tabId, armSound);
     try {
-      await mouse(tabId, at);
+      await mouse(tabId, at, gate);
       take = await runInPage(tabId, takeSound, null, SOUND_WAIT_MS, SOUND_MAX_BYTES);
     } finally {
       await runInPage(tabId, disarmSound).catch(() => undefined);
@@ -485,16 +502,25 @@ export async function capture(tabId: number): Promise<{ data: string; width: num
 }
 
 /**
- * The step that can't be undone in this action, or null: a click on a form's submit or on a control that says send,
- * pay, delete…, or Enter that sends a form. Its words, for the panel's question ("Aprovar envios").
+ * What this step may do (`risk.ts`), read on the page now. A target that is gone or covered throws, as the step itself
+ * would; a check that couldn't be made is `UNCHECKED`, which the person is asked about.
  */
-export async function finalStep(tabId: number, action: TabAction): Promise<string | null> {
-  let out: { final: boolean; label: string };
-  if (action.kind === "click" || action.kind === "double_click") {
-    const target = "x" in action.at ? { x: action.at.x, y: action.at.y } : { ref: action.at.ref };
-    out = await run(tabId, finalOf, target, null);
-  } else if (action.kind === "press") {
-    out = await run(tabId, finalOf, null, action.key);
-  } else return null;
-  return out.final ? out.label || "?" : null;
+export async function checkStep(tabId: number, action: TabAction): Promise<Risk | null> {
+  if (!needsCheck(action.kind)) return null;
+  // Typing where the focus is clicks nothing.
+  if (action.kind === "type" && !action.at) return null;
+  const at = action.kind === "press" ? null : (action as { at: Target }).at;
+  let facts: Awaited<ReturnType<typeof factsOf>>;
+  try {
+    facts = await run(tabId, factsOf, at);
+    if (!facts || typeof facts !== "object") return UNCHECKED;
+  } catch {
+    return UNCHECKED;
+  }
+  if ("error" in facts) throw new Error(facts.error);
+  try {
+    return riskOf(action, facts);
+  } catch {
+    return UNCHECKED;
+  }
 }

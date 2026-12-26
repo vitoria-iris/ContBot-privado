@@ -213,7 +213,17 @@ Esta instalação não tem formulário de lista de espera, e nada é coletado de
 
 O Serviço usa um cookie de sessão para manter a pessoa conectada. O navegador e os aplicativos guardam no próprio aparelho preferências como o idioma, o tema, o ícone do aplicativo e os rascunhos de mensagens ainda não enviadas. Não usamos cookies de publicidade nem de rastreamento entre sites.
 
-**Extensão do navegador (ContoBot):** a extensão lê o endereço (URL), o título, a seleção de texto, o texto legível da página, as anotações visuais marcadas e capturas de tela da aba aberta somente quando a pessoa solicita explicitamente ("Usar esta página", "Anotar elementos" ou ao abrir um link enviado na conversa ao lado) ou autoriza um agente a usar as abas da janela. Esses dados vão exclusivamente para o servidor ContoBot configurado pela própria pessoa e nunca são vendidos nem usados para publicidade ou enviados a terceiros fora dos provedores configurados no workspace. No armazenamento local do navegador (`storage`), a extensão guarda apenas o endereço do servidor escolhido e as preferências da extensão (agrupamento de abas, limpeza de abas ociosas e modo de aprovação). As permissões opcionais (`debugger` e `notifications`) só são solicitadas após consentimento explícito da pessoa: enquanto o controle de abas está ativo, cada passo é visível com botão **Parar** imediato, o acesso se encerra ao fechar o painel, o agente pede aprovação antes de ações irreversíveis (enviar, pagar, excluir ou publicar) e nunca digita nem lê senhas. Todo o código da extensão é empacotado localmente, sem execução de código remoto.
+**Extensão do navegador (ContoBot):** cada pedido feito no painel leva o endereço (URL) e o título da aba ao lado, com os arquivos que a pessoa anexar, os áudios que gravar e os pontos que marcar na página. O texto da página, o conteúdo dos campos, as capturas de tela, os áudios da página e as informações técnicas de erro e de rede só são lidos quando um agente precisa deles para o trabalho pedido, depois que a pessoa toca em Permitir no painel ou escolhe o modo Automático. O acesso vale até a pessoa tocar em Parar ou fechar o painel. O valor de campos de senha não é lido.
+
+Esses dados vão para o servidor ContoBot que a pessoa conectou. Dali, o que o agente precisa para responder segue para os provedores de inteligência artificial configurados no workspace. Eles não são vendidos, não servem para publicidade nem para avaliar crédito.
+
+No navegador, a extensão guarda o endereço do servidor, as preferências (idioma, tema, modo de aprovação, abas e avisos), o último workspace e agente usados e, enquanto o navegador está aberto, qual conversa está em cada aba.
+
+O acesso aos sites e a permissão `debugger`, que permite clicar e digitar na aba, são concedidos na instalação, porque o Chrome não deixa pedir `debugger` depois. A extensão só usa `debugger` com o acesso do agente liberado, e o Chrome mostra um aviso enquanto isso. A permissão `notifications` é opcional e só é pedida se a pessoa ligar os avisos.
+
+No modo Aprovar envios, o padrão, o agente pede aprovação antes de enviar, salvar, pagar, transmitir, excluir ou publicar. No modo Automático, pede antes das ações críticas, como pagar, transmitir, encerrar, emitir, cancelar nota, excluir e mudar acessos. A checagem se baseia no que a página mostra e pode errar, por isso a pessoa deve acompanhar os passos. Todo o código vem no pacote da extensão, sem execução de código remoto.
+
+O uso das informações recebidas das APIs do Chrome segue a Política de Dados do Usuário da Chrome Web Store, incluindo os requisitos de Uso Limitado.
 
 ## 14. Direitos de quem tem dados tratados
 

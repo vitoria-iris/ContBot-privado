@@ -1,3 +1,4 @@
+import type { ArtifactRef } from "../../../packages/client/src/api/types";
 import { clockHour } from "../../../packages/i18n/src/format";
 import { kitSvg, stillFaceSpec } from "../../../packages/ui/src/brand/bot-still";
 import { botDoAgente } from "../../../packages/ui/src/brand/dougbot-time";
@@ -28,11 +29,13 @@ import { icon } from "./icons";
 import { LANG_KEY, languageOf, loadLanguage, reloadOnLanguageChange } from "./lang";
 import { type Live, type LiveEvent, openLive } from "./live";
 import { renderMarkdown } from "./markdown";
+import { chatView } from "./panel-chat";
+import { attachmentTray, fileCards } from "./panel-files";
 import { cleanAnnotations, cleanViewport, originPattern, PAGE_MAX, type PageAnnotation, tabInfo } from "./protocol";
 import { el, followTheme, SERVER_KEY, savedServer, setupForm, THEME_KEY, t } from "./setup";
 import { taskTitle } from "./task-title";
 import { clock, type Recorder, startRecording, VOICE_MAX_MS } from "./voice";
-import { X_ORIGINS, X_REPLY_KEY, type XReplySent } from "./x-replies";
+import { X_ORIGINS, X_REPLIES_ON, X_REPLY_KEY, type XReplySent } from "./x-replies";
 
 /*
  * The side panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): one per tab, bound to it, and its own
@@ -251,7 +254,9 @@ function firstAgent(list: Agent[], picked: string | undefined): Agent | undefine
 }
 
 const ui = {
+  chat: null as ReturnType<typeof chatView> | null,
   list: null as HTMLElement | null,
+  files: null as ReturnType<typeof attachmentTray> | null,
   status: null as HTMLElement | null,
   input: null as HTMLTextAreaElement | null,
   mirror: null as HTMLElement | null,
@@ -347,10 +352,10 @@ function face(a: Agent, size: "s" | "m" | "l"): HTMLElement {
   return node;
 }
 
-/** What a first look offers: the usual browser work in one click. */
-function emptyState(a: Agent): HTMLElement {
+/** What a first look offers: the usual browser work in one click. A draft says its `note` and takes no marks of this page. */
+function emptyState(a: Agent, note?: string): HTMLElement {
   const ask = (text: string) => () => {
-    if (!ui.input) return;
+    if (!ui.input || ui.files?.busy) return;
     ui.input.value = text;
     void sendMessage();
   };
@@ -366,14 +371,14 @@ function emptyState(a: Agent): HTMLElement {
     { className: "empty" },
     el("span", { className: "empty__face" }, face(a, "l")),
     el("p", { className: "empty__title" }, t("panelHelp")),
-    el("p", { className: "empty__lead" }, t("panelHelloLead")),
+    el("p", { className: "empty__lead" }, note ?? t("panelHelloLead")),
     el(
       "div",
       { className: "suggests" },
       suggestion("summary", t("panelTrySummary"), ask(t("panelTrySummaryAsk"))),
       suggestion("fill", t("panelTryFill"), ask(t("panelTryFillAsk"))),
       suggestion("table", t("panelTryTable"), ask(t("panelTryTableAsk"))),
-      suggestion("mark", t("panelTryMark"), () => void toggleMarking()),
+      ...(note ? [] : [suggestion("mark", t("panelTryMark"), () => void toggleMarking())]),
     ),
   );
 }
@@ -440,6 +445,7 @@ async function openConversation(next: Api, seq: number) {
     if (seq !== startSeq) return;
     ui.input.value = opening.task;
     fitInput();
+    if (opening.qa) setQa(true);
     await sendMessage(opening.token);
   }
 }
@@ -456,6 +462,8 @@ interface Opening {
   task?: string;
   /** The offer's one-use token, sent with that first message. */
   token?: string;
+  /** That first message goes in QA mode (a draft sent with QA on). */
+  qa?: boolean;
 }
 
 const openingKey = (tab: number) => `panelOpen:${tab}`;
@@ -542,13 +550,17 @@ function drawShell(orgs: Org[], org: Org, list: Agent[]) {
   more.onclick = () => showMenu(more, moreMenu(), "right");
   head.append(el("span", { className: "head__acts" }, ...sessionButtons(), more));
 
-  ui.list = el("div", { className: "chat" });
-  ui.list.setAttribute("aria-live", "polite");
+  ui.chat = chatView();
+  ui.list = ui.chat.list;
   ui.status = el("div", { className: "status", hidden: true } as Partial<HTMLDivElement>);
   ui.status.setAttribute("role", "status");
   ui.conn = el("div", { className: "conn", hidden: true } as Partial<HTMLDivElement>, t("panelReconnecting"));
   ui.marks = el("div", { className: "marks", hidden: true } as Partial<HTMLDivElement>);
   ui.input = el("textarea", { className: "input", rows: 1, placeholder: t("panelAsk") });
+  ui.files = attachmentTray(ui.input, () => {
+    drawSendButton();
+    scrollDown();
+  });
   const mention = el("div", { className: "menu menu--mention", hidden: true } as Partial<HTMLDivElement>);
   mention.setAttribute("role", "listbox");
   const mentions = mentionPicker(ui.input, mention);
@@ -600,10 +612,12 @@ function drawShell(orgs: Org[], org: Org, list: Agent[]) {
   ui.box = el(
     "div",
     { className: "box" },
+    ui.files.tray,
     el("div", { className: "input-wrap" }, ui.mirror, ui.input),
     el(
       "div",
       { className: "row" },
+      ui.files.button,
       ui.markButton,
       ui.qaButton,
       ui.rec,
@@ -614,7 +628,21 @@ function drawShell(orgs: Org[], org: Org, list: Agent[]) {
   );
   // As a chat app's: the conversation, then what the agent does and asks right over the composer.
   const composer = el("div", { className: "composer" }, ui.xBar, agentBar, ui.marks, mention, ui.box);
-  show(head, ui.conn, ui.list, composer);
+  show(head, ui.conn, ui.chat.view, composer);
+  root.ondragover = (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    if (!draft && !take.rec && !ui.files?.busy) composer.classList.add("composer--drop");
+  };
+  root.ondragleave = (event) => {
+    if (!root.contains(event.relatedTarget as Node | null)) composer.classList.remove("composer--drop");
+  };
+  root.ondrop = (event) => {
+    composer.classList.remove("composer--drop");
+    if (!event.dataTransfer?.files.length) return;
+    event.preventDefault();
+    ui.files?.add(event.dataTransfer.files);
+  };
   void drawXOffer();
   void drawMic();
   drawSendButton();
@@ -714,6 +742,7 @@ async function sendTake(blob: Blob, durationMs: number, peaks: number[]) {
   form.append("clientId", clientId);
   form.append("tabLink", linkId);
   const root = await claimSessionStart();
+  if (root === undefined) return;
   if (root) form.append("threadId", root);
   else form.append("panelSession", "true");
   form.append("language", chrome.i18n.getUILanguage().toLowerCase().startsWith("pt") ? "pt" : "en");
@@ -1140,7 +1169,9 @@ async function pickAgent(found: Agent, keepRoot = false) {
   if (!orgId || found.id === agent?.id) return;
   openCard?.cancel();
   retryOpened = undefined;
-  // Another agent is another conversation: this tab starts a new session with it (unless one of its is opened here).
+  // Another agent is another conversation, and each tab holds one session: with one here, its draft (sent in a tab of
+  // its own); else this tab starts it (unless one of its is opened here).
+  if (!keepRoot && holdsSession()) return openDraft(found);
   if (!keepRoot) setRoot(null);
   state.title = "";
   agent = found;
@@ -1149,10 +1180,10 @@ async function pickAgent(found: Agent, keepRoot = false) {
   ui.headFace = nextFace;
   if (ui.whoName) ui.whoName.textContent = found.name;
   void drawModelPick();
+  void openChat(startSeq);
   const p = await prefs();
   await savePrefs({ ...p, agentId: { ...(p.agentId ?? {}), [orgId]: found.id } });
   void tellWorkerSession();
-  void openChat(startSeq);
 }
 
 /** A workspace's tile: its initial on the quiet plate, as the app's workspace switcher draws one without a logo. */
@@ -1384,16 +1415,22 @@ let chatSeq = 0;
 
 async function openChat(seq: number) {
   if (!api || !orgId || !agent) return;
+  closeDraft();
   const mine = ++chatSeq;
+  channelId = null;
   state.messages.clear();
   state.pending.clear();
   state.draft = null;
+  state.trail = null;
+  ui.files?.clear();
   setWorking(false, null);
   ui.list?.replaceChildren();
+  scrollDown(true);
   try {
     const dm = await dmWith(api, orgId, agent.id);
     if (mine !== chatSeq || seq !== startSeq) return;
     channelId = dm;
+    drawSendButton();
   } catch (error) {
     if (mine !== chatSeq || seq !== startSeq) return;
     return showFailed(api.origin, error);
@@ -1435,7 +1472,7 @@ async function catchUp() {
     ui.list.replaceChildren(emptyState(agent));
   }
   if (root && list?.length) void followSessionState(root);
-  scrollDown(true);
+  scrollDown();
 }
 
 /** A session opened here again may still be at work: its working line comes back. */
@@ -1450,6 +1487,8 @@ async function followSessionState(root: string) {
 
 /** A new session in this tab: the conversation empties and the next message starts it. */
 function freshHere() {
+  closeDraft();
+  if (channelId) ++chatSeq;
   openCard?.cancel();
   retryOpened = undefined;
   state.messages.clear();
@@ -1462,20 +1501,99 @@ function freshHere() {
   endTrail(false);
   setWorking(false, null);
   if (ui.list && agent) ui.list.replaceChildren(emptyState(agent));
+  ui.files?.clear();
+  scrollDown(true);
   void tellWorkerSession();
   ui.input?.focus();
 }
 
 /**
- * "Nova sessão": here when this tab's agent is idle; while it works, in a new tab beside it, so the work under way
- * keeps its tab and the new one gets its own (and its own colour).
+ * "Nova sessão": a draft in this same tab whenever this tab already holds a session, at work or not: the person writes
+ * the new task on the page they are on, and only sending it opens a tab of the same page beside this one, where the
+ * new session starts with its own colour. A session keeps its tab, so a new one never acts in an older one's page
+ * (docs/adr/doug-0228-extension-for-accounting-and-the-store.md). A tab with no session yet starts it here.
  */
 async function startSession() {
   if (!api || !orgId || !agent) return;
   closeSessions();
-  if (!state.working) return freshHere();
-  const opened = await openSessionTabs([{ agentId: agent.id }], { stay: false });
-  if (!opened.length) showStatus(t("sessionTabFailed"));
+  if (!holdsSession()) return freshHere();
+  openDraft();
+}
+
+/** This tab already holds a session (begun, at work or with words in it): a new one goes to a tab of its own. */
+function holdsSession(): boolean {
+  return Boolean(state.root) || state.working || state.messages.size > 0 || state.pending.size > 0;
+}
+
+/** The draft of a new session over this tab's conversation, which stays as it is underneath. */
+let draft: HTMLElement | null = null;
+/** A draft's send is opening its tab: a second Enter does nothing. */
+let draftSending = false;
+/** Who the draft's session is with: another agent picked while this tab holds a session, else this tab's. */
+let draftAgent: Agent | null = null;
+
+function openDraft(withAgent?: Agent) {
+  if (!ui.list || !agent) return;
+  closeDraft();
+  draftAgent = withAgent ?? null;
+  const back = el(
+    "button",
+    { type: "button", className: "draft__back", onclick: () => closeDraft() },
+    t("sessionDraftBack"),
+  );
+  const empty = emptyState(draftAgent ?? agent, t("sessionDraftNote"));
+  empty.append(back);
+  draft = el("div", { className: "chat chat--draft" }, empty);
+  ui.list.hidden = true;
+  ui.list.after(draft);
+  drawSendButton();
+  ui.input?.focus();
+}
+
+function closeDraft() {
+  if (!draft) return;
+  draft.remove();
+  draft = null;
+  draftSending = false;
+  draftAgent = null;
+  if (ui.list) ui.list.hidden = false;
+  drawSendButton();
+  scrollDown(true);
+}
+
+/** Sends the draft: a tab of this page beside this one, whose panel starts the session with it. */
+async function sendDraft() {
+  const input = ui.input;
+  const who = draftAgent ?? agent;
+  if (!input || !who || draftSending) return;
+  const body = input.value.trim();
+  if (!body) return;
+  draftSending = true;
+  const qa = qaOn;
+  const here = tabId !== undefined ? await chrome.tabs.get(tabId).catch(() => undefined) : undefined;
+  const url = here?.url && /^https?:\/\//.test(here.url) ? here.url : undefined;
+  const opened = await openSessionTabs(
+    [
+      {
+        agentId: who.id,
+        task: body,
+        ...(qa ? { qa: true } : {}),
+        ...(url ? { url } : {}),
+        ...(here ? { index: here.index + 1 } : {}),
+      },
+    ],
+    { stay: false },
+  );
+  draftSending = false;
+  if (!opened.length) {
+    draft?.querySelector(".draft__failed")?.remove();
+    draft?.querySelector(".empty")?.append(el("p", { className: "session-note draft__failed" }, t("sessionTabFailed")));
+    return;
+  }
+  input.value = "";
+  fitInput();
+  if (qa) setQa(false);
+  closeDraft();
 }
 
 /**
@@ -1485,7 +1603,15 @@ async function startSession() {
  * watched from here); else the last new tab stays in front.
  */
 async function openSessionTabs(
-  items: { agentId: string; root?: string; task?: string; token?: string; url?: string }[],
+  items: {
+    agentId: string;
+    root?: string;
+    task?: string;
+    token?: string;
+    qa?: boolean;
+    url?: string;
+    index?: number;
+  }[],
   options: { stay: boolean },
 ): Promise<number[]> {
   if (!orgId) return [];
@@ -1496,7 +1622,13 @@ async function openSessionTabs(
   for (const [at, item] of items.entries()) {
     let tab: number | undefined;
     try {
-      tab = (await chrome.tabs.create({ active: true, ...(item.url ? { url: item.url } : {}) })).id;
+      tab = (
+        await chrome.tabs.create({
+          active: true,
+          ...(item.url ? { url: item.url } : {}),
+          ...(item.index !== undefined ? { index: item.index } : {}),
+        })
+      ).id;
       if (tab === undefined) continue;
       const opening: Opening = {
         orgId: org,
@@ -1504,6 +1636,7 @@ async function openSessionTabs(
         ...(item.root ? { root: item.root } : {}),
         ...(item.task ? { task: item.task } : {}),
         ...(item.token ? { token: item.token } : {}),
+        ...(item.qa ? { qa: true } : {}),
       };
       await chrome.storage.session.set({ [openingKey(tab)]: opening });
       await chrome.sidePanel.setOptions({ tabId: tab, path: `panel.html?tab=${tab}`, enabled: true });
@@ -1566,7 +1699,7 @@ async function openTabs(): Promise<Map<string, { tabId: number; color: string | 
 /**
  * "Sessões": a new one here or in another tab, then every session of the person's in this workspace, newest activity
  * first, each with its agent, a ring while its agent works, a dot when it waits on them, and its tab's colour when a
- * tab holds it. A click goes to its tab, else opens it here (or in a new tab while this one works).
+ * tab holds it. A click goes to its tab, else opens it here (or in a new tab when this one holds a session).
  */
 async function toggleSessions(anchor: HTMLElement) {
   if (shown?.anchor === anchor) return closeMenu();
@@ -1627,8 +1760,8 @@ async function goToSession(s: PanelSession, heldBy: number | undefined) {
   }
   const who = (s.agentId ? agentList.find((a) => a.id === s.agentId) : agent) ?? null;
   if (!who) return showStatus(t("sessionFailed"));
-  // This tab's agent is at work: the session opens in a tab of its own.
-  if (state.working) {
+  // This tab holds a session: the other one opens in a tab of its own (one session per tab).
+  if (holdsSession()) {
     await openSessionTabs([{ agentId: who.id, root: s.id }], { stay: false });
     return;
   }
@@ -1813,14 +1946,15 @@ function addMessage(m: Message) {
   }
   // Only this session: its first message and the thread under it.
   if (!state.root || (m.id !== state.root && m.threadId !== state.root)) return;
-  if (m.author.type === "system" || (m.author.type === "agent" && !m.body.trim())) return;
+  const files = api && orgId ? fileCards(m.meta, artifactBase(api, orgId)) : null;
+  if (m.author.type === "system" || (m.author.type === "agent" && !m.body.trim() && !files)) return;
   if (isNotice(m)) return;
   state.messages.set(m.id, m);
   ui.list.querySelector(".empty")?.remove();
   const mine = m.author.type === "person";
-  if (mine && !m.meta?.voice) nameTask(m.body);
+  if (mine && !m.meta?.voice) nameTask(m.body || files?.querySelector(".file-name")?.textContent || t("filesUntitled"));
   const pending = m.clientId ? state.pending.get(m.clientId) : undefined;
-  const node = bubble(m.body, mine);
+  const node = bubble(m.body, mine, files);
   if (mine && m.meta?.voice) {
     node.classList.add("msg--voice");
     node.prepend(icon("mic", 14));
@@ -1840,13 +1974,19 @@ function addMessage(m: Message) {
   scrollDown();
 }
 
-function bubble(text: string, mine: boolean): HTMLElement {
+function bubble(text: string, mine: boolean, files?: HTMLElement | null): HTMLElement {
   if (mine) {
-    const node = el("div", { className: "msg msg--me" });
-    node.textContent = text;
+    const node = el("div", { className: "msg msg--me" }, ...(text ? [el("span", {}, text)] : []));
+    if (files) node.append(files);
     return node;
   }
-  return agentBubble(renderMarkdown(text));
+  const node = agentBubble(renderMarkdown(text));
+  if (files) bodyOf(node).append(files);
+  return node;
+}
+
+function artifactBase(server: Api, workspace: string): string {
+  return `${server.origin}/api/app/organizations/${workspace}/artifacts`;
 }
 
 /** The app's agent message: the face in its own column, the words in a bordered card beside it. */
@@ -1912,10 +2052,7 @@ function takeWho(from: HTMLElement, to: HTMLElement, at: string) {
 }
 
 function scrollDown(force = false) {
-  const list = ui.list;
-  if (!list) return;
-  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
-  if (force || near) list.scrollTop = list.scrollHeight;
+  ui.chat?.scrollDown(force);
 }
 
 // ── Live events ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2165,9 +2302,19 @@ function setWorking(on: boolean, runId: string | null) {
 function drawSendButton() {
   const b = ui.send;
   if (!b) return;
-  const stop = !take.rec && state.working && !(ui.input?.value.trim() ?? "");
+  if (ui.files) {
+    ui.files.button.hidden = Boolean(take.rec || draft);
+    ui.files.tray.hidden = Boolean(take.rec || draft);
+  }
+  const ready = Boolean(ui.input?.value.trim() || (!draft && ui.files?.count));
+  const busy = Boolean(ui.files?.busy);
+  const stop = !take.rec && !draft && state.working && !ready;
+  b.disabled = !take.rec && (!channelId || (!ready && !stop) || busy);
+  if (ui.mic) ui.mic.disabled = !channelId || Boolean(draft || ui.files?.count);
+  if (ui.qaButton) ui.qaButton.disabled = busy;
+  if (ui.markButton) ui.markButton.disabled = busy || Boolean(draft);
   b.replaceChildren(icon(stop ? "stop" : "send", stop ? 16 : 18));
-  b.title = take.rec ? t("voiceSend") : stop ? t("panelStop") : t("panelSend");
+  b.title = take.rec ? t("voiceSend") : stop ? t("panelStop") : busy ? t("filesSending") : t("panelSend");
   b.setAttribute("aria-label", b.title);
   b.dataset.stop = stop ? "1" : "";
 }
@@ -2231,15 +2378,17 @@ function setRoot(root: string | null) {
 /**
  * The session this message goes in: its id, or null when this message starts it (and holds the start until it lands
  * or fails). Waits while another first message is on its way; the check and the claim happen in one step, so two
- * messages woken together never both start one.
+ * messages woken together never both start one. `undefined`: the panel left this conversation meanwhile.
  */
-async function claimSessionStart(): Promise<string | null> {
+async function claimSessionStart(): Promise<string | null | undefined> {
+  const conversation = chatSeq;
   const until = Date.now() + 60_000;
   while (startingSession && !state.root && Date.now() < until) {
     await new Promise<void>((resolve) => {
       rootWaiters.push(resolve);
       setTimeout(resolve, Math.max(0, until - Date.now()));
     });
+    if (conversation !== chatSeq) return undefined;
   }
   if (state.root) return state.root;
   startingSession = true;
@@ -2249,41 +2398,64 @@ async function claimSessionStart(): Promise<string | null> {
 /** The offer's token a refused first message carried, for the retry. */
 let retryOpened: string | undefined;
 
-async function sendMessage(openedSession?: string) {
+async function sendMessage(
+  openedSession?: string,
+  retry?: { clientId: string; body: string; files: ArtifactRef[]; qa: boolean },
+) {
   const input = ui.input;
-  if (!input || !api || !orgId || !channelId) return;
-  const body = input.value.trim();
-  if (!body) return;
+  if (!input || !api || !orgId || !channelId || ui.files?.busy) return;
+  if (draft && !retry && openedSession === undefined) return sendDraft();
+  const conversation = chatSeq;
+  const body = retry?.body ?? input.value.trim();
+  const qa = retry?.qa ?? qaOn;
+  const base = artifactBase(api, orgId);
+  let files = retry?.files ?? [];
+  if (!retry && !openedSession && ui.files?.count) {
+    const uploaded = await ui.files.upload(base, channelId, state.root);
+    if (!uploaded || conversation !== chatSeq) return;
+    files = uploaded;
+    ui.files.clear();
+  }
+  if (!body && !files.length) return;
   agents.personAsked();
-  const clientId = crypto.randomUUID();
-  const node = bubble(body, true);
+  const clientId = retry?.clientId ?? crypto.randomUUID();
+  const node = bubble(body, true, fileCards({ artifacts: files }, base));
   node.classList.add("msg--pending");
   ui.list?.querySelector(".empty")?.remove();
-  ui.list?.append(node);
+  const previous = state.pending.get(clientId);
+  if (previous) previous.replaceWith(node);
+  else ui.list?.append(node);
   state.pending.set(clientId, node);
-  input.value = "";
-  fitInput();
+  if (!retry) {
+    input.value = "";
+    fitInput();
+    if (qa) setQa(false);
+    drawSendButton();
+    input.focus();
+  }
   scrollDown(true);
-  const qa = qaOn;
-  if (qa) setQa(false);
   const page = await pageOfTab();
-  nameTask(body, typeof page?.url === "string" ? page.url : null, qa);
+  if (conversation !== chatSeq) return;
+  nameTask(body || files[0]?.title || t("filesUntitled"), typeof page?.url === "string" ? page.url : null, qa);
   setWorking(true, null);
   // The first message starts this tab's session (its thread); the rest go in it.
   const root = await claimSessionStart();
+  if (root === undefined || conversation !== chatSeq) return;
   const offer = root ? undefined : (openedSession ?? retryOpened);
   if (!root) retryOpened = undefined;
   try {
     const m = await api.send<Message>("POST", `/organizations/${orgId}/channels/${channelId}/messages`, {
       body,
       clientId,
+      ...(files.length ? { attachments: files.map((file) => file.id) } : {}),
       fromBrowser: true,
       tabLink: linkId,
       ...(root ? { threadId: root } : { panelSession: true, ...(offer ? { openedSession: offer } : {}) }),
       ...(qa ? { qa: true } : {}),
       ...(page ? { page } : {}),
     });
-    if (page?.annotations) await clearMarks();
+    if (conversation !== chatSeq) return;
+    if (page?.annotations) void clearMarks();
     const started = !root && !state.root;
     if (started) {
       setRoot(m.id);
@@ -2293,20 +2465,21 @@ async function sendMessage(openedSession?: string) {
     // What came for this session before the server said its id (a quick first line) is read again.
     if (started) void catchUp();
   } catch {
+    if (conversation !== chatSeq) return;
     if (!root) {
       retryOpened = offer;
       setRoot(state.root);
     }
+    // The server took it and only its answer was lost: the message is already here.
+    if (!state.pending.has(clientId)) return;
+    node.classList.remove("msg--pending");
     node.classList.add("msg--failed");
-    node.title = t("panelSendFailed");
-    node.onclick = () => {
-      node.remove();
-      state.pending.delete(clientId);
-      input.value = body;
-      fitInput();
-      input.focus();
-    };
+    const again = el("button", { type: "button", className: "msg__retry" }, t("retry"));
+    again.onclick = () => void sendMessage(offer, { clientId, body, files, qa });
+    node.append(el("div", { className: "msg__why", role: "alert" }, t("panelSendFailed"), again));
+    if (!state.runId) endTrail(true);
     setWorking(false, null);
+    scrollDown();
   }
 }
 
@@ -2354,6 +2527,10 @@ function dropLink() {
 }
 
 function stopSession() {
+  ++chatSeq;
+  ui.chat?.disconnect();
+  ui.files?.clear();
+  root.ondragover = root.ondragleave = root.ondrop = null;
   clearInterval(beat);
   live?.close();
   live = null;
@@ -2535,7 +2712,7 @@ const isX = (url: string) => /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url);
  */
 async function drawXOffer() {
   const bar = ui.xBar;
-  if (!bar || tabId === undefined || !api || !orgId) return;
+  if (!X_REPLIES_ON || !bar || tabId === undefined || !api || !orgId) return;
   const tab = await chrome.tabs.get(tabId).catch(() => undefined);
   const allowed = await chrome.permissions.contains({ origins: [...X_ORIGINS] }).catch(() => false);
   if (!tab?.url || !isX(tab.url) || allowed) {

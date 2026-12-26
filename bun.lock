@@ -44,7 +44,7 @@
     },
     "apps/extension": {
       "name": "@contobot/extension",
-      "version": "0.3.11",
+      "version": "0.4.0",
     },
     "apps/mobile": {
       "name": "@contobot/mobile",
@@ -279,6 +279,7 @@
       "name": "@contobot/config",
       "version": "0.0.0",
       "dependencies": {
+        "@contobot/i18n": "workspace:*",
         "zod": "^4.6.5",
       },
     },

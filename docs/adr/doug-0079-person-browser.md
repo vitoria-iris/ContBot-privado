@@ -364,3 +364,9 @@ recordings into words (ADR 0100); what was missing was the recording.
   as listened to by (read in its own code, `WAWebPttAudioPlaybackController`). The sender isn't told.
 - Not heard: a recording past 2.8 MB (about 15 minutes of a voice message), and sound a page streams in pieces
   (Media Source).
+
+## Addendum 2026-12-26: approvals changed by doug-0228
+
+"Aprovar envios" is the default again, critical steps ask in both modes, and `finalOf`/`finalStep` gave way to `factsOf`
+and `risk.ts`: [doug-0228](doug-0228-extension-for-accounting-and-the-store.md), which also says which of this ADR's
+later addenda ContoBot doesn't follow.

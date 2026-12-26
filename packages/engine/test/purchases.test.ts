@@ -100,6 +100,8 @@ describe("what pays", () => {
         ],
       }),
     ).toBe("Confirmar pagamento");
+    expect(paymentStepOf("person_browser_do", { steps: [{ do: "click", target: "Pagar agora" }] })).toBe("Pagar agora");
+    expect(paymentStepOf("person_browser_do", { steps: [{ do: "click", target: "Consultar guia" }] })).toBeNull();
     expect(paymentStepOf("web_task", { task: "compra 2 caixas kraft no Mercado Livre" })).not.toBeNull();
     expect(paymentStepOf("web_task", { task: "veja o preço da caixa kraft" })).toBeNull();
     expect(paymentStepOf("read_artifact", { target: "Finalizar compra" })).toBeNull();

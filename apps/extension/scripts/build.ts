@@ -1,6 +1,6 @@
 /**
  * Builds the extension into `dist/` (load it unpacked at chrome://extensions), and with `--zip` packs
- * `dist/dougbot-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
+ * `dist/contobot-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
  * The version is this package's; every script is bundled in, since Manifest V3 runs no code from elsewhere.
  */
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
@@ -131,8 +131,6 @@ if (!pageStatus.success) {
 await cp(join(here, "static"), dist, { recursive: true });
 // ContoBot's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
 await cp(join(here, "../../packages/ui/src/styles/contobot-tokens.css"), join(dist, "tokens.css"));
-// The glass's fine grain (docs/adr/doug-0055-redesign-vidro.md), the same tile the app lays over its gradients.
-await cp(join(here, "../../packages/ui/src/styles/vidro-grain.png"), join(dist, "vidro-grain.png"));
 await mkdir(join(dist, "fonts"), { recursive: true });
 const faces = join(here, "../web/node_modules/@fontsource-variable");
 for (const [pkg, file] of <[string, string][]>[
@@ -161,7 +159,7 @@ if (process.argv.includes("--zip")) {
       data: f.name === "manifest.json" ? storeManifestBytes : new Uint8Array(await Bun.file(f.full).arrayBuffer()),
     })),
   );
-  const zip = `dougbot-extension-${pkg.version}.zip`;
+  const zip = `contobot-extension-${pkg.version}.zip`;
   await Bun.write(join(dist, zip), buildZipArchive(entries));
   console.log(`dist/${zip}`);
 } else console.log("dist/");

@@ -1,5 +1,6 @@
 import { chosenMessage } from "./lang";
-import { originPattern, serverOrigin } from "./protocol";
+import { serverOrigin } from "./protocol";
+import { connectTyped, type findServer, openServers } from "./server-check";
 
 /** The person's theme from the panel's "···": light or dark for good; absent, the system's. */
 export const THEME_KEY = "uiTheme";
@@ -51,47 +52,86 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** Why a server wasn't saved, in the person's words. */
+export function refusalWords(result: Exclude<Awaited<ReturnType<typeof findServer>>, { ok: true }>): string {
+  return t(result.why === "not-contobot" ? "setupNotContobot" : "setupUnreachable", result.host);
+}
+
 /**
- * "Conectar ao ContoBot": the server's address, and Chrome's permission to reach it, asked on the click (a request needs
- * the person's gesture). Saved once allowed; `onSaved` gets the origin.
+ * "Conectar ao ContoBot" (docs/adr/doug-0228-extension-for-accounting-and-the-store.md): a ContoBot already open in one
+ * of the person's tabs, or any address typed. Saved only once it answers as ContoBot, with Chrome's access asked on the
+ * click; `onSaved` gets the origin.
  */
 export function setupForm(current: string | null, onSaved: (origin: string) => void): HTMLElement {
   const input = el("input", {
-    type: "url",
+    type: "text",
     id: "server",
     value: current ?? "",
     placeholder: "https://contobot.example.com",
     spellcheck: false,
+    inputMode: "url",
   });
-  const note = el("p", { className: "note", role: "alert" } as Partial<HTMLParagraphElement>);
-  const button = el("button", { type: "submit", className: "primary" }, t("setupConnect"));
-  const form = el(
-    "form",
-    { className: "view" },
-    el("h1", {}, t("setupTitle")),
-    el("p", { className: "lead" }, t("setupLead")),
-    el("label", { htmlFor: "server" }, t("setupField")),
-    input,
-    note,
-    button,
-  );
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const origin = serverOrigin(input.value);
-    if (!origin) {
+  const note = el("p", { className: "note", role: "alert" });
+  const connect = el("button", { type: "submit", className: "primary" }, t("setupConnect"));
+  const found = el("div", { className: "found" });
+  const field = el("label", { htmlFor: "server" }, t("setupField"));
+  let busy = false;
+
+  function go(typed: string, button: HTMLButtonElement) {
+    if (busy) return;
+    const attempt = connectTyped(typed);
+    if (!attempt) {
       note.textContent = t("setupBadAddress");
       return;
     }
+    busy = true;
     note.textContent = "";
-    // Asked straight from the click: Chrome refuses a request made after an await.
-    void chrome.permissions.request({ origins: [originPattern(origin)] }).then(async (granted) => {
-      if (!granted) {
-        note.textContent = t("setupDenied");
-        return;
+    const label = button.textContent;
+    button.textContent = t("setupChecking");
+    void attempt.found.then(async (result) => {
+      busy = false;
+      button.textContent = label;
+      if (result === "denied") note.textContent = t("setupDenied");
+      else if (!result.ok) note.textContent = refusalWords(result);
+      else {
+        await chrome.storage.local.set({ [SERVER_KEY]: result.origin });
+        onSaved(result.origin);
       }
-      await chrome.storage.local.set({ [SERVER_KEY]: origin });
-      onSaved(origin);
     });
+  }
+
+  // A ContoBot open in a tab goes first, and the field becomes the other way.
+  void openServers(null).then((origins) => {
+    if (origins.length === 0) return;
+    connect.className = "secondary";
+    field.textContent = t("setupOther");
+    found.replaceChildren(
+      ...origins.map((origin, i) => {
+        const button = el(
+          "button",
+          { type: "button", className: i === 0 ? "primary" : "secondary" },
+          t("setupUseHost", new URL(origin).host),
+        );
+        button.onclick = () => go(origin, button);
+        return button;
+      }),
+    );
+  });
+
+  const form = el(
+    "form",
+    { className: "view", noValidate: true },
+    el("h1", {}, t("setupTitle")),
+    el("p", { className: "lead" }, `${t("setupLead")} ${t("setupData")}`),
+    found,
+    field,
+    input,
+    note,
+    connect,
+  );
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    go(input.value, connect);
   });
   return form;
 }

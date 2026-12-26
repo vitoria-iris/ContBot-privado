@@ -1,8 +1,8 @@
 import { loadLanguage, reloadOnLanguageChange } from "./lang";
-import { originPattern, serverOrigin } from "./protocol";
+import { connectTyped, openServers } from "./server-check";
 import { SERVER_KEY, type WorkerSnapshot } from "./settings";
-import { el, followTheme, t } from "./setup";
-import { brandHeader, createStatusRelay, openSidePanelFromCurrentWindow } from "./status-ui";
+import { el, followTheme, refusalWords, t } from "./setup";
+import { brandHeader, createStatusRelay, holdCaret, openSidePanelFromCurrentWindow } from "./status-ui";
 
 /**
  * Guided first-run Onboarding page (`onboarding.html`):
@@ -18,6 +18,9 @@ reloadOnLanguageChange();
 followTheme();
 
 let editingServer = false;
+/** What the person typed in the server field, kept while the card is drawn again. */
+let typedServer: string | null = null;
+let serverInput: HTMLInputElement | null = null;
 let serverNote = "";
 let serverNoteTone: "neutral" | "ok" | "warn" = "neutral";
 
@@ -63,50 +66,84 @@ function stepItem(
   return item;
 }
 
+/** ContoBot servers open in the person's tabs, looked up once: step 1 offers them before the field. */
+let openTabsServers: string[] = [];
+void openServers(null).then((origins) => {
+  openTabsServers = origins;
+  const snapshot = relay.snapshot();
+  if (origins.length > 0 && snapshot) render(snapshot);
+});
+
 function renderServerForm(current: string | null): HTMLElement {
-  const input = el("input", {
-    type: "url",
+  const input: HTMLInputElement = el("input", {
+    type: "text",
     className: "text-input",
-    value: current ?? "",
+    value: typedServer ?? current ?? "",
     placeholder: "https://contobot.example.com",
+    ariaLabel: t("setupField"),
     spellcheck: false,
+    inputMode: "url",
+    oninput: () => {
+      typedServer = input.value;
+    },
   });
+  serverInput = input;
   const note = el("p", { className: "note" }, serverNote);
   note.dataset.tone = serverNoteTone;
-
-  const submitBtn = el("button", { type: "submit", className: "btn btn--primary" }, t("setupConnect"));
-  const form = el("form", {}, el("div", { className: "inline-form" }, input, submitBtn), note);
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const origin = serverOrigin(input.value);
-    if (!origin) {
-      serverNote = t("setupBadAddress");
-      serverNoteTone = "warn";
-      note.textContent = serverNote;
-      note.dataset.tone = "warn";
-      return;
-    }
-    serverNote = "";
-    // Requested synchronously in the click handler so Chrome honours the user gesture.
-    void chrome.permissions.request({ origins: [originPattern(origin)] }).then(async (granted) => {
-      if (!granted) {
-        serverNote = t("setupDenied");
-        serverNoteTone = "warn";
-        note.textContent = serverNote;
-        note.dataset.tone = "warn";
-        return;
-      }
+  const say = (text: string, tone: "neutral" | "ok" | "warn") => {
+    serverNote = text;
+    serverNoteTone = tone;
+    note.textContent = text;
+    note.dataset.tone = tone;
+  };
+  // Asked for straight from the click: Chrome honours the person's gesture only then.
+  const go = (typed: string) => {
+    const attempt = connectTyped(typed);
+    if (!attempt) return say(t("setupBadAddress"), "warn");
+    say(t("setupChecking"), "neutral");
+    void attempt.found.then(async (result) => {
+      if (result === "denied") return say(t("setupDenied"), "warn");
+      if (!result.ok) return say(refusalWords(result), "warn");
+      say("", "neutral");
       editingServer = false;
-      await chrome.storage.local.set({ [SERVER_KEY]: origin });
+      typedServer = null;
+      await chrome.storage.local.set({ [SERVER_KEY]: result.origin });
       relay.send({ type: "refresh" });
     });
+  };
+  const offered = openTabsServers.map((origin, i) =>
+    el(
+      "button",
+      { type: "button", className: `btn ${i === 0 ? "btn--primary" : "btn--secondary"}`, onclick: () => go(origin) },
+      t("setupUseHost", hostOf(origin)),
+    ),
+  );
+  const submitBtn = el(
+    "button",
+    { type: "submit", className: `btn ${offered.length > 0 ? "btn--secondary" : "btn--primary"}` },
+    t("setupConnect"),
+  );
+  const form = el(
+    "form",
+    { noValidate: true },
+    ...(offered.length > 0
+      ? [
+          el("div", { className: "action-strip" }, ...offered),
+          el("p", { className: "step__lead step__lead--or" }, t("setupOther")),
+        ]
+      : []),
+    el("div", { className: "inline-form" }, input, submitBtn),
+    note,
+  );
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    go(input.value);
   });
-
   return form;
 }
 
 function render(snapshot: WorkerSnapshot) {
+  const putCaret = holdCaret(serverInput);
   const step1Done =
     Boolean(snapshot.server) &&
     snapshot.connection !== "unconfigured" &&
@@ -135,7 +172,7 @@ function render(snapshot: WorkerSnapshot) {
           ),
         ),
       ]
-    : [el("p", { className: "step__lead" }, t("setupLead")), renderServerForm(snapshot.server)];
+    : [el("p", { className: "step__lead" }, `${t("setupLead")} ${t("setupData")}`), renderServerForm(snapshot.server)];
 
   // Step 2 — Sign in
   const step2Body: HTMLElement[] = !step1Done
@@ -223,4 +260,5 @@ function render(snapshot: WorkerSnapshot) {
   );
 
   root.replaceChildren(brandHeader(t("onboardingPage"), { label: t("settingsPage"), href: "options.html" }), card);
+  putCaret(serverInput);
 }

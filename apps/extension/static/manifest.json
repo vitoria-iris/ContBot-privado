@@ -4,7 +4,7 @@
   "short_name": "ContoBot",
   "description": "__MSG_description__",
   "version": "0.0.0",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy8tsgI1//w8oHu8r1VAbIv6LvjtsGvCsibtd7XiaGg7HajziRp+DfOriLORTv3APogonDfNQ3jtbcfXnIpCbnVVB7EXV7WdFUMHeC7d7zKZskq32Rhd/uqibds90bAflwvwcoOi/XjM7ugYvGYwAmg62BYpiQMHlgoq7llMUS/whvjqAaZ/Y12pwJJ4iRKC9KRX+cXoxTa6XhU8NnJWqeJqsu68AZANC4aKglTqV+emHdOmeUARqqSb2S9s938yjFO2ft3OEZIVi+XMVrxig++RvWA8a8cBeSKERam5GPjtmUnzGlhKUpeYIdElMR0Xk/nzyCWLGT1fw8xAdMAHDuQIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp5z6x0pPVySyU3Olh+sHMQqAdpZyQYWPa9iWNkhOMSiWKvjxy9wfq1Htgr8DfJNq2CiAbH/tQnHsgzmUdTojEvB6o/NKMmv8luhCXbg0XMB87/E7X7B4pu9O2uH3eNTPNPOZA4BsPOl66EFCpr+0Nj51zi4iOHhi6p2sFcvsBzppmUvOUV4Bd58UU/jp9Fl+4P2F3ZKopa0VV2Ne0brcSo+C65GtLCci/Pb6joeps1K07F7QZh233NGomk+ff7A//zPAMRk2MRMBidF7EyRsZJVCl7U5iKB/wI+qx3HzdstNtqd6ixkbZn0BJsQ0bmSZHZDt51Q7e/ZaaGpTvqv+0QIDAQAB",
   "default_locale": "en",
   "minimum_chrome_version": "116",
   "icons": {

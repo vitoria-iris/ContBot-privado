@@ -23,7 +23,11 @@ import {
 describe("extension settings parsers", () => {
   it("falls back to safe defaults on missing or invalid values", () => {
     expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
-    expect(parseAgentMode("bogus")).toBe("auto");
+    expect(DEFAULT_SETTINGS.agentMode).toBe("approve");
+    expect(parseAgentMode(undefined)).toBe("approve");
+    expect(parseAgentMode("bogus")).toBe("approve");
+    // Whoever chose "Automático" before keeps it.
+    expect(parseAgentMode("auto")).toBe("auto");
     expect(parseAgentMode("approve")).toBe("approve");
     expect(parseAgentTabWindow("popup")).toBe("current");
     expect(parseAgentGrouping("invalid")).toBe("shared");

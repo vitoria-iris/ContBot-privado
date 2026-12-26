@@ -12,7 +12,7 @@
     "message": "Connect to ContoBot"
   },
   "setupLead": {
-    "message": "The address you open ContoBot at. Chrome asks once to let the extension reach it."
+    "message": "The address you open ContoBot at."
   },
   "setupField": {
     "message": "Server address"
@@ -21,7 +21,7 @@
     "message": "Connect"
   },
   "setupBadAddress": {
-    "message": "Type an address such as https://contobot.example.com."
+    "message": "Type an address such as https://contobot.yourcompany.com."
   },
   "setupDenied": {
     "message": "Without that permission the extension can't open ContoBot. Try again and choose Allow."
@@ -95,7 +95,7 @@
     "message": "Stop"
   },
   "agentConfirm": {
-    "message": "$NAME$ wants to click “$LABEL$”. This can't be undone.",
+    "message": "$NAME$ wants to use “$LABEL$” on this page. Check it before you approve.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -104,6 +104,17 @@
         "content": "$2"
       }
     }
+  },
+  "agentConfirmUnknown": {
+    "message": "$NAME$ wants to click something ContoBot couldn't identify. Check the page before you approve.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "agentConfirmChanged": {
+    "message": "The page changed after your answer."
   },
   "agentApprove": {
     "message": "Approve"
@@ -118,10 +129,10 @@
     "message": "Automatic"
   },
   "modeApproveHint": {
-    "message": "Before sending, paying, deleting or publishing, the agent asks for your approval here. Click to make it automatic."
+    "message": "The agent asks for your approval before sending, saving, importing, issuing, filing, paying or deleting. Reading and filling in fields go on without asking. Click to switch to Automatic."
   },
   "modeAutoHint": {
-    "message": "The agent does it all without asking; Stop stays here. Click to approve before sending."
+    "message": "The agent sends and saves without asking. Paying, filing, amending, closing, issuing, voiding an invoice, deleting and giving access still ask for your approval. Click to approve sends too."
   },
   "annotateBanner": {
     "message": "Annotation mode"
@@ -303,7 +314,7 @@
     "message": "Agent mode"
   },
   "settingsApprovalModeDesc": {
-    "message": "In Approve sends, the agent pauses and shows a confirmation card before irreversible actions."
+    "message": "Approve sends: the agent asks before sending, saving, importing or any critical action. Automatic: only the critical ones ask (paying, filing, amending, closing, issuing, voiding an invoice, deleting, giving or changing access). In both, anything ContoBot can't identify asks too."
   },
   "settingsNotifyLabel": {
     "message": "Notify when you're needed"
@@ -409,7 +420,7 @@
     "message": "Reconnecting…"
   },
   "panelSendFailed": {
-    "message": "It didn't go. Try again."
+    "message": "Message not sent."
   },
   "panelOpenApp": {
     "message": "Open in ContoBot"
@@ -602,7 +613,7 @@
     "message": "Send audio"
   },
   "panelRefused": {
-    "message": "$HOST$ doesn't accept this copy of the extension (ID $ID$). Install it from the Chrome Web Store, or ask whoever runs the server to add this ID to BROWSER_EXTENSION_IDS.",
+    "message": "$HOST$ doesn't accept this copy of the extension (ID $ID$). Ask whoever runs the server to update ContoBot or to add this ID to BROWSER_EXTENSION_IDS.",
     "placeholders": {
       "host": {
         "content": "$1"
@@ -748,7 +759,7 @@
     "description": "The language a task's name is made in: pt or en (task-title.ts)."
   },
   "agentWorkingAuto": {
-    "message": "$NAME$ is working in auto mode",
+    "message": "$NAME$ is working · asks only for critical steps",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -756,7 +767,7 @@
     }
   },
   "agentWorkingApprove": {
-    "message": "$NAME$ is working · asks before sending",
+    "message": "$NAME$ is working · asks before sending or saving",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -825,5 +836,71 @@
   },
   "openNotNow": {
     "message": "Not now"
+  },
+  "panelLatest": {
+    "message": "Jump to the latest message"
+  },
+  "filesAttach": {
+    "message": "Attach files"
+  },
+  "filesLimit": {
+    "message": "Up to 10 files per message, 2 GB each."
+  },
+  "filesRemove": {
+    "message": "Remove"
+  },
+  "filesFailed": {
+    "message": "An attachment failed to upload. Click Send to try again."
+  },
+  "filesDownload": {
+    "message": "Download"
+  },
+  "filesUntitled": {
+    "message": "File"
+  },
+  "filesSending": {
+    "message": "Uploading files…"
+  },
+  "sessionDraftNote": {
+    "message": "Your request opens in a new tab on this page. You can attach files there."
+  },
+  "sessionDraftBack": {
+    "message": "Back to this tab's session"
+  },
+  "setupOther": {
+    "message": "Or type another address"
+  },
+  "setupChecking": {
+    "message": "Looking for ContoBot…"
+  },
+  "setupUseHost": {
+    "message": "Use $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupUnreachable": {
+    "message": "Couldn't reach $HOST$. Check the address and that the server is on.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupNotContobot": {
+    "message": "$HOST$ answered, but it isn't a ContoBot server. Check the address.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupData": {
+    "message": "Once connected, each request you send carries the tab's address and title to the server. The page is read only after you allow it."
   }
 }

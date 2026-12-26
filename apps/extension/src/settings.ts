@@ -34,7 +34,7 @@ export interface ExtensionSettings {
 }
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
-  agentMode: "auto",
+  agentMode: "approve",
   agentTabWindow: "current",
   agentGrouping: "shared",
   agentGroupCollapse: "auto",
@@ -43,8 +43,9 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   agentNotifyHandoff: "off",
 };
 
+/** "Aprovar envios" unless the person chose "Automático" themselves (doug-0228). */
 export function parseAgentMode(value: unknown): AgentMode {
-  return value === "approve" ? "approve" : "auto";
+  return value === "auto" ? "auto" : "approve";
 }
 
 export function parseAgentTabWindow(value: unknown): AgentTabWindow {

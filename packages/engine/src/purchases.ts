@@ -130,7 +130,7 @@ export function paymentStepOf(tool: string, input: Record<string, unknown>): str
     const target = str(input.target);
     return PAYS.test(target) ? target : null;
   }
-  if (tool === "browser_do" || tool === "desktop_do") {
+  if (tool === "browser_do" || tool === "desktop_do" || tool === "person_browser_do") {
     const steps = Array.isArray(input.steps) ? input.steps : [];
     for (const s of steps) {
       if (!s || typeof s !== "object") continue;

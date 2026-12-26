@@ -141,10 +141,12 @@ const NO_JUDGE: Judge = {
 const WHOSE =
   "The browser of the person you work for in this run, in their own Chrome beside their ContoBot panel, signed in to their accounts. They see every step and can stop you at any time. When their message came from that panel, or they ask you to do something in their browser or on a site where they are signed in, this is the browser for the web work: open the site here (an `open` step navigates the tab beside their panel), read it, fill it, click it. Your own browser is only for background reading nobody asked to watch. Never pay, send something to other people, delete or publish there without their clear yes in this conversation first. Passwords are never typed: they sign in themselves. At a sign-in, a code, a captcha or anything only they can do, hand them the tab with person_browser_hand_over and go on when they tap Continuar.";
 
-const MODE_APPROVE =
-  "The person's panel is in \"Aprovar envios\": the step that can't be undone (a form's submit, send, pay, buy, delete, publish, Enter that sends a form) waits for their Aprovar in the panel, up to about three minutes. Plan the whole task anyway; if they say no, that step fails and says so: don't try it again, ask them in the chat.";
-const MODE_AUTO =
-  'The person\'s panel is in "Automático": your steps run without asking them, final clicks included, so still get their clear yes in this conversation before paying, sending to other people, deleting or publishing.';
+const CRITICAL_STEPS =
+  "paying, filing or transmitting, amending, closing a period, issuing, cancelling an invoice, deleting, giving or changing access";
+const ASKS_HOW =
+  "waits for their Aprovar in the panel, up to about three minutes; so does a control the panel can't identify (no name, or inside another page) and one that changes after their yes. Plan the whole task anyway; if they say no, that step fails and says so: don't try it again another way, ask them in the chat. Reading, scrolling, filling fields, ticking boxes and picking from lists ask nothing.";
+const MODE_APPROVE = `The person's panel is in "Aprovar envios": a step that sends, saves, records, imports, reopens, reverses, declares, publishes or submits a form (Enter included), and every critical one (${CRITICAL_STEPS}), ${ASKS_HOW}`;
+const MODE_AUTO = `The person's panel is in "Automático": sending and saving run without asking them, so still get their clear yes in this conversation before sending to other people or publishing. A critical step (${CRITICAL_STEPS}) ${ASKS_HOW}`;
 
 /**
  * The person's own browser as tools (docs/adr/doug-0079-person-browser.md): `person_browser_read` and
@@ -579,7 +581,7 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
           full: {
             type: "boolean",
             description:
-              "The whole page even when you read it before: a second read of the same page otherwise sends only what changed.",
+              "The whole page, even when you read it before (a second read of the same page otherwise sends only what changed), and all of it even with `find`.",
           },
         },
         additionalProperties: false,
@@ -601,7 +603,8 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
         const read = screenPageText(look.look.url, `${look.look.title ?? ""}\n${look.look.snapshot}`);
         const hidden = hiddenResult([read.report]);
         const question = typeof input.find === "string" ? input.find.trim() : "";
-        if (question && deps.judge) {
+        // Asked for the whole page, it gets the whole page: a `find` beside it only narrowed it to the wrong lines.
+        if (question && deps.judge && input.full !== true) {
           const found = await findInPage({
             judge,
             orgId: ctx.orgId,
@@ -812,7 +815,10 @@ async function runTabLink(ctx: ToolContext, person: string): Promise<TabLink | n
     .where(and(eq(schema.messages.orgId, ctx.orgId), eq(schema.messages.id, ctx.triggerMessageId)))
     .limit(1)
     .catch(() => []);
-  const tabLink = (trigger?.meta as Record<string, unknown> | null | undefined)?.tabLink;
+  // A request whose tab can't be told never goes to whichever tab is in front.
+  if (!trigger) return null;
+  const tabLink = (trigger.meta as Record<string, unknown> | null)?.tabLink;
+  if (tabLink !== undefined && (typeof tabLink !== "string" || !tabLink.trim())) return null;
   return tabLinkOf(ctx.db, ctx.orgId, person, Date.now(), typeof tabLink === "string" ? tabLink : undefined);
 }
 
@@ -828,7 +834,7 @@ async function mayOpenSessions(ctx: ToolContext): Promise<boolean> {
     .limit(1);
   const trigger = rows[0];
   const meta = trigger?.meta as Record<string, unknown> | null | undefined;
-  if (!trigger || meta?.fromBrowser !== true || typeof meta.tabLink !== "string") return false;
+  if (!trigger || meta?.fromBrowser !== true || typeof meta.tabLink !== "string" || !meta.tabLink.trim()) return false;
   const rootId = trigger.threadId ?? trigger.id;
   const [root] = await ctx.db
     .select({ meta: schema.messages.meta })

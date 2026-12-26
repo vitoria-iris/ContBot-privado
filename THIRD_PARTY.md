@@ -29,3 +29,11 @@ The modules of this feature are already in ContoBot through the fork, under `NOT
 | 4. Installer: both CLIs with the link | — | — | Nothing copied: installing Claude Code and Codex in the same run as the pairing (`LINK_REQUIREMENTS`, `read_requirements`, `get_requirements` in `install-script.ts`) is ContoBot's own code. It reuses the fork's `install_claude` and `install_codex`. |
 
 The rest of stage 3 is ContoBot's own code: `AccountAgentsDialog` (`apps/web/src/components/ai/AccountAgents.tsx`), `accountAgentRows` (`packages/client/src/lib/ai-accounts.ts`), the route `POST …/ai-accounts/{accountId}/release` and the client's `releaseAccountAgents`. They follow the flow of agentes.chat's account "Agentes" page without copying its code or its words.
+
+## The browser extension's risk check (docs/adr/doug-0228-extension-for-accounting-and-the-store.md)
+
+Reference commit: `8cb9f8d556` (`8cb9f8d`).
+
+| File in ContoBot | From agentes.chat at `8cb9f8d` | What changed |
+|---|---|---|
+| `apps/extension/src/risk.ts` | `apps/browser-extension/src/risk.ts` | Kept: how a name is normalized (`words`), and the words for paying, giving access, disclosing, destroying, a general yes and a way out. ContoBot's own: the accounting words, the levels by mode, keys, unnamed and framed targets, the key a yes is good for. |

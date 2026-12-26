@@ -12,7 +12,7 @@
     "message": "Conectar ao ContoBot"
   },
   "setupLead": {
-    "message": "O endereço em que você abre o ContoBot. O Chrome pede uma vez para a extensão poder acessá-lo."
+    "message": "O endereço em que você abre o ContoBot."
   },
   "setupField": {
     "message": "Endereço do servidor"
@@ -21,7 +21,7 @@
     "message": "Conectar"
   },
   "setupBadAddress": {
-    "message": "Digite um endereço como https://contobot.example.com."
+    "message": "Digite um endereço como https://contobot.suaempresa.com."
   },
   "setupDenied": {
     "message": "Sem essa permissão a extensão não consegue abrir o ContoBot. Tente de novo e escolha Permitir."
@@ -95,7 +95,7 @@
     "message": "Parar"
   },
   "agentConfirm": {
-    "message": "$NAME$ quer clicar em “$LABEL$”. Isso não se desfaz.",
+    "message": "$NAME$ quer acionar “$LABEL$” nesta página. Confira antes de aprovar.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -104,6 +104,17 @@
         "content": "$2"
       }
     }
+  },
+  "agentConfirmUnknown": {
+    "message": "$NAME$ quer clicar em algo que o ContoBot não conseguiu identificar. Confira a página antes de aprovar.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "agentConfirmChanged": {
+    "message": "A página mudou depois da sua resposta."
   },
   "agentApprove": {
     "message": "Aprovar"
@@ -118,10 +129,10 @@
     "message": "Automático"
   },
   "modeApproveHint": {
-    "message": "Antes de enviar, pagar, excluir ou publicar, o agente pede sua aprovação aqui. Clique para deixar automático."
+    "message": "O agente pede sua aprovação antes de enviar, salvar, importar, emitir, transmitir, pagar ou excluir. Ler e preencher campos segue sem perguntar. Clique para mudar para Automático."
   },
   "modeAutoHint": {
-    "message": "O agente faz tudo sem perguntar; o Parar continua aqui. Clique para pedir aprovação antes de enviar."
+    "message": "O agente envia e salva sem perguntar. Pagar, transmitir, retificar, encerrar, emitir, cancelar nota, excluir e dar acesso ainda pedem sua aprovação. Clique para aprovar também os envios."
   },
   "annotateBanner": {
     "message": "Modo de anotação"
@@ -303,7 +314,7 @@
     "message": "Modo dos agentes"
   },
   "settingsApprovalModeDesc": {
-    "message": "Em Aprovar envios, o agente pausa e mostra um cartão de confirmação antes de ações irreversíveis."
+    "message": "Aprovar envios: o agente pede sua aprovação antes de enviar, salvar, importar ou fazer qualquer ação crítica. Automático: só as críticas pedem (pagar, transmitir, retificar, encerrar, emitir, cancelar nota, excluir, dar ou mudar acesso). Nos dois, o que o ContoBot não consegue identificar também pede."
   },
   "settingsNotifyLabel": {
     "message": "Notificar quando precisar de você"
@@ -409,7 +420,7 @@
     "message": "Reconectando…"
   },
   "panelSendFailed": {
-    "message": "Não foi. Tente de novo."
+    "message": "Mensagem não enviada."
   },
   "panelOpenApp": {
     "message": "Abrir no ContoBot"
@@ -602,7 +613,7 @@
     "message": "Enviar áudio"
   },
   "panelRefused": {
-    "message": "$HOST$ não aceita esta cópia da extensão (ID $ID$). Instale a versão da Chrome Web Store ou peça a quem cuida do servidor para incluir esse ID em BROWSER_EXTENSION_IDS.",
+    "message": "$HOST$ não aceita esta cópia da extensão (ID $ID$). Peça a quem cuida do servidor para atualizar o ContoBot ou incluir esse ID em BROWSER_EXTENSION_IDS.",
     "placeholders": {
       "host": {
         "content": "$1"
@@ -748,7 +759,7 @@
     "description": "The language a task's name is made in: pt or en (task-title.ts)."
   },
   "agentWorkingAuto": {
-    "message": "$NAME$ trabalhando no modo automático",
+    "message": "$NAME$ trabalhando · pede só no que é crítico",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -756,7 +767,7 @@
     }
   },
   "agentWorkingApprove": {
-    "message": "$NAME$ trabalhando · pede antes de enviar",
+    "message": "$NAME$ trabalhando · pede antes de enviar ou salvar",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -825,5 +836,71 @@
   },
   "openNotNow": {
     "message": "Agora não"
+  },
+  "panelLatest": {
+    "message": "Ir para a última mensagem"
+  },
+  "filesAttach": {
+    "message": "Anexar arquivos"
+  },
+  "filesLimit": {
+    "message": "Até 10 arquivos por mensagem, com até 2 GB cada."
+  },
+  "filesRemove": {
+    "message": "Remover"
+  },
+  "filesFailed": {
+    "message": "Um anexo não foi enviado. Clique em Enviar para tentar de novo."
+  },
+  "filesDownload": {
+    "message": "Baixar"
+  },
+  "filesUntitled": {
+    "message": "Arquivo"
+  },
+  "filesSending": {
+    "message": "Enviando arquivos…"
+  },
+  "sessionDraftNote": {
+    "message": "O pedido abre em uma nova aba desta página. Você pode anexar arquivos por lá."
+  },
+  "sessionDraftBack": {
+    "message": "Voltar à sessão desta aba"
+  },
+  "setupOther": {
+    "message": "Ou digite outro endereço"
+  },
+  "setupChecking": {
+    "message": "Procurando o ContoBot…"
+  },
+  "setupUseHost": {
+    "message": "Usar $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupUnreachable": {
+    "message": "Não deu para chegar a $HOST$. Confira o endereço e se o servidor está ligado.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupNotContobot": {
+    "message": "$HOST$ respondeu, mas não é um servidor do ContoBot. Confira o endereço.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupData": {
+    "message": "Ao conectar, cada pedido seu leva ao servidor o endereço e o título da aba. A página só é lida depois que você permitir."
   }
 }

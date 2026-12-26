@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { DOUGBOT_STORE_EXTENSION_ID } from "@contobot/config";
+import { CONTOBOT_EXTENSION_ID } from "@contobot/config";
 import { eq, schema } from "@contobot/db";
 import { VOICE_MAX_BYTES } from "@contobot/engine";
 import { type Browser, browser, createTestServer, signUp, type TestServer } from "./harness";
@@ -213,7 +213,7 @@ test("what an older extension's panel says or types comes from the person's brow
   // Builds of the extension before 0.3.10 sent a take with no `tabLink`: the agent then opened the page in a
   // browser of its own, out of the person's sight (docs/adr/doug-0079-person-browser.md, addendum 2026-12-18).
   const { server, owner, orgId, channelId } = await start();
-  const panel = `chrome-extension://${DOUGBOT_STORE_EXTENSION_ID}`;
+  const panel = `chrome-extension://${CONTOBOT_EXTENSION_ID}`;
   const form = new FormData();
   form.set("file", new File([new Uint8Array(32)], "voz.webm"));
   form.set("durationMs", "2000");

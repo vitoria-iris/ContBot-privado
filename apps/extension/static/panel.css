@@ -31,108 +31,34 @@
   font-weight: 200 800;
   src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
 }
-/* The glass of the app (docs/adr/doug-0055-redesign-vidro.md, vidro.css), its dark values: the panel is ContoBot's own
- * look in the person's theme, laid out as a chat app's (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09). */
+/* ContoBot's look (`tokens.css`, both themes), in the names this sheet draws with: flat surfaces, one line for an edge,
+ * the teal for the main action and what is chosen, as contobot-flat.css does for the app. */
 :root {
-  color-scheme: dark;
-  --vd-ground: #070807;
-  --vd-base: #0c0d0c;
-  --vd-ink: #f2f3ef;
-  --vd-ink-2: rgba(242, 243, 239, 0.7);
-  --vd-ink-3: rgba(242, 243, 239, 0.56);
-  --vd-hair: rgba(255, 255, 255, 0.07);
-  --vd-accent: #c5ff52;
-  --vd-glass: linear-gradient(
-    160deg,
-    rgba(232, 236, 240, 0.1),
-    rgba(255, 255, 255, 0.025) 40%,
-    rgba(255, 255, 255, 0.015) 60%,
-    rgba(210, 216, 222, 0.06)
-  );
-  --vd-rim: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.6),
-    rgba(190, 196, 204, 0.16) 22%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(170, 178, 186, 0.12) 72%,
-    rgba(255, 255, 255, 0.35)
-  );
-  --vd-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --vd-pill: rgba(255, 255, 255, 0.06);
-  --vd-pill-hover: rgba(255, 255, 255, 0.1);
-  --vd-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --vd-green: linear-gradient(135deg, #e2ff8f, #c5ff52 35%, #9cfa05 70%, #84e407);
-  --vd-on-green: #0a0a0a;
-  --vd-green-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 24px -10px rgba(156, 250, 5, 0.6);
-  --vd-mine: #232524;
-  --vd-on-mine: #f2f3ef;
-  --vd-hair-2: rgba(255, 255, 255, 0.16);
-  --vd-bubble: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.035) 100%);
-  --vd-bubble-edge: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.085);
-  --vd-ground-art:
-    radial-gradient(600px 400px at 0 0, rgba(156, 250, 5, 0.035), transparent 70%),
-    radial-gradient(500px 400px at 100% 55%, rgba(200, 206, 214, 0.1), transparent 70%),
-    radial-gradient(500px 300px at 40% 110%, rgba(170, 176, 184, 0.08), transparent 70%);
+  --vd-ground: var(--cb-trilho);
+  --vd-base: var(--cb-fundo);
+  --vd-ink: var(--cb-texto);
+  --vd-ink-2: var(--cb-texto-suave);
+  --vd-ink-3: var(--cb-texto-suave);
+  --vd-hair: var(--cb-linha);
+  --vd-hair-2: var(--cb-linha-forte);
+  --vd-accent: var(--cb-primaria);
+  --vd-pill: var(--cb-elevado);
+  --vd-pill-hover: var(--cb-elevado-2);
+  --vd-pill-shadow: inset 0 0 0 1px var(--cb-linha-forte);
+  /* What stands inside a card: code, a table's head, a file. */
+  --vd-plate: color-mix(in srgb, var(--cb-tinta) 7%, transparent);
+  --vd-green: var(--cb-primaria);
+  --vd-green-hover: var(--cb-primaria-forte);
+  --vd-on-green: var(--cb-primaria-tinta);
+  --vd-mine: var(--cb-primaria-suave);
+  --vd-on-mine: var(--cb-tinta);
+  --vd-bubble: var(--cb-fundo);
+  --vd-bubble-edge: inset 0 0 0 1px var(--cb-linha);
+  --vd-halo: 0 0 0 3px color-mix(in srgb, var(--cb-primaria) 22%, transparent);
+  /* The red of small words, dark enough on every ground. */
+  --vd-error: color-mix(in srgb, var(--cb-erro) 72%, var(--cb-tinta));
   --control-h: 40px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-/* The app's light glass (vidro.css's `[data-theme="light"]`): ice ground, white glass, the deep lime for small words. */
-[data-theme="light"] {
-  color-scheme: light;
-  --vd-ground: #eef0ec;
-  --vd-base: #f6f7f4;
-  --vd-ink: #0d0e0c;
-  --vd-ink-2: rgba(13, 14, 12, 0.74);
-  --vd-ink-3: rgba(13, 14, 12, 0.62);
-  --vd-hair: rgba(13, 14, 12, 0.08);
-  --vd-hair-2: rgba(13, 14, 12, 0.16);
-  --vd-accent: #367300;
-  --vd-glass: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.92),
-    rgba(255, 255, 255, 0.6) 45%,
-    rgba(246, 248, 250, 0.72)
-  );
-  --vd-rim: linear-gradient(
-    140deg,
-    #fff 0%,
-    rgba(255, 255, 255, 0.95) 18%,
-    rgba(190, 198, 206, 0.7) 38%,
-    rgba(255, 255, 255, 0.5) 55%,
-    rgba(170, 178, 186, 0.75) 78%,
-    #fff 100%
-  );
-  --vd-shadow: inset 0 2px 0 #fff, inset 0 0 14px rgba(255, 255, 255, 0.6), 0 14px 30px -16px rgba(20, 24, 16, 0.22);
-  --vd-pill: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0.55));
-  --vd-pill-hover: linear-gradient(160deg, #fff, rgba(255, 255, 255, 0.7));
-  --vd-pill-shadow:
-    inset 0 1.5px 0 #fff, inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), inset 0 0 10px rgba(255, 255, 255, 0.55),
-    0 0 0 0.5px rgba(13, 14, 12, 0.12), 0 8px 16px -10px rgba(13, 14, 12, 0.3);
-  --vd-green: linear-gradient(160deg, rgba(214, 255, 110, 0.85), rgba(156, 250, 5, 0.55) 55%, rgba(190, 255, 70, 0.75));
-  --vd-on-green: #173a00;
-  --vd-green-shadow:
-    inset 0 1.5px 0 #fff, inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5),
-    0 0 0 0.5px rgba(80, 150, 0, 0.35), 0 10px 22px -12px rgba(110, 200, 0, 0.6);
-  --vd-mine: linear-gradient(160deg, rgba(214, 255, 120, 0.5), rgba(156, 250, 5, 0.2) 60%, rgba(200, 255, 110, 0.38));
-  --vd-on-mine: #0d0e0c;
-  --vd-bubble: linear-gradient(180deg, #fff, #fbfcfa);
-  --vd-bubble-edge: inset 0 0 0 1px rgba(13, 14, 12, 0.1);
-  --vd-ground-art:
-    radial-gradient(600px 400px at 0 0, rgba(156, 250, 5, 0.07), transparent 70%),
-    radial-gradient(500px 400px at 100% 55%, rgba(210, 214, 220, 0.45), transparent 70%),
-    radial-gradient(500px 300px at 40% 110%, rgba(200, 206, 214, 0.45), transparent 70%);
-}
-[data-theme="light"] .marks {
-  background: rgba(156, 250, 5, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(54, 115, 0, 0.25);
-}
-[data-theme="light"] .tool[data-on="1"],
-[data-theme="light"] .tool[data-on="1"]:hover {
-  background: rgba(156, 250, 5, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(54, 115, 0, 0.35);
-}
-[data-theme="light"] .bar[data-tone] .bar__dot {
-  box-shadow: 0 0 0 3px rgba(54, 115, 0, 0.16);
 }
 /* On the body: Chrome puts its own font on an extension page's body, over anything set higher. */
 body {
@@ -147,7 +73,7 @@ body {
   margin: 0;
   height: 100%;
   color: var(--vd-ink);
-  background: url("vidro-grain.png"), var(--vd-ground-art), var(--vd-ground);
+  background: var(--vd-ground);
 }
 #root {
   display: flex;
@@ -166,14 +92,10 @@ iframe {
   display: block;
   flex: none;
 }
-/* The app's glass: a translucent gradient over the ground's base, the rim as a gradient border, an inner highlight. */
+/* A card: the base, its edge one line. */
 .glass {
-  border: 1.5px solid transparent;
-  background:
-    var(--vd-glass) padding-box,
-    linear-gradient(var(--vd-base), var(--vd-base)) padding-box,
-    var(--vd-rim) border-box;
-  box-shadow: var(--vd-shadow);
+  border: 1px solid var(--vd-hair-2);
+  background: var(--vd-base);
 }
 
 /* ── Connect and sign in: the app's first-run look, centered ── */
@@ -191,7 +113,6 @@ iframe {
   margin-bottom: 24px;
   border-radius: 30%;
   background: url("icons/icon-128.png") center / cover;
-  box-shadow: 0 12px 32px -10px rgba(156, 250, 5, 0.55);
 }
 h1 {
   margin: 0 0 8px;
@@ -222,13 +143,11 @@ input {
 }
 input:focus {
   outline: none;
-  box-shadow:
-    var(--vd-pill-shadow),
-    0 0 0 3px rgba(197, 255, 82, 0.18);
+  box-shadow: var(--vd-pill-shadow), var(--vd-halo);
 }
 .note {
   margin: 4px 0 0;
-  color: var(--db-erro);
+  color: var(--vd-error);
   font-size: 13px;
   line-height: 18px;
 }
@@ -258,6 +177,16 @@ button:active {
 .view > button + button {
   margin-top: 8px;
 }
+/* The ContoBot servers open in the person's tabs, before the field. */
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.found:empty {
+  display: none;
+}
 button.small {
   border-radius: 10px;
   height: 32px;
@@ -267,10 +196,9 @@ button.small {
 .primary {
   background: var(--vd-green);
   color: var(--vd-on-green);
-  box-shadow: var(--vd-green-shadow);
 }
 .primary:hover {
-  filter: brightness(1.06);
+  background: var(--vd-green-hover);
 }
 .secondary {
   background: var(--vd-pill);
@@ -548,6 +476,48 @@ select:focus-visible {
 }
 
 /* ── The conversation ── */
+.conversation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+/* Back to the newest message, in the flow under the list: it covers no words. */
+.latest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  align-self: center;
+  height: 32px;
+  margin: 8px 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink);
+  font: 500 12px / 16px var(--db-f-texto);
+}
+.latest:hover {
+  background: var(--vd-pill-hover);
+}
+.latest[hidden],
+.chat[hidden],
+.chat[hidden] ~ .latest {
+  display: none;
+}
+.draft__back {
+  align-self: center;
+  height: 32px;
+  margin-top: 16px;
+  padding: 0;
+  background: none;
+  color: var(--vd-ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--vd-ink-3);
+  text-underline-offset: 3px;
+}
 .chat {
   flex: 1;
   min-height: 0;
@@ -570,9 +540,6 @@ select:focus-visible {
   margin: auto 0;
   text-align: center;
   animation: db-rise 0.4s var(--ease);
-}
-.empty .face--l {
-  box-shadow: 0 14px 36px -12px rgba(156, 250, 5, 0.55);
 }
 .empty__title {
   margin: 20px 0 8px;
@@ -618,13 +585,12 @@ select:focus-visible {
   overflow-wrap: anywhere;
   animation: db-rise 0.24s var(--ease);
 }
-/* The person's own words: the app's graphite bubble on the right. */
+/* The person's own words: a bubble in the soft teal on the right. */
 .msg--me {
   align-self: flex-end;
   padding: 10px 14px;
   border-radius: 14px 14px 4px 14px;
   background: var(--vd-mine);
-  box-shadow: var(--vd-pill-shadow);
   color: var(--vd-on-mine);
   white-space: pre-wrap;
 }
@@ -688,7 +654,6 @@ select:focus-visible {
 }
 .msg--failed {
   box-shadow: inset 0 0 0 1px var(--db-erro);
-  cursor: pointer;
 }
 .msg p,
 .msg ul,
@@ -713,7 +678,7 @@ select:focus-visible {
 .msg code,
 .msg pre {
   font: 12px / 18px var(--db-f-codigo);
-  background: var(--vd-pill);
+  background: var(--vd-plate);
   border-radius: 6px;
 }
 .msg code {
@@ -754,7 +719,7 @@ select:focus-visible {
 }
 .msg th {
   font-weight: 600;
-  background: var(--vd-pill);
+  background: var(--vd-plate);
 }
 .msg a {
   color: var(--vd-ink);
@@ -763,7 +728,7 @@ select:focus-visible {
   text-decoration-color: var(--vd-ink-3);
   text-underline-offset: 3px;
 }
-/* The run's steps: a glass bubble while it works, one quiet line when it ends ("✓ Feito · 2 passos ›"). */
+/* The run's steps: a bubble while it works, one quiet line when it ends ("✓ Feito · 2 passos ›"). */
 .trail {
   align-self: stretch;
   margin-left: 40px;
@@ -790,7 +755,7 @@ select:focus-visible {
   text-align: left;
 }
 .trail__head:hover {
-  background: var(--vd-pill);
+  background: var(--vd-plate);
 }
 .trail__mark {
   display: inline-flex;
@@ -922,7 +887,7 @@ select:focus-visible {
   flex: none;
   padding: 0 12px 12px;
 }
-/* What an agent does or asks in this browser: a glass card over the composer, the dot on the words' first line and the
+/* What an agent does or asks in this browser: a card over the composer, the dot on the words' first line and the
  * buttons under the words, from their edge. */
 .bar {
   display: grid;
@@ -930,13 +895,9 @@ select:focus-visible {
   align-items: start;
   gap: 8px 10px;
   padding: 10px 10px 10px 14px;
-  border: 1.5px solid transparent;
+  border: 1px solid var(--vd-hair-2);
   border-radius: 14px;
-  background:
-    var(--vd-glass) padding-box,
-    linear-gradient(var(--vd-base), var(--vd-base)) padding-box,
-    var(--vd-rim) border-box;
-  box-shadow: var(--vd-shadow);
+  background: var(--vd-base);
   font-size: 13px;
   line-height: 18px;
   animation: db-rise 0.24s var(--ease);
@@ -951,12 +912,12 @@ select:focus-visible {
 }
 .bar[data-tone="working"] .bar__dot {
   background: var(--vd-accent);
-  box-shadow: 0 0 0 3px rgba(197, 255, 82, 0.2);
+  box-shadow: var(--vd-halo);
   animation: db-breathe 1.4s ease-in-out infinite;
 }
 .bar[data-tone="waiting"] .bar__dot {
   background: var(--vd-accent);
-  box-shadow: 0 0 0 3px rgba(197, 255, 82, 0.2);
+  box-shadow: var(--vd-halo);
 }
 .bar[data-tone="neutral"] .bar__dot {
   background: var(--vd-ink-2);
@@ -977,7 +938,7 @@ select:focus-visible {
   display: none;
 }
 /* While an agent works: the words and two icons (the mode, Parar) on one line. */
-/* While agents may work: one low glass pill, its words on one line and the two round icons at its end, 4 from it. */
+/* While agents may work: one low pill, its words on one line and the two round icons at its end, 4 from it. */
 .bar--line {
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
@@ -1036,8 +997,9 @@ button.icon-btn:hover {
   gap: 8px;
   padding: 8px 8px 8px 14px;
   border-radius: 12px;
-  background: rgba(197, 255, 82, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(197, 255, 82, 0.22);
+  background: var(--cb-primaria-suave);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vd-accent) 35%, transparent);
+  color: var(--cb-tinta);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
@@ -1047,29 +1009,23 @@ button.icon-btn:hover {
   height: 24px;
   padding: 0 10px;
   border-radius: 8px;
-  background: var(--vd-pill);
+  background: var(--vd-plate);
   color: var(--vd-ink);
   font-weight: 600;
   font-size: 12px;
 }
-/* The composer: the app's glass bar. */
+/* The composer: the app's bar. */
 .box {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 8px;
-  border: 1.5px solid transparent;
+  border: 1px solid var(--vd-hair-2);
   border-radius: 16px;
-  background:
-    var(--vd-glass) padding-box,
-    linear-gradient(var(--vd-base), var(--vd-base)) padding-box,
-    var(--vd-rim) border-box;
-  box-shadow: var(--vd-shadow);
+  background: var(--vd-base);
 }
 .box:focus-within {
-  box-shadow:
-    var(--vd-shadow),
-    0 0 0 3px rgba(197, 255, 82, 0.14);
+  box-shadow: var(--vd-halo);
 }
 .row {
   display: flex;
@@ -1140,11 +1096,11 @@ button.icon-btn:hover {
 }
 .tool[data-on="1"],
 .tool[data-on="1"]:hover {
-  background: rgba(197, 255, 82, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(197, 255, 82, 0.35);
-  color: var(--vd-accent);
+  background: var(--cb-primaria-suave);
+  box-shadow: inset 0 0 0 1px var(--vd-accent);
+  color: var(--cb-primaria-forte);
 }
-/* Send: the app's round green button. */
+/* Send: the app's round button in the teal. */
 .send {
   display: inline-flex;
   align-items: center;
@@ -1155,10 +1111,9 @@ button.icon-btn:hover {
   flex: none;
   background: var(--vd-green);
   color: var(--vd-on-green);
-  box-shadow: var(--vd-green-shadow);
 }
 .send:hover {
-  filter: brightness(1.06);
+  background: var(--vd-green-hover);
 }
 .send[data-stop="1"] {
   background: var(--vd-ink);
@@ -1271,10 +1226,129 @@ button.icon-btn:hover {
   flex-wrap: wrap;
 }
 .msg__why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
   flex-basis: 100%;
-  color: var(--db-erro);
+  margin-top: 4px;
+  color: var(--vd-error);
   font-size: 12px;
   line-height: 16px;
+}
+.msg__retry {
+  height: 32px;
+  padding: 0;
+  background: none;
+  color: var(--vd-ink);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Files: the ones a message carries (a click downloads) and the ones picked for the next message. */
+.files,
+.picked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  white-space: normal;
+}
+.msg .files:not(:first-child) {
+  margin-top: 8px;
+}
+.msg--agent .files {
+  width: fit-content;
+  max-width: 100%;
+}
+.msg .file-link,
+.picked-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--vd-plate);
+  color: var(--vd-ink);
+  font: 500 13px / 18px var(--db-f-texto);
+  text-decoration: none;
+}
+.msg .file-link:hover {
+  background: color-mix(in srgb, var(--cb-tinta) 12%, transparent);
+}
+.file-thumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-link .icon,
+.picked-file .icon,
+.file-size {
+  flex: none;
+  color: var(--vd-ink-2);
+}
+.file-tray[hidden],
+.file-tray:not(:has(.picked-file, .picked-note:not(:empty))),
+.picked-note:empty {
+  display: none;
+}
+.picked {
+  max-height: min(24vh, 160px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.picked-file {
+  flex: none;
+  padding-right: 4px;
+}
+.file-size,
+.picked-note {
+  font-size: 12px;
+  line-height: 16px;
+}
+.picked-note {
+  padding: 4px 8px 0;
+  color: var(--vd-ink-2);
+}
+.attach,
+.picked-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--vd-ink-2);
+}
+.attach:hover,
+.picked-remove:hover {
+  background: var(--vd-pill);
+  color: var(--vd-ink);
+}
+.attach[hidden] {
+  display: none;
+}
+.picked-remove:focus-visible {
+  outline-offset: -2px;
+}
+.composer--drop .box {
+  outline: 2px dashed var(--vd-accent);
+  outline-offset: 4px;
+}
+.row button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
 }
 
 @keyframes db-spin {
@@ -1307,7 +1381,7 @@ button.icon-btn:hover {
   }
 }
 
-/* The head's menus (agents, AI, sessions): glass, 4 around the rows and 2 between (ui-polish rules 12 and 39). */
+/* The head's menus (agents, AI, sessions): 4 around the rows and 2 between (ui-polish rules 12 and 39). */
 .menu {
   position: absolute;
   top: 48px;
@@ -1320,13 +1394,9 @@ button.icon-btn:hover {
   overflow-y: auto;
   scrollbar-width: none;
   padding: 4px;
-  border: 1.5px solid transparent;
+  border: 1px solid var(--vd-hair-2);
   border-radius: 16px;
-  background:
-    var(--vd-glass) padding-box,
-    linear-gradient(var(--vd-base), var(--vd-base)) padding-box,
-    var(--vd-rim) border-box;
-  box-shadow: var(--vd-shadow);
+  background: var(--vd-base);
   animation: menu-in 0.14s var(--ease);
 }
 .menu:hover {
@@ -1369,7 +1439,7 @@ button.icon-btn:hover {
   background: var(--vd-pill-hover);
 }
 .menu__row[aria-checked="true"] {
-  background: var(--vd-pill);
+  background: var(--cb-primaria-suave);
 }
 .menu__row > .icon--check {
   flex: none;
@@ -1443,7 +1513,7 @@ button.icon-btn:hover {
   padding: 2px;
   margin: 2px 4px 4px;
   border-radius: 10px;
-  background: var(--vd-pill);
+  background: var(--vd-plate);
 }
 .menu__segbtn {
   flex: 1;
@@ -1468,7 +1538,7 @@ button.icon-btn:hover {
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  background: var(--vd-pill);
+  background: var(--vd-plate);
   box-shadow: inset 0 0 0 1px var(--vd-hair);
 }
 .menu__mark > .logo {
@@ -1480,7 +1550,7 @@ button.icon-btn:hover {
   height: 12px;
 }
 .face--org {
-  background: var(--vd-pill);
+  background: var(--vd-plate);
   color: var(--vd-ink);
   box-shadow: inset 0 0 0 1px var(--vd-hair);
 }
@@ -1547,10 +1617,10 @@ button.icon-btn:hover {
 @keyframes connecting-glow {
   0%,
   100% {
-    box-shadow: 0 8px 24px rgba(197, 255, 82, 0.12);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--vd-accent) 12%, transparent);
   }
   50% {
-    box-shadow: 0 14px 36px rgba(197, 255, 82, 0.38);
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--vd-accent) 34%, transparent);
   }
 }
 @keyframes connecting-dot {
@@ -1594,6 +1664,7 @@ button.icon-btn:hover {
   background: var(--vd-accent);
 }
 .switch[data-on="true"] > .switch__knob {
+  background: var(--vd-on-green);
   transform: translateX(12px);
 }
 .menu--more {
@@ -1691,7 +1762,7 @@ button.icon-btn:hover {
   height: 8px;
   border-radius: 50%;
   background: var(--vd-accent);
-  box-shadow: 0 0 0 3px rgba(197, 255, 82, 0.2);
+  box-shadow: var(--vd-halo);
 }
 /* The colour of the tab holding a session, before its name. */
 .menu__color {
