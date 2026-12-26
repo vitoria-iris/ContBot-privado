@@ -12,7 +12,7 @@
     "message": "Conectar ao ContoBot"
   },
   "setupLead": {
-    "message": "O endereço em que você abre o ContoBot. O Chrome pede uma vez para a extensão poder acessá-lo."
+    "message": "O endereço em que você abre o ContoBot."
   },
   "setupField": {
     "message": "Endereço do servidor"
@@ -21,7 +21,7 @@
     "message": "Conectar"
   },
   "setupBadAddress": {
-    "message": "Digite um endereço como https://contobot.example.com."
+    "message": "Digite um endereço como https://contobot.suaempresa.com."
   },
   "setupDenied": {
     "message": "Sem essa permissão a extensão não consegue abrir o ContoBot. Tente de novo e escolha Permitir."
@@ -420,7 +420,7 @@
     "message": "Reconectando…"
   },
   "panelSendFailed": {
-    "message": "Não foi. Tente de novo."
+    "message": "Mensagem não enviada."
   },
   "panelOpenApp": {
     "message": "Abrir no ContoBot"
@@ -836,5 +836,68 @@
   },
   "openNotNow": {
     "message": "Agora não"
+  },
+  "panelLatest": {
+    "message": "Ir para a última mensagem"
+  },
+  "filesAttach": {
+    "message": "Anexar arquivos"
+  },
+  "filesLimit": {
+    "message": "Até 10 arquivos por mensagem, com até 2 GB cada."
+  },
+  "filesRemove": {
+    "message": "Remover"
+  },
+  "filesFailed": {
+    "message": "Um anexo não foi enviado. Clique em Enviar para tentar de novo."
+  },
+  "filesDownload": {
+    "message": "Baixar"
+  },
+  "filesUntitled": {
+    "message": "Arquivo"
+  },
+  "filesSending": {
+    "message": "Enviando arquivos…"
+  },
+  "sessionDraftNote": {
+    "message": "O pedido abre em uma nova aba desta página. Você pode anexar arquivos por lá."
+  },
+  "sessionDraftBack": {
+    "message": "Voltar à sessão desta aba"
+  },
+  "setupOther": {
+    "message": "Ou digite outro endereço"
+  },
+  "setupChecking": {
+    "message": "Procurando o ContoBot…"
+  },
+  "setupUseHost": {
+    "message": "Usar $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupUnreachable": {
+    "message": "Não deu para chegar a $HOST$. Confira o endereço e se o servidor está ligado.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
+  },
+  "setupNotContobot": {
+    "message": "$HOST$ respondeu, mas não é um servidor do ContoBot. Confira o endereço.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "contobot.empresa.com"
+      }
+    }
   }
 }

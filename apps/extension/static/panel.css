@@ -258,6 +258,16 @@ button:active {
 .view > button + button {
   margin-top: 8px;
 }
+/* The ContoBot servers open in the person's tabs, before the field. */
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.found:empty {
+  display: none;
+}
 button.small {
   border-radius: 10px;
   height: 32px;
@@ -548,6 +558,48 @@ select:focus-visible {
 }
 
 /* ── The conversation ── */
+.conversation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+/* Back to the newest message, in the flow under the list: it covers no words. */
+.latest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  align-self: center;
+  height: 32px;
+  margin: 8px 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink);
+  font: 500 12px / 16px var(--db-f-texto);
+}
+.latest:hover {
+  background: var(--vd-pill-hover);
+}
+.latest[hidden],
+.chat[hidden],
+.chat[hidden] ~ .latest {
+  display: none;
+}
+.draft__back {
+  align-self: center;
+  height: 32px;
+  margin-top: 16px;
+  padding: 0;
+  background: none;
+  color: var(--vd-ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--vd-ink-3);
+  text-underline-offset: 3px;
+}
 .chat {
   flex: 1;
   min-height: 0;
@@ -688,7 +740,6 @@ select:focus-visible {
 }
 .msg--failed {
   box-shadow: inset 0 0 0 1px var(--db-erro);
-  cursor: pointer;
 }
 .msg p,
 .msg ul,
@@ -1271,10 +1322,129 @@ button.icon-btn:hover {
   flex-wrap: wrap;
 }
 .msg__why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
   flex-basis: 100%;
-  color: var(--db-erro);
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--db-erro) 72%, var(--vd-ink));
   font-size: 12px;
   line-height: 16px;
+}
+.msg__retry {
+  height: 32px;
+  padding: 0;
+  background: none;
+  color: var(--vd-ink);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Files: the ones a message carries (a click downloads) and the ones picked for the next message. */
+.files,
+.picked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  white-space: normal;
+}
+.msg .files:not(:first-child) {
+  margin-top: 8px;
+}
+.msg--agent .files {
+  width: fit-content;
+  max-width: 100%;
+}
+.msg .file-link,
+.picked-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--vd-pill);
+  color: var(--vd-ink);
+  font: 500 13px / 18px var(--db-f-texto);
+  text-decoration: none;
+}
+.msg .file-link:hover {
+  background: var(--vd-pill-hover);
+}
+.file-thumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-link .icon,
+.picked-file .icon,
+.file-size {
+  flex: none;
+  color: var(--vd-ink-2);
+}
+.file-tray[hidden],
+.file-tray:not(:has(.picked-file, .picked-note:not(:empty))),
+.picked-note:empty {
+  display: none;
+}
+.picked {
+  max-height: min(24vh, 160px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.picked-file {
+  flex: none;
+  padding-right: 4px;
+}
+.file-size,
+.picked-note {
+  font-size: 12px;
+  line-height: 16px;
+}
+.picked-note {
+  padding: 4px 8px 0;
+  color: var(--vd-ink-2);
+}
+.attach,
+.picked-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--vd-ink-2);
+}
+.attach:hover,
+.picked-remove:hover {
+  background: var(--vd-pill);
+  color: var(--vd-ink);
+}
+.attach[hidden] {
+  display: none;
+}
+.picked-remove:focus-visible {
+  outline-offset: -2px;
+}
+.composer--drop .box {
+  outline: 2px dashed var(--vd-accent);
+  outline-offset: 4px;
+}
+.row button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
 }
 
 @keyframes db-spin {

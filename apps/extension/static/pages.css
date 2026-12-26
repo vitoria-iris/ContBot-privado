@@ -569,6 +569,10 @@ body {
   color: var(--db-texto-2);
 }
 
+.step__lead--or {
+  margin-top: 16px;
+}
+
 .step__done-row {
   display: flex;
   align-items: center;

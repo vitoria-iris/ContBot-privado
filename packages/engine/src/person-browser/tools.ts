@@ -581,7 +581,7 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
           full: {
             type: "boolean",
             description:
-              "The whole page even when you read it before: a second read of the same page otherwise sends only what changed.",
+              "The whole page, even when you read it before (a second read of the same page otherwise sends only what changed), and all of it even with `find`.",
           },
         },
         additionalProperties: false,
@@ -603,7 +603,8 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
         const read = screenPageText(look.look.url, `${look.look.title ?? ""}\n${look.look.snapshot}`);
         const hidden = hiddenResult([read.report]);
         const question = typeof input.find === "string" ? input.find.trim() : "";
-        if (question && deps.judge) {
+        // Asked for the whole page, it gets the whole page: a `find` beside it only narrowed it to the wrong lines.
+        if (question && deps.judge && input.full !== true) {
           const found = await findInPage({
             judge,
             orgId: ctx.orgId,
@@ -814,7 +815,10 @@ async function runTabLink(ctx: ToolContext, person: string): Promise<TabLink | n
     .where(and(eq(schema.messages.orgId, ctx.orgId), eq(schema.messages.id, ctx.triggerMessageId)))
     .limit(1)
     .catch(() => []);
-  const tabLink = (trigger?.meta as Record<string, unknown> | null | undefined)?.tabLink;
+  // A request whose tab can't be told never goes to whichever tab is in front.
+  if (!trigger) return null;
+  const tabLink = (trigger.meta as Record<string, unknown> | null)?.tabLink;
+  if (tabLink !== undefined && (typeof tabLink !== "string" || !tabLink.trim())) return null;
   return tabLinkOf(ctx.db, ctx.orgId, person, Date.now(), typeof tabLink === "string" ? tabLink : undefined);
 }
 
@@ -830,7 +834,7 @@ async function mayOpenSessions(ctx: ToolContext): Promise<boolean> {
     .limit(1);
   const trigger = rows[0];
   const meta = trigger?.meta as Record<string, unknown> | null | undefined;
-  if (!trigger || meta?.fromBrowser !== true || typeof meta.tabLink !== "string") return false;
+  if (!trigger || meta?.fromBrowser !== true || typeof meta.tabLink !== "string" || !meta.tabLink.trim()) return false;
   const rootId = trigger.threadId ?? trigger.id;
   const [root] = await ctx.db
     .select({ meta: schema.messages.meta })

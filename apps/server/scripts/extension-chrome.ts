@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable, Writable } from "node:stream";
-import { eq, schema } from "@contobot/db";
+import { desc, eq, schema } from "@contobot/db";
 import { callTab, type TabCall, TabLinkError, tabLinkOf } from "@contobot/engine";
 import type { SocketData } from "../src/realtime/ws";
 import { type Browser, createTestServer, seedOrg, signUp } from "../test/harness";
@@ -147,6 +147,8 @@ async function openPage(url: string) {
   return {
     js,
     clickAt,
+    /** In front, where Chrome draws it and fires its scroll events. */
+    front: () => cdp("Page.bringToFront", {}, sessionId),
     async until<T>(expression: string, ms = 15_000): Promise<T> {
       for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) {
         const v = await js<T>(expression).catch(() => null);
@@ -223,6 +225,10 @@ try {
     )) === 200,
     "a pessoa entra no servidor de teste",
   );
+  // The app's page says its name in its head, as `apps/web/index.html` does.
+  await signin.js(
+    `(()=>{const m=document.createElement("meta");m.name="apple-mobile-web-app-title";m.content="ContoBot";document.head.append(m)})()`,
+  );
   // The panel as a page of its own: headless Chrome has no side panel to open.
   const helper = await openPage(`chrome-extension://${EXTENSION}/options.html`);
   const tab = await helper.until<number>(
@@ -230,9 +236,22 @@ try {
   );
   const panel = await openPage(`chrome-extension://${EXTENSION}/panel.html?tab=${tab}`);
   await panel.until(`document.querySelector("#server")`);
+  const type = (address: string) =>
+    panel.js(
+      `(()=>{const i=document.querySelector("#server");i.value=${JSON.stringify(address)};i.form.requestSubmit()})()`,
+    );
+  await panel.until(`[...document.querySelectorAll("button")].some(b=>b.textContent==="Usar localhost:${PORT}")`);
   await panel.shot("01-conectar");
-  await panel.js(`document.querySelector("#server").value=${JSON.stringify(ORIGIN)}`);
-  await panel.js(`document.querySelector("#server").form.requestSubmit()`);
+  say(true, "o ContoBot aberto numa aba é oferecido sem digitar");
+  await type(site.url.href);
+  await panel.until(`document.querySelector(".note").textContent.includes("não é um servidor do ContoBot")`);
+  await type("http://localhost:9");
+  await panel.until(`document.querySelector(".note").textContent.includes("Não deu para chegar")`);
+  say(
+    (await helper.js<number>(`chrome.storage.local.get("server").then(x=>Object.keys(x).length)`)) === 0,
+    "endereço errado ou fora do ar não é guardado",
+  );
+  await panel.press(`Usar localhost:${PORT}`);
   await panel.until(`document.querySelector(".head")`);
   // Its socket opens right after the conversation: a call before that is heard by nobody.
   await sleep(2_000);
@@ -421,6 +440,95 @@ try {
   say(/stopped/.test((await act({ kind: "click", at: again })).error ?? ""), "depois do Parar nada mais acontece");
   say((await done()).length === 0, "nenhum clique depois do Parar");
   await panel.shot("06-parado");
+
+  await panel.front();
+  // The conversation: files, a send that fails, reading above, a new session.
+  const send = async (body: string) => {
+    await panel.js(
+      `(()=>{const i=document.querySelector(".input");i.value=${JSON.stringify(body)};i.dispatchEvent(new Event("input"))})()`,
+    );
+    await panel.js(`document.querySelector(".send").click()`);
+  };
+  const written = () =>
+    t.db
+      .select()
+      .from(schema.messages)
+      .where(eq(schema.messages.authorType, "person"))
+      .orderBy(desc(schema.messages.id));
+  await panel.js(
+    `(()=>{const d=new DataTransfer();d.items.add(new File(["conteudo de teste"],"balancete-de-teste.txt",{type:"text/plain"}));const i=document.querySelector(".file-tray input");i.files=d.files;i.dispatchEvent(new Event("change"))})()`,
+  );
+  await panel.until(`document.querySelector(".picked-file")`);
+  await panel.shot("07-anexo-escolhido");
+  await send("Confira este arquivo");
+  await panel.until(`document.querySelector(".msg--me:not(.msg--pending) .file-link")`);
+  say(
+    (await panel.js<string>(
+      `fetch(document.querySelector(".msg--me .file-link").href,{credentials:"include"}).then(r=>r.text())`,
+    )) === "conteudo de teste" && !(await panel.js(`document.querySelector(".picked-file")`)),
+    "o arquivo vai com o pedido e pode ser baixado de volta",
+  );
+  await panel.js(
+    `(()=>{window.realFetch=fetch;window.fetch=(u,i)=>String(u).endsWith("/messages")&&i?.method==="POST"?Promise.reject(new TypeError("offline")):realFetch(u,i)})()`,
+  );
+  await send("Pedido sem internet");
+  await panel.until(`document.querySelector(".msg--failed .msg__retry")`);
+  await panel.shot("08-nao-enviada");
+  await panel.js("window.fetch=realFetch");
+  await panel.press("Tentar de novo");
+  await panel.until(`!document.querySelector(".msg--failed,.msg--pending")`);
+  const all = await written();
+  const again2 = all.filter((m) => m.body === "Pedido sem internet");
+  say(again2.length === 1, "o pedido que falhou é reenviado uma vez só", again2.length);
+  const root = again2[0]?.threadId as string;
+
+  await panel.js(
+    `(()=>{const d=document.createElement("div");d.style.cssText="flex:none;height:1500px";const c=document.querySelector(".chat");c.prepend(d);c.scrollTop=9999;setTimeout(()=>{c.scrollTop=0},300)})()`,
+  );
+  await panel.until(`!document.querySelector(".latest").hidden`);
+  await owner(`/api/app/organizations/${orgId}/channels/${again2[0]?.channelId}/messages`, {
+    json: { body: "Chegou enquanto lia", threadId: root, clientId: crypto.randomUUID() },
+  });
+  await panel.until(`document.querySelector(".chat").textContent.includes("Chegou enquanto lia")`);
+  say((await panel.js<number>(`document.querySelector(".chat").scrollTop`)) === 0, "mensagem nova não tira da leitura");
+  await panel.shot("09-lendo-acima");
+  await panel.press("Ir para a última mensagem");
+  say(
+    await panel.js<boolean>(
+      `(()=>{const c=document.querySelector(".chat");return c.scrollHeight-c.scrollTop-c.clientHeight<2})()`,
+    ),
+    "o botão volta para a última mensagem",
+  );
+
+  const before = (await written()).length;
+  await panel.js(`document.querySelector('.head__btn[title="Nova sessão"]').click()`);
+  await panel.until(`document.querySelector(".chat--draft")`);
+  await panel.shot("10-nova-sessao");
+  await send("Outro assunto");
+  const outcome = await panel.until<string>(
+    `document.querySelector(".draft__failed")?"ficou":(!document.querySelector(".chat--draft")?"abriu":null)`,
+    30_000,
+  );
+  console.log(
+    `       a nova sessão ${outcome === "abriu" ? "abriu outra aba" : "não abriu aba (Chrome sem painel lateral)"}`,
+  );
+  await sleep(outcome === "abriu" ? 4_000 : 500);
+  const after = (await written()).slice(0, (await written()).length - before);
+  say(
+    after.every((m) => m.threadId !== root),
+    "a nova sessão não entra na conversa desta aba",
+    after.map((m) => m.body),
+  );
+  if (outcome === "abriu")
+    say(
+      after.some(
+        (m) => m.body === "Outro assunto" && !m.threadId && (m.meta as { panelSession?: boolean }).panelSession,
+      ),
+      "a nova sessão começa sozinha na outra aba, com o pedido",
+      after.map((m) => m.body),
+    );
+  else
+    say((await panel.js<string>(`document.querySelector(".input").value`)) === "Outro assunto", "o texto não se perde");
 } finally {
   chrome.kill();
   server.stop(true);

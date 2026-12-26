@@ -61,7 +61,26 @@ ContoBot has no account on X to call. The catalog, the connected list and the pa
 [doug-0148](doug-0148-x-replies.md) (`xRepliesFeature`, `X_REPLIES_ON`), and no script goes to x.com, although the
 extension may reach every site. Code, routes and what a workspace set up are kept; both switches bring it back.
 
+### 5. What came from DougBot's extension 0.3.11 to 0.3.16, and what didn't
+
+Brought, in ContoBot's own look:
+
+- **One session per tab.** "Nova sessão", another agent or an earlier session never takes over a tab that holds one:
+  the request is written over the conversation as a draft and opens in a tab of the same page beside it.
+- **Files** picked, pasted or dropped go with a message (up to 10), and a message's files can be downloaded.
+- **A message that failed stays**, says so and goes again with one click, once (`clientId`).
+- **The conversation follows its end only while the person is there** (`panel-chat.ts`).
+- **An address is saved only once it answers as ContoBot**, and a ContoBot open in a tab is offered. Finding it reads only
+  each tab's application name, on this computer. No server is suggested by name.
+- In the engine: a request whose tab can't be told acts in no tab (`runTabLink`), and `person_browser_read` with `full`
+  gives the whole page even beside a `find`.
+
+Left out: the page's text in every request (section 2), a conversation apart from the app's for the extension
+(`surface: "chrome"`: ContoBot keeps one history with each agent), DougBot's look and tab icon, meeting blocks and
+control of Windows.
+
 ## Checks
 
 `apps/extension/test/risk.test.ts` and `agents-approval.test.ts`; in a real Chrome, `bun
-apps/server/scripts/extension-chrome.ts` (a server in memory and a made-up page, nothing outside the computer).
+apps/server/scripts/extension-chrome.ts` (a server in memory and a made-up page, nothing outside the computer): approvals, connecting, files, a
+failed send, reading above and the new session in its own tab.
