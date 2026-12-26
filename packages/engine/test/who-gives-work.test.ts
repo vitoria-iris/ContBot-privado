@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@contobot/db";
 import { systemText } from "@contobot/providers";
+import { mulberry32 } from "@contobot/ui/testing/property";
 import {
   auditInstructions,
   buildRunContext,
@@ -20,6 +21,7 @@ import {
   WHO_GIVES_WORK,
   WHO_GIVES_WORK_HEADING,
   WHO_GIVES_WORK_MAX_CHARS,
+  withoutQuotedLines,
 } from "../src/who-gives-work";
 import { type Fixture, setup } from "./fixtures";
 
@@ -194,5 +196,27 @@ describe("a reply that turns a request away", () => {
     const posts = await fx.db.select().from(schema.messages).where(eq(schema.messages.authorType, "agent"));
     expect(posts.map((m) => m.body)).toEqual(["Pronto: campanha pausada."]);
     expect(prompts.at(-1)).toContain("turns the request down for who sent it");
+  });
+});
+
+describe("what a reply quotes is left out", () => {
+  test("the quoted lines are the ones the whole rule takes, blank lines before them included", () => {
+    const pieces = [...'\n\n\n\r\u2028\u2029 \t\u00a0>>>>ab"', "\r\n", "> x", "\n> "];
+    const rand = mulberry32(11);
+    for (let n = 0; n < 60_000; n++) {
+      let text = "";
+      for (let k = Math.floor(rand() * 14); k >= 0; k--) text += pieces[Math.floor(rand() * pieces.length)];
+      const got = withoutQuotedLines(text);
+      const want = text.replace(/^\s*>.*$/gm, " ");
+      if (got !== want) expect({ text, got }).toEqual({ text, got: want });
+    }
+  });
+
+  test("400,000 blank lines are read at once", () => {
+    const started = performance.now();
+    expect(turnsAwayWhoAsked("\n".repeat(400_000))).toBe(false);
+    expect(withoutQuotedLines(`a${"\n".repeat(400_000)}> b`)).toBe("a\n ");
+    // Started again at each line, this took more than half a minute.
+    expect(performance.now() - started).toBeLessThan(4000);
   });
 });

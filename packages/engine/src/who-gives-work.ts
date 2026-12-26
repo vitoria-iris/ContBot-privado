@@ -57,14 +57,41 @@ const ROUTE_GIVEN = [
   /\b(?:not\s+in\s+the\s+(?:right|required|expected)\s+format|came\s+from\s+another\s+agent|has\s+to\s+go\s+through)\b/iu,
 ];
 
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+
+/**
+ * `text.replace(/^\s*>.*$/gm, " ")`, looking back from each ">" to where its blank lines start. The rule itself starts
+ * again at every blank line, quadratic on a long run of them.
+ */
+export function withoutQuotedLines(text: string): string {
+  let out = "";
+  let from = 0;
+  for (let at = text.indexOf(">"); at >= 0; ) {
+    // The first line start among the spaces right before it, never inside the quote taken before.
+    let start = -1;
+    for (let i = at; ; i--) {
+      const before = i > from ? (text[i - 1] as string) : "";
+      if (i === 0 || LINE_BREAK.test(before)) start = i;
+      if (!before || before.trim()) break;
+    }
+    if (start < 0) {
+      at = text.indexOf(">", at + 1);
+      continue;
+    }
+    out += `${text.slice(from, start)} `;
+    const rest = text.slice(at).search(LINE_BREAK);
+    from = rest < 0 ? text.length : at + rest;
+    at = text.indexOf(">", from);
+  }
+  return out + text.slice(from);
+}
+
 /**
  * Whether a reply turns a request away for who sent it, how it came or its format. Read in code at every turn's end
  * (`decideTurnEnd`), so it holds on any brain, with a judge or without one; what people quote is left out.
  */
 export function turnsAwayWhoAsked(reply: string): boolean {
-  const own = reply
-    .replace(/```[\s\S]*?(?:```|$)/g, " ")
-    .replace(/^\s*>.*$/gm, " ")
+  const own = withoutQuotedLines(reply.replace(/```[\s\S]*?(?:```|$)/g, " "))
     .replace(/"[^"\n]*"|“[^”\n]*”/g, " ")
     .replace(/[*_`]/g, "")
     .replace(/\s+/g, " ");

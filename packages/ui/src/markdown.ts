@@ -49,6 +49,36 @@ export function nestLevel(indent: number, open: number[]): number {
 /** A column's alignment: from the separator (`:---`, `:---:`, `---:`), else right when every cell is a number. */
 export type TableAlign = "left" | "center" | "right";
 
+/** What `.` never takes: a heading's words stop there. */
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+
+/**
+ * A `# Title ##` line's level and words, or null when the line is no heading: what `^(#{1,6})\s+(.*?)\s*#*\s*$` reads
+ * (with `needsWords`, `.+?`), in one pass from each end. That rule is cubic on a long run of spaces between two words:
+ * 2,000 of them held the reader's tab for seconds.
+ */
+export function headingOf(line: string, needsWords = false): { level: number; text: string } | null {
+  const mark = /^(#{1,6})\s+/.exec(line);
+  if (!mark) return null;
+  const level = (mark[1] as string).length;
+  const rest = line.slice(mark[0].length);
+  let end = rest.trimEnd().length;
+  while (rest[end - 1] === "#") end--;
+  let text = rest.slice(0, end).trimEnd();
+  if (!text && needsWords) {
+    // `.+?` takes one character all the same: the first `#` of "# ##", else the last space past the one after the mark.
+    const one =
+      rest[0] ??
+      mark[0]
+        .slice(level + 1)
+        .match(/./g)
+        ?.at(-1);
+    if (!one) return null;
+    text = one;
+  }
+  return LINE_BREAK.test(text) ? null : { level, text };
+}
+
 const LIST = /^\s*([-*+]|\d+[.)])\s+(.*)$/;
 
 /**
@@ -212,10 +242,10 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
       i++;
       continue;
     }
-    const heading = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    const heading = headingOf(line);
     if (heading) {
       i++;
-      push({ type: "heading", level: (heading[1] as string).length, text: heading[2] ?? "" });
+      push({ type: "heading", level: heading.level, text: heading.text });
       continue;
     }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {

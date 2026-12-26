@@ -213,17 +213,58 @@ export async function routedAsFollowUp(db: Executor, run: Pick<AgentRun, "id" | 
 // ── The sentinel ─────────────────────────────────────────────────────────────
 
 /** Marks and punctuation a model wraps the word in: `NO_REPLY`, **NO_REPLY**, "NO_REPLY.", [NO_REPLY]. */
-const EDGE = /^[\s`*_~"'“”‘’()[\]{}<>.,!?:;#|-]+|[\s`*_~"'“”‘’()[\]{}<>.,!?:;#|-]+$/g;
-const core = (s: string) => s.replace(EDGE, "");
+const EDGES = "\\s`*_~\"'“”‘’()[\\]{}<>.,!?:;#|-";
+const EDGE = new RegExp(`[${EDGES}]`);
+const NOT_EDGE = new RegExp(`[^${EDGES}]`);
+/** `s` without them at both ends. From the end by hand: `[…]+$` starts again at every mark of a run in the middle. */
+function core(s: string) {
+  const start = s.search(NOT_EDGE);
+  if (start < 0) return "";
+  let end = s.length;
+  while (EDGE.test(s[end - 1] as string)) end--;
+  return s.slice(start, end);
+}
 /** The word alone, in any case and spelling the models use (not "No reply.", which is a real answer). */
 const WORD = /^no[_-]?reply$/i;
 const MARKS = "`*_~\"'“”‘’()\\[\\]<>";
 /** The exact word glued to real text at the start of a line ("NO_REPLY Sure…"); not part of an identifier. */
 const GLUED_START = new RegExp(`^(\\s*)[${MARKS}]*${NO_REPLY}(?!_[A-Za-z0-9]|[0-9])[${MARKS}.!:;,-]*\\s*`);
-/** …or at its end ("…done. NO_REPLY", "…done.NO_REPLY"). */
-const GLUED_END = new RegExp(`(?<![_0-9])[${MARKS}]*${NO_REPLY}[${MARKS}.!]*\\s*$`);
-/** A line still being written that could end as the glued word ("…done. NO_RE"): held while it could. */
-const PARTIAL_END = new RegExp(`(?<![_0-9a-z])[${MARKS}]*N(?:O(?:_(?:R(?:E(?:P(?:L(?:Y)?)?)?)?)?)?)?[${MARKS}.!]*$`);
+const MARK = new RegExp(`[${MARKS}]`);
+const TAIL_MARK = new RegExp(`[${MARKS}.!]`);
+const GLUED_TAIL = new RegExp(`^[${MARKS}.!]*\\s*$`);
+
+/**
+ * Where a word at `at` starts with the marks around it, or -1 when it is part of an identifier: the first place among
+ * the marks right before it that `glue` doesn't come before. Read backwards from the word: a rule that looks for marks
+ * first starts again at every one of a long run ("|-----|", "*****").
+ */
+function wrappedFrom(line: string, at: number, glue: RegExp) {
+  let start = -1;
+  for (let i = at; ; i--) {
+    const before = line[i - 1];
+    if (before === undefined || !glue.test(before)) start = i;
+    if (before === undefined || !MARK.test(before)) return start;
+  }
+}
+
+/** …or at its end ("…done. NO_REPLY", "…done.NO_REPLY"): where it starts, marks included, or -1. */
+function gluedEnd(line: string) {
+  const at = line.lastIndexOf(NO_REPLY);
+  if (at < 0 || !GLUED_TAIL.test(line.slice(at + NO_REPLY.length))) return -1;
+  return wrappedFrom(line, at, /[_0-9]/);
+}
+
+/** A line still being written that could end as the glued word ("…done. NO_RE"), held while it could: where, or -1. */
+function partialEnd(line: string) {
+  let end = line.length;
+  while (end > 0 && TAIL_MARK.test(line[end - 1] as string)) end--;
+  const at = line.lastIndexOf("N", end - 1);
+  if (at < 0 || !NO_REPLY.startsWith(line.slice(at, end))) return -1;
+  return wrappedFrom(line, at, /[_0-9a-z]/);
+}
+
+const cutFrom = (line: string, at: number) => (at < 0 ? line : line.slice(0, at));
+
 const SPELLINGS = ["no_reply", "no-reply", "noreply"];
 
 /** A line that is only the word (with marks, spacing, punctuation). */
@@ -246,7 +287,10 @@ function couldBeSentinelLine(open: string) {
   return SPELLINGS.some((s) => s.startsWith(r.toLowerCase())) || "NO REPLY".startsWith(r);
 }
 
-const stripGlued = (line: string) => line.replace(GLUED_START, "$1").replace(GLUED_END, "");
+function stripGlued(line: string) {
+  const opened = line.replace(GLUED_START, "$1");
+  return cutFrom(opened, gluedEnd(opened));
+}
 
 /**
  * What of `text` may be shown. Lines that are only the word go, and the word
@@ -261,8 +305,8 @@ export function visibleText(text: string, final: boolean): string {
   const open = final ? null : (lines.pop() ?? "");
   const kept = lines.filter((l) => !isSentinelLine(l)).map(stripGlued);
   if (final) return kept.join("\n");
-  const tail =
-    open === null || couldBeSentinelLine(open) ? "" : open.replace(GLUED_START, "$1").replace(PARTIAL_END, "");
+  const held = open === null || couldBeSentinelLine(open) ? "" : open.replace(GLUED_START, "$1");
+  const tail = cutFrom(held, partialEnd(held));
   return kept.map((l) => `${l}\n`).join("") + tail;
 }
 
@@ -288,7 +332,7 @@ export const isSentinelOnly = (text: string) => text.trim() !== "" && stripSenti
 export function endsWithSentinel(text: string) {
   if (isSentinelOnly(text)) return true;
   const last = text.trim().split("\n").at(-1) ?? "";
-  return isSentinelLine(last) || GLUED_END.test(last);
+  return isSentinelLine(last) || gluedEnd(last) >= 0;
 }
 
 // ── The `pass` tool ──────────────────────────────────────────────────────────
