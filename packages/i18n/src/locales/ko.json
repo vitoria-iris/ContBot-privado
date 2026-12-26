@@ -10199,6 +10199,9 @@
     "titles": {
       "run_code": "컴퓨터에서 작업 실행",
       "run_as_admin": "컴퓨터에서 관리자 작업 실행",
+      "desktop_button": "{{program}}에서 “{{button}}” 누르기",
+      "desktop_unknown_button": "{{program}}에서 식별할 수 없는 버튼 누르기",
+      "desktop_unknown_field": "{{program}}에서 비밀번호 칸일 수 있는 칸에 입력하기",
       "run_code_keys": "저장된 키 {{keys}} 사용",
       "run_code_push": "저장소에 변경 사항 푸시",
       "run_code_github": "GitHub 직접 업데이트",

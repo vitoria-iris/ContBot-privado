@@ -10204,6 +10204,9 @@
     "titles": {
       "run_code": "コンピューターで操作を実行",
       "run_as_admin": "コンピューターで管理者操作を実行",
+      "desktop_button": "{{program}}で「{{button}}」を押す",
+      "desktop_unknown_button": "{{program}}で特定できないボタンを押す",
+      "desktop_unknown_field": "{{program}}の、パスワード欄かもしれない欄に入力する",
       "run_code_keys": "保存済みのキー {{keys}} を使用",
       "run_code_push": "リポジトリに変更をプッシュ",
       "run_code_github": "GitHubを直接更新",

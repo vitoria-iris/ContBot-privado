@@ -26028,6 +26028,15 @@
   "approval.titles.run_as_admin": {
     "value": "Perform an administrator action on the computer"
   },
+  "approval.titles.desktop_button": {
+    "value": "Press “{{button}}” in {{program}}"
+  },
+  "approval.titles.desktop_unknown_button": {
+    "value": "Press a button nobody could identify in {{program}}"
+  },
+  "approval.titles.desktop_unknown_field": {
+    "value": "Type in {{program}}, in a field that may be a password's"
+  },
   "approval.titles.run_code_keys": {
     "value": "Use saved key {{keys}}"
   },

@@ -10279,6 +10279,9 @@
     "titles": {
       "run_code": "Jalankan tindakan di komputer",
       "run_as_admin": "Jalankan tindakan administrator di komputer",
+      "desktop_button": "Tekan “{{button}}” di {{program}}",
+      "desktop_unknown_button": "Tekan tombol yang tidak dapat dikenali di {{program}}",
+      "desktop_unknown_field": "Ketik di {{program}}, di kolom yang mungkin untuk kata sandi",
       "run_code_keys": "Gunakan kunci tersimpan {{keys}}",
       "run_code_push": "Kirim perubahan ke repositori",
       "run_code_github": "Perbarui GitHub secara langsung",
