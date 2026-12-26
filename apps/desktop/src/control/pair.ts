@@ -1,10 +1,9 @@
 /**
- * Pairing this computer from the app itself, the Cloud included. A workspace the person is signed in to: the card the
- * app shows once after sign-in and Preferences › This Mac pair it with the main window's session, which confirms the
+ * Pairing this computer from the app itself, the Cloud included. A workspace the person is signed in to: the app on its
+ * own after sign-in (`auto-pair.ts`), or Preferences › This Mac, with the main window's session, which confirms the
  * runner's code. A pair link from the web (`agenteschat://pair`, checked in `deep-link.ts`): the runner asks with the
- * link, and the link's maker lets it in on the web. Either way the person confirmed in the app first.
+ * link, and the link's maker lets it in on the web, once the person confirmed in the app.
  */
-import type { DeviceAudience } from "@contobot/client";
 import { normalizeUserCode } from "@contobot/client/lib/machines";
 import type { Host } from "../host/types";
 import { siteApi } from "./devices";
@@ -12,7 +11,7 @@ import { appServer, homeServer, type ServerWorkspaces } from "./server";
 import { type DesktopStore, isPairedHome, isRefusedHome, isUnpairedHome, type Snapshot } from "./store";
 import { connect, type PairTools, whenPaired } from "./this-mac";
 
-/** A workspace this computer could work for: offered once after sign-in, and listed in Preferences. */
+/** A workspace this computer could work for: connected once after sign-in, and listed in Preferences. */
 export interface PairTarget {
   server: string;
   orgId: string;
@@ -30,10 +29,6 @@ export interface LinkInfo {
   expiresAt: string;
   computer: string | null;
 }
-
-/** The workspace the welcome window offers this computer to (taken once), and those already offered (never again). */
-export const PAIR_OFFER_PREF = "pairOffer";
-export const PAIR_OFFERED_PREF = "pairOffered";
 
 export const targetKey = (t: Pick<PairTarget, "server" | "orgId">) => `${t.server} ${t.orgId}`;
 
@@ -69,45 +64,13 @@ export function unpairedWorkspaces(list: readonly ServerWorkspaces[], snap: Snap
   );
 }
 
-const signedIn = (list: readonly ServerWorkspaces[]) =>
-  new Set(list.flatMap((s) => (s.signedIn ? s.orgs.map((o) => targetKey({ server: s.server, orgId: o.id })) : [])));
-
-/**
- * The next workspace to offer this computer to once, if any: one the person signed in to (or made) since the list
- * read `before`. The first read (`before` null) offers nothing, so a session that was already there never opens a
- * window by itself, and neither does an unread count changing. None until every running home said whether it is
- * paired: a home still starting would read as a workspace this computer doesn't work for.
- */
-export function nextOffer(
-  list: readonly ServerWorkspaces[],
-  before: readonly ServerWorkspaces[] | null,
-  snap: Snapshot,
-  offered: readonly string[],
-) {
-  if (!before || !snap.loaded || snap.homes.some((h) => h.running && !h.status)) return null;
-  const had = signedIn(before);
-  return unpairedWorkspaces(list, snap).find((t) => !had.has(targetKey(t)) && !offered.includes(targetKey(t))) ?? null;
-}
-
 /**
  * Pairs this computer with `target`'s workspace using the main window's session there: the runner's code, confirmed
- * by the app, who may use it when that isn't only the person, and the tools they chose. The person already said yes
- * in the app. Resolves with the computer's id, or nothing when the runner had no code to confirm.
+ * by the app. The person already said yes in the app's own dialog (Preferences).
  */
-export async function pairWithSession(
-  host: Host,
-  store: DesktopStore,
-  target: PairTarget,
-  audience?: DeviceAudience,
-  tools?: Partial<PairTools>,
-) {
-  const { userCode } = await connect({ store, tools }, target.orgId, target.server);
-  if (!userCode) return;
-  const api = siteApi(host, target.server);
-  const machine = await api.machines.confirmDevice(target.orgId, userCode, {});
-  if (audience && audience.mode !== "owner") await api.devices.updateComputer(target.orgId, machine.id, { audience });
-  // The pairing's last screen shows its internet switch (ADR 0237).
-  return machine.id;
+export async function pairWithSession(host: Host, store: DesktopStore, target: PairTarget) {
+  const { userCode } = await connect({ store }, target.orgId, target.server);
+  if (userCode) await siteApi(host, target.server).machines.confirmDevice(target.orgId, userCode, {});
 }
 
 /** This computer works for the link's workspace already (a home the server didn't refuse): nothing to ask it again. */

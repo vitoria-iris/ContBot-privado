@@ -30,6 +30,14 @@ import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../app";
 import { saidText, toolWords } from "../control/activity";
 import {
+  AUTO_PAIR_PREF,
+  type AutoPair,
+  type AutoPairState,
+  joined,
+  PAIR_OFFERED_PREF,
+  startAutoPair,
+} from "../control/auto-pair";
+import {
   appUsesOf,
   BROWSER_NOTIFY_PREF,
   browserRowState,
@@ -44,10 +52,9 @@ import { hereBanner, hereLine, isHereServer, type LocalServerStatus } from "../c
 import { menuLabels } from "../control/menu-labels";
 import { NOTCH_PREF, notchDefault } from "../control/notch";
 import { SITE_NOTIFY_PREF } from "../control/notify";
-import { nextOffer, PAIR_OFFER_PREF, PAIR_OFFERED_PREF, targetKey } from "../control/pair";
 import { combinedPause, extendPause, type PauseChoice, pauseUntil } from "../control/pause";
-import { askKey, PERMISSION_ASK_PREF, PREPARE_PREF, permissionAsks } from "../control/permissions";
-import { homeServer, type ServerList, type ServerWorkspaces, serverName } from "../control/server";
+import { askKey, PERMISSION_ASK_PREF, PREPARE_PREF, type PrepareFor, permissionAsks } from "../control/permissions";
+import { homeServer, type ServerList, serverName } from "../control/server";
 import { type Home, isIncompatible, isRefusedHome, orgName, pairedHomes } from "../control/store";
 import { answerThisMac, type PrefsTab, whenHostHomeReady } from "../control/this-mac";
 import { isOnline, macStateOf, trayStateOf } from "../control/tray";
@@ -116,27 +123,38 @@ export function Popover() {
 
   // The server here's sync made a home: its first tools once its runner is up.
   useEffect(() => host.onNewHostHome((homeId) => whenHostHomeReady(store, homeId)), [host, store]);
-  // Signed in to a workspace this computer doesn't work for yet: its card, once, in the welcome window.
-  const workspacesSeen = useRef<ServerWorkspaces[] | null>(null);
-  useEffect(
-    () =>
-      host.onWorkspaces(() => {
-        void host
-          .workspaces()
-          .then((list) => {
-            const before = workspacesSeen.current;
-            workspacesSeen.current = list;
-            const offered = readPref<string[]>(PAIR_OFFERED_PREF, []);
-            const offer = nextOffer(list, before, store.getSnapshot(), offered);
-            if (!offer) return;
-            writePref(PAIR_OFFERED_PREF, [...offered, targetKey(offer)]);
-            writePref(PAIR_OFFER_PREF, offer);
-            return host.showWindow("welcome");
-          })
-          .catch(() => {});
-      }),
-    [host, store],
-  );
+  // Its agents work while the app runs; on a Mac, the permissions they need next, up front.
+  const afterPairing = useRef<(paired: PrepareFor, quiet?: () => void) => void>(() => {});
+  afterPairing.current = (paired, quiet) => {
+    void host.setAutostart(true).catch(() => {});
+    void needsPrepare(host)
+      .then((needed) => {
+        if (!needed) return quiet?.();
+        writePref(PREPARE_PREF, paired);
+        return host.showWindow("welcome");
+      })
+      .catch(() => {});
+  };
+  // Signed in to a workspace this computer doesn't work for yet: it connects by itself, once, and says so.
+  const say = useRef(t);
+  say.current = t;
+  const auto = useRef<AutoPair | null>(null);
+  useEffect(() => {
+    const watching = startAutoPair({
+      host,
+      store,
+      load: () => readPref<AutoPairState | null>(AUTO_PAIR_PREF, null),
+      save: (state) => writePref(AUTO_PAIR_PREF, state),
+      offered: () => readPref<string[]>(PAIR_OFFERED_PREF, []),
+      onPaired: ({ name, server, orgId }, machineId) =>
+        afterPairing.current({ org: name, server, orgId, machineId }, () => {
+          const t = say.current;
+          void host.notify(t("desktop.pair.done", { org: name }), t("desktop.pair.autoBody")).catch(() => {});
+        }),
+    });
+    auto.current = watching;
+    return watching.stop;
+  }, [host, store]);
   // One of its homes was refused by its organization (its token): the next sync asks for a new one, once a
   // while per organization.
   const rotated = useRef(new Map<string, number>());
@@ -343,30 +361,34 @@ export function Popover() {
       const showRequests = () => host.showWindow("popover");
       const localDir = () => host.localServer().then((s) => s.dir);
       const revealFolder = (path: string) => host.revealFolder(path);
-      // Its agents work while the app runs; on a Mac, the permissions they need next, up front.
       const onPaired = (org: string) => {
-        void host.setAutostart(true).catch(() => {});
-        if (request.kind !== "connect") return;
-        void needsPrepare(host)
-          .then((needed) => {
-            if (!needed) return;
-            writePref(PREPARE_PREF, { org, server: request.origin });
-            return host.showWindow("welcome");
-          })
-          .catch(() => {});
+        if (request.kind === "connect") afterPairing.current({ org, server: request.origin });
       };
-      answerThisMac(
-        {
-          store,
-          openPrefs: openPrefsOn,
-          showRequests,
-          localDir,
-          revealFolder,
-          onPaired,
-          openPrivacy: (pane) => host.openPrivacy(pane),
-        },
-        request,
-      )
+      const deps = {
+        store,
+        openPrefs: openPrefsOn,
+        showRequests,
+        localDir,
+        revealFolder,
+        onPaired,
+        openPrivacy: (pane: Parameters<typeof host.openPrivacy>[0]) => host.openPrivacy(pane),
+      };
+      const answer = async () => {
+        if (request.kind !== "connect") return answerThisMac(deps, request);
+        // The site's own pairing goes alone: one of ours under way ends first, and none starts until it is in.
+        const release = await auto.current?.hold();
+        try {
+          const reply = await answerThisMac(deps, request);
+          void joined(store, request.origin, request.orgId)
+            .catch(() => {})
+            .then(release);
+          return reply;
+        } catch (err) {
+          release?.();
+          throw err;
+        }
+      };
+      answer()
         .then(
           (data) => host.thisMacReply(id, true, data ?? null),
           (err: unknown) => host.thisMacReply(id, false, err instanceof Error ? err.message : String(err)),

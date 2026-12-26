@@ -87,6 +87,19 @@ const server = (s: string, signedIn: boolean, orgs: Org[]): ServerWorkspaces => 
 });
 
 describe("workspaces across servers", () => {
+  test("the popover's one call: this computer's code confirmed, and nothing else gets through", async () => {
+    expect(w.sitePathAllowed("POST", "/api/app/organizations/org_1/machines/device/ABCDEFGH/confirm")).toBe(true);
+    for (const [org, code] of [
+      ["../x", "ABCDEFGH"],
+      ["org_1", "../deny"],
+      ["org_1", "AB/CD"],
+    ] as const)
+      await expect(w.confirmPair("https://chat.example.com", org, code)).rejects.toBe("not allowed");
+    await expect(w.confirmPair("https://chat.example.com", "org_1", "ABCDEFGH")).rejects.toBe(
+      "not a server of this app",
+    );
+  });
+
   test("workspaces from /me", () => {
     const me = {
       organizations: [

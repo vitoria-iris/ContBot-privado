@@ -593,12 +593,8 @@ export const desktopEn = {
     body: "{{host}} asked. Agents get commands, the browser and coding tools here. Folders come later, in Preferences.",
     allow: "Allow",
     notNow: "Not now",
-    /** Shown once after sign-in, for a workspace this computer doesn't work for yet. */
-    offerTitle: "Let {{org}}'s agents use this {{device}}?",
-    keepReady: "Keep it ready: open DougBot at login",
-    /** The offer for a server elsewhere that this computer only opens: pairing lends it, it isn't needed to get in. */
-    offerOnlyIf:
-      "Only if you want this {{device}} to do agents' work too. With Not now you still use {{org}} here as usual.",
+    /** The notification once the app connected this computer by itself after sign-in, under "Connected to {{org}}". */
+    autoBody: "Your agents there can use this {{device}} now. Change it in Preferences.",
     /** Over the pairing's switches (Commands, Claude Code, Codex, Browser), on as they start. */
     canDo: "What agents can do here",
     foldersLater: "No folders of yours yet. Add them later in Preferences\u00a0›\u00a0Folders.",

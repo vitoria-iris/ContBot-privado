@@ -8,14 +8,7 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { AppProvider } from "../src/app";
-import {
-  nextOffer,
-  PAIR_OFFER_PREF,
-  PAIR_OFFERED_PREF,
-  type PairTarget,
-  parsePairLink,
-  unpairedWorkspaces,
-} from "../src/control/pair";
+import { parsePairLink, unpairedWorkspaces } from "../src/control/pair";
 import { MAC_ASKED_PREF, PREPARE_PREF } from "../src/control/permissions";
 import type { ServerWorkspaces } from "../src/control/server";
 import { DesktopStore, pairedHomes, type Snapshot } from "../src/control/store";
@@ -63,8 +56,6 @@ async function mount(
 }
 
 afterEach(() => {
-  writePref(PAIR_OFFER_PREF, null);
-  writePref(PAIR_OFFERED_PREF, []);
   writePref(PREPARE_PREF, null);
   writePref(MAC_ASKED_PREF, null);
 });
@@ -129,7 +120,7 @@ describe("pairing from the app", () => {
       expect(parsePairLink(bad)).toBeNull();
   });
 
-  test("offered after sign-in: workspaces that may pair, where agents may work, not paired here yet, once each", () => {
+  test("workspaces this computer could work for: that may pair, where agents may work, not paired here yet", () => {
     const list: ServerWorkspaces[] = [
       {
         server: FAKE_SERVER,
@@ -168,61 +159,6 @@ describe("pairing from the app", () => {
     });
     const snap = { loaded: true, homes: [home("org_acme")] } as unknown as Snapshot;
     expect(unpairedWorkspaces(list, snap).map((t) => t.orgId)).toEqual(["o-norte"]);
-    // Offered right after signing in there: the read before had the server signed out.
-    const signedOut = list.map((s) => ({ ...s, signedIn: false, orgs: [] }));
-    expect(nextOffer(list, signedOut, snap, [])?.name).toBe("Estúdio Norte");
-    expect(nextOffer(list, signedOut, snap, [`${FAKE_SERVER} o-norte`])).toBeNull();
-    // The app's first read, and a read after one where it was already signed in (an unread count changed): nothing.
-    expect(nextOffer(list, null, snap, [])).toBeNull();
-    expect(nextOffer(list, list, snap, [])).toBeNull();
-    // A home whose runner hasn't said yet whether it's paired: nothing offered until it has.
-    const starting = { loaded: true, homes: [{ ...home("org_acme"), status: null }] } as unknown as Snapshot;
-    expect(nextOffer(list, signedOut, starting, [])).toBeNull();
-    expect(nextOffer(list, signedOut, { loaded: false, homes: [] }, [])).toBeNull();
-  });
-
-  test("the card after sign-in: what agents can do, prefilled open; Allow pairs with those and turns on open at login", () => {
-    const target: PairTarget = { server: FAKE_SERVER, orgId: "o-norte", name: "Estúdio Norte", logo: null };
-    writePref(PAIR_OFFER_PREF, target);
-    return mount("welcome", <WindowView name="welcome" />, async (el, host, store) => {
-      await until(() => el.querySelector("h1")?.textContent === "Let Estúdio Norte's agents use this Mac?");
-      expect(readPref(PAIR_OFFER_PREF, null)).toBeNull();
-      // A server this Mac only opens: lending it is optional.
-      expect(el.textContent).toContain(
-        "Only if you want this Mac to do agents' work too. With Not now you still use Estúdio Norte here as usual.",
-      );
-      expect(rowOf(el, "Who can use it")?.querySelector('[role="combobox"]')?.textContent).toBe("Only me");
-      expect(rowOf(el, "Keep it ready: open ContoBot at login")?.querySelector('[role="checkbox"]')).toBeTruthy();
-      expect(el.textContent).toContain("What agents can do here");
-      expect(el.textContent).toContain("No folders of yours yet. Add them later in Preferences\u00a0›\u00a0Folders.");
-      // Commands on; Claude Code, Codex and the browser as the other workspaces here have them.
-      await until(() => rowOf(el, "Codex"));
-      expect(switches(el)).toEqual({ Commands: "true", "Claude Code": "true", Codex: "false", Browser: "false" });
-      expect(rowOf(el, "Commands")?.textContent).toContain("Commands can reach the rest of this Mac");
-      expect(button(el, "Not now")).toBeTruthy();
-      expect(document.activeElement).not.toBe(button(el, "Allow"));
-
-      await act(async () => toggle(el, "Commands"));
-      await act(async () => toggle(el, "Browser"));
-      expect(switches(el)).toMatchObject({ Commands: "false", Browser: "true" });
-      await act(async () => button(el, "Allow")?.click());
-      // A Mac with permissions not on yet: the same window prepares it.
-      await until(() => el.querySelector("h1")?.textContent === "Get this Mac ready");
-      expect(el.textContent).toContain("Connected to Estúdio Norte. Allow these now so its agents never stop to ask.");
-      expect(await host.autostart()).toBe(true);
-      expect(host.site.calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual([
-        expect.stringMatching(/^\/api\/app\/organizations\/o-norte\/machines\/device\/[A-Z0-9]{6}\/confirm$/),
-      ]);
-      // Only me is the server's own default: nothing else is set.
-      expect(host.site.calls.some((c) => c.method === "PATCH")).toBe(false);
-      const norte = () => pairedHomes(store.getSnapshot()).find((h) => h.status?.org?.id === "o-norte");
-      await until(() => norte()?.access?.tools.browser === true);
-      expect(norte()?.access?.tools).toMatchObject({ claude: true, codex: false, commands: false, browser: true });
-
-      await act(async () => button(el, "Continue")?.click());
-      await until(() => el.querySelector('[data-screen="choose"]'));
-      expect(host.mac.setup).toBeNull();
-    });
   });
 
   test("Prepare this Mac: Screen Recording and Local Network asked once, Full Disk Access in Settings; kept for Quit & Reopen", () =>
@@ -301,21 +237,6 @@ describe("pairing from the app", () => {
         },
       },
     ));
-
-  test("a Mac with every permission on: pairing ends on Connected, no Prepare step", () => {
-    writePref(PAIR_OFFER_PREF, { server: FAKE_SERVER, orgId: "o-norte", name: "Estúdio Norte", logo: null });
-    return mount(
-      "welcome",
-      <WindowView name="welcome" />,
-      async (el) => {
-        await until(() => button(el, "Allow"));
-        writePref(MAC_ASKED_PREF, { version: "0.6.0", asked: ["screen", "automation", "network"] });
-        await act(async () => button(el, "Allow")?.click());
-        await until(() => el.querySelector("h1")?.textContent === "Connected to Estúdio Norte");
-      },
-      { macReady: true },
-    );
-  });
 
   test("a pair link to a workspace this Mac works for already: said at once, and no second computer is made", () =>
     mount(

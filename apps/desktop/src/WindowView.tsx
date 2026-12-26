@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "./app";
 import { IPHONE_SETUP_PREF } from "./control/devices";
-import { PAIR_OFFER_PREF, type PairTarget, targetKey } from "./control/pair";
-import { PERMISSION_ASK_PREF, PREPARE_PREF } from "./control/permissions";
+import { type PrepareFor as Pairing, PERMISSION_ASK_PREF, PREPARE_PREF } from "./control/permissions";
 import { readPref, useOnShown, writePref } from "./hooks";
 import type { WindowName } from "./host/types";
 import { FirstRun } from "./windows/FirstRun";
+import { InternetCardFor } from "./windows/InternetRow";
 import { IphoneSetup } from "./windows/IphoneSetup";
 import { Notch } from "./windows/Notch";
-import { Framed, PairOffer, PermissionAskSheet, type PermissionResumed, Prepare } from "./windows/Pair";
+import { Framed, PermissionAskSheet, type PermissionResumed, Prepare } from "./windows/Pair";
 import { Popover } from "./windows/Popover";
 import { Prefs } from "./windows/Prefs";
 
@@ -25,18 +25,17 @@ export function WindowView({ name }: { name: WindowName }) {
   return <Popover />;
 }
 
-type PrepareFor = { org: string; server: string; resumed?: boolean };
+type PrepareFor = Pairing & { resumed?: boolean };
 
 /**
- * Preferences asked for the iPhone setup (`IPHONE_SETUP_PREF`), the popover offers this computer to a workspace
- * (`PAIR_OFFER_PREF`), prepares this Mac after the site paired it (`PREPARE_PREF`) or asks for an OS permission an
- * agent's work waits on (`PERMISSION_ASK_PREF`), each cleared once it shows: there, else the first run. A Prepare
- * step or a permission's sheet macOS quit the app in the middle of comes back first (`resumed`).
+ * Preferences asked for the iPhone setup (`IPHONE_SETUP_PREF`), the popover prepares this Mac once it is paired
+ * (`PREPARE_PREF`) or asks for an OS permission an agent's work waits on (`PERMISSION_ASK_PREF`), each cleared once it
+ * shows: there, else the first run. A Prepare step or a permission's sheet macOS quit the app in the middle of comes
+ * back first (`resumed`).
  */
 function Welcome() {
   const host = useHost();
   const [iphone, setIphone] = useState(() => readPref(IPHONE_SETUP_PREF, false));
-  const [offer, setOffer] = useState(() => readPref<PairTarget | null>(PAIR_OFFER_PREF, null));
   const [prepare, setPrepare] = useState(() => readPref<PrepareFor | null>(PREPARE_PREF, null));
   const [permission, setPermission] = useState(() => readPref(PERMISSION_ASK_PREF, false));
   const [reopened, setReopened] = useState<PermissionResumed | null>(null);
@@ -64,9 +63,6 @@ function Welcome() {
     if (iphone) writePref(IPHONE_SETUP_PREF, false);
   }, [iphone]);
   useEffect(() => {
-    if (offer) writePref(PAIR_OFFER_PREF, null);
-  }, [offer]);
-  useEffect(() => {
     if (prepare) writePref(PREPARE_PREF, null);
   }, [prepare]);
   useEffect(() => {
@@ -74,11 +70,6 @@ function Welcome() {
   }, [permission]);
   // Cleared here too: asked again while it already shows, the state doesn't change and the effect wouldn't run.
   useOnShown("welcome", () => {
-    const asked = readPref<PairTarget | null>(PAIR_OFFER_PREF, null);
-    if (asked) {
-      writePref(PAIR_OFFER_PREF, null);
-      setOffer(asked);
-    }
     if (readPref(PERMISSION_ASK_PREF, false)) {
       writePref(PERMISSION_ASK_PREF, false);
       setPermission(true);
@@ -119,21 +110,14 @@ function Welcome() {
             setPrepare(null);
             hide();
           }}
-        />
+        >
+          {prepare.orgId && prepare.machineId && (
+            <InternetCardFor server={prepare.server} orgId={prepare.orgId} machineId={prepare.machineId} />
+          )}
+        </Prepare>
       </Framed>
     );
   if (resuming) return null;
-  if (offer)
-    return (
-      <PairOffer
-        key={targetKey(offer)}
-        target={offer}
-        onClose={() => {
-          setOffer(null);
-          hide();
-        }}
-      />
-    );
   return <FirstRun />;
 }
 
