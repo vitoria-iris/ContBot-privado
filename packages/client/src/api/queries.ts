@@ -6640,7 +6640,11 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
     // conversation reads again when it is shown.
     if (!openScreens.get(qc)?.has(`${orgId}:${e.channelId}`)) markStaleOncePerBurst(qc, orgId, e.channelId);
     if (e.dm) readOncePerBurst(`${orgId}:dms`, () => void qc.invalidateQueries({ queryKey: keys.dms(orgId) }));
-    else readOncePerBurst(`${orgId}:channels`, () => void qc.invalidateQueries({ queryKey: keys.channels(orgId), exact: true }));
+    else
+      readOncePerBurst(
+        `${orgId}:channels`,
+        () => void qc.invalidateQueries({ queryKey: keys.channels(orgId), exact: true }),
+      );
     if (e.threadId) {
       const store = threadActivityOf(qc);
       const key = `${orgId}:${e.channelId}`;

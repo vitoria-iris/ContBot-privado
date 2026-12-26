@@ -5,8 +5,8 @@ import { linkPill } from "@contobot/client/lib/link-pills";
 import {
   headingId,
   INLINE,
-  MENTION,
   type MdBlock,
+  MENTION,
   parseMarkdown,
   parseWikiToken,
   SAFE_URL,

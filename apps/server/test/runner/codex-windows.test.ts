@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   CODEX_WINDOWS_CONFIG,
   codexExeBehindShim,
-  codexSandboxUnsure,
   codexLaunch,
+  codexSandboxUnsure,
   codexStdinPrompt,
   MXC_CHECK_ARGS,
   runMxcCheck,

@@ -78,9 +78,9 @@ import { secretsEnvHash } from "../../runner/secrets";
 import { claudeSessionFile } from "../../runner/tasks";
 import { WORK_HOLD_LOW_MEM_QUIET_MS, WORK_HOLD_QUIET_MS } from "../../runner/work-hold";
 import {
+  errorCode,
   LINUX_ARGUMENT_BYTES,
   LONG_INSTRUCTIONS,
-  errorCode,
   longestArgument,
   removeDirs,
   tempDir,

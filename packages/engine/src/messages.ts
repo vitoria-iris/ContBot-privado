@@ -39,8 +39,8 @@ import {
   publishMessageCreated,
   publishUserEvent,
 } from "./events";
-import { cutText, cutTextEnd } from "./format";
 import { withOwnFileLinks } from "./file-links";
+import { cutText, cutTextEnd } from "./format";
 import { pictureSize } from "./image-size";
 import {
   appAuthorOf,

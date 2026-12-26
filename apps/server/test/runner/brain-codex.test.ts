@@ -36,9 +36,9 @@ import { CODEX_MCP_SERVER } from "../../runner/mcp";
 import { agentWorkspace } from "../../runner/paths";
 import type { Spawn } from "../../runner/scope-gate";
 import {
+  errorCode,
   LINUX_ARGUMENT_BYTES,
   LONG_INSTRUCTIONS,
-  errorCode,
   longestArgument,
   removeDirs,
   tempDir,
