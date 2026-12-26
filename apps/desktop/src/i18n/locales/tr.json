@@ -523,9 +523,7 @@
     "body": "{{host}} istedi. Ajanlar komutları, tarayıcıyı ve kodlama araçlarını kullanır. Klasörleri sonra Tercihler'den eklersin.",
     "allow": "İzin ver",
     "notNow": "Şimdi değil",
-    "offerTitle": "{{org}} ajanları bu {{device}} cihazını kullanabilsin mi?",
-    "keepReady": "Hazır tut: oturum açılınca DougBot'i başlat",
-    "offerOnlyIf": "Yalnızca bu {{device}} cihazının da ajanların işini yapmasını istiyorsan. Şimdi değil dersen {{org}} alanını burada her zamanki gibi kullanmaya devam edersin.",
+    "autoBody": "Oradaki ajanların artık bu {{device}} cihazını kullanabilir. Bunu Tercihler'den değiştirebilirsin.",
     "canDo": "Ajanların burada yapabilecekleri",
     "foldersLater": "Henüz hiçbir klasörün yok. Daha sonra Tercihler › Klasörler bölümünden ekle.",
     "linkTitle": "Bu {{device}} cihazı {{org}} ile bağlansın mı?",
@@ -534,6 +532,7 @@
     "linkBody": "Bunu sen istemediysen Şimdi değil seçeneğini seç.",
     "waiting": "{{by}} kişisinin içeri almasını bekliyor…",
     "done": "{{org}} ile bağlandı",
+    "already": "Bu {{device}} zaten {{org}} ile bağlı",
     "internet": "Ajanlar bu bilgisayarın internetini kullanır",
     "internetOn": "Ajanların açtığı siteler konumunu görür",
     "internetOff": "Kapalı: ajanlar her zamanki bağlantılarını kullanır",
@@ -544,8 +543,7 @@
     "denied": "{{by}} içeri almadı. Hiçbir şey değişmedi.",
     "letOrg": "{{org}} ajanları bu {{device}} cihazını kullanabilsin",
     "canUse": "Ajanlar kullanabilir",
-    "notUsing": "Ajanları bu {{device}} cihazını kullanmıyor",
-    "already": "Bu {{device}} zaten {{org}} ile bağlı"
+    "notUsing": "Ajanları bu {{device}} cihazını kullanmıyor"
   },
   "prepare": {
     "title": "Bu {{device}} cihazını hazırla",

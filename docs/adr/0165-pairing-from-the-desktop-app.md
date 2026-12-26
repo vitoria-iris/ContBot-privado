@@ -1,6 +1,6 @@
 # 0165. Pairing a computer from the desktop app, Cloud included
 
-- Status: Accepted
+- Status: Accepted; §2's card after sign-in replaced by doug-0227 (the app connects by itself)
 - Date: 2026-11-09
 - Supersedes: ADR 0066 §3 ("a link never pairs this computer") and §4/§5 (agentes.chat is a plain client, agents
   here only for your own server), for the devices people bring

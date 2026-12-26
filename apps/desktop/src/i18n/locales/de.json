@@ -523,9 +523,7 @@
     "body": "{{host}} hat angefragt. Agenten bekommen Befehle, Browser und Programmiertools. Ordner folgen später in den Einstellungen.",
     "allow": "Erlauben",
     "notNow": "Nicht jetzt",
-    "offerTitle": "Agenten von {{org}} diesen {{device}} nutzen lassen?",
-    "keepReady": "Bereithalten: DougBot bei der Anmeldung öffnen",
-    "offerOnlyIf": "Nur wenn dieser {{device}} auch Arbeit der Agenten übernehmen soll. Mit Nicht jetzt nutzt du {{org}} hier wie gewohnt.",
+    "autoBody": "Deine Agenten dort können diesen {{device}} jetzt nutzen. Ändern kannst du das in den Einstellungen.",
     "canDo": "Was Agenten hier tun können",
     "foldersLater": "Noch keine Ordner von dir. Füge sie später unter Einstellungen › Ordner hinzu.",
     "linkTitle": "Diesen {{device}} mit {{org}} verbinden?",
@@ -534,6 +532,7 @@
     "linkBody": "Wenn du das nicht angefragt hast, wähle Nicht jetzt.",
     "waiting": "Warte, bis {{by}} ihn hereinlässt…",
     "done": "Mit {{org}} verbunden",
+    "already": "Dieser {{device}} ist bereits mit {{org}} verbunden",
     "internet": "Agenten nutzen die Internetverbindung dieses Computers",
     "internetOn": "Websites, die die Agenten öffnen, sehen deinen Standort",
     "internetOff": "Aus: Agenten nutzen ihre übliche Verbindung",
@@ -544,8 +543,7 @@
     "denied": "{{by}} hat ihn nicht hereingelassen. Nichts hat sich geändert.",
     "letOrg": "Agenten von {{org}} diesen {{device}} nutzen lassen",
     "canUse": "Agenten können ihn nutzen",
-    "notUsing": "Ihre Agenten nutzen diesen {{device}} nicht",
-    "already": "Dieser {{device}} ist bereits mit {{org}} verbunden"
+    "notUsing": "Ihre Agenten nutzen diesen {{device}} nicht"
   },
   "prepare": {
     "title": "Diesen {{device}} vorbereiten",

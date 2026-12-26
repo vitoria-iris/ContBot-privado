@@ -158,6 +158,7 @@ describe("each window may call every app command its code calls", () => {
     expect(ANSWERS.get("local_server_install")).toEqual(["welcome"]);
     expect(ANSWERS.get("local_server_erase")).toEqual(["prefs"]);
     expect(ANSWERS.get("site_fetch")).toEqual(["prefs", "welcome"]);
+    expect(ANSWERS.get("pair_confirm")).toEqual(["popover"]);
   });
 
   test("every command a window's table lists is answered by a handler, and every handler is in a table", () => {

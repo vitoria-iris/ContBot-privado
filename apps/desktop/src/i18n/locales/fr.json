@@ -527,9 +527,7 @@
     "body": "{{host}} a demandé. Les agents auront commandes, navigateur et outils de code. Les dossiers ensuite, en Préférences.",
     "allow": "Autoriser",
     "notNow": "Plus tard",
-    "offerTitle": "Laisser les agents de {{org}} utiliser ce {{device}} ?",
-    "keepReady": "Le garder prêt : ouvrir DougBot à la connexion",
-    "offerOnlyIf": "Seulement si vous voulez que ce {{device}} fasse aussi le travail des agents. Avec Plus tard, vous utilisez toujours {{org}} ici comme d'habitude.",
+    "autoBody": "Vos agents là-bas peuvent maintenant utiliser ce {{device}}. Modifiez ce choix dans les Préférences.",
     "canDo": "Ce que les agents peuvent faire ici",
     "foldersLater": "Aucun de vos dossiers pour l'instant. Ajoutez-les plus tard dans Préférences › Dossiers.",
     "linkTitle": "Connecter ce {{device}} à {{org}} ?",
@@ -538,6 +536,7 @@
     "linkBody": "Si vous n'avez rien demandé, choisissez Plus tard.",
     "waiting": "En attente que {{by}} le laisse entrer…",
     "done": "Connecté à {{org}}",
+    "already": "Ce {{device}} est déjà connecté à {{org}}",
     "internet": "Les agents utilisent la connexion internet de cet ordinateur",
     "internetOn": "Les sites que les agents ouvrent voient votre emplacement",
     "internetOff": "Coupé : les agents utilisent leur connexion habituelle",
@@ -548,8 +547,7 @@
     "denied": "{{by}} ne l'a pas laissé entrer. Rien n'a changé.",
     "letOrg": "Laisser les agents de {{org}} utiliser ce {{device}}",
     "canUse": "Les agents peuvent l'utiliser",
-    "notUsing": "Ses agents n'utilisent pas ce {{device}}",
-    "already": "Ce {{device}} est déjà connecté à {{org}}"
+    "notUsing": "Ses agents n'utilisent pas ce {{device}}"
   },
   "prepare": {
     "title": "Préparer ce {{device}}",

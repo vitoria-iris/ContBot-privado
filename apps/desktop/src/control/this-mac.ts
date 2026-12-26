@@ -146,15 +146,10 @@ export async function answerThisMac(deps: ThisMacDeps, request: ThisMacRequest):
 /**
  * Starts the runner's device-code sign-in with `origin` for `orgId` and resolves with its code, which whoever pairs
  * confirms with their session (the site, or the app's own windows through `site_fetch`); null when already connected.
- * Once paired, a new home gets `tools` (the pairing sheet's choices) over the open defaults.
+ * Once paired, a new home gets the open defaults (`firstTools`).
  */
 export async function connect(
-  {
-    store,
-    codeTimeoutMs = 20_000,
-    onPaired,
-    tools = {},
-  }: Pick<ThisMacDeps, "store" | "codeTimeoutMs" | "onPaired"> & { tools?: Partial<PairTools> },
+  { store, codeTimeoutMs = 20_000, onPaired }: Pick<ThisMacDeps, "store" | "codeTimeoutMs" | "onPaired">,
   orgId: string,
   origin: string,
 ): Promise<ThisMacConnect> {
@@ -185,7 +180,7 @@ export async function connect(
     });
   });
   // A home that comes back keeps the access its runner kept.
-  void whenPaired(store, homeId, back ? null : tools, onPaired);
+  void whenPaired(store, homeId, back ? null : {}, onPaired);
   try {
     await store.request(homeId, { type: "pair.start", server: origin });
   } catch (err) {
