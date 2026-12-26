@@ -13,6 +13,8 @@ import {
   notePlanLimit,
   planLimitOf,
   postPersonMessage,
+  RESUME_GAP_MS,
+  setAgentBrain,
   setStandInOrder,
   usageWaitKey,
   wakeOnRoom,
@@ -383,4 +385,161 @@ test("the reserve's renewal wakes the run too, though it waits in its own accoun
     at: iso(1000),
   };
   expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", ids.gpt, room as never)).toEqual([run?.id as string]);
+});
+
+/** The same agent with a backup order of its own (docs/adr/doug-0171): its Claude account, then `backups`. */
+async function ownOrder(
+  { fx, machineId }: Pick<Awaited<ReturnType<typeof world>>, "fx" | "machineId">,
+  backups: Array<{ kind: "codex" | "antigravity"; machineAccountId: string | null; model?: string }>,
+) {
+  await setAgentBrain({ db: fx.db }, fx.owner.id, fx.org.id, fx.agent.id, {
+    fallbackMode: "custom",
+    fallbacks: backups.map((b) => ({ ...b, machineId })),
+  });
+}
+
+const reading = (used: number, at = 1000) =>
+  ({
+    windows: [{ kind: "five_hour", usedPercent: used, resetsAt: iso(5 * 3600_000) }],
+    source: "turn",
+    at: iso(at),
+  }) as never;
+
+test("an agent with its own backup order goes on as soon as a backup has room again", async () => {
+  const w = await world();
+  const { fx, machineId, ids } = w;
+  await ownOrder(w, [{ kind: "codex", machineAccountId: ids.gpt }]);
+  const seen: string[] = [];
+  const answers = (kind: "claude_code" | "codex"): Brain => ({
+    kind,
+    async *run(turn) {
+      seen.push(turn.account?.id ?? "own");
+      yield { type: "done", text: "Pronto pela reserva" };
+    },
+  });
+  const handlers = createJobHandlers({
+    ...fx.jobDeps,
+    brains: { claude_code: () => answers("claude_code"), codex: () => answers("codex") },
+    machines: { status: async (id) => statusOf(id) },
+    planLimitGraceMs: 50,
+  });
+  // Both plans are at their limits: the run waits in its own account's line, for a day.
+  notePlanLimit(machineId, "claude_code", iso(24 * 3600_000), Date.now(), ids.claude);
+  notePlanLimit(machineId, "codex", iso(24 * 3600_000), Date.now(), ids.gpt);
+  await postPersonMessage(fx, fx.owner.id, fx.org.id, fx.general.id, { body: "@dev oi" });
+  await drainOutbox(fx.db, handlers);
+  const [run] = await fx.db.select().from(schema.agentRuns);
+  expect(run?.status).toBe("waiting_input");
+  expect((run?.transcript as { waitingForBrain?: Wait } | undefined)?.waitingForBrain?.waitKey).toBe(
+    usageWaitKey({ code: "plan_limit", machineId, kind: "claude_code", accountId: ids.claude }),
+  );
+  expect(seen).toEqual([]);
+
+  // Back, but about to hand over again: a turn wouldn't start there, so nobody is woken.
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", ids.gpt, reading(97))).toEqual([]);
+  // Another account of the same plan says nothing about this one, nor does the computer's own sign-in.
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", crypto.randomUUID(), reading(3))).toEqual([]);
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", undefined, reading(3))).toEqual([]);
+
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", ids.gpt, reading(3))).toEqual([run?.id as string]);
+  await drainOutbox(fx.db, handlers);
+  expect(seen).toEqual([ids.gpt]);
+  const [after] = await fx.db.select().from(schema.agentRuns);
+  expect(after?.status).toBe("done");
+});
+
+/** Runs parked on the Claude account's limit, written as `waitForUsage` leaves them. */
+async function parkRuns(
+  { fx, machineId, ids }: Awaited<ReturnType<typeof world>>,
+  waits: Array<{ since: number; background?: boolean; wait?: Record<string, unknown>; parkedAt?: number }>,
+) {
+  const now = Date.now();
+  const rows = await fx.db
+    .insert(schema.agentRuns)
+    .values(
+      waits.map((w, i) => {
+        const trigger = crypto.randomUUID();
+        return {
+          orgId: fx.org.id,
+          agentId: fx.agent.id,
+          channelId: fx.general.id,
+          threadRootId: trigger,
+          triggerMessageId: trigger,
+          trigger: "mention" as const,
+          hop: 1,
+          status: "waiting_input" as const,
+          background: w.background ?? false,
+          createdAt: new Date(now - 7200_000 + i),
+          transcript: {
+            waitingForBrain: {
+              kind: "claude_code",
+              machineId: "",
+              code: "plan_limit",
+              waitId: crypto.randomUUID(),
+              waitKey: usageWaitKey({ code: "plan_limit", machineId, kind: "claude_code", accountId: ids.claude }),
+              until: iso(24 * 3600_000),
+              model: "sonnet",
+              since: now - w.since,
+              ...w.wait,
+            },
+            usageWait: { since: now - w.since, step: 0, parkedAt: now - (w.parkedAt ?? 3600_000) },
+          } as never,
+        };
+      }),
+    )
+    .returning({ id: schema.agentRuns.id });
+  return rows.map((r) => r.id);
+}
+
+test("a backup's room wakes its waits in line order, a minute apart, and leaves the ones that just tried or wait on a budget", async () => {
+  const w = await world();
+  const { fx, machineId, ids } = w;
+  await ownOrder(w, [{ kind: "codex", machineAccountId: ids.gpt }]);
+  const [routine, second, first] = await parkRuns(w, [
+    { since: 9 * 3600_000, background: true },
+    { since: 2 * 3600_000 },
+    { since: 3 * 3600_000 },
+    // Woken into the same limit a minute ago; about to resume by itself; paused on its agent's budget.
+    { since: 4 * 3600_000, wait: { steady: true }, parkedAt: 60_000 },
+    { since: 4 * 3600_000, wait: { until: iso(10_000) } },
+    { since: 4 * 3600_000, wait: { code: "usage_pause", source: "budget" } },
+  ]);
+  const now = Date.now();
+  const woken = await wakeOnRoom(fx.db, fx.org.id, machineId, "codex", ids.gpt, reading(3), now);
+  expect(woken).toEqual([first, second, routine] as string[]);
+  const jobs = await fx.db
+    .select({ payload: schema.outbox.payload, at: schema.outbox.nextAttemptAt })
+    .from(schema.outbox)
+    .where(eq(schema.outbox.kind, "agent_run.execute"));
+  const at = new Map(jobs.map((j) => [(j.payload as { runId: string }).runId, j.at.getTime()]));
+  expect(woken.map((id) => at.get(id))).toEqual([now, now + RESUME_GAP_MS, now + 2 * RESUME_GAP_MS]);
+});
+
+test("a backup on Antigravity's other pool goes on while the Gemini group is full; one on Gemini waits", async () => {
+  const w = await world();
+  const { fx, machineId } = w;
+  const agy = crypto.randomUUID();
+  await fx.db.insert(schema.machineAccounts).values({
+    id: agy,
+    orgId: fx.org.id,
+    machineId,
+    createdBy: fx.owner.id,
+    status: "active",
+    shared: true,
+    kind: "antigravity",
+    label: "Google",
+  });
+  const [run] = await parkRuns(w, [{ since: 3600_000 }]);
+  const usage = {
+    windows: [
+      { kind: "seven_day", usedPercent: 100, resetsAt: iso(5 * 3600_000) },
+      { kind: "other", label: "Claude and GPT models · 7d", usedPercent: 3, resetsAt: iso(5 * 3600_000) },
+    ],
+    source: "turn",
+    at: iso(1000),
+  } as never;
+  await ownOrder(w, [{ kind: "antigravity", machineAccountId: agy, model: "gemini-3.5-flash" }]);
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "antigravity", agy, usage)).toEqual([]);
+  await ownOrder(w, [{ kind: "antigravity", machineAccountId: agy, model: "claude-opus-4-6-thinking" }]);
+  expect(await wakeOnRoom(fx.db, fx.org.id, machineId, "antigravity", agy, usage)).toEqual([run as string]);
 });

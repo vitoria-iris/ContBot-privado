@@ -1,14 +1,15 @@
 import type { PlanUsage, PubSub } from "@contobot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@contobot/db";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@contobot/db";
 import { serverText } from "@contobot/i18n";
 import type { AppLocale } from "@contobot/i18n/locale";
+import { isAutoModel } from "@contobot/providers";
 import { extraUsageLeft, modelQuota, PLAN_PAUSE, planBinding, planState, planWindows } from "@contobot/ui/plan-state";
 import { ACCESS_COLUMNS, type AgentAccessFields, managesRoutinesOf, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { UUID } from "./authority";
-import { forgetPlanLimit, storedPlanUsage } from "./brains/select";
-import type { BrainKind } from "./brains/types";
+import { forgetPlanLimit, handsOver, limitKey, storedPlanUsage } from "./brains/select";
+import { type BrainKind, isComputerBrain } from "./brains/types";
 import { mayStopRun, runRequester } from "./cancel";
 import { ConflictError, ForbiddenError } from "./errors";
 import { publishMessageCreated } from "./events";
@@ -212,7 +213,8 @@ export async function lineHeadLooks(db: Executor, orgId: string, key: string, no
  * reading puts back under the pause line for its own model (`longWorkHasRoom`). Without the reading's word a pause would
  * sleep on its timer, a reset a day away or, behind the head of an unknown reset, the line's day-long safety timer. A
  * wait that parked again right after a wake (`steady`) isn't woken for `REPARK_STEADY_MS` after that park (a wait behind
- * the head of an unknown reset sleeps on a day's safety timer, so it must still be woken later).
+ * the head of an unknown reset sleeps on a day's safety timer, so it must still be woken later). A reading also wakes the
+ * waits of agents that have this sign-in in a backup order of their own, in the same line and under the same rules.
  */
 export async function wakePlanWaits(
   db: Executor,
@@ -224,7 +226,7 @@ export async function wakePlanWaits(
   /** Only waits on a model of Antigravity's other group's pool (`ownPoolModel`): its Gemini group is still full. */
   onlyPool = false,
 ): Promise<string[]> {
-  const { agentRuns, agents } = schema;
+  const { agentAiFallbacks, agentRuns, agents } = schema;
   const fields = {
     id: agentRuns.id,
     background: agentRuns.background,
@@ -235,6 +237,8 @@ export async function wakePlanWaits(
     parkedAt: sql<string | null>`${agentRuns.transcript}->'usageWait'->>'parkedAt'`,
     createdAt: agentRuns.createdAt,
   };
+  const rested = sql`(not (${agentRuns.transcript}->'waitingForBrain' ? 'steady')
+    or coalesce((${agentRuns.transcript}->'usageWait'->>'parkedAt')::bigint, 0) < ${now - REPARK_STEADY_MS})`;
   const parked = (code: SQL) =>
     and(
       eq(agentRuns.orgId, orgId),
@@ -244,8 +248,7 @@ export async function wakePlanWaits(
       // wakes it, and its resume starts on its agent's own account.
       sql`(${agentRuns.transcript}->'waitingForBrain'->>'waitKey' = ${key}
         or coalesce(${agentRuns.transcript}->'waitingForBrain'->'wakeKeys', '[]'::jsonb) ? ${key})`,
-      sql`(not (${agentRuns.transcript}->'waitingForBrain' ? 'steady')
-        or coalesce((${agentRuns.transcript}->'usageWait'->>'parkedAt')::bigint, 0) < ${now - REPARK_STEADY_MS})`,
+      rested,
       room
         ? sql`not (${agentRuns.transcript}->'waitingForBrain' ? 'scope')`
         : sql`(not (${agentRuns.transcript}->'waitingForBrain' ? 'model') or ${agentRuns.transcript}->'waitingForBrain'->>'model' is not distinct from ${model})`,
@@ -277,45 +280,58 @@ export async function wakePlanWaits(
           .limit(100)
       ).filter((r) => longWorkHasRoom(planReading(reading, r.waitModel, paysExtraUsage(r), now)))
     : [];
-  const due = [...limits, ...pauses]
+  // The runs of agents with a backup order of their own that has this sign-in on it (docs/adr/doug-0171): whatever they
+  // wait on, their resume goes on here, so a backup is asked as a turn on it would be (`pickCustomSlot`): on its own
+  // model, and only while it isn't itself about to hand over (`handsOver`).
+  const [, , kind] = key.split(":");
+  const plan = planOfWaitKey(key);
+  const reserves =
+    room && plan?.machineId && isComputerBrain(kind)
+      ? (
+          await db
+            .select({ ...fields, slotModel: agentAiFallbacks.model })
+            .from(agentRuns)
+            .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+            .innerJoin(
+              agentAiFallbacks,
+              and(eq(agentAiFallbacks.orgId, agentRuns.orgId), eq(agentAiFallbacks.agentId, agentRuns.agentId)),
+            )
+            .where(
+              and(
+                eq(agentRuns.orgId, orgId),
+                eq(agentRuns.status, "waiting_input"),
+                eq(agents.fallbackMode, "custom"),
+                // The ones in this sign-in's own line were read above, under its own rules.
+                sql`${agentRuns.transcript}->'waitingForBrain'->>'waitKey' is distinct from ${key}`,
+                eq(agentAiFallbacks.kind, kind),
+                eq(agentAiFallbacks.machineId, plan.machineId),
+                // A backup with no account is the computer's own sign-in, as in the key.
+                plan.accountId
+                  ? eq(agentAiFallbacks.machineAccountId, plan.accountId)
+                  : isNull(agentAiFallbacks.machineAccountId),
+                sql`(${agentRuns.transcript}->'waitingForBrain'->>'code' = 'plan_limit'
+                  or (${agentRuns.transcript}->'waitingForBrain'->>'code' = 'usage_pause'
+                    and ${agentRuns.transcript}->'waitingForBrain'->>'source' is distinct from 'budget'))`,
+                rested,
+              ),
+            )
+            .orderBy(agentRuns.createdAt)
+            .limit(100)
+        ).filter(
+          (r) =>
+            !handsOver(
+              limitKey(plan.machineId as string, kind, plan.accountId ?? undefined),
+              room.usage,
+              now,
+              kind,
+              isAutoModel(r.slotModel) ? null : r.slotModel,
+            ),
+        )
+      : [];
+  const due = [...new Map([...limits, ...pauses, ...reserves].map((r) => [r.id, r])).values()]
     .map((r) => ({ ...r, since: Number(r.since), parkedAt: Number(r.parkedAt ?? r.since) }))
     .filter((r) => r.waitId && !(Date.parse(r.until ?? "") <= now + RESUME_GAP_MS) && !(room && r.parkedAt >= room.at))
     .sort(inLineOrder);
-  const wokenIds = new Set(due.map((r) => r.id));
-  const [waitMachineId, waitKind, waitAccountId] = key.split(":");
-  if (room && waitMachineId && waitKind && /^[0-9a-f-]{36}$/i.test(waitMachineId)) {
-    const accountMatch =
-      waitAccountId && /^[0-9a-f-]{36}$/i.test(waitAccountId)
-        ? sql`(f.machine_account_id is null or f.machine_account_id = ${waitAccountId}::uuid)`
-        : sql`f.machine_account_id is null`;
-    const customParked = await db
-      .select(fields)
-      .from(agentRuns)
-      .innerJoin(agents, eq(agents.id, agentRuns.agentId))
-      .where(
-        and(
-          eq(agentRuns.orgId, orgId),
-          eq(agentRuns.status, "waiting_input"),
-          eq(agents.fallbackMode, "custom"),
-          sql`${agentRuns.transcript}->'waitingForBrain'->>'code' in ('plan_limit', 'usage_pause')`,
-          sql`exists (
-            select 1 from agent_ai_fallbacks f
-            where f.org_id = ${agents.orgId}
-              and f.agent_id = ${agents.id}
-              and f.kind = ${waitKind}
-              and f.machine_id = ${waitMachineId}::uuid
-              and ${accountMatch}
-          )`,
-        ),
-      )
-      .limit(100);
-    for (const r of customParked) {
-      if (!wokenIds.has(r.id) && r.waitId) {
-        wokenIds.add(r.id);
-        due.push({ ...r, since: Number(r.since), parkedAt: Number(r.parkedAt ?? r.since) });
-      }
-    }
-  }
   for (const [i, r] of due.entries()) {
     await enqueue(db, {
       orgId,
