@@ -32,7 +32,7 @@ import { cleanAnnotations, cleanViewport, originPattern, PAGE_MAX, type PageAnno
 import { el, followTheme, SERVER_KEY, savedServer, setupForm, THEME_KEY, t } from "./setup";
 import { taskTitle } from "./task-title";
 import { clock, type Recorder, startRecording, VOICE_MAX_MS } from "./voice";
-import { X_ORIGINS, X_REPLY_KEY, type XReplySent } from "./x-replies";
+import { X_ORIGINS, X_REPLIES_ON, X_REPLY_KEY, type XReplySent } from "./x-replies";
 
 /*
  * The side panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): one per tab, bound to it, and its own
@@ -2535,7 +2535,7 @@ const isX = (url: string) => /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url);
  */
 async function drawXOffer() {
   const bar = ui.xBar;
-  if (!bar || tabId === undefined || !api || !orgId) return;
+  if (!X_REPLIES_ON || !bar || tabId === undefined || !api || !orgId) return;
   const tab = await chrome.tabs.get(tabId).catch(() => undefined);
   const allowed = await chrome.permissions.contains({ origins: [...X_ORIGINS] }).catch(() => false);
   if (!tab?.url || !isX(tab.url) || allowed) {

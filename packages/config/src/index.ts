@@ -13,10 +13,7 @@ export {
 } from "./connectors";
 export {
   CONTOBOT_EXTENSION_ID,
-  CONTOBOT_STORE_EXTENSION_ID,
   type Config,
-  DOUGBOT_EXTENSION_ID,
-  DOUGBOT_STORE_EXTENSION_ID,
   type EnvVarDefinition,
   type EnvVarName,
   envVars,

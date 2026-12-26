@@ -46,6 +46,21 @@ ContoBot's extension does not do it, on purpose: the page beside the panel may b
 request carries the page's address and title; the text goes only when an agent reads the page for the work asked, or the
 person sends it. Don't bring it in from the original project.
 
+### 3. Its own identity
+
+- The manifest's `key` is ContoBot's, so the copy loaded by hand has an id of its own (`CONTOBOT_EXTENSION_ID`). The
+  private half was thrown away: it signs nothing, since the store makes its own key and the store package carries none.
+- The server no longer accepts the original project's two ids by default.
+- The store's id is written in one place, `EXTENSION_STORE_ID` (`packages/i18n/src/brand.ts`), empty until the first
+  upload. While it is empty a button to the store says "Em breve".
+- Names kept inside the browser (storage keys, ports) stay as they are: nobody sees them.
+
+### 4. Replies on X are hidden
+
+ContoBot has no account on X to call. The catalog, the connected list and the panel show nothing of
+[doug-0148](doug-0148-x-replies.md) (`xRepliesFeature`, `X_REPLIES_ON`), and no script goes to x.com, although the
+extension may reach every site. Code, routes and what a workspace set up are kept; both switches bring it back.
+
 ## Checks
 
 `apps/extension/test/risk.test.ts` and `agents-approval.test.ts`; in a real Chrome, `bun

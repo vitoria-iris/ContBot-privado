@@ -279,6 +279,7 @@
       "name": "@contobot/config",
       "version": "0.0.0",
       "dependencies": {
+        "@contobot/i18n": "workspace:*",
         "zod": "^4.6.5",
       },
     },

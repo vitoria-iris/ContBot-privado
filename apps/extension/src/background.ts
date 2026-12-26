@@ -54,7 +54,16 @@ import {
   type ToStatusPage,
   type WorkerSnapshot,
 } from "./settings";
-import { cleanXReply, X_ORIGINS, X_REPLY_KEY, X_SCRIPT_ID, type XReply, xReplyBody, xReplyPage } from "./x-replies";
+import {
+  cleanXReply,
+  X_ORIGINS,
+  X_REPLIES_ON,
+  X_REPLY_KEY,
+  X_SCRIPT_ID,
+  type XReply,
+  xReplyBody,
+  xReplyPage,
+} from "./x-replies";
 
 /**
  * ContoBot Chrome extension service worker:
@@ -518,7 +527,7 @@ chrome.runtime.onConnect.addListener((port) => {
 
 /** The script on x.com runs only while the person allows the extension there (asked once, in the panel). */
 async function syncXScript() {
-  const allowed = await chrome.permissions.contains({ origins: [...X_ORIGINS] }).catch(() => false);
+  const allowed = X_REPLIES_ON && (await chrome.permissions.contains({ origins: [...X_ORIGINS] }).catch(() => false));
   const have = await chrome.scripting.getRegisteredContentScripts({ ids: [X_SCRIPT_ID] }).catch(() => []);
   if (allowed && have.length === 0) {
     await chrome.scripting
@@ -598,6 +607,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
 
   // A reply on X that mentions ContoBot, from the script on x.com (only there).
   if (msg.__contobotXReply === 1) {
+    if (!X_REPLIES_ON) return;
     const tabId = sender.tab?.id;
     const at = sender.tab?.url ?? sender.url ?? "";
     if (tabId === undefined || !/^https:\/\/(x|twitter)\.com\//.test(at)) return;

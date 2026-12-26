@@ -8,6 +8,12 @@
 /** The accounts on X a reply can call (the original project's handle, until ContoBot has its own): a reply that mentions one of them is a call to the X agent. */
 export const X_HANDLES = ["dougbotapp"] as const;
 
+/**
+ * Off: ContoBot has no account on X to call yet (docs/adr/doug-0228-extension-for-accounting-and-the-store.md). The
+ * panel offers nothing and no script goes to x.com; one left by an earlier version is taken away.
+ */
+export const X_REPLIES_ON: boolean = false;
+
 /** Where the content script runs, once the person allowed it (an optional host permission). */
 export const X_ORIGINS = ["https://x.com/*", "https://twitter.com/*"] as const;
 

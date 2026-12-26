@@ -161,7 +161,7 @@ if (process.argv.includes("--zip")) {
       data: f.name === "manifest.json" ? storeManifestBytes : new Uint8Array(await Bun.file(f.full).arrayBuffer()),
     })),
   );
-  const zip = `dougbot-extension-${pkg.version}.zip`;
+  const zip = `contobot-extension-${pkg.version}.zip`;
   await Bun.write(join(dist, zip), buildZipArchive(entries));
   console.log(`dist/${zip}`);
 } else console.log("dist/");

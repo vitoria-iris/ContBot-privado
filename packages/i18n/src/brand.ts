@@ -10,6 +10,17 @@
 export const BRAND_NAME = "ContoBot";
 
 /**
+ * ContoBot's extension on the Chrome Web Store: the 32 letters the store gives it at the first upload. The one place it
+ * is written: the server accepts that extension and the apps' "get the extension" buttons lead to it. Empty until it
+ * is there: the buttons say "Em breve" (docs/extensao-chrome-publicacao.md, docs/adr/doug-0228).
+ */
+export const EXTENSION_STORE_ID: string = "";
+
+/** The extension's page on the store, or null while there is none. */
+export const extensionStoreUrl = (id: string = EXTENSION_STORE_ID): string | null =>
+  /^[a-p]{32}$/.test(id) ? `https://chromewebstore.google.com/detail/${id}` : null;
+
+/**
  * The name this build had before ContoBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`
  * as a word, like the upstream name; addresses (`dougbot.app`) and the legal files stay as written.
  */
