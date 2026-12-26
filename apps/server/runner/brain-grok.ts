@@ -1,7 +1,9 @@
 import type { EventEmitter } from "node:events";
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { ARGUMENT_MAX_BYTES } from "@contobot/adapters/argument-limit";
 import type { CommandProfile } from "@contobot/adapters/command-policy";
 import type { AgentScope, BrainEffort } from "@contobot/adapters/machine-protocol";
 import { GROK_BALANCE_EXHAUSTED, isAccountId } from "@contobot/adapters/machine-protocol";
@@ -17,11 +19,10 @@ import {
 } from "./accounts";
 import { ClaudeStreamParser, LIMIT_TEXT } from "./brain";
 import { type CodexBrainEvent, CodexThreads, chatFolder, codexProfileOf, codexThreadKey } from "./brain-codex";
-import { cursorPrompt } from "./brain-cursor";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { GROK_BIN, resolveCommand } from "./executors";
-import { CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep } from "./mcp";
+import { CLI_TOOL_TIMEOUT_MS, CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep, toolLabel } from "./mcp";
 import { resolveForAgent } from "./paths";
 import type { Spawn } from "./scope-gate";
 import { agentSecrets } from "./secrets";
@@ -39,7 +40,9 @@ import { type ChildProcess, spawn } from "./spawn";
  *   `~/.grok`): refused, our bridge would have to go into the person's own config.
  * - The chat: `system`/`init` names Grok's session (`session_id`); our session → that session lives in
  *   `<runner home>/brain/grok-chats.json` (per account). The first turn of a chat leads its prompt with the engine's
- *   context (`cursorPrompt`); a runner that lost it, or a resume Grok can't find, starts a new chat with it again.
+ *   context, whole; a runner that lost it, or a resume Grok can't find, starts a new chat with it again. Linux
+ *   refuses an argument of 128 KiB or more (`E2BIG`), so a prompt past `ARGUMENT_MAX_BYTES` goes in a file
+ *   (`--prompt-file`), as every prompt does on Windows.
  * - ADR 0053 §3: `work` is `--permission-mode bypassPermissions` inside Grok's `workspace` sandbox (writes in the
  *   turn's folder only); `plan` is `dontAsk` (read-only tools and our bridge) with edits denied. Every turn runs in a
  *   sandbox profile, which also keeps it off Grok's shared leader process.
@@ -112,7 +115,7 @@ export const GROK_CHAT_DENIED = [
 export function grokConfig(input: { command?: string[]; url?: string }): string {
   const q = JSON.stringify;
   const key = `mcp_servers.${CODEX_MCP_SERVER}`;
-  const timeouts = ["startup_timeout_sec = 60", "tool_timeout_sec = 360"];
+  const timeouts = ["startup_timeout_sec = 60", `tool_timeout_sec = ${CLI_TOOL_TIMEOUT_MS / 1000}`];
   if (input.url) {
     return [`[${key}]`, `url = ${q(input.url)}`, `bearer_token_env_var = ${q(CODEX_MCP_ENV[0])}`, ...timeouts, ""].join(
       "\n",
@@ -170,12 +173,13 @@ export function grokTurnArgs(input: {
   profile?: CommandProfile;
   /** The team's right hand: the meta-tools alone. */
   locked?: boolean;
+  /** The file the prompt was written to, instead of `-p` (a prompt too long for an argument). */
+  promptFile?: string;
 }): string[] {
   const ours = `MCPTool(${CODEX_MCP_SERVER}__*)`;
   const effort = grokEffort(input.effort);
   return [
-    "-p",
-    input.prompt,
+    ...(input.promptFile ? ["--prompt-file", input.promptFile] : ["-p", input.prompt]),
     "--output-format",
     "streaming-messages-json",
     "--include-partial-messages",
@@ -192,6 +196,9 @@ export function grokTurnArgs(input: {
           "--no-plan",
           "--permission-mode",
           "dontAsk",
+          // `use_tool` also takes a call from a file (`GROK_FILE_FORMS`), which Grok reads under this rule.
+          "--deny",
+          "Read",
           "--allow",
           ours,
         ]
@@ -252,8 +259,17 @@ export function decodeGrokToolOutput(raw: string, toolName?: string): string {
 }
 const QUALIFIED = /^[A-Za-z_][\w-]*__[\w-]+$/;
 
+/** `use_tool` taking its call, or the call's arguments, from a file on the computer: never a call to our bridge alone. */
+const GROK_FILE_FORMS = ["file", "tool_input_file"] as const;
+const fromFile = (input: unknown) =>
+  isRecord(input) ? GROK_FILE_FORMS.find((k) => input[k] !== undefined && input[k] !== null) : undefined;
+
+/** Our tool called by its qualified name with no `use_tool` around it: Grok runs it on our bridge too. */
+const isOurGrokTool = (name: string) => name.startsWith(`${CODEX_MCP_SERVER}__`);
+
 /** A `use_tool` call reaches our bridge alone: every qualified name in its input is ours, and there is one. */
 function useToolIsOurs(input: unknown): boolean {
+  if (fromFile(input)) return false;
   const names = isRecord(input) ? Object.values(input).filter((v) => typeof v === "string" && QUALIFIED.test(v)) : [];
   return names.length > 0 && names.every((n) => (n as string).startsWith(`${CODEX_MCP_SERVER}__`));
 }
@@ -263,9 +279,19 @@ function blockBreach(block: Record<string, unknown>, whole: boolean): string | n
   if (block.type === "server_tool_use") return `Grok used a tool of its own (${String(block.name).slice(0, 64)})`;
   if (block.type !== "tool_use") return null;
   const name = typeof block.name === "string" ? block.name : "";
-  if (!GROK_META_TOOLS.includes(name)) return `Grok used a tool of its own (${name.slice(0, 64) || "unknown"})`;
-  if (whole && name === "use_tool" && !useToolIsOurs(block.input)) return "Grok called a tool that isn't ours";
-  return null;
+  if (isOurGrokTool(name)) return null;
+  if (!GROK_META_TOOLS.includes(name)) return `Grok used a tool of its own (${toolLabel(name) || "unknown"})`;
+  if (!whole || name !== "use_tool" || useToolIsOurs(block.input)) return null;
+  const file = fromFile(block.input);
+  if (file) return `Grok called a tool from a file on the computer (use_tool with ${file})`;
+  return `Grok called a tool that isn't ours${otherTool(block.input)}`;
+}
+
+/** What a `use_tool` that isn't ours named, for the error: the model's own words for a tool, never an argument. */
+function otherTool(input: unknown): string {
+  const { server, server_name, tool_name, tool, name } = isRecord(input) ? input : {};
+  const asked = toolLabel(tool_name ?? tool ?? name);
+  return asked ? ` (${toolLabel(server ?? server_name, asked)})` : "";
 }
 
 /**
@@ -384,8 +410,20 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
   // One retry, as a new chat, when Grok can't find the chat it was to resume.
   for (let attempt = 0; ; attempt++) {
     const chat = opts.chats.get(chatKey);
+    const prompt = [chat ? "" : input.system.trim(), input.prompt].filter(Boolean).join("\n\n");
+    let promptDir: string | undefined;
+    try {
+      if (Buffer.byteLength(prompt) > ARGUMENT_MAX_BYTES) {
+        promptDir = mkdtempSync(path.join(os.tmpdir(), "agentes-grok-"));
+        writeFileSync(path.join(promptDir, "prompt.txt"), prompt, { mode: 0o600 });
+      }
+    } catch (err) {
+      if (promptDir) rmSync(promptDir, { recursive: true, force: true });
+      return fail("grok_failed", `Couldn't hand Grok the prompt: ${(err as Error).message}`, true);
+    }
     const args = grokTurnArgs({
-      prompt: cursorPrompt(input.system, input.prompt, !chat),
+      prompt,
+      ...(promptDir ? { promptFile: path.join(promptDir, "prompt.txt") } : {}),
       ...(chat ? { chat } : {}),
       ...(input.model ? { model: input.model } : {}),
       ...(input.effort ? { effort: input.effort } : {}),
@@ -404,6 +442,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
         detached: true,
       });
     } catch (err) {
+      if (promptDir) rmSync(promptDir, { recursive: true, force: true });
       return fail("grok_failed", err instanceof Error ? err.message : String(err));
     }
     let stderr = "";
@@ -423,6 +462,8 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
     };
     let final: CodexBrainEvent | undefined;
     let sawInit = false;
+    // An `init` with no session: Grok 1.0.92 sends one before it says it can't find the chat it was to resume.
+    let began = false;
     let breach: string | null = null;
     const lines = createInterface({ input: child.stdout as NonNullable<ChildProcess["stdout"]> });
     (lines as unknown as EventEmitter).on("line", (line: string) => {
@@ -441,7 +482,10 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
           return;
         }
       }
-      if (ev.type === "system" && ev.subtype === "init") sawInit = true;
+      if (ev.type === "system" && ev.subtype === "init") {
+        sawInit = true;
+        began ||= Boolean(ev.session_id);
+      }
       const parsed = parser.push(line);
       if (parser.session) opts.chats.set(chatKey, parser.session);
       for (const event of parsed.events as CodexBrainEvent[]) {
@@ -450,8 +494,12 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
           continue;
         }
         // Our bridge's calls: the engine ran them.
-        if ((event.type === "tool_call" || event.type === "tool_started") && GROK_META_TOOLS.includes(event.name))
+        if (
+          (event.type === "tool_call" || event.type === "tool_started") &&
+          (GROK_META_TOOLS.includes(event.name) || isOurGrokTool(event.name))
+        ) {
           continue;
+        }
         flush("", true);
         opts.emit(
           event.type === "tool_call"
@@ -491,6 +539,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
     opts.signal.removeEventListener("abort", abort);
     if (killTimer) clearTimeout(killTimer);
     lines.close();
+    if (promptDir) rmSync(promptDir, { recursive: true, force: true });
     if (opts.signal.aborted) return fail("canceled", "The turn was canceled.");
     if (breach) return fail("tools_not_locked", breach);
     if (exit.error) {
@@ -501,7 +550,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
         true,
       );
     }
-    if (chat && !sawInit && attempt === 0 && SESSION_GONE.test(stderr)) {
+    if (chat && !began && attempt === 0 && SESSION_GONE.test(stderr)) {
       opts.chats.delete(chatKey);
       continue;
     }

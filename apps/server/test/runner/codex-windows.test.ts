@@ -5,6 +5,7 @@ import {
   CODEX_WINDOWS_CONFIG,
   codexExeBehindShim,
   codexLaunch,
+  codexSandboxUnsure,
   codexStdinPrompt,
   MXC_CHECK_ARGS,
   runMxcCheck,
@@ -116,7 +117,7 @@ test("whether MXC holds Codex is Codex's own check, once per Codex: a yes kept, 
     return { calls, check };
   };
   const ask = (bin: string, check: Check, at = 0) =>
-    windowsMxcReady({ runnerHome: home, version: "codex-cli 0.170.0", bin, check, now: () => at });
+    windowsMxcReady({ runnerHome: home, version: "codex-cli 0.170.0", bin, check, now: () => at, pauseMs: 0 });
 
   const yes = checkOf([true]);
   expect(await ask("codex-a", yes.check)).toBe(true);
@@ -125,13 +126,17 @@ test("whether MXC holds Codex is Codex's own check, once per Codex: a yes kept, 
   const checkHome = path.join(home, "brain", "codex-windows-check");
   expect(yes.calls).toEqual([{ args: MXC_CHECK_ARGS, cwd: checkHome, codexHome: checkHome }]);
 
-  const no = checkOf([null, false, true]);
+  // A check with no answer is asked once more before it counts as not knowing.
+  const no = checkOf([null, null, false, true]);
   expect(await ask("codex-b", no.check)).toBeNull();
   expect(await ask("codex-b", no.check)).toBe(false);
   expect(await ask("codex-b", no.check, WINDOWS_MXC_RETRY_MS - 1)).toBe(false);
   // Windows may have been updated since.
   expect(await ask("codex-b", no.check, WINDOWS_MXC_RETRY_MS)).toBe(true);
-  expect(no.calls).toHaveLength(3);
+  expect(no.calls).toHaveLength(4);
+  const late = checkOf([null, true]);
+  expect(await ask("codex-c", late.check)).toBe(true);
+  expect(late.calls).toHaveLength(2);
 });
 
 test.if(posix)("Codex's MXC check: MXC_OK and a good end is a yes, its own failure a no", async () => {
@@ -145,5 +150,10 @@ test.if(posix)("Codex's MXC check: MXC_OK and a good end is a yes, its own failu
   expect(started.args).toEqual(MXC_CHECK_ARGS);
   expect(await runMxcCheck(run, { cwd: home, env: process.env })).toBe(false);
   // It didn't start: nobody knows yet.
-  expect(await runMxcCheck({ file: path.join(home, "nowhere"), args: [] }, { cwd: home, env: process.env })).toBeNull();
+  const why: string[] = [];
+  const unsure = (w: string) => void why.push(w);
+  const nowhere = { file: path.join(home, "nowhere"), args: [] };
+  expect(await runMxcCheck(nowhere, { cwd: home, env: process.env, unsure })).toBeNull();
+  expect(why[0]).toStartWith("Codex didn't start");
+  expect(codexSandboxUnsure("codex-cli 0.170.0", "never-asked")).toBeUndefined();
 });

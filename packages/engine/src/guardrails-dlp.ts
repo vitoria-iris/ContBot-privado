@@ -562,6 +562,8 @@ export function extractUrlsFromToolInput(_toolName: string, input: Record<string
     if (s && !out.includes(s)) out.push(s);
   };
   for (const key of URL_KEYS) add(input[key]);
+  // `web_fetch` reads several pages at once.
+  if (Array.isArray(input.urls)) for (const url of input.urls) add(url);
   const steps = input.steps;
   if (Array.isArray(steps)) {
     for (const step of steps) {

@@ -555,6 +555,11 @@ describe("withHomeComputer: a self-hosted agent with no computer signs its plan 
   const gateOf = (choice: PlanChoice, view: AgentBrain | undefined, computer?: AiComputer) =>
     planGate({ choice, edition: "selfhost", setup: null, brain: view, computer });
 
+  test("a last seen kept from who may not read it isn't one that never connected", () => {
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 1 }, NOW)).toBe(true);
+    expect(hostConnecting({ state: "offline" }, { ...host, protocol: 87 }, NOW)).toBe(false);
+  });
+
   test("Claude, ChatGPT, Gemini and OpenCode sign in on the computer it may have, instead of only an API key", () => {
     for (const choice of ["claude", "chatgpt", "gemini", "zen"] as const)
       expect(gateOf(choice, none)).toEqual({ state: "missing" });
@@ -1258,6 +1263,28 @@ describe("a card says the real cause, not that the agent has no AI", () => {
       expect(serverBody(pt, "…", wait(code))).toBe(
         "O programa no meu computador precisa ser atualizado para o Codex responder. Respondo assim que ele for atualizado.",
       );
+    // With how to update it, where the note says: by the app there, or by the command for a computer without it.
+    const outdated =
+      "O programa no meu computador precisa ser atualizado para o Codex responder. Respondo assim que ele for atualizado.";
+    const updated = (update: unknown, code = "runner_outdated") => {
+      const meta = wait(code);
+      return serverBody(pt, "…", { ...meta, brainUnavailable: { ...meta.brainUnavailable, update } });
+    };
+    expect(updated({ way: "app", computer: "PC da Nina" })).toBe(
+      `${outdated}\n\nA versão nova do app do ContoBot resolve isto. Para atualizar, abra as configurações do app em PC da Nina e vá em Atualizações.`,
+    );
+    expect(updated({ way: "command", computer: "PC da Nina" })).toBe(
+      `${outdated}\n\nA versão nova do programa do ContoBot resolve isto. Para atualizar, rode \`dougbot-runner update\` em PC da Nina.`,
+    );
+    expect(updated({ way: "installer", computer: "servidor" })).toBe(
+      `${outdated}\n\nA versão nova do programa do ContoBot resolve isto. Para atualizar, rode de novo o comando de instalação em servidor, como root.`,
+    );
+    // A way or a computer it can't tell, or another wait: the line alone.
+    for (const update of [null, { way: "app" }, { way: "later", computer: "PC da Nina" }])
+      expect(updated(update)).toBe(outdated);
+    expect(updated({ way: "app", computer: "PC da Nina" }, "machine_paused")).toBe(
+      "O computador em que o Codex roda está pausado. Respondo quando ele for retomado.",
+    );
     expect(serverBody(pt, "…", wait("plan_not_owner"))).toBe(
       "O Codex está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
     );

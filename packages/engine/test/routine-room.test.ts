@@ -39,7 +39,7 @@ const seen = (req: ModelRequest) => JSON.stringify(req.messages);
 test("a routine fires in its own room: the brief by its creator, the agent alone, nothing in the conversation", async () => {
   f = await setup({ reply: () => ({ chunks: ["Nada novo: 0 avaliações."] }) });
   const routine = await channelRoutine(f);
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
 
   const [brief] = await briefs(f);
@@ -70,7 +70,7 @@ test("a routine fires in its own room: the brief by its creator, the agent alone
       deliverTo: { channelId: f.general.id, threadId: null },
       access: "act",
       report: "when_new",
-      trigger: "manual",
+      trigger: "schedule",
       dueAt: rr.at.toISOString(),
     },
   });
@@ -87,7 +87,7 @@ test("a routine fires in its own room: the brief by its creator, the agent alone
   expect(rr.finishedAt).not.toBeNull();
 
   // The next firing uses the same room.
-  await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+  await fire(f, routine.id, new Date(), "schedule");
   await drainOutbox(f.db, f.handlers);
   expect(new Set((await briefs(f)).map((b) => b.channelId))).toEqual(new Set([brief.channelId]));
 });
@@ -104,7 +104,7 @@ test("a firing never reads an earlier firing's work as done", async () => {
   });
   const routine = await channelRoutine(f);
   const firing = async () => {
-    await runRoutineNow(routineDeps(f), f.owner.id, f.org.id, routine.id);
+    await fire(f, routine.id, new Date(), "schedule");
     await drainOutbox(f.db, f.handlers);
     return prompts.at(-1) ?? "";
   };
@@ -233,7 +233,8 @@ test("hand_off with wake_me delivers to the conversation the routine reports to,
       routineId: routine.id,
       routineRunId: rr?.id,
       routineName: "Avaliações",
-      report: "when_new",
+      // Started by hand: its answer is owed, whatever the routine's own policy is.
+      report: "always",
     },
   });
   expect(talk?.triggerMessageId).toBe(general[0]?.id);

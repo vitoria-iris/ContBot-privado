@@ -529,7 +529,9 @@ export function egressOnRoute(m: Pick<MachineRow, "egress" | "egressVia">, lende
 
 /**
  * The machines of an org as one person sees them: every member sees them;
- * the workspace path and the access report only admins and the pairer.
+ * the workspace path, the access report and a connected computer's details (host name, model, versions, when it was
+ * last seen) only admins and the pairer. How a program's fetch stands (`cliFetch`, `cliFetchable`) is everyone's: it
+ * is what an agent's owner waits on or asks for there, and `machine.updated` says it to every member.
  */
 async function machineViews(db: Database, actorId: string, orgId: string, only?: string, now = new Date()) {
   const membership = await requirePermission(db, actorId, orgId, "read");
@@ -592,6 +594,7 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
     const pause = machinePause(m, now);
     // The workspace's own computer (ADR 0056 §10) is a service people use, not a box they look into.
     const managed = m.kind === "managed";
+    const details = admin || mine || managed;
     const online = machineOnline(m, now);
     const viaId = egressViaNow(m.egressVia, now);
     const via = viaId ? rows.find((r) => r.machine.id === viaId) : undefined;
@@ -610,13 +613,13 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
       egress: managed && machineOnline(m, now) ? egressOnRoute(m, lenderOnline, now) : null,
       /** ADR 0237: the person's computer whose internet this computer's agents' web traffic uses now. */
       egressVia: via ? { machineId: via.machine.id, name: via.machine.name, userName: via.pairedByName } : null,
-      lastSeenAt: m.lastSeenAt?.toISOString() ?? null,
-      hostname: managed ? "" : m.hostname,
+      lastSeenAt: details ? (m.lastSeenAt?.toISOString() ?? null) : null,
+      hostname: managed || !details ? "" : m.hostname,
       os: managed ? "other" : m.os,
-      arch: managed ? "" : m.arch,
+      arch: managed || !details ? "" : m.arch,
       /** `system`: each agent works as its own OS user (ADR 0057); `single`: all as the runner's user. */
       mode: m.executors?.mode === "system" ? ("system" as const) : ("single" as const),
-      runnerVersion: m.runnerVersion,
+      runnerVersion: details ? m.runnerVersion : "",
       /** The runner's machine protocol (9+: pause; 10+: access on the machine). */
       protocol: m.protocol,
       /** Its runner can hold browser profiles (ADR 0110); a system-mode computer has none at all (`mode`). */
@@ -677,8 +680,8 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
       browser: m.executors?.browser
         ? {
             available: m.executors.browser.available,
-            version: m.executors.browser.version ?? null,
-            chrome: m.executors.browser.chrome ?? null,
+            version: details ? (m.executors.browser.version ?? null) : null,
+            chrome: details ? (m.executors.browser.chrome ?? null) : null,
             reason: m.executors.browser.reason ?? null,
             code: m.executors.browser.code ?? null,
           }

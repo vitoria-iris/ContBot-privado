@@ -1,6 +1,7 @@
 /**
  * A short line's `code` and **bold** spans in order, the rest as typed (a task's title, an option's label): only the
- * marks such a line carries, never a link or a mention that would take the press of what it sits in. Each of `plain`
+ * marks such a line carries, never a link or a mention that would take the press of what it sits in. Code inside bold is
+ * code. Each of `plain`
  * (a name someone typed, put in the line) stays as typed: its backticks and asterisks neither mark it nor pair with the
  * line's own.
  */
@@ -21,11 +22,12 @@ export function codeAndBoldParts(
   return text
     .split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/g)
     .filter(Boolean)
-    .map((part) =>
-      part.length > 2 && part.startsWith("`") && part.endsWith("`")
-        ? { text: part.slice(1, -1), mark: "code" as const }
-        : part.length > 4 && part.startsWith("**") && part.endsWith("**")
-          ? { text: part.slice(2, -2), mark: "bold" as const }
-          : { text: part },
+    .flatMap(
+      (part): ReturnType<typeof codeAndBoldParts> =>
+        part.length > 2 && part.startsWith("`") && part.endsWith("`")
+          ? [{ text: part.slice(1, -1), mark: "code" }]
+          : part.length > 4 && part.startsWith("**") && part.endsWith("**")
+            ? codeAndBoldParts(part.slice(2, -2)).map((p) => ({ mark: "bold", ...p }))
+            : [{ text: part }],
     );
 }

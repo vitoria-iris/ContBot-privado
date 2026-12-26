@@ -76,6 +76,7 @@ import { archiveReviewsForRemovedArtifacts, reopenReviewsForRestoredArtifacts } 
 export { tableToCsv };
 
 import { assertStorageRoom } from "./limits";
+import { fileLinkLine } from "./message-links";
 import { can, getMembership, requireActiveMembership } from "./organizations";
 import { runItselfReadOutside } from "./outside";
 import { markdownToPdf } from "./pdf";
@@ -1776,6 +1777,7 @@ export async function addFileVersion(
   } & FileBytes,
 ): Promise<ArtifactDetailView> {
   const current = await writable(deps, actor, orgId, artifactId);
+  if (isLiveArtifactKind(current.kind)) throw liveOnly(current.kind);
   if (current.kind !== "file") {
     throw new ValidationError(`this artifact is a ${current.kind}, not an uploaded file`);
   }
@@ -1884,8 +1886,12 @@ export async function moveToSharedDrive(
 
 const SHARED_DRIVE_HINT = "To put it there: update_artifact with shared_drive: true.";
 
-/** Where a file is and who sees it, for an agent to tell people (what `withPersonFacts` shows them). */
+/** Where a file is, who sees it and its link, for an agent to tell people (what `withPersonFacts` shows them). */
 export async function fileReach(db: Database, orgId: string, artifactId: string, hint = SHARED_DRIVE_HINT) {
+  return `${await whoSeesFile(db, orgId, artifactId, hint)} ${fileLinkLine(orgId, artifactId)}`;
+}
+
+async function whoSeesFile(db: Database, orgId: string, artifactId: string, hint: string) {
   const [a] = await db
     .select({
       channelId: artifacts.channelId,

@@ -115,6 +115,17 @@ async function notYours(ctx: ToolContext, name: string): Promise<ToolOutput> {
 
 export const LOAD_SKILL_TOOL = "load_skill";
 
+const OFFSET_INPUT = { type: "integer", minimum: 0, maximum: 2_147_483_647 };
+
+/** A skill's text from `input.offset` on, as much as one call shows; more left says the offset that goes on. */
+function pageOf(text: string, input: Record<string, unknown>): string {
+  const offset = typeof input.offset === "number" ? input.offset : 0;
+  const part = cutText(text.slice(offset), SKILL_LIMITS.fileReadChars);
+  const next = offset + part.length;
+  const left = text.length - next;
+  return left > 0 && part ? `${part}\n[${left} more characters: call this again with offset ${next}]` : part;
+}
+
 /** The files `load_skill` names one by one: the list goes into the conversation of every run that loads the skill. */
 const LISTED_FILES = 100;
 
@@ -249,11 +260,11 @@ export function createSkillToolSource(
     {
       name: LOAD_SKILL_TOOL,
       // Built-in knowledge is named here only by its few words (docs/adr/doug-0162-default-agent-knowledge.md).
-      description: `Load a skill (from 'Available skills') or built-in knowledge (${defaultKnowledgeHint()}) before a matching task: returns its guide and files.`,
+      description: `Load a skill (from 'Available skills') or built-in knowledge (${defaultKnowledgeHint()}) before a matching task: returns its guide and files. A long one goes on at \`offset\`.`,
       scope: "skills:read",
       inputSchema: {
         type: "object",
-        properties: { name: { type: "string", minLength: 1, maxLength: 64 } },
+        properties: { name: { type: "string", minLength: 1, maxLength: 64 }, offset: OFFSET_INPUT },
         required: ["name"],
         additionalProperties: false,
       },
@@ -270,7 +281,7 @@ export function createSkillToolSource(
                 ? `\n\nFiles (read with read_skill_file):\n${paths.map((p) => `- ${p}`).join("\n")}`
                 : "";
             return {
-              content: `Built-in knowledge "${builtIn.slug}" loaded.\n\n${builtIn.body}${filesSection}`,
+              content: `Built-in knowledge "${builtIn.slug}" loaded.\n\n${pageOf(builtIn.body, input)}${filesSection}`,
               data: { defaultKnowledge: { slug: builtIn.slug } },
             };
           }
@@ -296,7 +307,7 @@ export function createSkillToolSource(
               ? "The house's own text of this skill is unavailable right now: what follows is only what this workspace added. Don't pass it off as the whole skill.\n"
               : "";
           return {
-            content: `Skill "${skill.name}" (v${skill.version}) loaded.\n${partOnly}${priorityRule}\n${skillBodyOf(skill)}\n\nFiles (read with read_skill_file):\n${list}`,
+            content: `Skill "${skill.name}" (v${skill.version}) loaded.\n${partOnly}${priorityRule}\n${pageOf(skillBodyOf(skill), input)}\n\nFiles (read with read_skill_file):\n${list}`,
             data: { skill: { id: skill.id, name: skill.name, version: skill.version } },
             ...(skill.houseSkill
               ? {
@@ -312,13 +323,14 @@ export function createSkillToolSource(
     {
       name: "read_skill_file",
       description:
-        "Read a file of one of your skills (references, templates, examples, images): text comes as text, an image as an image you see; other files are saved to .skills/{name}/ on your computer, when you have one. A path ending in / lists that folder.",
+        "Read a file of one of your skills (references, templates, examples, images): text comes as text, an image as an image you see; other files are saved to .skills/{name}/ on your computer, when you have one. A path ending in / lists that folder. A long text goes on at `offset`.",
       scope: "skills:read",
       inputSchema: {
         type: "object",
         properties: {
           name: { type: "string", minLength: 1, maxLength: 64 },
           path: { type: "string", minLength: 1, maxLength: 300 },
+          offset: OFFSET_INPUT,
         },
         required: ["name", "path"],
         additionalProperties: false,
@@ -337,16 +349,13 @@ export function createSkillToolSource(
                 .filter((p) => p.startsWith(prefix))
                 .sort()
                 .join("\n");
-              return { content: list || `No files in ${path}` };
+              return { content: pageOf(list, input) || `No files in ${path}` };
             }
             const cleanPath = path.replace(/^\.\//, "");
             const text = Object.hasOwn(files, cleanPath) ? files[cleanPath] : undefined;
             if (text === undefined)
               return { content: `No file ${path} in built-in knowledge ${builtIn.slug}.`, isError: true };
-            const shown =
-              text.length > SKILL_LIMITS.fileReadChars
-                ? `${cutText(text, SKILL_LIMITS.fileReadChars)}\n[truncated]`
-                : text;
+            const shown = pageOf(text, input);
             return { content: `${builtIn.slug}/${cleanPath}:\n${shown}` };
           }
           const path = str(input.path);
@@ -356,17 +365,14 @@ export function createSkillToolSource(
             const inside = (await skillFilesOf(ctx.db, skill)).filter((f) => f.path.startsWith(prefix));
             const paths = [...inside.map((f) => f.path), ...housePaths.filter((p) => p.startsWith(prefix)).sort()];
             const list = [...new Set(paths)].join("\n");
-            return { content: cutText(list, SKILL_LIMITS.fileReadChars) || `No files in ${path}` };
+            return { content: pageOf(list, input) || `No files in ${path}` };
           }
           // A house skill's reference is read from this server's memory first, never the database or a disk, and
           // never kept in the run's steps (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md).
           const houseText =
             housePaths.length > 0 ? houseSkillFileBody(skill.houseSkill, path.replace(/^\.\//, "")) : null;
           if (houseText !== null) {
-            const shown =
-              houseText.length > SKILL_LIMITS.fileReadChars
-                ? `${cutText(houseText, SKILL_LIMITS.fileReadChars)}\n[truncated]`
-                : houseText;
+            const shown = pageOf(houseText, input);
             return {
               content: `${skill.name}/${path}:\n${shown}`,
               shownContent: "Read house skill reference file (not shown).",
@@ -375,10 +381,7 @@ export function createSkillToolSource(
           const file = await skillFile(deps, skill, path);
           if (file.text) {
             const text = new TextDecoder().decode(file.data);
-            const shown =
-              text.length > SKILL_LIMITS.fileReadChars
-                ? `${cutText(text, SKILL_LIMITS.fileReadChars)}\n[truncated]`
-                : text;
+            const shown = pageOf(text, input);
             return { content: `${skill.name}/${path}:\n${shown}` };
           }
           const about = `${skill.name}/${path} (${file.mime}, ${formatBytes(file.size)})`;

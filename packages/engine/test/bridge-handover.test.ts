@@ -9,16 +9,21 @@ import {
 } from "@contobot/adapters";
 import { type Database, eq, schema } from "@contobot/db";
 import {
+  cancelRun,
   createEgressFetch,
   createEgressRelay,
   createMachineHub,
   createMissionHooks,
+  createSandboxToolSource,
+  createToolGateway,
+  drainLocalRuns,
   grantScopes,
   issueRunToolToken,
   LIVE_OUTPUT_CHARS,
   type MachineHub,
   type MachineMissionHooks,
   postPersonMessage,
+  setAgentComputerTarget,
   setServerLending,
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
@@ -167,14 +172,20 @@ const pair = () =>
   pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name: "Build box", ...RUNNER, exec: true });
 
 /** `hub` asks for a turn whose tools use `token`; back once the runner has it. */
-async function turnFrom(hub: MachineHub, machineId: string, runner: Bridge, token = TOKEN) {
+async function turnFrom(
+  hub: MachineHub,
+  machineId: string,
+  runner: Bridge,
+  token = TOKEN,
+  runId: string = crypto.randomUUID(),
+) {
   const asked = () => runner.sent.filter((s) => s.type === "request" && s.op === "brain.turn").length;
   const before = asked();
   turns.push(
     hub
       .call(machineId, {
         op: "brain.turn",
-        runId: crypto.randomUUID(),
+        runId,
         kind: "claude_code",
         session: { id: crypto.randomUUID(), resume: true },
         cwd: "",
@@ -607,5 +618,62 @@ describe("a turn's tools are served by the process running it (ADR 0032)", () =>
     expect(heard.stderr).toBe(`${"\u001b".repeat(2_000)}warning`);
     // Past what a call shows by the time it is cut: whoever shows it says there was more.
     expect(heard.stderr.length + heard.stdout.length).toBeGreaterThan(LIVE_OUTPUT_CHARS);
+  });
+
+  test("a person stops the run: its command is stopped on the computer; a server shutting down leaves it running", async () => {
+    f = await setup({ machines: true });
+    const paired = await pair();
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "sandbox:run" }]);
+    await setAgentComputerTarget({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.agent.id, paired.machineId);
+    const hub = hubOn("socket", {});
+    const sandbox = {
+      db: f.db,
+      machines: { hub },
+      artifacts: f.artifactDeps,
+      skills: { blobs: f.artifactDeps.blobs },
+    };
+    const tools = createToolGateway({ sources: [createSandboxToolSource(sandbox)] });
+    hub.setMissionHooks(
+      createMissionHooks({ db: f.db, pubsub: f.pubsub, tools } as Parameters<typeof createMissionHooks>[0]),
+    );
+    const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "hi",
+    });
+    const [run] = await f.db
+      .insert(schema.agentRuns)
+      .values({
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        channelId: f.general.id,
+        threadRootId: msg.id,
+        triggerMessageId: msg.id,
+        trigger: "mention",
+        hop: 1,
+        status: "running",
+        startedAt: new Date(),
+      })
+      .returning();
+    const runId = run?.id as string;
+    const token = await issueRunToolToken(f.db, {
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      machineId: paired.machineId,
+      runId,
+    });
+    const runner = bridge(hub, { exec: () => "hang" });
+    await runner.hello(paired.token);
+    await turnFrom(hub, paired.machineId, runner, token, runId);
+    const execs = () => runner.sent.filter((s) => s.type === "request" && s.op === "exec") as { id: string }[];
+    await runner.callFrame("call-1", { language: "bash", code: "make release" }, token, "run_code");
+    await until(() => execs().length === 1, "the command on the computer");
+    const stops = () => runner.sent.filter((s) => s.type === "cancel" && s.id === execs()[0]?.id);
+    await drainLocalRuns(0, { graceMs: 0 });
+    await Bun.sleep(200);
+    expect(stops()).toEqual([]);
+    await cancelRun({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, runId);
+    await until(() => stops().length === 1, "the command told to stop");
+    const data = { exitCode: 137, stdout: "", stderr: "", timedOut: false, canceled: { killed: true } };
+    await runner.frame({ type: "result", id: execs()[0]?.id as string, ok: true, data });
+    await runner.answer("call-1");
   });
 });

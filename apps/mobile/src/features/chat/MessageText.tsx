@@ -10,7 +10,7 @@ import { ChartCard } from "./ChartCard";
 import { useRowGrows } from "./ClippedMessage";
 import { CodeCard } from "./CodeCard";
 import { keepOpen, keptOpen } from "./kept-sizes";
-import { blockGap, blocksOf, CHAT_TEXT_MAX_SCALE, type ChatText, type Inline } from "./logic";
+import { blockGap, blocksOf, CHAT_TEXT_MAX_SCALE, type ChatText, type Inline, LIST_DEPTH_INDENT } from "./logic";
 import { useRowLook } from "./look";
 import { Spans } from "./MessageSpans";
 import { TableCard } from "./TableCard";
@@ -150,10 +150,11 @@ export const MessageText = memo(function MessageText({
                 {tail(i)}
               </Text>
             );
-          case "bullet":
+          case "bullet": {
+            const indent = b.depth ? { marginStart: b.depth * LIST_DEPTH_INDENT } : undefined;
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: the blocks of one text, in order
-              <View key={i} style={[styles.bullet, above]}>
+              <View key={i} style={[styles.bullet, above, indent]}>
                 {b.ordinal ? (
                   <Text variant={variant} tone="faint" style={[line, styles.ordinal, inked]} {...fit}>
                     {`${b.ordinal}.`}
@@ -170,6 +171,7 @@ export const MessageText = memo(function MessageText({
                 </Text>
               </View>
             );
+          }
           case "details":
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: the blocks of one text, in order

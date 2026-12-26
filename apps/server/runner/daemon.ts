@@ -174,7 +174,7 @@ import {
 } from "./os-permissions";
 import { type DeviceGrant, devicePair, type FetchFn, LINK_CODE, PairingError, uniqueWorkspace } from "./pairing";
 import { ackPark, takePark } from "./park";
-import { agentId8, agentWorkspace } from "./paths";
+import { agentWorkspace } from "./paths";
 import { iphonesWifiFileOf, PhoneManager, type PhoneManagerOptions } from "./phones";
 import { AcCaffeinate } from "./power";
 import { agentSecrets, dropStoredSiteSecrets, secretValue } from "./secrets";
@@ -182,6 +182,7 @@ import { AGENTS_CGROUP, systemdBooted } from "./service";
 import {
   ensureSingleShared,
   ensureSystemShared,
+  orgShared,
   SHARED_FIX_MS,
   SHARED_SIZE_MS,
   type SharedSpec,
@@ -1477,7 +1478,9 @@ export class RunnerDaemon implements RequestObserver {
       config.mode === "system"
         ? this.opts.workers
           ? undefined
-          : systemShared(config.managedBy === "host" ? agentId8(config.machineId) : undefined)
+          : config.managedBy === "host"
+            ? orgShared(home, config.machineId)
+            : systemShared()
         : null;
     this.shared = this.prepareShared(workspaceReal, sharedSpec);
     this.sharedGroup = sharedSpec && this.shared ? { path: this.shared, group: sharedSpec.group } : null;
@@ -1740,6 +1743,7 @@ export class RunnerDaemon implements RequestObserver {
                 onFailed: (agentId: string, err: unknown) => void,
               ) => prepareAgentsInBackground(existing, prepareInBackground, policy, log, { signal, onFailed }),
             }),
+        ...(this.opts.workers && !check ? {} : { prepareAgain: prepareInBackground }),
         stopAccountScopes: (uid) => this.accountUsers?.stopScopes(uid),
         ...(this.opts.workers || !rootlessContainers()
           ? {}

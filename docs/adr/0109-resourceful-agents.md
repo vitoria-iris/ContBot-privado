@@ -71,3 +71,19 @@ A second production case: asked to pull its owner's spend on one product from an
    Every right answer the old tool got past the cut came from another address the model found for the same text (Wikipedia's raw sections, the Go spec's source on GitHub), never from the page asked for. Codex sends about 13,000 tokens of its own instructions with each model call, which is why its tokens fall least.
 
    "Grounded" is a right answer whose fact was in what the tool returned; the old tool's right answers came from memory or from other pages the model opened. Before the change, a model sent for a fact past the cut read the same start again until its turns ran out. The weaker model sometimes searches once or twice more on a page whose answer is at its start (the 9 → 13 calls), with fewer tokens; wall time, read through busy public APIs, moved with their load and isn't a measure here. Gemini 4 Hydrogen ran out of its key's quota during the run and is not counted.
+
+## Addendum (2026-12-24): several pages at the same time
+
+An agent asked to research ten sites opened them one by one.
+
+1. **The reads run side by side.** `web_search`, `web_fetch` and `image_search` are marked read-only on the computer's
+   MCP bridge, so Claude Code and Codex stop waiting for one page before the next. On an API key, a step's web reads
+   run up to 10 at once (`PARALLEL_WEB_READS`); other reads keep their own limit.
+2. **One `web_fetch` reads up to 10 pages** (`urls`), sharing 44,000 characters; a page that fails says why and the
+   others stand. An address the outbound check refuses is told by its place alone. The workspace's domain policy sees
+   every address of the list.
+3. **What shares one place takes turns:** DuckDuckGo gets at most 4 searches at once per run, the agent's browser one.
+4. **The agent's own web search comes first** in what `web_search` says, also when nothing is found, and no address is
+   to be guessed.
+
+The list of sites people see while the agent reads (the upstream's `agent.web`) is not here.

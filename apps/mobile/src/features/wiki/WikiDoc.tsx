@@ -40,7 +40,8 @@ export const WikiDoc = memo(function WikiDoc({
 
 const plainRuns = (runs: DocRun[]) =>
   runs
-    .map((r) => (r.kind === "text" ? r.text : r.label))
+    .flatMap((r) => (r.kind === "link" ? r.label : r.inline))
+    .map((span) => span.text)
     .join("")
     .trim();
 
@@ -160,7 +161,7 @@ function Runs({
     <>
       {runs.map((r, i) => {
         // biome-ignore lint/suspicious/noArrayIndexKey: runs are positional
-        if (r.kind === "text") return <Spans key={i} inline={parseInline(r.text)} />;
+        if (r.kind === "text") return <Spans key={i} inline={r.inline} />;
         const page = resolveWikiLink(pages, r.title);
         return (
           <RNText
@@ -174,7 +175,7 @@ function Runs({
                 : [styles.missing, { color: c.faint, textDecorationColor: c.faint }]
             }
           >
-            {r.label}
+            <Spans inline={[r.label]} />
           </RNText>
         );
       })}

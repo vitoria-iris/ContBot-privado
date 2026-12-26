@@ -6529,6 +6529,8 @@ export type MachineOfflineCause = "unresponsive" | "stopped" | "dropped";
 
 export interface Machine {
   id: string;
+  /** The runner's machine protocol; 1 until a runner said it. */
+  protocol?: number;
   /** The public address measured through an agent process, absent on older runners. */
   egress?: { ip: string; country?: string; at: string } | null;
   networkTransition?: { state: "draining" | "restart_required"; deadline: string; agents: string[] } | null;
@@ -7412,6 +7414,9 @@ export interface ThreadContext {
 /** A task's conversation with something I haven't read (`GET …/unread-tasks`, ADR 0145). */
 export interface UnreadTask {
   issueId: string;
+  /** What names and opens it where the task isn't loaded; a server from before it sends neither. */
+  number?: number;
+  title?: string;
   /** Replies I haven't read: every one where I follow the conversation, else only those that mention me. */
   unread: number;
   mentions: number;
@@ -9056,8 +9061,12 @@ export interface NotificationLatest {
   created?: Record<string, number>;
   /** `run_failed`: every run the row stands for, failed for one cause close together (`latest.reason`). */
   failures?: RunFailure[];
-  /** `run_failed` on a computer brain: the plan's name its cause names ("Claude"). */
+  /** `run_failed` on a computer brain: the plan's name its cause names ("Claude"); `routine_waiting_plan`: the plan's. */
   plan?: string;
+  /** `routine_waiting_plan`: when the plan's limit resets (ISO), when the plan said. */
+  resetsAt?: string;
+  /** `routine_waiting_plan`: the routines that wait, which `count` counts. */
+  routineIds?: string[];
   /** `plan_model_dropped`: the model the agent's turns run now. */
   nowModel?: string;
   /** `usage_limit`: the share of the person's limit used. */

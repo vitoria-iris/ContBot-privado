@@ -329,6 +329,7 @@ import {
 } from "./events";
 import { type Feedback, queueFeedback } from "./feedback";
 import type { PendingFeedbackOffer } from "./feedback-offers";
+import { withOwnFileLinks } from "./file-links";
 import { pickOnReply } from "./file-pick";
 import { comesBackHere, FOLLOW_UP_TOOL, wakesLater } from "./follow-through";
 import { cutMarked, cutText, hasQuestionMark } from "./format";
@@ -474,7 +475,12 @@ import { seatState } from "./right-hand-seats";
 import { createPlanJudge, withPlanCheck } from "./router-plan";
 import { runOriginOf, withRoutineBrain } from "./routine-brain";
 import { routineBriefOf } from "./routine-brief";
-import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
+import {
+  missStaleRoutineRun,
+  routineRunAnswered,
+  routineRunWaitingForComputer,
+  routineRunWaitingForPlan,
+} from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import {
   learnScript,
@@ -524,6 +530,7 @@ import {
   takeBridgeResult,
   waitOf,
 } from "./run-tools";
+import { noteUpdateWay } from "./runner-update";
 import {
   type AgentRun,
   addRunStep,
@@ -533,6 +540,7 @@ import {
   cliFailureText,
   cliRefusedStart,
   cliWords,
+  contextFull,
   DISK_FULL,
   guardrailPausedRunError,
   isTerminal,
@@ -550,6 +558,7 @@ import {
   runErrorDetail,
   STUCK_ERROR,
   stopNote,
+  stoppedForTools,
   transitionRun,
 } from "./runs";
 import { SANDBOX_SCOPE, truncateOutput } from "./sandbox";
@@ -657,6 +666,7 @@ import {
 } from "./usage-pause";
 import { savedVaultItemForRequest } from "./vault";
 import { waitsOnTakeover } from "./waits";
+import { PARALLEL_WEB_READS, WEB_READ_TOOLS } from "./web-tools";
 import { recordWikiReads, retrieveWikiForRun } from "./wiki";
 import { RESTRICTED_HERE, sendHeldToDm } from "./wiki-dm";
 import { withWikiLinks } from "./wiki-links";
@@ -1293,6 +1303,11 @@ export interface Transcript {
    * on in a fresh session in the agent's own folder, whose first turn is told so (`sessionLostNote`).
    */
   sessionLost?: string;
+  /**
+   * Its computer session couldn't hold the work (`contextFull`): the run went on in a fresh one, once, whose first turn
+   * reads what was already done (`contextFullNote`).
+   */
+  contextFull?: string[];
   /** The expected CLI session was not found on disk (`session_not_found`): replaced with a fresh session and handoff. */
   sessionReplaced?: boolean;
   /** Codex refused the agent's model before anything ran (`codexModelRefused`): switched to default model in a fresh session. */
@@ -1358,13 +1373,20 @@ export class BrainFailure extends Error {
 export const sessionLostNote = (folder: string) =>
   `# Your session\nYour previous session on the computer was lost: the folder it worked in (${folder}) isn't there anymore. This is a fresh session in your own folder: it knows this conversation, not what you ran before. Look at what is on disk before you go on, and tell the person if work was lost.`;
 
+/** What a computer brain reads when its session couldn't hold the work and a fresh one took the turn. */
+export const contextFullNote = (done: readonly string[]) =>
+  `# Your session\nYour previous session filled up: something you read (a file, a page, a command's output) was too large for it. This is a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on, and read large things in parts: a range of lines, a search, or their output cut short.`;
+
+const alreadyDone = (done: readonly string[]) =>
+  done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : "";
+
 /**
  * What a computer brain reads first in the fresh session of the account its run moved to (`Transcript.accountMove`):
  * `done`, what the run already ran, as a dropped turn's resume names it.
  */
 const MOVED_NOTE_HEAD = "# Your session\nYour plan's account hit its limit";
 export const movedSessionNote = (done: readonly string[]) =>
-  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : ""} Look at what is on disk before you go on.`;
+  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on.`;
 
 /**
  * What a mission's main session reads when its agent's settings changed since it started (`BrainPlan.settingsChanged`);
@@ -2412,9 +2434,13 @@ async function executeRunInner(
     }
     await redispatchPending("failed");
   };
+  /** A background run's routine, from the message that started it. */
+  const routineBrief = async () =>
+    run.background ? routineBriefOf((await getMessage(db, run.orgId, run.triggerMessageId))?.meta) : null;
   /**
    * Nothing to think with (ADR 0061): the run fails with `no_ai`, and the conversation gets its agent's
-   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20).
+   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20), but
+   * for a run started by hand, which its routine says where it reports.
    */
   const failNoAi = async (
     why: NoAiCardReason,
@@ -2424,7 +2450,8 @@ async function executeRunInner(
     notYours?: Pick<AgentAi, "owner" | "plan">,
     modelAuto?: boolean,
   ) => {
-    if (!run.background) {
+    // Said where the routine reports: a person who started the run by hand waits for it.
+    if (!run.background || (await routineBrief())?.trigger === "manual") {
       const cardDeps = { db, pubsub: deps.pubsub, gateway: deps.gateway, machines: deps.machines };
       await postNoAiCard({ ...cardDeps, judge: deps.context?.judge }, run, why, own, model, said, notYours, modelAuto)
         .catch((error) => addRunStep(db, run, "error", { reason: "no_ai_card", message: String(error) }))
@@ -2437,32 +2464,38 @@ async function executeRunInner(
   /**
    * The person behind the run is at their monthly AI limit (ADR 0141): the conversation gets the agent's card ("Você
    * chegou ao seu limite", Pedir mais, Ver meu uso, for that person only) and the run ends with `person_limit`, which
-   * nobody is notified of: the card is the news. A raise turns the card into "pode continuar"; the person asks again.
+   * nobody is notified of: the card is the news. A routine's run posts it only when a person started it by hand, where
+   * the routine reports (a widget's refresh never). A raise turns the card into "pode continuar"; the person asks again.
    * ponytail: the run ends instead of waiting for the raise like a budget's wait does; parking it would need a usage
    * wait of its own (`USAGE_WAIT_CODES`).
    */
   const failPersonLimit = async (forUserId: string) => {
-    if (!run.background) {
-      const card = await db.transaction(async (tx) =>
-        post(
-          tx,
-          replyThreadId,
-          serverText(await lineLocale(tx, run.orgId, forUserId, run.id), "chat.body.person_limit"),
-          {
-            ...bodyCode("person_limit"),
-            actionCard: {
-              kind: "person_limit",
-              state: "limited",
-              userId: forUserId,
-              agentId: run.agentId,
-              runId: run.id,
-              renewsAt: new Date(nextMonthStart(Date.now())).toISOString(),
-            },
+    const brief = await routineBrief();
+    if (!run.background || (brief?.trigger === "manual" && !brief.widget)) {
+      const card = await db.transaction(async (tx) => {
+        const body = serverText(await lineLocale(tx, run.orgId, forUserId, run.id), "chat.body.person_limit");
+        const meta = {
+          ...bodyCode("person_limit"),
+          actionCard: {
+            kind: "person_limit",
+            state: "limited",
+            userId: forUserId,
+            agentId: run.agentId,
+            runId: run.id,
+            renewsAt: new Date(nextMonthStart(Date.now())).toISOString(),
           },
-          undefined,
-          true,
-        ),
-      );
+        };
+        // A routine works in its room, which no person reads.
+        return brief
+          ? insertMessage(tx, {
+              orgId: run.orgId,
+              ...brief.deliverTo,
+              author: { type: "agent", agentId: run.agentId, runId: run.id, hop: run.hop },
+              body,
+              meta,
+            })
+          : post(tx, replyThreadId, body, meta, undefined, true);
+      });
       const [view] = await withWikiLinks(db, run.orgId, [messageView(card)]);
       if (view) await publishMessageCreated(deps.pubsub, view);
     }
@@ -3160,7 +3193,8 @@ async function executeRunInner(
   const publishable = async (tx: Executor, threadId: string | null, words: string) => {
     // A line in the answer lines' shape that draws nothing is never kept (docs/adr/doug-0054-rich-answers.md): the
     // next turn would read it back and write it again. A reply of nothing else stays, read without it.
-    const body = withoutStrayDirectives(words) || words;
+    // A Google address made up from a file's id here is the file's own link (`withOwnFileLinks`).
+    const body = await withOwnFileLinks(tx, run.orgId, withoutStrayDirectives(words) || words);
     // The house's material is used, never handed over (docs/adr/doug-0063-protected-house-material.md).
     if (copiesHouseMaterial(body)) return withheldFor(body);
     // A card still waiting for a tap, or an email that didn't go: the reply never says it happened. Only a run that
@@ -3339,7 +3373,7 @@ async function executeRunInner(
     // A run of a closed session answering after the pencil: its session's written summary takes the reply too.
     if (!note && !run.background) await foldLateReply(tx, run, m);
     if (!note && transcript) {
-      transcript.lastPosted = body.trim();
+      if (!shown.pauseLead) transcript.lastPosted = body.trim();
       if (proof) transcript.proof = { ...proof.mark, calls };
       // Its words went out, the held reply with them or in their place (`heldWords`), or before them (`closeWith`).
       delete transcript.held;
@@ -3376,6 +3410,11 @@ async function executeRunInner(
     // A blind give-up (`heldBlind`) is never joined to what the retry got: only kept when the retry adds nothing.
     if (transcript?.heldBlind && transcript.executedCalls) return read === "held" ? held : words;
     return read === "reply" ? words : read === "held" ? held : `${held}\n\n${words}`;
+  };
+  const pauseWords = async (lead: string, asksQuestion: boolean) => {
+    const said = await heldWords(lead);
+    const forTeam = Boolean(said && said === lead && !asksQuestion && fromApp(await authority()));
+    return { said, mark: forTeam ? { pauseLead: true as const } : {} };
   };
 
   const saveTranscript = (tx: Executor, t: Transcript) =>
@@ -5852,7 +5891,11 @@ async function executeRunInner(
         options.failed?.(new BrainFailure(u.code, u.message, true));
       }
       const said =
-        line === "cli_failed" ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message) : "";
+        line === "cli_failed"
+          ? cliWords({ code: u.code, message: u.message }) || cliErrorWords(u.message)
+          : line === "plan_tools"
+            ? stoppedForTools(u.message)
+            : "";
       // A model "Automático" picked is never named: the card names "Automático" (docs/adr/doug-0122).
       const picked = autoBrain && ownModel !== null;
       const named = picked ? AUTOMATIC_PICK : ownModel?.label;
@@ -5924,6 +5967,10 @@ async function executeRunInner(
       (busy && Date.now() - (t.roomWaitSince ?? Date.now()) < COMPUTER_QUEUE_NOTE_MS);
     const workOffline = Boolean(run.workId && u.code === "machine_offline");
     const noteThreadId = workOffline ? workThread() : replyThreadId;
+    // A program there to update says how, to whoever can: the app, or the command for a computer connected without it.
+    const outdated =
+      u.code === "runner_outdated" && !quiet ? await deps.machines?.status(machineId).catch(() => null) : null;
+    const way = outdated ? noteUpdateWay(outdated) : null;
     const note = quiet
       ? null
       : await db.transaction(async (tx) => {
@@ -5975,6 +6022,7 @@ async function executeRunInner(
                 agentId: agent.id,
                 ...(busy ? { long: true } : {}),
                 ...(u.resetsAt ? { resetsAt: u.resetsAt } : {}),
+                ...(outdated && way ? { update: { way, computer: outdated.name } } : {}),
               },
             },
             undefined,
@@ -6205,14 +6253,15 @@ async function executeRunInner(
     // A background run never posts by itself (ADR 0053 §5): its cards speak for it.
     if (run.background || repeatsLastPost(text)) text = "";
     const takeover = await tellTakeover(t, text);
-    if (!takeover) text = await heldWords(text);
+    let mark: { pauseLead?: true } = {};
+    if (!takeover) ({ said: text, mark } = await pauseWords(text, asked !== null));
     // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
     delete t.heldWording;
     // The bridge posted its cards when it asked: what it says goes with them.
     const message = takeover
       ? await takeover(db)
       : text
-        ? await post(db, workThread(), text, withFallback(t, takeMemoryUpdates(t)), at)
+        ? await post(db, workThread(), text, withFallback(t, { ...takeMemoryUpdates(t), ...mark }), at)
         : null;
     if (message) t.postedCount++;
     t.postedUpTo = t.messages.length;
@@ -6261,7 +6310,9 @@ async function executeRunInner(
     // The apps show `brainInterrupted.text`: held to what happened, as the body is (`publishable`).
     const said = wrote && t.checkClaims ? await holdUnmadeClaims(db, run.orgId, run.id, wrote) : wrote;
     // What the CLI said goes where everyone in the conversation reads it: without its paths, stack or secrets.
-    const why = cliErrorWords(failure.message);
+    const why = contextFull(failure.message)
+      ? "what it read was too large for it to hold"
+      : cliErrorWords(failure.message);
     const note = `_${name} stopped before finishing (${why}). Already done, not repeated: ${executed.join(", ")}._`;
     await addRunStep(db, run, "error", {
       reason: "brain_interrupted",
@@ -6964,9 +7015,13 @@ async function executeRunInner(
       if (view) await publishMessageCreated(deps.pubsub, view);
     }
     if (joined) await publishMessageCreated(deps.pubsub, messageView(joined));
-    // A routine's run says nothing in the conversation: its people hear it once per outage instead, and a widget's
+    // A routine's run says nothing in the conversation: its people hear it in the plan's one row instead, and a widget's
     // refresh says on its widget what it waits for.
-    if (firstPark && !budget) await routineRunWaitingForPlan({ db, pubsub: deps.pubsub }, run).catch(() => {});
+    await routineRunWaitingForPlan(
+      { db, pubsub: deps.pubsub },
+      run,
+      budget ? null : { key, plan: name, resetsAt },
+    ).catch(() => {});
     await widgetRunWaitChanged({ db, pubsub: deps.pubsub }, run).catch(() => {});
     // The account's own limit with nothing to stand in: its owner sees the alert to change the AI or add a backup
     // (ADR doug-0003, addendum 2026-11-27). Never a model's own limit (another model goes on) nor a pause.
@@ -8324,6 +8379,7 @@ async function executeRunInner(
             if (!wokeElsewhere) {
               wokeElsewhere = true;
               later(() => wakeLimitWaitsElsewhere(db, run.orgId, agent.id, key));
+              later(() => routineRunAnswered({ db, pubsub: deps.pubsub }, run));
             }
           }
           turnLimited = false;
@@ -8465,6 +8521,27 @@ async function executeRunInner(
             transcript.codexModelRefused = true;
             await saveTranscript(db, transcript);
             continue;
+          }
+          // Its session can't hold the work anymore. The run leaves that session either way, so no later turn picks it
+          // up; the first time it goes on in a fresh one. A mission's session is the mission's to keep.
+          if (error instanceof BrainFailure && contextFull(error.message) && plan.session && !plan.missionId) {
+            const oldSessionId = plan.session.id;
+            const fresh = Bun.randomUUIDv7();
+            await db.update(agentRuns).set({ brainSessionId: fresh }).where(eq(agentRuns.id, run.id));
+            if (agent.cliSession === true) {
+              await replaceBoundSession(db, run.orgId, agent.id, oldSessionId, fresh);
+            }
+            if (!transcript.contextFull) {
+              transcript.contextFull = [...new Set([...(await doneInRun()), ...executed.map((c) => c.label)])].slice(
+                -60,
+              );
+              delete transcript.interruptedTurn;
+              plan = { ...plan, session: { ...plan.session, id: fresh, resume: false } };
+              nextPrompt = prompt;
+              await saveTranscript(db, transcript);
+              later(() => addRunStep(db, run, "context", { contextFull: true }));
+              continue;
+            }
           }
           // The folder its session works in isn't on the computer anymore: every later turn would be refused the
           // same way. A fresh session takes the turn in the agent's own folder, told the one before was lost. A
@@ -9145,9 +9222,8 @@ async function executeRunInner(
             batch.push(next);
             useIndex++;
           }
-          const outcomes = await mapWithConcurrency(batch, MAX_PARALLEL_READ_CALLS, (call) =>
-            invokeWithChip(toolScope, call),
-          );
+          const atOnce = batch.every((b) => WEB_READ_TOOLS.has(b.name)) ? PARALLEL_WEB_READS : MAX_PARALLEL_READ_CALLS;
+          const outcomes = await mapWithConcurrency(batch, atOnce, (call) => invokeWithChip(toolScope, call));
           // Absorb in the order the model wrote the calls so cards, sources and memory updates keep their order.
           for (let i = 0; i < batch.length; i++)
             await handleToolOutcome(batch[i] as (typeof orderedUses)[number], outcomes[i] as InvokeResult);
@@ -9269,14 +9345,14 @@ async function executeRunInner(
         const spoken = run.background ? "" : asks.length > 0 ? text : pauseLead(text);
         const own = repeatsLastPost(spoken) ? "" : spoken;
         const takeover = await tellTakeover(t, own);
-        const said = takeover ? "" : await heldWords(own);
+        const { said, mark } = takeover ? { said: "", mark: {} } : await pauseWords(own, asks.length > 0);
         // Its cards are its next step: a reply held for its wording no longer stands in for an answer.
         delete t.heldWording;
         const posted = await db.transaction(async (tx) => {
           const lead = takeover
             ? await takeover(tx)
             : said
-              ? await post(tx, workThread(), said, withFallback(t, takeMemoryUpdates(t)))
+              ? await post(tx, workThread(), said, withFallback(t, { ...takeMemoryUpdates(t), ...mark }))
               : null;
           // The cards, the same way a computer brain's bridged call posts them (`postPauseCards`).
           const pause = await postPauseCards(tx, run, {
@@ -10324,6 +10400,8 @@ function brainTurnOf(
     // The turn that starts the session taking over from a lost one reads why, whole; its later turns don't.
     const lost: ContextBlock[] =
       t.sessionLost && !plan.session?.resume ? [{ turn: true, found: true, text: sessionLostNote(t.sessionLost) }] : [];
+    if (t.contextFull && !plan.session?.resume)
+      lost.push({ turn: true, found: true, text: contextFullNote(t.contextFull) });
     return thisTurnParts([...t.system, ...lost], new Date(), options);
   };
   return {

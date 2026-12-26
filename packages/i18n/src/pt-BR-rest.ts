@@ -235,6 +235,7 @@ export const ptBRRest = {
         "{{name}} não consegue responder agora: o programa no computador do plano precisa ser atualizado.",
       plan_tools:
         "{{name}} parou antes de responder: a IA do plano naquele computador não ficou só nas ferramentas do DougBot.",
+      plan_toolsWhy: "{{name}} parou: a IA do plano tentou usar uma ferramenta fora do agentes.chat ({{why}}).",
       /** `model`: the model whose own limit it is (not the plan's); the plan's other models still work. */
       model_limit:
         "{{name}} não consegue responder agora: o {{model}} chegou ao limite dele no plano. Os outros modelos do plano continuam funcionando.",
@@ -6542,6 +6543,8 @@ export const ptBRRest = {
       audienceNarrowed:
         "Só você fala com <b>{{name}}</b> agora: o plano de outra pessoa saiu, e o seu só responde a você.",
       routineWaitingPlan: "<b>{{name}}</b> espera o plano renovar para rodar uma tarefa que se repete",
+      routineWaitingPlanAt_one: "{{count}} rotina espera o {{plan}} voltar {{when}}",
+      routineWaitingPlanAt_other: "{{count}} rotinas esperam o {{plan}} voltar {{when}}",
       planResetUnknown: "O {{plan}} não disse quando o limite renova. O trabalho de <b>{{name}}</b> segue esperando.",
       aiLimit: "Sua conta <b>{{name}}</b> chegou ao limite. Os agentes nela pararam.",
       whatsappNeedsPerson: "<b>{{name}}</b> passou para você a conversa do WhatsApp com <b>{{chat}}</b>",
@@ -7878,6 +7881,8 @@ export const ptBRRest = {
         /** The agent's CLI couldn't start its sandbox on its computer (bubblewrap refused), before the model was asked. */
         cli_sandbox:
           "O {{brain}} não consegue abrir o ambiente protegido dele neste computador. Escolha outra IA nas configurações do agente.",
+        cli_full:
+          "O que o agente leu era grande demais para o {{brain}}: um arquivo, uma página ou um resultado. Peça de novo em partes ou diga qual parte importa.",
         account_missing:
           "A conta escolhida para este agente não está mais no computador dele. Escolha outra nas configurações do agente ou adicione de novo.",
         /** A Codex turn on a Windows computer where MXC can't hold its commands (runner `windows_sandbox`). */
@@ -10002,6 +10007,8 @@ export const ptBRRest = {
     activity: "Atividade",
     noActivity: "Nada ainda.",
     discussion: "Discussão",
+    unreadElsewhere_one: "{{count}} tarefa com mensagens não lidas não aparece aqui.",
+    unreadElsewhere_other: "{{count}} tarefas com mensagens não lidas não aparecem aqui.",
     conversation: {
       button: "Conversa",
       toggle_one: "Conversa, {{count}} mensagem",
@@ -12183,6 +12190,8 @@ export const ptBRRest = {
       lastBusiness: "{{every}} no último dia útil",
       yearly_one: "Todo ano em {{date}}",
       yearly_other: "A cada {{count}} anos em {{date}}",
+      yearlyIn_one: "Todo ano em {{months}}",
+      yearlyIn_other: "A cada {{count}} anos em {{months}}",
       at: "às {{times}}",
       from: "a partir das {{time}}",
       until: "até {{date}}",
@@ -12521,6 +12530,7 @@ export const ptBRRest = {
     removeAgents_other: "{{names}} usam esta habilidade e deixam de ter acesso a ela.",
     removeNone: "Nenhum agente usa esta habilidade.",
     removeGone: "Ela sai do workspace e não dá para desfazer.",
+    removeLeaves: "Ela sai do workspace.",
     removed: "{{name}} removida.",
     agentTitle: "Habilidades",
     agentSubtitle: "O que {{name}} pode abrir quando precisar.",
@@ -13819,6 +13829,7 @@ export const ptBRRest = {
     audienceRoles: "Cargos",
     audienceRoleDetail: "Cargo",
     audienceAgentDetail: "Agente",
+    audienceWriter: "Escreveu a maioria destas páginas",
     audiencePeople: "Pessoas",
     audienceNoMatch: "Ninguém com esse nome.",
     audienceSaved: "Pronto. O acesso foi atualizado.",
@@ -26894,6 +26905,12 @@ export const ptBRRest = {
         "O {{brain}} está desligado no meu computador. Respondo quando quem cuida dele ligar.",
       brain_unavailable_outdated:
         "O programa no meu computador precisa ser atualizado para o {{brain}} responder. Respondo assim que ele for atualizado.",
+      brain_update_app:
+        "A versão nova do app do agentes.chat resolve isto. Para atualizar, abra as configurações do app em {{computer}} e vá em Atualizações.",
+      brain_update_command:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode `dougbot-runner update` em {{computer}}.",
+      brain_update_installer:
+        "A versão nova do programa do agentes.chat resolve isto. Para atualizar, rode de novo o comando de instalação em {{computer}}, como root.",
       brain_unavailable_plan_owner:
         "O {{brain}} está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
       provider_unavailable: "Meu provedor de IA não está respondendo agora. Respondo assim que ele voltar.",
@@ -27005,6 +27022,7 @@ export const ptBRRest = {
         "Agora não consigo responder: o programa no computador do meu plano precisa ser atualizado.",
       no_ai_plan_tools:
         "Parei antes de responder: a IA do meu plano naquele computador não ficou só nas ferramentas do DougBot.",
+      no_ai_plan_toolsWhy: "Parei: a IA do meu plano tentou usar uma ferramenta fora do agentes.chat ({{why}}).",
       no_ai_model_limit: "Agora não consigo responder: o {{model}} chegou ao limite dele no meu plano.",
       no_ai_model_region:
         "Não consigo responder: o {{model}} precisa da região Global ligada no OpenCode (Settings\u00a0›\u00a0Privacy).",

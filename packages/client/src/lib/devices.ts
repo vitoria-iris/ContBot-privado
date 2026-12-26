@@ -274,9 +274,9 @@ export const lendingDevice = (devices: readonly ComputerDevice[] | undefined) =>
 export const spillDeviceText = (t: TFunction, d: ComputerDevice, plan: string | null) =>
   [statusPill(t, d.status), computerLine(t, d), plan && t("queue.spill.plan", { plan })].filter(Boolean).join(" · ");
 
-/** "Android 16" or "iOS 27.1". */
+/** "Android 16" or "iOS 27.1"; "iOS" alone where the version isn't known or isn't this person's to read. */
 export const phoneSystem = (t: TFunction, p: Pick<PhoneDevice, "platform" | "osVersion">) =>
-  t(p.platform === "ios" ? "devices.system.ios" : "devices.system.android", { version: p.osVersion });
+  t(p.platform === "ios" ? "devices.system.ios" : "devices.system.android", { version: p.osVersion }).trim();
 
 /** How it's reached: "USB", "Wi-Fi", or what it is when it lives on the computer ("Emulator", "Simulator"). */
 export function phoneLink(t: TFunction, p: Pick<PhoneDevice, "phoneKind" | "transport">): string | null {

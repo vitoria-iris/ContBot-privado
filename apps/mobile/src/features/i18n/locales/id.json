@@ -1407,6 +1407,7 @@
       "todo": "Akan dikerjakan",
       "doneToday": "Selesai hari ini"
     },
+    "unreadElsewhere": "Belum dibaca, tidak tampil di bawah",
     "filters": "Saring tugas",
     "section": {
       "todo": "Akan dikerjakan",

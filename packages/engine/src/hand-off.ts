@@ -8,6 +8,7 @@ import { routineBriefOfRun } from "./background";
 import { sameSentence } from "./context/items";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { houseAwayMark } from "./doug-team/protected";
+import { withOwnFileLinks } from "./file-links";
 import { cutText, stringsOf } from "./format";
 import { hiddenHostsOf, mergeHiddenHosts } from "./hidden-instructions";
 import type { Judge } from "./judge";
@@ -558,7 +559,7 @@ export async function deliverRoutineReport(
 ): Promise<{ message: Message; runs: AgentRun[]; added?: true } | null> {
   const { run, brief } = input;
   // Its final text delivered for it (`auto_report`) never went through the Tool Gateway: no credential in it.
-  const text = maskCredentials(input.text);
+  const text = await withOwnFileLinks(tx, run.orgId, maskCredentials(input.text));
   const [open] = await tx
     .update(routineRuns)
     .set({ status: "reported", summary: text.slice(0, 4000), code: input.code ?? null })
@@ -592,8 +593,13 @@ export async function deliverRoutineReport(
     // Said again in the same place the same day: added to its post of today, which notifies nobody and counts as
     // nothing unread (a routine's repeats were most of a busy channel's noise). One that mentions someone, carries a
     // GIF, or carries structured proposals/report is a message of its own.
+    // So is the answer of a run started by hand: who asked is waiting for it.
     const today =
-      input.gif || input.proposals?.length || input.report || parseMentionHandles(text).length > 0
+      input.gif ||
+      brief.trigger === "manual" ||
+      input.proposals?.length ||
+      input.report ||
+      parseMentionHandles(text).length > 0
         ? null
         : await postOfToday(tx, { orgId: run.orgId, agentId: run.agentId, brief, adding: text.length });
     if (today) {

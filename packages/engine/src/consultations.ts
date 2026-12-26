@@ -31,7 +31,7 @@ import { publishDelivery } from "./delivery";
 import { INBOX_JOB, startOrJoinRun } from "./dispatch";
 import { isAgentOnlyDm, openAgentDm } from "./dms";
 import { publishChannelEvent } from "./events";
-import { cutText } from "./format";
+import { cutMarked, cutText } from "./format";
 import { checkGuardrailPause, formatGuardrailPauseMessage } from "./guardrails";
 import type { Judge } from "./judge";
 import { agentMachines, machineWords, type TeamMachine } from "./machine-channels";
@@ -1007,7 +1007,7 @@ async function sameRequestRun(
         .where(and(eq(messages.orgId, ctx.orgId), eq(messages.id, run.replyMessageId)))
     : [];
   return {
-    content: `@${run.handle} already answered this person's request here (run ${run.id})${reply?.body ? `:\n\n${cutText(reply.body, 4000)}` : "."}\n\nDon't ask it again; build on its answer.`,
+    content: `@${run.handle} already answered this person's request here (run ${run.id})${reply?.body ? `:\n\n${cutMarked(reply.body, 4000)}` : "."}\n\nDon't ask it again; build on its answer.`,
     data,
   };
 }
@@ -1487,10 +1487,11 @@ async function handBack(tx: Executor, asker: AgentRun, closed: AgentConsultation
         ? closed.answer
         : `couldn't: ${closed.status === "expired" ? "it never got to it" : (closed.answer ?? "its run failed")}`,
     );
+    const joined = sql`concat_ws(${"\n\n"}::text, ${agentConsultations.answer}, ${line}::text)`;
     await tx
       .update(agentConsultations)
       .set({
-        answer: sql`left(concat_ws(${"\n\n"}::text, ${agentConsultations.answer}, ${line}::text), ${ANSWER_MAX}::int)`,
+        answer: sql`case when length(${joined}) > ${ANSWER_MAX}::int then left(${joined}, ${ANSWER_MAX - 1}::int) || '…' else ${joined} end`,
       })
       .where(
         and(
@@ -1579,7 +1580,7 @@ async function settleOwed(
   // Read again: what came back meanwhile joined them.
   const { rows, reply } = await owed();
   for (const row of rows) {
-    const text = cutText([reply, row.answer].filter(Boolean).join("\n\n"), ANSWER_MAX) || null;
+    const text = cutMarked([reply, row.answer].filter(Boolean).join("\n\n"), ANSWER_MAX) || null;
     if (!text) {
       const c = await closeConsultation(deps, row, "failed", "no reply");
       if (c) closed.push(c);
@@ -1933,7 +1934,7 @@ async function noteReply(
   const delivered = await deps.db.transaction((tx) =>
     deliverNoticeToRun(tx, sender, {
       kind: "agent_note",
-      text: cutText(reply, 16_000),
+      text: cutMarked(reply, 16_000),
       from: `@${handle}`,
       refs: { runId: run.id },
     }),

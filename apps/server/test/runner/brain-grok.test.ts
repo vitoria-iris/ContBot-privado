@@ -27,7 +27,7 @@ import { detectExecutors, parseGrokModels } from "../../runner/executors";
 import { handleRequest } from "../../runner/handlers";
 import { CODEX_MCP_SERVER } from "../../runner/mcp";
 import type { Spawn } from "../../runner/scope-gate";
-import { removeDirs, tempDir, waitFor } from "./helpers";
+import { LINUX_ARGUMENT_BYTES, LONG_INSTRUCTIONS, longestArgument, removeDirs, tempDir, waitFor } from "./helpers";
 
 const dirs: string[] = [];
 const managers: AccountManager[] = [];
@@ -613,3 +613,40 @@ test.skipIf(!posix)(
     });
   },
 );
+
+test.skipIf(!posix)(
+  "200 KB of instructions reach Grok whole, in a file removed after the turn",
+  async () => {
+    const root = tempDir("brain-grok-");
+    dirs.push(root);
+    const { ctx, accountDir } = turnContext(root);
+    writeFileSync(path.join(accountDir, "auth.json"), "{}");
+    const log = path.join(root, "grok.log");
+    process.env.FAKE_GROK_LOG = log;
+    const reply = (await handleRequest(ctx as never, turn({ system: LONG_INSTRUCTIONS }), scopeOf() as never)) as {
+      final: CodexBrainEvent;
+    };
+    expect(reply.final).toMatchObject({ type: "done", text: "Let me check. All good." });
+    const [line] = logOf(log) as unknown as { args: string[]; prompt: string }[];
+    expect(line?.args[0]).toBe("--prompt-file");
+    expect(longestArgument(line?.args)).toBeLessThan(LINUX_ARGUMENT_BYTES);
+    expect(line?.prompt).toBe(`${LONG_INSTRUCTIONS}\n\nrun the tests`);
+    expect(existsSync(line?.args[1] ?? "")).toBe(false);
+  },
+  20_000,
+);
+
+test("a chat turn's guard: our tool by its own name passes; a call from a file and another tool stop it, named", () => {
+  const call = (name: string, input: unknown) => ({
+    type: "assistant",
+    message: { content: [{ type: "tool_use", id: "t1", name, input }] },
+  });
+  expect(grokChatBreach(call(`${CODEX_MCP_SERVER}__post_message`, {}), true)).toBeNull();
+  expect(
+    grokChatBreach(
+      call("use_tool", { tool_name: `${CODEX_MCP_SERVER}__post_message`, tool_input_file: "/etc/passwd" }),
+      true,
+    ),
+  ).toContain("from a file on the computer");
+  expect(grokChatBreach(call("use_tool", { tool_name: "linear__save_issue" }), true)).toContain("(linear__save_issue)");
+});

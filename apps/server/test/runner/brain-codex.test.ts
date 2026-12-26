@@ -35,7 +35,15 @@ import { handleRequest } from "../../runner/handlers";
 import { CODEX_MCP_SERVER } from "../../runner/mcp";
 import { agentWorkspace } from "../../runner/paths";
 import type { Spawn } from "../../runner/scope-gate";
-import { errorCode, removeDirs, tempDir, withContainersClient } from "./helpers";
+import {
+  errorCode,
+  LINUX_ARGUMENT_BYTES,
+  LONG_INSTRUCTIONS,
+  longestArgument,
+  removeDirs,
+  tempDir,
+  withContainersClient,
+} from "./helpers";
 
 const dirs: string[] = [];
 afterEach(() => removeDirs(dirs));
@@ -260,7 +268,7 @@ test("MCP bridge overrides: stdio by run with the token through env_vars, or HTT
     `${key}.env_vars=["AGENTES_MCP_TOKEN","AGENTES_MCP_SOCKET","AGENTES_RUNNER_HOME"]`,
     `${key}.default_tools_approval_mode="approve"`,
     `${key}.startup_timeout_sec=60`,
-    `${key}.tool_timeout_sec=300`,
+    `${key}.tool_timeout_sec=4020`,
     `${key}.required=true`,
   ]);
   const http = codexBridgeOverrides({ runId: RUN, url: "https://agentes.chat/mcp/run" });
@@ -1335,3 +1343,70 @@ test.skipIf(!posix)(
     expect(await turn()).toEqual({ type: "usage", input: 300, output: 10, source: "plan" });
   },
 );
+
+test.skipIf(!posix)(
+  "200 KB of instructions: what fits in the argument goes there, the rest leads the thread's first prompt, nothing cut",
+  async () => {
+    const root = tempDir("brain-codex-");
+    dirs.push(root);
+    const fake = path.join(root, "fake");
+    const ws = path.join(root, "ws");
+    const home = path.join(root, "home");
+    for (const d of [fake, ws, home]) mkdirSync(d, { recursive: true });
+    const bin = fakeCodex(fake);
+    const ctx = {
+      folder: await agentWorkspace(ws, AGENT),
+      exec: true,
+      runnerHome: home,
+      mcp: { socketPath: path.join(home, "mcp.sock"), command: ["/usr/bin/env", "/r/runner.js"] },
+      codexVersion: () => "codex-cli 0.163.0",
+      bin,
+    };
+    const req = {
+      runId: RUN,
+      kind: "codex" as const,
+      session: { id: SESSION, resume: false },
+      cwd: "",
+      system: LONG_INSTRUCTIONS,
+      prompt: "Say pong",
+      mcp: { token: "tok_per_run" },
+      agent: AGENT,
+    };
+    const signal = new AbortController().signal;
+    const events: CodexBrainEvent[] = [];
+    process.env.FAKE_DIR = fake;
+    try {
+      await handleCodexBrainTurn(ctx, req, { signal, emit: (e) => events.push(e) });
+      expect(events.at(-1)).toMatchObject({ type: "done", text: "pong" });
+      const args = readFileSync(path.join(fake, "args-0"), "utf8").trim().split("\n");
+      expect(longestArgument(args)).toBeLessThan(LINUX_ARGUMENT_BYTES);
+      const key = "developer_instructions=";
+      const head = JSON.parse(args.find((a) => a.startsWith(key))?.slice(key.length) ?? '""') as string;
+      const prompt = readFileSync(path.join(fake, "prompt-0"), "utf8");
+      expect(head.startsWith("Rule 0:")).toBe(true);
+      expect(prompt).toContain(`\n\n${LONG_INSTRUCTIONS.slice(head.length).trim()}\n\n`);
+      expect(LONG_INSTRUCTIONS.startsWith(head)).toBe(true);
+      expect(prompt.endsWith("\n\nSay pong")).toBe(true);
+
+      // The thread keeps them: its next turn is the message alone.
+      await handleCodexBrainTurn(
+        ctx,
+        { ...req, runId: RUN.replace(/1$/, "2"), session: { id: SESSION, resume: true }, prompt: "again" },
+        { signal, emit: () => {} },
+      );
+      expect(readFileSync(path.join(fake, "prompt-1"), "utf8")).toBe("again");
+    } finally {
+      delete process.env.FAKE_DIR;
+    }
+  },
+  15_000,
+);
+
+test("a chat turn's kill lets a supplied result by and cuts the name the model wrote (Codex 0.178)", () => {
+  const event = (item: Record<string, unknown>) => ({ type: "item.started", item: { id: "item_0", ...item } });
+  expect(codexChatBreach(event({ type: "function_call_output", name: "agent.notes" }))).toBeNull();
+  expect(codexChatBreach(event({ type: "hook_prompt" }))).toContain("hook_prompt");
+  expect(codexChatBreach(event({ type: "tool_call", tool: `a b\n"<c>${"x".repeat(200)}` }))).toBe(
+    `Codex used a tool of its own (tool_call: abc${"x".repeat(61)}), so the turn stopped.`,
+  );
+});

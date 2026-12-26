@@ -50,7 +50,7 @@ import { usagePauseCardOf } from "@contobot/client/lib/usage-pause";
 import { voiceOf } from "@contobot/client/lib/voice";
 import { type AgentColorName, gradientOf, mentionTone, mixHex } from "@contobot/ui/agent/engine";
 import { type AnswerDirective, parseAnswerDirective, shownWhileWriting } from "@contobot/ui/answer/cards";
-import { opensWithBigNumber } from "@contobot/ui/markdown";
+import { indentOf, nestLevel, opensWithBigNumber } from "@contobot/ui/markdown";
 import type { TFunction } from "i18next";
 import { agentLook, previewOf } from "../shared/logic";
 import { continuesReply } from "./media";
@@ -851,7 +851,7 @@ export type Inline =
 export type Block =
   | { kind: "paragraph"; inline: Inline[] }
   | { kind: "heading"; inline: Inline[] }
-  | { kind: "bullet"; inline: Inline[]; ordinal: string | null }
+  | { kind: "bullet"; inline: Inline[]; ordinal: string | null; depth?: number }
   | { kind: "quote"; inline: Inline[] }
   | { kind: "code"; lang: string; text: string }
   | { kind: "table"; header: Inline[][]; rows: Inline[][][]; align: TableAlign[] }
@@ -867,6 +867,8 @@ export type Block =
  */
 export const TEXT_RHYTHM = { block: 12, item: 6, intoList: 8, heading: 20, underHeading: 4 } as const;
 
+/** The indent of each nested list level. */
+export const LIST_DEPTH_INDENT = 12;
 /** `TEXT_RHYTHM` above a block of `kind` coming after one of `prev` (none: the text's first, nothing above it). */
 export function blockGap(prev: Block["kind"] | undefined, kind: Block["kind"]): number {
   if (prev === undefined) return 0;
@@ -1192,6 +1194,8 @@ function plainBlocks(body: string): Block[] {
 }
 
 function textBlocks(chunk: string, out: Block[]) {
+  // The indents of the list levels open above the next item (`nestLevel`); any other line closes them.
+  const open: number[] = [];
   let para: string[] = [];
   const flush = () => {
     if (para.length) out.push({ kind: "paragraph", inline: parseInline(para.join("\n")) });
@@ -1203,12 +1207,14 @@ function textBlocks(chunk: string, out: Block[]) {
     const answer = parseAnswerDirective(lines[n] ?? "");
     if (answer) {
       flush();
+      open.length = 0;
       out.push({ kind: "answer", directive: answer });
       continue;
     }
     const table = tableAt(lines, n);
     if (table) {
       flush();
+      open.length = 0;
       const cells = (row: string[]) => row.map((c) => parseInline(c));
       out.push({
         kind: "table",
@@ -1230,8 +1236,9 @@ function textBlocks(chunk: string, out: Block[]) {
       continue;
     }
     const heading = /^#{1,6}\s+(.*)$/.exec(line);
-    const bullet = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(line);
+    const bullet = /^\s*(?:[-*+•]|(\d+)[.)])\s+(.*)$/.exec(line);
     const quote = /^>\s?(.*)$/.exec(line);
+    if (!bullet) open.length = 0;
     if (heading) {
       flush();
       out.push({ kind: "heading", inline: parseInline(heading[1] ?? "") });
@@ -1241,7 +1248,13 @@ function textBlocks(chunk: string, out: Block[]) {
       para.push(line);
     } else if (bullet) {
       flush();
-      out.push({ kind: "bullet", inline: parseInline(bullet[2] ?? ""), ordinal: bullet[1] ?? null });
+      const depth = Math.min(nestLevel(indentOf(line), open), 6);
+      out.push({
+        kind: "bullet",
+        inline: parseInline(bullet[2] ?? ""),
+        ordinal: bullet[1] ?? null,
+        ...(depth > 0 && { depth }),
+      });
     } else if (quote) {
       flush();
       out.push({ kind: "quote", inline: parseInline(quote[1] ?? "") });

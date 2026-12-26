@@ -77,7 +77,15 @@ import { agentWorkspace } from "../../runner/paths";
 import { secretsEnvHash } from "../../runner/secrets";
 import { claudeSessionFile } from "../../runner/tasks";
 import { WORK_HOLD_LOW_MEM_QUIET_MS, WORK_HOLD_QUIET_MS } from "../../runner/work-hold";
-import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
+import {
+  errorCode,
+  LINUX_ARGUMENT_BYTES,
+  LONG_INSTRUCTIONS,
+  longestArgument,
+  removeDirs,
+  tempDir,
+  waitFor,
+} from "./helpers";
 
 const dirs: string[] = [];
 const managers: BrainManager[] = [];
@@ -4005,4 +4013,13 @@ test.if(posix)("only a turn that programs gets Claude Code's helper agents and f
   const tools = spawns().map(({ args }) => args[args.indexOf("--tools") + 1]);
   const everyday = "Bash,Read,Edit,Write,ToolSearch,TodoWrite,Skill";
   expect(tools).toEqual([everyday, everyday, BRAIN_BUILTIN_TOOLS.join(",")]);
+});
+
+test.if(posix)("200 KB of instructions reach Claude Code whole, in its file, never in an argument", async () => {
+  const { spawns, turn } = setup();
+  const { final } = await turn(1, "first", { system: LONG_INSTRUCTIONS });
+  expect(final).toMatchObject({ type: "done", text: "echo 1: first" });
+  const [started] = spawns();
+  expect(longestArgument(started?.args)).toBeLessThan(LINUX_ARGUMENT_BYTES);
+  expect(started?.system).toContain(LONG_INSTRUCTIONS);
 });

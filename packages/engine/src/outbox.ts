@@ -360,8 +360,8 @@ export async function renewLease(
   return rows.length > 0;
 }
 
-/** Marks a job done, unless it was taken over after its lease expired. */
-export async function completeJob(db: Database, job: OutboxJob, now = new Date()): Promise<boolean> {
+/** Marks a job done, unless it was taken over after its lease expired. Can share a transaction with its effects. */
+export async function completeJob(db: Executor, job: OutboxJob, now = new Date()): Promise<boolean> {
   const rows = await db
     .update(outbox)
     .set({ status: "done", completedAt: now, lockedUntil: null, lastError: null, lastErrorStatus: null })
@@ -520,6 +520,8 @@ export interface OutboxPump {
   inFlight(): number;
   /** Long jobs (`LONG_JOB_KINDS`) running now, background ones included. */
   longInFlight(): number;
+  /** The agent runs whose job runs now. */
+  runs(): string[];
   /** Resolves when every running job has finished. */
   idle(): Promise<void>;
   /**
@@ -795,7 +797,7 @@ export function createOutboxPump(
   const base: LaneSlots = { quick: options.quickSlots ?? 0, long: max - (options.quickSlots ?? 0) };
   const limits = options.limits ?? { lanes: { quick: max, long: base.long }, total: max };
   let slots = { ...base };
-  const running = new Set<Promise<void>>();
+  const running = new Map<Promise<void>, OutboxJob>();
   let longRunning = 0;
   let backgroundRunning = 0;
   const noWaits = (): Record<Lane, number[]> => ({ quick: [], long: [], background: [] });
@@ -830,7 +832,7 @@ export function createOutboxPump(
           if (job.background) backgroundRunning--;
           options.onSlotFree?.();
         });
-        running.add(p);
+        running.set(p, job);
       }
       peak.quick = Math.max(peak.quick, running.size - longRunning);
       peak.long = Math.max(peak.long, longRunning);
@@ -838,8 +840,12 @@ export function createOutboxPump(
     },
     inFlight: () => running.size,
     longInFlight: () => longRunning,
+    runs: () =>
+      [...running.values()].flatMap(({ kind, payload }) =>
+        kind === "agent_run.execute" && typeof payload.runId === "string" ? [payload.runId] : [],
+      ),
     async idle() {
-      while (running.size > 0) await Promise.all(running);
+      while (running.size > 0) await Promise.all(running.keys());
     },
     async tune({
       now = new Date(),

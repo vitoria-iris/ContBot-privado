@@ -33,7 +33,7 @@ import { runnerContained } from "./contained";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { AGY_BIN, cliSpawn } from "./executors";
-import { CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep } from "./mcp";
+import { CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep, toolLabel } from "./mcp";
 import { resolveForAgent } from "./paths";
 import { resetFromWords } from "./plan-usage";
 import type { Spawn } from "./scope-gate";
@@ -122,6 +122,34 @@ export const isOurAgyTool = (name: unknown) => typeof name === "string" && OURS.
 export const isOurAgyCall = (name: unknown, args?: Record<string, unknown>) =>
   isOurAgyTool(name) || (name === "call_mcp_tool" && args?.ServerName === CODEX_MCP_SERVER);
 
+/** A server's name, spelling aside. */
+const plainName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Our server as a model misspells it: other case or separators, or half of the name. */
+const OURS_MISSPELT = new Set([CODEX_MCP_SERVER, ...CODEX_MCP_SERVER.split("_")].map(plainName));
+
+/**
+ * A `call_mcp_tool` the model wrote wrong: no server named, or ours misspelt. The CLI, whose one server is ours,
+ * reports the step (`ACTIVE`), refuses the call (`ERROR`) and the model writes it again. In any other state it was
+ * answered, by nobody we can name.
+ */
+function refusedAgyCall(name: unknown, params: Record<string, unknown> | undefined, state: unknown): boolean {
+  if (name !== "call_mcp_tool" || (state !== "ACTIVE" && state !== "ERROR")) return false;
+  const server = params?.ServerName;
+  return typeof server !== "string" || !server.trim() || OURS_MISSPELT.has(plainName(server));
+}
+
+/** The tool a step used, as the error says it: a `call_mcp_tool` with the server and the tool it named. */
+function agyToolLabel(name: unknown, params: Record<string, unknown> | undefined): string {
+  const label = toolLabel(name) || "unknown";
+  if (name !== "call_mcp_tool") return label;
+  const asked = toolLabel(params?.ServerName, params?.ToolName);
+  return asked ? `${label}: ${asked}` : label;
+}
+
+/** A turn that never started (an unknown model or conversation, an effort refused): one `result`, with no `init`. */
+const agyNeverStarted = (ev: Record<string, unknown>) =>
+  ev.event === "result" && isRecord(ev.result) && ev.result.status === "ERROR" && !ev.result.num_turns;
+
 /** `--effort`: low, medium or high (`xhigh` and `max` as high); a slug that names its level (`…-high`) takes none. */
 export const agyEffort = (effort?: BrainEffort, model?: string) =>
   model && /-(?:low|medium|high|xhigh)$/.test(model)
@@ -188,7 +216,7 @@ export function antigravityChatBreach(ev: Record<string, unknown>, sawInit: bool
     if (theirs.length === 0) return null;
     return `The Antigravity CLI offers tools of its own here (${theirs.slice(0, 8).join(", ")}), so the turn stopped before it could use them.`;
   }
-  if (!sawInit) return stop("The Antigravity CLI answered before listing its tools");
+  if (!sawInit) return agyNeverStarted(ev) ? null : stop("The Antigravity CLI answered before listing its tools");
   if (ev.event !== "step_update") return null;
   const step = isRecord(ev.step_update) ? ev.step_update : {};
   if (step.subagent_info != null) return stop("The Antigravity CLI started another agent");
@@ -196,10 +224,9 @@ export function antigravityChatBreach(ev: Record<string, unknown>, sawInit: bool
   const params = isRecord(info.parameters) ? info.parameters : undefined;
   const rawName = step.tool_name ?? info.name;
   const name = typeof rawName === "string" && rawName.length > 0 ? rawName : undefined;
-  if ((step.step_type === "tool" || name !== undefined) && !isOurAgyCall(name, params)) {
-    return stop(`The Antigravity CLI used a tool of its own (${String(name ?? "unknown").slice(0, 64)})`);
-  }
-  return null;
+  if (step.step_type !== "tool" && name === undefined) return null;
+  if (isOurAgyCall(name, params) || refusedAgyCall(name, params, step.state)) return null;
+  return stop(`The Antigravity CLI used a tool of its own (${agyToolLabel(name, params)})`);
 }
 
 /** `AGY_ERROR: {…}` on stderr (CLI 1.2.x): what it says, and whether it is a limit or a refused sign-in. */

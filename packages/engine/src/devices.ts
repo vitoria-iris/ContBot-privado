@@ -279,6 +279,33 @@ export const mayManageDevice = (
   ownerUserId: string | null,
 ) => ownerUserId === userId || can(membership, "configure");
 
+const unseen = (s: DeviceStatus): DeviceStatus => (s.kind === "offline" ? { ...s, lastSeenAt: null } : s);
+
+/**
+ * A connected computer as someone who may not manage it reads it: its name, system, owner, state and rule, none of its
+ * details (host name, hardware, versions, tools, when it was last seen), nor its phones', but of those `seen`.
+ */
+const withoutDetails = (d: ComputerDevice, seen: (x: ComputerDevice | PhoneDevice) => boolean): ComputerDevice => ({
+  ...d,
+  ...(seen(d)
+    ? {}
+    : {
+        hostname: "",
+        arch: "",
+        cpus: null,
+        memoryGb: null,
+        toolchains: {},
+        permissions: [],
+        lastSeenAt: null,
+        status: unseen(d.status),
+      }),
+  phones: d.phones.map((p) => {
+    if (!seen(p)) return { ...p, model: "", osVersion: "", lastSeenAt: null, status: unseen(p.status) };
+    // Offline with its computer, it says when the computer was last seen (`phoneStatus`).
+    return p.status.kind === "offline" && p.status.withHost && !seen(d) ? { ...p, status: unseen(p.status) } : p;
+  }),
+});
+
 /** The holder a phone op runs for. */
 export const phoneHolder = (h: Omit<PhoneHolder, "since"> & { since?: string }): PhoneHolder => ({
   ...h,
@@ -371,13 +398,17 @@ function phoneStatus(
 
 /**
  * `GET …/devices`: the workspace's computers (the workspace's own first) with the phones they reach, as `viewerUserId`
- * sees them. Every member sees every device, its owner and status; join requests only their link's maker and admins.
+ * sees them. Every member sees every device, its owner and status; a connected computer's details only who may manage
+ * it (`withoutDetails`), or with `forAgent` who may use it too: an agent picks a computer by them. The workspace's own
+ * belongs to nobody, and its size is its plan's: every member's to read. Join requests only their link's maker and
+ * admins.
  */
 export async function listDevices(
   db: Database,
   orgId: string,
   viewerUserId: string,
   now = new Date(),
+  { forAgent = false }: { forAgent?: boolean } = {},
 ): Promise<DevicesList> {
   const membership = await requirePermission(db, viewerUserId, orgId, "read");
   const admin = can(membership, "configure");
@@ -473,7 +504,7 @@ export async function listDevices(
     const failed = (failing.get(m.id) ?? [])
       .filter((f) => names.agents.has(f.agentId))
       .sort((a, b) => Date.parse(a.since) - Date.parse(b.since));
-    return {
+    const device: ComputerDevice = {
       id: m.id,
       machineKind: m.kind,
       name: m.name,
@@ -531,6 +562,7 @@ export async function listDevices(
           };
         }),
     };
+    return managed || mayManage ? device : withoutDetails(device, (x) => x.mayManage || (forAgent && x.mayUse));
   });
 
   const asking = await db

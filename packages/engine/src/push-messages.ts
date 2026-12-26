@@ -65,6 +65,13 @@ export interface PushTextInput {
   reason?: string | null;
   /** The workspace is personal (ADR 0159): the words for one person and their agents, where a team's would differ. */
   personal?: boolean;
+  /**
+   * `routine_stalled`: how many of the person's routines wait for this computer now, this one included;
+   * `routine_waiting_plan`: how many wait on the plan.
+   */
+  routines?: number | null;
+  /** `routine_waiting_plan`: the plan's reset came and went, so the push doesn't promise it. */
+  overdue?: boolean;
 }
 
 // ContoBot: cut on a whole character, never half of an emoji.
@@ -143,6 +150,8 @@ function renderOne(locale: PushLocale, input: PushTextInput): { title: string; b
       // The computer's name (what the person calls it), else the routine's.
       return out(s.routineStalledTitle, text ? s.routineStalledBody(text) : what || s.openBody);
     case "routine_waiting_plan":
+      if (input.routines && input.routines > 1) return out(s.routinesWaitingPlanTitle(input.routines), s.openBody);
+      if (input.overdue) return out(s.routineWaitingPlanTitle, what || s.openBody);
       // The routine's name, then when it runs (the push has no time zone to say the hour in).
       return out(s.routineWaitingPlanTitle, [what, s.routineWaitingPlanBody].filter(Boolean).join(" · "));
     case "plan_reset_unknown":

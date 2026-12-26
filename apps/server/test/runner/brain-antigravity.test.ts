@@ -1743,3 +1743,18 @@ test.skipIf(!posix)(
   },
   25_000,
 );
+
+test("a chat turn's guard lets a refused call and a turn that never started by, and names any other tool", () => {
+  const step = (state: string, parameters: Record<string, unknown>) => ({
+    event: "step_update",
+    step_update: { step_type: "tool", state, tool_name: "call_mcp_tool", tool_info: { parameters } },
+  });
+  expect(antigravityChatBreach(step("ERROR", { ToolName: "post_message" }), true)).toBeNull();
+  expect(antigravityChatBreach(step("ACTIVE", { ServerName: "agentes" }), true)).toBeNull();
+  expect(antigravityChatBreach(step("DONE", { ToolName: "post_message" }), true)).toContain("call_mcp_tool");
+  expect(antigravityChatBreach(step("ACTIVE", { ServerName: "linear", ToolName: "save_issue" }), true)).toContain(
+    "(call_mcp_tool: linear/save_issue)",
+  );
+  expect(antigravityChatBreach({ event: "result", result: { status: "ERROR" } }, false)).toBeNull();
+  expect(antigravityChatBreach({ event: "result", result: { status: "SUCCESS" } }, false)).toContain("before listing");
+});

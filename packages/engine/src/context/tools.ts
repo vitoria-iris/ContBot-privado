@@ -30,7 +30,7 @@ import { inSessionSql, sessionWindowAt } from "../conversation-sessions";
 import { personAgentDmKey } from "../dms";
 import { assertNoHouseMaterialLeak } from "../doug-team/protected";
 import type { MemoryUpdate } from "../events";
-import { cutExpandable, cutText } from "../format";
+import { cutExpandable, cutMarked, cutText } from "../format";
 import { type DescribedMessage, describeMessages, messageIdOf } from "../message-links";
 import { announceMessageMemories } from "../message-memories";
 import { ownTyped, ownTypedSql } from "../message-origin";
@@ -681,7 +681,8 @@ export function createContextToolSource(deps: ContextDeps): ToolSource {
         if (asker && place.channelId === asker.channelId) {
           rows = rows.map((m) => ({ ...m, where: privateFrom(asker.name) }));
         }
-        return rows.length ? { content: conversationText(rows, focus) } : { content: "No messages there." };
+        if (rows.length === 0) return { content: "No messages there." };
+        return { content: conversationText(rows, focus, pivot) };
       },
     },
     {
@@ -1256,7 +1257,7 @@ function cutConversationBody(body: string, messageId: string, limit = CONVERSATI
 }
 
 /** `read_conversation`'s lines: who, where, when and the link above each text; `focus` marked, bounded page size. */
-function conversationText(rows: DescribedMessage[], focus: string | null) {
+function conversationText(rows: DescribedMessage[], focus: string | null, pivot: Date | null = null) {
   const rendered = rows.map((m) => {
     const reply = m.threadId && m.threadId !== m.id ? ", in a thread" : "";
     const at = `${m.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC`;
@@ -1265,19 +1266,25 @@ function conversationText(rows: DescribedMessage[], focus: string | null) {
       text: `${m.id === focus ? "→ " : ""}${m.who} in ${m.where}${reply}, ${at} ${m.link}\n${cutConversationBody(m.body, m.id)}`,
     };
   });
-  const kept: string[] = [];
+  // Past the page's size the messages farthest from `pivot` (none: from the latest) are left out, and it says so.
+  const from = (pivot ?? rows.at(-1)?.createdAt ?? new Date()).getTime();
+  const near = rendered
+    .map((entry, i) => ({
+      i,
+      text: entry.text,
+      away: entry.id === focus ? -1 : Math.abs((rows[i]?.createdAt.getTime() ?? from) - from),
+    }))
+    .sort((a, b) => a.away - b.away || b.i - a.i);
   let used = 0;
-  for (let i = rendered.length - 1; i >= 0; i--) {
-    const entry = rendered[i];
-    if (!entry) continue;
-    const cost = entry.text.length + (kept.length > 0 ? 2 : 0);
-    if (kept.length > 0 && used + cost > CONVERSATION_PAGE_CHARS && entry.id !== focus) {
-      break;
-    }
-    kept.unshift(entry.text);
-    used += cost;
-  }
-  return untrustedBlock("workspace messages", kept.join("\n\n"), 16_000);
+  const over = near.findIndex(({ text }) => {
+    used += text.length + 2;
+    return used > CONVERSATION_PAGE_CHARS;
+  });
+  const kept = (over < 0 ? near : near.slice(0, Math.max(1, over))).sort((a, b) => a.i - b.i);
+  const [before, after] = [kept[0]?.i ?? 0, rows.length - 1 - (kept.at(-1)?.i ?? 0)];
+  const left = [before && `${before} earlier`, after && `${after} later`].filter(Boolean).join(" and ");
+  const note = left ? `\n[${left} left out for length: read them with \`around\` their time]` : "";
+  return `${untrustedBlock("workspace messages", kept.map((k) => k.text).join("\n\n"), 16_000)}${note}`;
 }
 
 /**

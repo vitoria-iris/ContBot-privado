@@ -19,8 +19,10 @@ export interface RecurrenceRule {
   byWeekday?: Weekday[];
   /** Monthly: day numbers (`-1` = the last day). */
   byMonthDay?: number[];
-  /** Monthly with `byWeekday`: the 2nd (2) or the last (-1) of those days in the month. */
+  /** With `byWeekday`, monthly or yearly: the 2nd (2) or the last (-1) of those days in the month. */
   bySetPos?: number;
+  /** Yearly on a day of the week: its months (1 to 12); without it, the start's month and day. */
+  byMonth?: number[];
   /** "HH:MM", local to `timezone`; hourly uses the first as the start. */
   times: string[];
   /** IANA zone. */
@@ -78,6 +80,15 @@ export function zonedInstant(ymd: string, hm: string, timeZone: string): Date {
   return new Date(guess - zoneOffset(timeZone, first));
 }
 
+/** Whether `d` is the day of its month a positioned weekday rule picks ("the 2nd Tuesday", "the last business day"). */
+function onWeekday(days: Weekday[], pos: number | undefined, d: Date): boolean {
+  if (!pos) return days.includes(weekdayOf(d));
+  const candidates = Array.from({ length: lastDayOfMonth(d) }, (_, i) => i + 1).filter((n) =>
+    days.includes(weekdayOf(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), n)))),
+  );
+  return candidates.at(pos > 0 ? pos - 1 : pos) === d.getUTCDate();
+}
+
 /** Whether `d` (a day) is one of the rule's days, ignoring times, `until` and `count`. */
 function matches(rule: RecurrenceRule, d: Date, start: Date): boolean {
   const every = Math.max(1, rule.interval || 1);
@@ -97,21 +108,19 @@ function matches(rule: RecurrenceRule, d: Date, start: Date): boolean {
     case "monthly": {
       const months = (d.getUTCFullYear() - start.getUTCFullYear()) * 12 + d.getUTCMonth() - start.getUTCMonth();
       if (months % every !== 0) return false;
-      if (rule.byWeekday?.length && rule.bySetPos) {
-        const last = lastDayOfMonth(d);
-        const candidates: number[] = [];
-        for (let n = 1; n <= last; n++) {
-          const c = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), n));
-          if (rule.byWeekday.includes(weekdayOf(c))) candidates.push(n);
-        }
-        const pick = rule.bySetPos > 0 ? candidates[rule.bySetPos - 1] : candidates[candidates.length + rule.bySetPos];
-        return pick === d.getUTCDate();
-      }
+      if (rule.byWeekday?.length && rule.bySetPos) return onWeekday(rule.byWeekday, rule.bySetPos, d);
       const days = rule.byMonthDay?.length ? rule.byMonthDay : [start.getUTCDate()];
       const last = lastDayOfMonth(d);
       return days.some((n) => (n < 0 ? last + 1 + n : n) === d.getUTCDate());
     }
     case "yearly":
+      if (rule.byWeekday?.length && rule.byMonth?.length) {
+        return (
+          (d.getUTCFullYear() - start.getUTCFullYear()) % every === 0 &&
+          rule.byMonth.includes(d.getUTCMonth() + 1) &&
+          onWeekday(rule.byWeekday, rule.bySetPos, d)
+        );
+      }
       return (
         (d.getUTCFullYear() - start.getUTCFullYear()) % every === 0 &&
         d.getUTCMonth() === start.getUTCMonth() &&

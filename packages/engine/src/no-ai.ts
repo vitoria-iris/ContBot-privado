@@ -19,6 +19,7 @@ import { can, type Membership, requireActiveMembership } from "./organizations";
 import { steeredFollow, steeredInto } from "./parallel-work";
 import { type RightHandStandIn, type StandInWhy, standInWhy } from "./right-hand";
 import { type RouterDeps, routeMessage } from "./router";
+import { routineBriefOf } from "./routine-brief";
 import { inChannelRun } from "./run-scope";
 import { bodyCode } from "./run-tools";
 import { type AgentRun, KEPT_ON_HOLD, keptRunSql, NO_AI, replyThreadOf, runErrorDetail } from "./runs";
@@ -67,6 +68,8 @@ const REASON_TEXT: Partial<Record<NoAiCardReason, string>> = {
 };
 /** `cli_failed` with what the plan's CLI said (`NoAiCard.why`). */
 const cliFailedText = (why: string) => `I can't answer now: my plan's AI stopped with an error (${why}).`;
+/** `plan_tools` with the tool the plan's AI reached for (`NoAiCard.why`). */
+const planToolsText = (why: string) => `I stopped: my plan's AI tried to use a tool outside agentes.chat (${why}).`;
 
 /**
  * `plan_hold`: no word on its AI: a billing hold stopped the run, and the card keeps the message for after the plan.
@@ -90,7 +93,10 @@ export interface NoAiCard extends ConnectIntent {
   model?: string;
   /** With those: "Automático" picked that model, and the apps name "Automático" (`model` says the same). */
   modelAuto?: true;
-  /** With `cli_failed`: what the plan's CLI said (`cliWords`), the cause the line names. */
+  /**
+   * The cause the line names. With `cli_failed`: what the plan's CLI said (`cliWords`). With `plan_tools`: the tool it
+   * reached for (`stoppedForTools`).
+   */
   why?: string;
   /** With `plans_not_yours`: whose the workspace's plans are, and what they are ("Claude"). */
   owner?: string;
@@ -156,13 +162,14 @@ async function keptCardWaits(db: Executor, run: Pick<AgentRun, "orgId" | "channe
 /**
  * The agent says it can't answer for want of an AI, where the run replies, with Connect (`meta.noAi`).
  * Once per agent and conversation every 6 hours, and once per conversation while the whole organization
- * has no AI; on a billing hold, once per conversation while a kept message waits (`keptCardWaits`). A
- * person's message is read by Jev for the Connect step it asks for, outside the transaction (a slow call
- * must not hold its lock). Null when it wasn't repeated.
+ * has no AI; on a billing hold, once per conversation while a kept message waits (`keptCardWaits`). A routine's
+ * run is said where the routine reports, every time when a person started it by hand (they wait for its answer),
+ * and never for a widget's (its widget says it). A person's message is read by Jev for the Connect step it asks
+ * for, outside the transaction (a slow call must not hold its lock). Null when it wasn't repeated.
  */
 export async function postNoAiCard(
   deps: AiStatusDeps & { db: Database; pubsub: PubSub; judge?: Judge | null },
-  run: AgentRun,
+  given: AgentRun,
   reason: NoAiCardReason,
   own?: AgentAi["own"],
   model?: string,
@@ -171,12 +178,27 @@ export async function postNoAiCard(
   modelAuto?: boolean,
 ): Promise<Message | null> {
   const { db } = deps;
+  const brief = given.background
+    ? routineBriefOf((await getMessage(db, given.orgId, given.triggerMessageId))?.meta)
+    : null;
+  if (given.background && (!brief || brief.widget)) return null;
+  // A routine works in its room, which no person reads: the card goes where it reports.
+  const run: AgentRun = brief
+    ? {
+        ...given,
+        channelId: brief.deliverTo.channelId,
+        threadRootId: brief.deliverTo.threadId ?? given.triggerMessageId,
+        replyInThread: false,
+      }
+    : given;
   const threadId = replyThreadOf(run);
   const kept = reason === KEPT_ON_HOLD;
+  const everyTime = brief?.trigger === "manual";
   // Read before the transaction below: it asks the database on a connection of its own.
-  const orgHasNoAi = !kept && !(await orgHasAi(deps, run.orgId));
+  const orgHasNoAi = !kept && !everyTime && !(await orgHasAi(deps, run.orgId));
   const repeated = async (tx: Executor) => {
     if (kept) return keptCardWaits(tx, run, threadId);
+    if (everyTime) return false;
     const posted = await cardsPosted(tx, run, threadId);
     return posted.includes(run.agentId) || (posted.length > 0 && orgHasNoAi);
   };
@@ -185,7 +207,7 @@ export async function postNoAiCard(
   const forUserId = trigger ? await requesterOf(db, trigger) : null;
   // On a billing hold nothing reads the message: no model call before a plan.
   const intent: ConnectIntent =
-    trigger?.authorType === "person" && !kept
+    trigger?.authorType === "person" && !kept && !brief
       ? await aiConnectIntent(deps.judge, { orgId: run.orgId, agentId: run.agentId, runId: run.id, text: trigger.body })
       : { intent: "task" };
   const card = await db.transaction(async (tx) => {
@@ -199,7 +221,7 @@ export async function postNoAiCard(
       ...(own ? { own } : {}),
       ...(model ? { model } : {}),
       ...(modelAuto ? { modelAuto: true as const } : {}),
-      ...(why && reason === "cli_failed" ? { why } : {}),
+      ...(why && (reason === "cli_failed" || reason === "plan_tools") ? { why } : {}),
       ...(reason === "plans_not_yours" && notYours?.owner ? { owner: notYours.owner, plan: notYours.plan } : {}),
       ...intent,
       runId: run.id,
@@ -212,7 +234,7 @@ export async function postNoAiCard(
       body: own
         ? noAiNotSignedInText(own)
         : noAi.why
-          ? cliFailedText(noAi.why)
+          ? (reason === "plan_tools" ? planToolsText : cliFailedText)(noAi.why)
           : (REASON_TEXT[reason] ?? (reason === "not_signed_in" ? NO_AI_SIGNED_OUT_TEXT : NO_AI_TEXT)),
       meta: { ...bodyCode(NO_AI), noAi },
     });

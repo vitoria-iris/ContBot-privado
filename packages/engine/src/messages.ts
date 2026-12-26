@@ -39,6 +39,7 @@ import {
   publishMessageCreated,
   publishUserEvent,
 } from "./events";
+import { withOwnFileLinks } from "./file-links";
 import { cutText, cutTextEnd } from "./format";
 import { pictureSize } from "./image-size";
 import {
@@ -46,6 +47,7 @@ import {
   authorIdOf,
   INTEGRATION_DELIVERY_ATTEMPTS,
   INTEGRATION_DELIVERY_JOB,
+  teamOnlySql,
 } from "./integrations/author";
 import { type EveryoneAnswer, everyoneShape, type Judge, personMentionAddressees } from "./judge";
 import { isLearnedLine, isMemoryReviewLine } from "./learned-words";
@@ -808,7 +810,12 @@ export async function insertMessageWithRuns(
   /** A resend (same person and `clientId`): `message` is the one already written; nothing was written now. */
   duplicate: boolean;
 }> {
-  const body = await withNamedMentions(tx, input, input.body.trim());
+  const written = input.body.trim();
+  const body = await withNamedMentions(
+    tx,
+    input,
+    input.author.type === "agent" ? await withOwnFileLinks(tx, input.orgId, written) : written,
+  );
   // Files alone are a message (`meta.artifacts`), and so is a GIF or a sticker (`meta.media`, ADR 0091): the
   // text may be empty then.
   const attached = input.meta?.artifacts;
@@ -1433,6 +1440,7 @@ export async function insertMessageWithRuns(
         join ${schema.integrationApps} ia on ia.id = iac.app_id
         where m.author_type = 'agent' and m.body <> '' and ia.webhook_url is not null and ia.token_hash is not null
           and m.meta -> 'notice' is null and coalesce(m.meta ->> 'confidential', '') <> 'true'
+          and not ${teamOnlySql(sql`m.meta`)}
         on conflict do nothing
         returning id
       ), assess as (${only(

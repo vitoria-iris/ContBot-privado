@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { splitInstructions, withRestOfInstructions } from "@contobot/adapters/argument-limit";
 import { type CommandProfile, shellWords } from "@contobot/adapters/command-policy";
 import {
   type AgentScope,
@@ -31,18 +32,21 @@ import {
 } from "./accounts";
 import { CODEX_EXEC_NO_ANALYTICS, CODEX_ROUTE_OFF } from "./brain-route";
 import { codexDisabledOverrides, codexServerNames } from "./cli-mcp";
+import { codexRefused, endedBareCall, ourBareCalls } from "./codex-refused";
 import {
   CODEX_WINDOWS_CONFIG,
   codexLaunch,
+  codexSandboxUnsure,
   codexStdinPrompt,
   WINDOWS_SANDBOX_MESSAGE,
   windowsMxcReady,
+  windowsSandboxUnsureMessage,
 } from "./codex-windows";
 import { runnerContained } from "./contained";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { cachedCodexVersion, envValue } from "./executors";
-import { CODEX_MCP_ENV, CODEX_MCP_SERVER, codexWritableRoots } from "./mcp";
+import { CLI_TOOL_TIMEOUT_MS, CODEX_MCP_ENV, CODEX_MCP_SERVER, codexWritableRoots } from "./mcp";
 import { isInside, resolveForAgent } from "./paths";
 import { endProcessGroupOnExit } from "./process-group";
 import type { Spawn } from "./scope-gate";
@@ -60,7 +64,9 @@ import { type ChildProcess, execFile, spawn } from "./spawn";
  *   --sandbox <workspace-write | read-only> -c developer_instructions=<system>
  *   <MCP bridge -c …> [-m <model>] -o <last.txt> -`, the prompt on stdin. Next
  *   turns: the same options without the instructions (the thread keeps them),
- *   then `resume <thread_id> -`.
+ *   then `resume <thread_id> -`. Linux refuses an argument of 128 KiB or more
+ *   (`E2BIG`), so what doesn't fit of longer instructions leads the thread's
+ *   first prompt, on stdin (`splitInstructions`): nothing is cut.
  * - ADR 0053 §3: the turn's permission profile is its sandbox, never with the
  *   network: `plan` is read-only, `work` writes in its folders. `exec` can't
  *   ask for approvals (it forces approval_policy=never), so whatever the
@@ -330,11 +336,18 @@ export function codexChatBreach(ev: Record<string, unknown>): string | null {
   if (item.type === "agent_message" || item.type === "reasoning" || item.type === "error") return null;
   // `update_plan`: the steps the model wrote for itself, shown as the run's plan. It runs, reads and writes nothing.
   if (item.type === "todo_list") return null;
+  // A result handed to the thread as input, no call (0.178.0): the model's own calls come as their own items.
+  if (item.type === "function_call_output") return null;
   if (item.type === "mcp_tool_call" && item.server === CODEX_MCP_SERVER) return null;
   if (item.type === "tool_call" && typeof item.tool === "string" && CODEX_CHAT_INERT.has(item.tool)) return null;
   const what = typeof item.type === "string" ? item.type.slice(0, 64) : "unknown";
-  const tool = [item.server, item.tool].filter((v) => typeof v === "string" && v).join("/");
-  return `Codex used a tool of its own (${tool ? `${what}: ${tool.slice(0, 64)}` : what}), so the turn stopped.`;
+  // The model writes these names: only what a tool's name is made of, cut.
+  const tool = [item.server, item.tool]
+    .map((v) => (typeof v === "string" ? v.replace(/[^\w.:-]+/g, "") : ""))
+    .filter(Boolean)
+    .join("/")
+    .slice(0, 64);
+  return `Codex used a tool of its own (${tool ? `${what}: ${tool}` : what}), so the turn stopped.`;
 }
 
 /**
@@ -602,7 +615,7 @@ export function codexBridgeOverrides(input: { runId: string; command?: string[];
     ...where,
     `${key}.default_tools_approval_mode="approve"`,
     `${key}.startup_timeout_sec=60`,
-    `${key}.tool_timeout_sec=300`,
+    `${key}.tool_timeout_sec=${CLI_TOOL_TIMEOUT_MS / 1000}`,
     `${key}.required=true`,
   ];
 }
@@ -1154,11 +1167,7 @@ export async function runCodexTurn(input: CodexTurnInput, opts: CodexTurnOptions
           : Promise.resolve(null));
     const mxc = await check(version).catch(() => null);
     if (mxc === null) {
-      return fail(
-        "codex_failed",
-        "Couldn't check whether Windows can isolate Codex's commands on this computer.",
-        true,
-      );
+      return fail("codex_failed", windowsSandboxUnsureMessage(codexSandboxUnsure(version, opts.bin)), true);
     }
     if (!mxc) return fail("windows_sandbox", WINDOWS_SANDBOX_MESSAGE);
   }
@@ -1223,12 +1232,14 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
   const lastFile = path.join(opts.workDir, "last.txt");
   rmSync(lastFile, { force: true });
   const system = codexInstructions(input.system, input.chat, input.mcp.tools);
+  // Windows takes none of them on the command line, a resumed thread has them.
+  const { head, rest } = windows || thread ? { head: system, rest: "" } : splitInstructions(system);
   const args = codexTurnArgs({
     cwd: input.cwd,
     lastFile,
     runId: input.runId,
     ...(input.model ? { model: input.model } : {}),
-    instructions: system,
+    instructions: head,
     ...(thread ? { thread } : {}),
     mcp: input.mcp.url ? { url: input.mcp.url } : { ...(opts.mcpCommand ? { command: opts.mcpCommand } : {}) },
     ...(input.writableRoots?.length ? { writableRoots: input.writableRoots } : {}),
@@ -1263,6 +1274,7 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
   });
   if ("error" in launch) return fail(launch.missing ? "codex_missing" : "codex_failed", launch.error);
   let child: ChildProcess;
+  const startedAt = Date.now();
   try {
     child = (opts.spawn ?? spawn)(launch.file, launch.args, {
       cwd: input.cwd,
@@ -1287,28 +1299,61 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
   const lines = createInterface({ input: child.stdout as NonNullable<ChildProcess["stdout"]> });
   // A `chat` turn that used a tool of Codex's own ends there: nothing after it is passed on.
   let breach: string | null = null;
-  (lines as unknown as EventEmitter).on("line", (line: string) => {
-    if (breach) return;
-    if (input.chat) {
-      try {
-        breach = codexChatBreach(JSON.parse(line) as Record<string, unknown>);
-      } catch {
-        breach = null;
-      }
-      if (breach) {
-        killTree(child, "SIGKILL");
-        return;
-      }
-    }
+  const stop = (why: string) => {
+    breach = why;
+    killTree(child, "SIGKILL");
+  };
+  const pass = (line: string) => {
     for (const event of mapper.line(line)) opts.emit(event);
     if (mapper.thread) {
       opts.threads.set(threadKey, mapper.thread);
       if (!input.chat) opts.onScratchDirs?.(codexSessionScratchDirs(codexHomeOf(input.account), mapper.thread));
     }
+  };
+  // A call that never ran doesn't end it (`codex-refused.ts`). While Codex's record of one is looked up, the lines after
+  // it are still checked, and passed on once it is found.
+  const ours = ourBareCalls(input.mcp.tools);
+  const bareCalls = new Map<string, number>();
+  const lookups = new Set<Promise<void>>();
+  let held: string[] = [];
+  const neverRan = (ev: Record<string, unknown>, why: string): boolean => {
+    const tool = endedBareCall(ev);
+    if (tool === null) return false;
+    if (ours.has(tool)) return true;
+    const count = (bareCalls.get(tool) ?? 0) + 1;
+    bareCalls.set(tool, count);
+    const home = input.account?.home ?? (envValue(env, "CODEX_HOME", platform) || path.join(homedir(), ".codex"));
+    const lookup = codexRefused({ home, thread: mapper.thread, since: startedAt }, tool, count).then((refused) => {
+      lookups.delete(lookup);
+      if (breach) return;
+      if (!refused) return stop(why);
+      if (lookups.size) return;
+      const waiting = held;
+      held = [];
+      for (const line of waiting) pass(line);
+    });
+    lookups.add(lookup);
+    return true;
+  };
+  (lines as unknown as EventEmitter).on("line", (line: string) => {
+    if (breach) return;
+    if (input.chat) {
+      try {
+        const ev = JSON.parse(line) as Record<string, unknown>;
+        const why = codexChatBreach(ev);
+        if (why && !neverRan(ev, why)) return stop(why);
+      } catch {
+        // Not an event.
+      }
+    }
+    if (lookups.size) held.push(line);
+    else pass(line);
   });
   child.stdin?.on("error", () => {});
   // Windows: a new thread's instructions lead its first prompt (`codexTurnArgs` leaves them off the command line).
-  child.stdin?.end(windows && !thread ? codexStdinPrompt(system, input.prompt) : input.prompt);
+  child.stdin?.end(
+    windows && !thread ? codexStdinPrompt(system, input.prompt) : withRestOfInstructions(rest, input.prompt),
+  );
 
   let killTimer: ReturnType<typeof setTimeout> | undefined;
   const abort = () => {
@@ -1337,6 +1382,7 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
   opts.signal.removeEventListener("abort", abort);
   if (killTimer) clearTimeout(killTimer);
   lines.close();
+  await Promise.all(lookups);
 
   let last: string | undefined;
   try {

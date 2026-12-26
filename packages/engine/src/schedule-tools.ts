@@ -1490,7 +1490,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
     {
       name: "run_routine_now",
       description:
-        "Run one of your routines now (id from list_routines), when the person asks to try it or wants a fresh run: it works in the background as on its schedule and speaks as its report setting says. It runs once at a time: if a run is still going, this one is skipped.",
+        "Run one of your routines now (id from list_routines), when the person asks to try it or wants a fresh run: it works in the background as on its schedule, and its answer is posted where it reports even when nothing is new. It runs once at a time: if a run is still going, this one is skipped.",
       scope: SCHEDULE_SCOPE,
       inputSchema: {
         type: "object",
@@ -1508,7 +1508,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
           if (!own.row) return { content: own.error, isError: true };
           const routine = await runRoutineNow(routineDeps(ctx), requester, ctx.orgId, id);
           return {
-            content: `Started a run of routine ${id} "${routine.name}": it works in the background and ${reportText(routine)}, in ${await whereOf(ctx, routine)}. Tell the person it's running; don't wait for it.`,
+            content: `Started a run of routine ${id} "${routine.name}": it works in the background and posts its answer in ${await whereOf(ctx, routine)}, even when nothing is new. Tell the person it's running; don't wait for it.`,
             data: { routine: { id } },
           };
         } catch (error) {

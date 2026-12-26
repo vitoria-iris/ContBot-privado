@@ -20,6 +20,7 @@ import {
   isNewWork,
   issueManagedMachine,
   listDevices,
+  listMachines,
   type MachineHub,
   MachineOfflineError,
   type MachinePhoneRow,
@@ -139,7 +140,8 @@ test("the list: the workspace's computer first, each computer's status, its phon
     mayUse: false,
     mayManage: false,
   });
-  expect(labBox).toMatchObject({ cpus: 8, memoryGb: 16, status: { kind: "paused", until: null } });
+  expect(labBox?.status).toEqual({ kind: "paused", until: null });
+  expect((await listDevices(f.db, f.org.id, f.owner.id)).devices[3]).toMatchObject({ cpus: 8, memoryGb: 16 });
   expect(macbook?.phones).toMatchObject([
     {
       name: "Pixel 8",
@@ -158,7 +160,7 @@ test("the list: the workspace's computer first, each computer's status, its phon
   await f.db.update(schema.machines).set({ online: false }).where(eq(schema.machines.id, mac));
   const away = (await listDevices(f.db, f.org.id, rui.id)).devices[1]?.phones[0];
   expect(away?.status).toMatchObject({ kind: "offline", withHost: true });
-  expect((await listDevices(f.db, f.org.id, rui.id)).devices[1]?.status).toEqual({
+  expect((await listDevices(f.db, f.org.id, f.owner.id)).devices[1]?.status).toEqual({
     kind: "offline",
     lastSeenAt: expect.any(String),
   });
@@ -173,6 +175,93 @@ test("the list: the workspace's computer first, each computer's status, its phon
     kind: "offline",
     cause: "unresponsive",
   });
+});
+
+test("a computer's details: its owner and who may configure the workspace read them, anyone else its name and state", async () => {
+  f = await setup();
+  const rui = await addMember(f.db, f.org.id, "member", "rui");
+  const lia = await addMember(f.db, f.org.id, "member", "lia");
+  const mac = await pair(rui.id, "Rui's Mac");
+  const row = eq(schema.machines.id, mac);
+  await f.db
+    .update(schema.machines)
+    .set({
+      os: "darwin",
+      hostname: "ruis-mac-mini",
+      online: true,
+      lastSeenAt: new Date(),
+      audienceMode: "everyone",
+      execAllowed: true,
+      size: {
+        cpus: 12,
+        memoryGb: 32,
+        diskGb: 1000,
+      },
+      executors: {
+        toolchains: { git: "2.47", xcode: "27.0", appleTeam: "Rui Example" },
+        browser: { available: true, version: "0.30.0", chrome: "Google Chrome 150" },
+        permissions: [{ permission: "disk", trigger: "ls", since: new Date().toISOString() }],
+      } as never,
+    })
+    .where(row);
+  await sync(mac, [iphone]);
+  const device = async (userId: string) =>
+    (await listDevices(f.db, f.org.id, userId)).devices.find((d) => d.id === mac);
+  const machine = async (userId: string) => (await listMachines(f.db, userId, f.org.id)).find((m) => m.id === mac);
+
+  for (const id of [rui.id, f.owner.id]) {
+    expect(await device(id)).toMatchObject({
+      hostname: "ruis-mac-mini",
+      arch: "x64",
+      cpus: 12,
+      memoryGb: 32,
+      toolchains: { git: "2.47", xcode: "27.0" },
+      permissions: [{ permission: "disk" }],
+      lastSeenAt: expect.any(String),
+      phones: [{ model: "iPhone 16", osVersion: "26.1", lastSeenAt: expect.any(String) }],
+    });
+    expect(await machine(id)).toMatchObject({
+      hostname: "ruis-mac-mini",
+      arch: "x64",
+      runnerVersion: RUNNER.version,
+      lastSeenAt: expect.any(String),
+      browser: { version: "0.30.0", chrome: "Google Chrome 150" },
+    });
+  }
+
+  expect(await device(lia.id)).toMatchObject({
+    name: "Rui's Mac",
+    os: "darwin",
+    ownerUserId: rui.id,
+    audience: { mode: "everyone" },
+    status: { kind: "ready" },
+    mayUse: true,
+    hostname: "",
+    arch: "",
+    cpus: null,
+    memoryGb: null,
+    toolchains: {},
+    permissions: [],
+    lastSeenAt: null,
+    phones: [{ name: "Sam's iPhone", model: "", osVersion: "", lastSeenAt: null, status: { kind: "needs_you" } }],
+  });
+  expect(await machine(lia.id)).toMatchObject({
+    name: "Rui's Mac",
+    os: "darwin",
+    online: true,
+    hostname: "",
+    arch: "",
+    runnerVersion: "",
+    lastSeenAt: null,
+    browser: { available: true, version: null, chrome: null },
+  });
+
+  // Offline: the state, without since when.
+  const gone = new Date(Date.now() - 3_600_000);
+  await f.db.update(schema.machines).set({ online: false, lastSeenAt: gone }).where(row);
+  expect((await device(lia.id))?.status).toEqual({ kind: "offline", lastSeenAt: null });
+  expect((await device(lia.id))?.phones[0]?.status).toEqual({ kind: "offline", lastSeenAt: null, withHost: true });
+  expect((await device(rui.id))?.status).toEqual({ kind: "offline", lastSeenAt: gone.toISOString() });
 });
 
 test("phones sync: a phone keeps its name and rule moving between its owner's computers, starts over on someone else's or once forgotten", async () => {
