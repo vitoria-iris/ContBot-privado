@@ -12,13 +12,21 @@ export interface WinState {
   /** Locked, at the sign-in screen, or on the protected desktop of a permission prompt. */
   locked: boolean;
   /** The program in front; `elevated` is null when Windows wouldn't say. */
-  front: { pid: number; exe: string; elevated: boolean | null } | null;
+  front: ({ pid: number; className: string } & WinProgram) | null;
+}
+
+export interface WinProgram {
+  /** Its file's name; empty when Windows wouldn't say. */
+  exe: string;
+  elevated: boolean | null;
 }
 
 export interface WinNative {
   state(): Promise<WinState>;
   /** Types `text` where the focus is; throws unless Windows took every key. */
   typeText(text: string): Promise<void>;
+  /** Which program a process is. */
+  program(pid: number): Promise<WinProgram>;
   /** The process whose window is at a point of the whole desktop. */
   pidAt(x: number, y: number): Promise<number | null>;
   /** All the monitors together. */
@@ -68,6 +76,7 @@ async function openLibraries() {
     CloseDesktop: { args: [T.ptr], returns: T.i32 },
     GetUserObjectInformationW: { args: [T.ptr, T.i32, T.ptr, T.u32, T.ptr], returns: T.i32 },
     GetForegroundWindow: { args: [], returns: T.ptr },
+    GetClassNameW: { args: [T.ptr, T.ptr, T.i32], returns: T.i32 },
     GetWindowThreadProcessId: { args: [T.ptr, T.ptr], returns: T.u32 },
     // A POINT goes by value: its two 32-bit halves in one register.
     WindowFromPoint: { args: [T.i64], returns: T.ptr },
@@ -154,12 +163,15 @@ export function createWinNative(): WinNative {
       const point = new Int32Array(2);
       if (!user.GetLastInputInfo(ptr(last))) throw new Error("Windows didn't say when it was last used");
       const locked = inputDesktop(lib) !== "Default" || !user.GetCursorPos(ptr(point));
-      const pid = locked ? null : pidOf(lib, user.GetForegroundWindow());
+      const window = locked ? null : user.GetForegroundWindow();
+      const pid = pidOf(lib, window);
+      const className = new Uint16Array(256);
+      const named = window ? user.GetClassNameW(window, ptr(className), className.length) : 0;
       return {
         inputTick: last[1] ?? 0,
         cursor: { x: point[0] ?? 0, y: point[1] ?? 0 },
         locked,
-        front: pid ? { pid, ...program(lib, pid) } : null,
+        front: pid ? { pid, className: utf16(className, named), ...program(lib, pid) } : null,
       };
     },
     async typeText(text) {
@@ -168,6 +180,9 @@ export function createWinNative(): WinNative {
       if (count === 0) return;
       const sent = user.SendInput(count, ptr(bytes), INPUT_BYTES);
       if (sent !== count) throw new Error(`Windows took ${sent} of ${count} key events`);
+    },
+    async program(pid) {
+      return program(await open(), pid);
     },
     async pidAt(x, y) {
       const lib = await open();

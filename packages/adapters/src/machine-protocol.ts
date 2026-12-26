@@ -238,7 +238,18 @@ export type DesktopAction =
 export interface DesktopGrant {
   id: string;
   approved: boolean;
+  /** What its card named besides the steps: the computer presses it only when it is really that. */
+  confirm?: DesktopConfirm;
 }
+
+/**
+ * A press that needs its own yes: `button` of `program` (its file, `contabil.exe`), one no reading could name, or
+ * typing where it can't be told whether the field is a password's.
+ */
+export type DesktopConfirm =
+  | { what: "button"; program: string; button: string }
+  | { what: "unknown_button"; program: string }
+  | { what: "unknown_field"; program: string };
 
 /** Protocol 21: a part of the screen, in pixels. */
 export interface DesktopRegion {

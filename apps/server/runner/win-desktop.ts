@@ -1,11 +1,12 @@
 import type { EventEmitter } from "node:events";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type AgentScope,
   type AppsRunReply,
   DESKTOP_LIMITS,
   type DesktopAction,
+  type DesktopConfirm,
   type DesktopGrant,
   type DesktopLookReply,
   type DesktopPoint,
@@ -18,6 +19,24 @@ import { RunnerError } from "./errors";
 import type { MacDesktopSession } from "./mac-desktop";
 import { spawn } from "./spawn";
 import type { WinNative, WinState } from "./win-input";
+import {
+  blockedProgram,
+  blockedShortcut,
+  COMMAND_TEXT,
+  clipLabel,
+  focusedNode,
+  isField,
+  isSecret,
+  keyNeed,
+  nodeAt,
+  opensBlocked,
+  type PressNeed,
+  plain,
+  pressNeed,
+  riskyWord,
+  type ScreenNode,
+  shortcutRunsBlocked,
+} from "./win-rules";
 
 /** One `agent-desktop` command (`AppControl.driver`). */
 export type WinCli = (
@@ -29,6 +48,8 @@ export type WinCli = (
 export interface WinShortcut {
   name: string;
   file: string;
+  /** It starts a program agents never use, whatever its name says. */
+  blocked?: boolean;
 }
 
 export interface WinDesktopOptions {
@@ -52,22 +73,24 @@ interface WinWindow {
   title: string;
   app: string;
   pid: number;
+  /** The program's own file, from Windows. */
+  exe: string;
   focused: boolean;
   minimized: boolean;
   bounds: Rect | null;
 }
-type Front = WinWindow & { exe: string };
 interface Rect {
   x: number;
   y: number;
   width: number;
   height: number;
 }
-interface Target {
+interface Target extends ScreenNode {
   /** The CLI's own ref: it finds the element again wherever its window went, and refuses one it can't tell apart. */
   cli: string;
-  role: string;
   name: string;
+  /** The program it was read in. */
+  pid: number;
 }
 
 /** `agent-desktop`'s roles → the screen layer's (`packages/engine/src/screen/observation.ts`). */
@@ -99,34 +122,48 @@ const SHELL = /^(startmenuexperiencehost|shellexperiencehost|searchhost|searchap
 /** Refused by name in any program. */
 const ENDS_SESSION =
   /\b(desligar|reiniciar|suspender|hibernar|bloquear)( agora)?( o)? (computador|windows|pc|tela)\b|\b(reiniciar|desligar) agora\b|\b(shut ?down|restart|reboot|lock|hibernate)( now)?( the| this)? (computer|windows|pc)\b|\brestart now\b|\bencerrar (a )?sessao\b|\b(sign out|log ?off|log ?out) of windows\b/;
-/** In the Windows shell (its taskbar, its own shutdown dialog) these words alone mean it too. */
-const ENDS_SESSION_IN_SHELL =
+/** A Start menu shortcut with just these words means it too. */
+const ENDS_SESSION_ALONE =
   /^(desligar|reiniciar|suspender|hibernar|bloquear|sair|trocar (de )?usuario|shut ?down|restart|sleep|hibernate|lock|sign out|switch user)\b/;
 const SHUTDOWN_COMMAND =
   /\b(shutdown(\.exe)?\s+[-/]|logoff\b|tsdiscon\b|lockworkstation|(stop|restart)-computer\b|win32shutdown)/i;
 
-const plain = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[&.…]+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
+const one = (v: unknown) => text(v).replace(/\s+/g, " ").trim();
 const rectOf = (v: unknown): Rect | null =>
   isRecord(v) && [v.x, v.y, v.width, v.height].every(Number.isFinite) && Number(v.width) > 0 && Number(v.height) > 0
     ? { x: Number(v.x), y: Number(v.y), width: Number(v.width), height: Number(v.height) }
     : null;
+/** The text inside an element with no name of its own (an icon's button, a table's row). */
+function textIn(node: unknown, depth = 0): string {
+  if (!isRecord(node) || depth > 6 || !Array.isArray(node.children)) return "";
+  return node.children
+    .map((c) => (isRecord(c) ? one(c.name) || textIn(c, depth + 1) : ""))
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 500);
+}
+function nodeOf(node: Record<string, unknown>): ScreenNode {
+  const said = text(node.role);
+  const states = Array.isArray(node.states) ? node.states : [];
+  return {
+    role: ROLES[said] ?? (said || "group"),
+    label: one(node.name) || textIn(node),
+    value: one(node.value),
+    focused: states.includes("focused"),
+    secure: states.includes("secure"),
+    disabled: states.includes("disabled"),
+    bounds: rectOf(node.bounds),
+  };
+}
 const bad = (message: string) => new RunnerError("bad_request", message);
 const stopped = (message: string) => new RunnerError("user_interrupted", message);
 
 /** Not an agent's to see or use: ContoBot (it would approve itself) and the person's browser, where they are signed in. */
 const notTheirs = (...names: string[]) => names.some((n) => OURS.test(n) || BROWSERS.test(n));
 
-function windowsOf(reply: AppsRunReply): WinWindow[] {
+function windowsOf(reply: AppsRunReply): Omit<WinWindow, "exe">[] {
   if (!reply.ok || !Array.isArray(reply.data)) return [];
   return reply.data.filter(isRecord).map((w) => ({
     id: text(w.id),
@@ -163,7 +200,11 @@ export async function startMenu(env: NodeJS.ProcessEnv = process.env): Promise<W
     const folder = path.join(root, "Microsoft", "Windows", "Start Menu", "Programs");
     for (const file of await readdir(folder, { recursive: true }).catch(() => [])) {
       const name = /([^\\/]+)\.lnk$/i.exec(file)?.[1];
-      if (name) found.set(name, { name, file: path.join(folder, file) });
+      if (!name) continue;
+      const full = path.join(folder, file);
+      // One that can't be read isn't offered.
+      const bytes = await readFile(full).catch(() => null);
+      found.set(name, { name, file: full, blocked: !bytes || shortcutRunsBlocked(bytes) });
     }
   }
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -186,7 +227,10 @@ async function openInExplorer(file: string) {
  * controls again and moves the real mouse; `WinNative` does what it doesn't. Every check runs right before the act:
  *
  * - An act belongs to a call its person approved (`DesktopGrant`), and only the program in front is read or used:
- *   never ContoBot or a browser, never one opened as administrator, never a locked screen or a permission prompt.
+ *   never ContoBot or a browser, never a terminal or what changes Windows (`win-rules.ts`), never one opened as
+ *   administrator, never a locked screen or a permission prompt.
+ * - Nothing is typed into a password's field. A press that deletes, records or sends, and one nobody can name, needs a
+ *   card of its own (`DesktopConfirm`), whose program and button are checked against the screen.
  * - The person touching the mouse or the keyboard, or pressing Stop, ends the call at once; only a newly approved one
  *   goes on. Windows counts our input and theirs together, so a touch that starts and ends inside one of our own clicks
  *   (a fraction of a second) can't be told apart.
@@ -207,6 +251,8 @@ export class WinDesktopManager {
     startedAt: string;
     lastActiveAt: number;
     grant: string;
+    /** What this call's card named, until a press uses it. */
+    confirm: DesktopConfirm | null;
     /** The input and the pointer as our last movement left them; null until this call acts. */
     mark: Pick<WinState, "inputTick" | "cursor"> | null;
   } | null = null;
@@ -278,11 +324,8 @@ export class WinDesktopManager {
 
   apps(agent: AgentScope, grant?: DesktopGrant): Promise<MachineReplies["desktop.apps"]> {
     return this.inTurn(agent, grant, async () => {
-      const open = [...new Set((await this.windows(agent)).filter((w) => !this.hidden(w)).map((w) => w.app))];
-      const menu = (await this.shortcuts()).filter(
-        (s) =>
-          !notTheirs(s.name) && !/desinstalar|uninstall/i.test(s.name) && !ENDS_SESSION_IN_SHELL.test(plain(s.name)),
-      );
+      const open = await this.openPrograms(agent);
+      const menu = (await this.shortcuts()).filter((s) => this.offered(s));
       return {
         apps: [
           ...open.map((app) => ({ id: `open:${app}`, name: app.replace(/\.exe$/i, "") })),
@@ -371,6 +414,7 @@ export class WinDesktopManager {
           startedAt: new Date(at).toISOString(),
           lastActiveAt: at,
           grant: grant.id,
+          confirm: grant.approved ? (grant.confirm ?? null) : null,
           mark: null,
         };
         this.opts.onSessionChange?.(this.activeSession);
@@ -378,6 +422,7 @@ export class WinDesktopManager {
         this.session.lastActiveAt = at;
         if (this.session.grant !== grant.id) {
           this.session.grant = grant.id;
+          this.session.confirm = grant.approved ? (grant.confirm ?? null) : null;
           this.session.mark = null;
         }
       }
@@ -490,16 +535,40 @@ export class WinDesktopManager {
     throw new RunnerError("internal", `${command}: ${code}: ${message}`.slice(0, 500));
   }
 
-  private async windows(agent: AgentScope) {
-    return windowsOf({ ok: true, data: await this.run(agent, ["list-windows"]) });
+  private async windows(agent: AgentScope): Promise<WinWindow[]> {
+    const list = windowsOf({ ok: true, data: await this.run(agent, ["list-windows"]) });
+    const programs = new Map<number, string>();
+    for (const { pid } of list) {
+      if (!programs.has(pid)) programs.set(pid, (await this.opts.native.program(pid)).exe);
+    }
+    return list.map((w) => ({ ...w, exe: programs.get(w.pid) ?? "" }));
   }
 
-  private hidden = (w: WinWindow) => !w.app || notTheirs(w.app) || OUR_WINDOW.test(w.title);
+  /** Not an agent's to list, open, read or use. A program Windows won't name isn't either. */
+  private hidden = (w: WinWindow) =>
+    !w.app ||
+    !w.exe ||
+    notTheirs(w.app, w.exe) ||
+    OUR_WINDOW.test(w.title) ||
+    blockedProgram(w.exe) ||
+    blockedShortcut(w.app);
+
+  private async openPrograms(agent: AgentScope) {
+    return [...new Set((await this.windows(agent)).filter((w) => !this.hidden(w)).map((w) => w.app))];
+  }
+
+  private offered = (s: WinShortcut) =>
+    !s.blocked &&
+    !notTheirs(s.name) &&
+    !blockedShortcut(s.name) &&
+    !/desinstalar|uninstall/i.test(s.name) &&
+    !ENDS_SESSION_ALONE.test(plain(s.name));
 
   /** The window in front, when agents may use it. */
-  private async front(agent: AgentScope): Promise<Front> {
+  private async front(agent: AgentScope): Promise<WinWindow> {
     const { front } = await this.state();
     const window = (await this.windows(agent)).find((w) => w.focused && w.pid === front?.pid);
+    if (front && blockedProgram(front.exe, front.className)) throw this.blocked();
     if (front && (notTheirs(front.exe) || (window && this.hidden(window)))) {
       throw bad(
         "ContoBot or a web browser is in front, and agents never use either here. Use `open` with the program's name first.",
@@ -512,24 +581,30 @@ export class WinDesktopManager {
         "The program in front was opened as administrator, and agents don't use those. The person can close it and open it normally.",
       );
     }
-    if (!front || front.elevated === null || !window) {
+    if (!front?.exe || front.elevated === null || !window) {
       throw this.unavailable(
         "Windows didn't say which program is in front, so nothing was done. Read the screen again.",
       );
     }
-    return { ...window, exe: front.exe };
+    return window;
+  }
+
+  private blocked() {
+    return bad(
+      "Refused: a terminal, the Run box, File Explorer or one of Windows' own tools and settings is in front, and agents never open, read or use those here. Use `open` with another program's name; what needs them is the person's to do.",
+    );
   }
 
   private async read(agent: AgentScope): Promise<DesktopLookReply> {
     const all = await this.opts.native.screen();
     const screen = { width: all.width, height: all.height };
-    let window: Front;
+    let window: WinWindow;
     try {
       window = await this.front(agent);
     } catch (error) {
       if (!(error instanceof RunnerError) || error.code !== "bad_request") throw error;
       // Reading says what to do next instead of failing: the person was in ContoBot a moment ago, approving this.
-      const open = [...new Set((await this.windows(agent)).filter((w) => !this.hidden(w)).map((w) => w.app))];
+      const open = await this.openPrograms(agent);
       this.targets.clear();
       const lines = [error.message, `Programs open: ${open.join(", ") || "none"}.`];
       return {
@@ -540,6 +615,23 @@ export class WinDesktopManager {
         screen,
       };
     }
+    const trees = await this.trees(agent, window);
+    this.targets.clear();
+    const refs: DesktopLookReply["refs"] = {};
+    const lines: string[] = [];
+    for (const tree of trees) this.lines(tree, 0, lines, refs, window.pid);
+    const dialog = trees.some((t) => isRecord(t) && t.role === "dialog");
+    return {
+      snapshot: lines.join("\n"),
+      refs,
+      address: `desktop://${plain(window.app.replace(/\.exe$/i, "")).replace(/[^a-z0-9]+/g, "-") || "program"}/${dialog ? "dialog" : "main"}`,
+      title: window.title,
+      screen,
+    };
+  }
+
+  /** What the window shows, an open menu first. */
+  private async trees(agent: AgentScope, window: WinWindow): Promise<unknown[]> {
     const bounds = ["--include-bounds", "--max-depth", "40", "--timeout-ms", "10000"];
     const main = await this.run(agent, ["snapshot", "--window-id", window.id, ...bounds]);
     const trees = [isRecord(main) ? main.tree : null];
@@ -552,29 +644,33 @@ export class WinDesktopManager {
       );
       if (isRecord(menu)) trees.unshift(menu.tree);
     }
-    this.targets.clear();
-    const refs: DesktopLookReply["refs"] = {};
-    const lines: string[] = [];
-    for (const tree of trees) this.lines(tree, 0, lines, refs);
-    const dialog = trees.some((t) => isRecord(t) && t.role === "dialog");
-    return {
-      snapshot: lines.join("\n"),
-      refs,
-      address: `desktop://${plain(window.app.replace(/\.exe$/i, "")).replace(/[^a-z0-9]+/g, "-") || "program"}/${dialog ? "dialog" : "main"}`,
-      title: window.title,
-      screen,
+    return trees;
+  }
+
+  /** The window's elements as they are now, for the rules: the refs the agent has stay as they are. */
+  private async inspect(agent: AgentScope, window: WinWindow): Promise<ScreenNode[]> {
+    const nodes: ScreenNode[] = [];
+    const walk = (node: unknown) => {
+      if (!isRecord(node)) return;
+      nodes.push(nodeOf(node));
+      if (Array.isArray(node.children)) for (const child of node.children) walk(child);
     };
+    for (const tree of await this.trees(agent, window)) walk(tree);
+    // Reading takes a while: the act comes right after this, so the person and the window are looked at again.
+    if ((await this.untouched()).front?.pid !== window.pid) {
+      throw new RunnerError("not_found", "Another window came to the front. Read the screen again.");
+    }
+    return nodes;
   }
 
   /** The tree as the screen layer's lines; what can be acted on gets a ref of ours, never reused. */
-  private lines(node: unknown, depth: number, lines: string[], refs: DesktopLookReply["refs"]) {
+  private lines(node: unknown, depth: number, lines: string[], refs: DesktopLookReply["refs"], pid: number) {
     if (!isRecord(node)) return;
-    const said = text(node.role);
-    const role = ROLES[said] ?? (said || "group");
-    const one = (v: unknown) => text(v).replace(/\s+/g, " ").trim();
+    const read = nodeOf(node);
+    const { role } = read;
     const name = one(node.name);
     const states = Array.isArray(node.states) ? node.states : [];
-    const value = states.includes("secure") ? "" : one(node.value);
+    const value = isSecret(read) ? "" : read.value;
     const cli = text(node.ref_id);
     let next = depth;
     if (cli || name || value) {
@@ -582,7 +678,7 @@ export class WinDesktopManager {
       if (cli) {
         const ref = `e${++this.refs}`;
         refs[ref] = { role, name };
-        this.targets.set(ref, { cli, role, name });
+        this.targets.set(ref, { ...read, cli, name, pid });
         mark = ` [ref=${ref}]`;
       }
       const attributes = ["focused", "disabled", "checked", "selected"].filter((a) => states.includes(a));
@@ -595,21 +691,22 @@ export class WinDesktopManager {
     if (Array.isArray(node.children)) {
       for (const child of node.children) {
         const repeats = isRecord(child) && child.role === "statictext" && one(child.name) === name && !child.ref_id;
-        if (!repeats) this.lines(child, next, lines, refs);
+        if (!repeats) this.lines(child, next, lines, refs, pid);
       }
     }
   }
 
   // ── Acting ─────────────────────────────────────────────────────────────────
 
-  private target(ref: string): Target {
+  private target(ref: string, front: WinWindow): Target {
     const t = this.targets.get(ref);
-    if (!t) throw new RunnerError("not_found", `${ref} is not on the screen now. Read the screen again.`);
+    if (!t || t.pid !== front.pid)
+      throw new RunnerError("not_found", `${ref} is not on the screen now. Read the screen again.`);
     return t;
   }
 
   /** A point of a picture, in the whole desktop's pixels: only where the program in front really is. */
-  private async point(at: { x: number; y: number }, front: Front) {
+  private async point(at: { x: number; y: number }, front: WinWindow) {
     const all = await this.opts.native.screen();
     const x = Math.round(at.x + all.x);
     const y = Math.round(at.y + all.y);
@@ -619,14 +716,88 @@ export class WinDesktopManager {
     return `${x},${y}`;
   }
 
-  private refuseEnding(front: Front, ...names: string[]) {
-    const shell = /^explorer(\.exe)?$/i.test(front.exe);
+  /** By name: leaving Windows, and a menu that opens a terminal or one of Windows' tools. */
+  private refuseNamed(...names: string[]) {
     for (const name of names) {
-      const p = plain(name);
-      if (ENDS_SESSION.test(p) || (shell && ENDS_SESSION_IN_SHELL.test(p))) {
+      if (ENDS_SESSION.test(plain(name))) {
         throw bad("Refused: agents may not turn off, restart, lock or leave Windows.");
       }
+      if (opensBlocked(name)) throw this.blocked();
     }
+  }
+
+  private secret() {
+    return bad(
+      "Refused: that is a password's or a code's field, and agents never type, fill or paste there. Nothing was typed. Ask the person to do it on their computer and to tell you when it is done.",
+    );
+  }
+
+  /** Lets a press through when it needs nothing, or when this call's own card named exactly it. */
+  private confirmed(front: WinWindow, need: PressNeed | "field") {
+    if (need === "none") return;
+    const program = front.exe;
+    const wanted: DesktopConfirm =
+      need === "field"
+        ? { what: "unknown_field", program }
+        : need === "unknown"
+          ? { what: "unknown_button", program }
+          : { what: "button", program, button: need.button };
+    const given = this.session?.confirm;
+    if (
+      given &&
+      given.what === wanted.what &&
+      plain(given.program) === plain(program) &&
+      (wanted.what !== "button" ||
+        (given.what === "button" && plain(clipLabel(given.button)) === plain(clipLabel(wanted.button))))
+    ) {
+      // One yes, one press. Typing goes on for the whole call: its card said the field can't be told.
+      if (wanted.what !== "unknown_field" && this.session) this.session.confirm = null;
+      return;
+    }
+    const why =
+      wanted.what === "button"
+        ? `${JSON.stringify(wanted.button)} in ${program} needs a confirmation of its own`
+        : wanted.what === "unknown_button"
+          ? `it can't be told which button of ${program} this presses, so it needs a confirmation of its own`
+          : `it can't be told whether the field in ${program} is a password's, and the person has to know that`;
+    throw bad(
+      `Not done: ${why}. Ask with a new desktop_do that has ${wanted.what === "unknown_field" ? "only the steps that type there" : "this one step alone"} and \`confirm\`: ${JSON.stringify(wanted)}. Its card shows that to the owner.`,
+    );
+  }
+
+  /** A click on an element or a point, before it happens. */
+  private async mayPress(agent: AgentScope, front: WinWindow, at: DesktopPoint, xy?: string) {
+    let node: ScreenNode | null;
+    let all: ScreenNode[] | null = null;
+    if ("ref" in at) node = this.target(at.ref, front);
+    else {
+      const [x = 0, y = 0] = (xy ?? "").split(",").map(Number);
+      all = await this.inspect(agent, front);
+      node = nodeAt(all, x, y);
+    }
+    this.refuseNamed(node?.label ?? "");
+    // The question a "Sim" answers, and whether a password's field would take what is pasted, are read now.
+    if (node && !isField(node)) all ??= await this.inspect(agent, front);
+    if (/^(colar|paste)\b/.test(plain(node?.label ?? "")) && all?.some(isSecret)) throw this.secret();
+    this.confirmed(front, pressNeed(node, all ?? []));
+  }
+
+  private async mayPressKey(agent: AgentScope, front: WinWindow, key: string) {
+    const need = keyNeed(key, await this.inspect(agent, front));
+    if (need === "refused")
+      throw bad("Refused: that key opens Windows' own tools. Use `open` with the program's name.");
+    if (need === "secret") throw this.secret();
+    this.confirmed(front, need);
+  }
+
+  /** Where the keyboard is takes text, and it isn't a password's. */
+  private async mayType(agent: AgentScope, front: WinWindow) {
+    const focus = focusedNode(await this.inspect(agent, front));
+    if (focus && isSecret(focus)) throw this.secret();
+    if (focus && !isField(focus) && focus.role !== "cell") {
+      throw bad(`Nothing was typed: the keyboard is on a ${focus.role}, not a field. Click the field first.`);
+    }
+    this.confirmed(front, focus ? "none" : "field");
   }
 
   private async perform(agent: AgentScope, action: DesktopAction) {
@@ -642,7 +813,7 @@ export class WinDesktopManager {
       return;
     }
     const front = await this.front(agent);
-    const nameOf = (p?: DesktopPoint) => (p && "ref" in p ? this.target(p.ref).name : "");
+    const nameOf = (p?: DesktopPoint) => (p && "ref" in p ? this.target(p.ref, front).name : "");
     /** `--headed`: the real mouse, only once every check above passed. */
     const headed = (...argv: string[]) => this.run(agent, ["--headed", ...argv]);
     switch (action.kind) {
@@ -651,14 +822,18 @@ export class WinDesktopManager {
       case "right_click":
       case "hover":
       case "focus": {
-        this.refuseEnding(front, nameOf(action.at));
+        this.refuseNamed(nameOf(action.at));
         if (action.kind === "focus" && !("ref" in action.at))
           throw bad("focus needs an element, not a point: click it.");
+        const presses = action.kind === "click" || action.kind === "double_click";
         if ("ref" in action.at) {
-          await headed(action.kind.replace("_", "-"), this.target(action.at.ref).cli);
+          if (presses) await this.mayPress(agent, front, action.at);
+          await headed(action.kind.replace("_", "-"), this.target(action.at.ref, front).cli);
           return;
         }
-        const xy = `--xy=${await this.point(action.at, front)}`;
+        const at = await this.point(action.at, front);
+        if (presses) await this.mayPress(agent, front, action.at, at);
+        const xy = `--xy=${at}`;
         if (action.kind === "hover") await headed("hover", xy);
         else if (action.kind === "double_click") await headed("mouse-click", xy, "--count", "2");
         else if (action.kind === "right_click") await headed("mouse-click", xy, "--button", "right");
@@ -668,30 +843,47 @@ export class WinDesktopManager {
       case "check":
       case "uncheck":
         if (!("ref" in action.at)) throw bad(`${action.kind} needs an element, not a point: click it and look at it.`);
-        this.refuseEnding(front, nameOf(action.at));
-        await headed(action.kind, this.target(action.at.ref).cli);
+        await this.mayPress(agent, front, action.at);
+        await headed(action.kind, this.target(action.at.ref, front).cli);
         return;
       case "drag": {
-        this.refuseEnding(front, nameOf(action.from), nameOf(action.to));
+        // Dropping text in a password's field pastes it, and a drag that goes nowhere is a click.
+        const all = await this.inspect(agent, front);
+        const under = async (at: DesktopPoint) => {
+          if ("ref" in at) return this.target(at.ref, front);
+          const [x = 0, y = 0] = (await this.point(at, front)).split(",").map(Number);
+          return nodeAt(all, x, y);
+        };
+        const from = await under(action.from);
+        const to = await under(action.to);
+        this.refuseNamed(from?.label ?? "", to?.label ?? "");
+        if ([from, to].some((n) => n && isSecret(n))) throw this.secret();
+        const need = pressNeed(to, all);
+        this.confirmed(front, need === "none" ? pressNeed(from, all) : need);
         const end = async (side: "from" | "to", at: DesktopPoint) =>
-          "ref" in at ? [`--${side}`, this.target(at.ref).cli] : [`--${side}-xy=${await this.point(at, front)}`];
+          "ref" in at ? [`--${side}`, this.target(at.ref, front).cli] : [`--${side}-xy=${await this.point(at, front)}`];
         await headed("drag", ...(await end("from", action.from)), ...(await end("to", action.to)));
         return;
       }
       case "select": {
-        const t = this.target(action.at.ref);
-        this.refuseEnding(front, t.name, action.value);
+        const t = this.target(action.at.ref, front);
+        this.refuseNamed(t.name, action.value);
         if (action.value.startsWith("-")) throw bad("That option can't be picked by name: click it.");
+        const risky = [action.value, isField(t) ? "" : t.label].find(riskyWord);
+        this.confirmed(front, risky ? { button: clipLabel(risky) } : "none");
         await headed("select", t.cli, action.value);
         return;
       }
-      case "press":
-        await headed("press", "--window-id", front.id, winKey(action.key));
+      case "press": {
+        const key = winKey(action.key);
+        await this.mayPressKey(agent, front, key);
+        await headed("press", "--window-id", front.id, key);
         return;
+      }
       case "scroll": {
         const amount = Math.min(30, Math.max(1, Math.round(action.pixels / 100)));
         if (action.at && "ref" in action.at) {
-          const { cli } = this.target(action.at.ref);
+          const { cli } = this.target(action.at.ref, front);
           await headed("scroll", cli, "--direction", action.direction, "--amount", String(amount));
           return;
         }
@@ -713,14 +905,19 @@ export class WinDesktopManager {
     }
   }
 
-  private async write(agent: AgentScope, front: Front, action: Extract<DesktopAction, { kind: "fill" | "type" }>) {
+  private async write(agent: AgentScope, front: WinWindow, action: Extract<DesktopAction, { kind: "fill" | "type" }>) {
     if (action.text.length > DESKTOP_LIMITS.text) throw bad(`The text is at most ${DESKTOP_LIMITS.text} characters`);
     if (SHUTDOWN_COMMAND.test(action.text))
       throw bad("Refused: agents may not turn off, restart, lock or leave Windows.");
+    if (COMMAND_TEXT.test(action.text)) throw bad("Refused: that is a command, and agents don't run any from here.");
     const at = action.at;
-    const ref = at && "ref" in at ? this.target(at.ref) : null;
-    this.refuseEnding(front, ref?.name ?? "");
+    const ref = at && "ref" in at ? this.target(at.ref, front) : null;
+    if (ref && isSecret(ref)) throw this.secret();
+    if (ref && !isField(ref) && ref.role !== "cell") this.confirmed(front, "field");
     if (action.kind === "fill" && ref) {
+      // The field as it is now: one can turn into a password's after it was read.
+      const now = await this.inspect(agent, front);
+      if (now.some((n) => isSecret(n) && Bun.deepEquals(n.bounds, ref.bounds) && n.bounds)) throw this.secret();
       const reply = await this.opts.cli(agent.id, ["set-value", ref.cli, "--stdin"], { text: action.text });
       if (reply.ok) {
         // Written without a key or the pointer: any input is the person's.
@@ -735,32 +932,58 @@ export class WinDesktopManager {
     }
     if (at) {
       if (ref) await this.run(agent, ["--headed", "click", ref.cli]);
-      else
-        await this.run(agent, [
-          "--headed",
-          "mouse-click",
-          `--xy=${await this.point(at as { x: number; y: number }, front)}`,
-        ]);
+      else {
+        const xy = await this.point(at as { x: number; y: number }, front);
+        const [x = 0, y = 0] = xy.split(",").map(Number);
+        const node = nodeAt(await this.inspect(agent, front), x, y);
+        if (!node || !isField(node)) {
+          throw bad("Nothing was typed: no field can be told at that point. Click it as a step of its own, then type.");
+        }
+        if (isSecret(node)) throw this.secret();
+        await this.run(agent, ["--headed", "mouse-click", `--xy=${xy}`]);
+      }
       await this.settled(TICK_MS * 2);
     }
+    await this.mayType(agent, front);
+    if (action.kind === "type" && action.text.includes("\n")) await this.mayBreakLine(agent, front, 0);
     if (action.kind === "fill") {
       await this.run(agent, ["--headed", "press", "--window-id", front.id, "ctrl+a"]);
       if (!action.text) await this.run(agent, ["--headed", "press", "--window-id", front.id, "backspace"]);
       await this.settled(TICK_MS * 2);
     }
-    const characters = [...action.text];
-    for (let i = 0; i < characters.length; i += TYPED_AT_ONCE) {
-      const s = i === 0 && !at ? await this.state() : await this.untouched();
-      if (s.front?.pid !== front.pid) {
-        throw new RunnerError(
-          "internal",
-          `Another window came to the front after ${i} characters, so typing stopped there.`,
-        );
+    let typed = 0;
+    // Enter and Tab go alone: what has the keyboard after one is read again before the next letter.
+    for (const piece of action.text.replace(/\r\n?/g, "\n").split(/([\n\t])/)) {
+      if (!piece) continue;
+      if (piece === "\n") await this.mayBreakLine(agent, front, typed);
+      const characters = [...piece];
+      for (let i = 0; i < characters.length; i += TYPED_AT_ONCE) {
+        const s = typed === 0 && !at ? await this.state() : await this.untouched();
+        if (s.front?.pid !== front.pid) {
+          throw new RunnerError(
+            "internal",
+            `Another window came to the front after ${typed} characters, so typing stopped there.`,
+          );
+        }
+        const part = characters.slice(i, i + TYPED_AT_ONCE);
+        await this.opts.native.typeText(part.join(""));
+        typed += part.length;
+        await this.settled(TICK_MS * 2, true);
       }
-      await this.opts.native.typeText(characters.slice(i, i + TYPED_AT_ONCE).join(""));
-      await this.settled(TICK_MS * 2, true);
+      if (/[\n\t]/.test(piece) && typed < [...action.text].length) {
+        await this.front(agent);
+        await this.mayType(agent, front);
+      }
     }
     if (ref) await this.shows(agent, ref, action.text, action.kind === "fill");
+  }
+
+  /** A line break presses Enter: where that may press a button, it is a step of its own. */
+  private async mayBreakLine(agent: AgentScope, front: WinWindow, typed: number) {
+    if (keyNeed("return", await this.inspect(agent, front)) === "none") return;
+    throw bad(
+      `Typing stopped after ${typed} characters: a line break presses Enter, which may press a button of ${front.exe}. Type without it, then \`press\` Enter as a step of its own.`,
+    );
   }
 
   private differs() {
@@ -781,29 +1004,39 @@ export class WinDesktopManager {
 
   private async launch(agent: AgentScope, id: string) {
     const [, how, name = ""] = /^(open|start):(.+)$/s.exec(id) ?? [];
+    if (blockedShortcut(name)) throw this.blocked();
     if (!how || notTheirs(name))
       throw bad("Name a program as desktop_do's `open` lists them; never ContoBot or a browser.");
     const before = (await this.windows(agent)).find((w) => w.focused);
     if (how === "open") {
-      const window = (await this.windows(agent)).find((w) => w.app === name && !this.hidden(w));
+      const same = (await this.windows(agent)).filter((w) => w.app === name);
+      if (same.some((w) => blockedProgram(w.exe))) throw this.blocked();
+      const window = same.find((w) => !this.hidden(w));
       if (!window) throw new RunnerError("not_found", `${name} isn't open any more`);
       await this.untouched();
       if (window.minimized) await this.run(agent, ["restore", "--window-id", window.id]);
       await this.run(agent, ["--headed", "focus-window", "--window-id", window.id]);
       await this.settled(SETTLE_MS);
-      if ((await this.state()).front?.pid !== window.pid)
-        throw new RunnerError("internal", `${name} didn't come to the front`);
+      const { front } = await this.state();
+      if (front?.pid !== window.pid) throw new RunnerError("internal", `${name} didn't come to the front`);
+      // A program that runs in a console shows it only by its window's kind.
+      if (blockedProgram(front.exe, front.className)) throw this.blocked();
       return;
     }
     const shortcut = (await this.shortcuts()).find((s) => s.name === name);
     if (!shortcut) throw new RunnerError("not_found", `${name} isn't in the Start menu any more`);
+    if (!this.offered(shortcut)) throw this.blocked();
     await this.untouched();
     await (this.opts.openShortcut ?? openInExplorer)(shortcut.file);
     await this.settled(0);
     for (let waited = 0; waited < LAUNCH_WAIT_MS; waited += 500) {
       await this.sleep(500);
-      await this.untouched();
+      const { front } = await this.untouched();
       const now = (await this.windows(agent)).find((w) => w.focused);
+      if (now && now.id !== before?.id && front && blockedProgram(front.exe, front.className)) {
+        // Explorer is what starts it, and may show for a moment.
+        if (!/^explorer/i.test(front.exe)) throw this.blocked();
+      }
       if (now && now.id !== before?.id && !this.hidden(now)) return;
     }
     throw new RunnerError(

@@ -239,6 +239,31 @@ describe("a connected Windows computer's screen", () => {
     expect(sent).toEqual([]);
   });
 
+  test("a press with its own card names the program and the button, alone, and reaches the computer so", async () => {
+    const { tools, invoke, approve, sent } = await pc();
+    const ctx = await runOf(f.owner.id);
+    const confirm = { what: "button", program: "contabil.exe", button: "Gravar" };
+    const ask = (over: Record<string, unknown>) =>
+      invoke(ctx, "desktop_do", { steps: [{ do: "click", target: "e1" }], why: WHY, computer: PC, confirm, ...over });
+    const two = { steps: ["e1", "e2"].map((target) => ({ do: "click", target })) };
+    for (const wrong of [two, { confirm: { what: "button", program: "contabil.exe" } }, { confirm: {} }]) {
+      expect(await ask(wrong)).toMatchObject({ type: "result", output: { isError: true } });
+    }
+    const looked = await approve(ctx, await invoke(ctx, "desktop_read", { why: WHY, computer: PC }));
+    expect(looked.isError).toBeUndefined();
+    const asked = await ask({});
+    expect(asked).toMatchObject({
+      type: "approval",
+      approval: { title: 'Press "Gravar" in contabil.exe', approveAlways: null, params: { confirm } },
+    });
+    await approve(ctx, asked);
+    expect(sent.at(-1)).toMatchObject({ op: "desktop.act", grant: { approved: true, confirm } });
+    // Another button is another card: this yes covers no other call.
+    expect((await ask({ confirm: { ...confirm, button: "Excluir" } })).type).toBe("approval");
+    const def = (await tools.list(ctx)).find((t) => t.name === "desktop_do");
+    expect(JSON.stringify(def?.inputSchema)).toContain("unknown_field");
+  });
+
   test("another person's yes isn't its owner's", async () => {
     const { read, approve, sent } = await pc();
     const admin = await addMember(f.db, f.org.id, "admin", "Outra Admin");

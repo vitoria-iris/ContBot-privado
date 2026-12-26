@@ -6334,6 +6334,9 @@ export const ptBRRest = {
     titles: {
       run_code: "Executar uma ação no computador",
       run_as_admin: "Executar uma ação de administrador no computador",
+      desktop_button: "Apertar “{{button}}” em {{program}}",
+      desktop_unknown_button: "Apertar um botão que não deu para identificar em {{program}}",
+      desktop_unknown_field: "Digitar em {{program}}, num campo que pode ser de senha",
       run_code_keys: "Usar a chave {{keys}}",
       run_code_push: "Enviar alterações ao repositório",
       run_code_github: "Atualizar o GitHub diretamente",

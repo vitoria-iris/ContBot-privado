@@ -3,6 +3,7 @@ import {
   DESKTOP_AGENT_BROWSER,
   DESKTOP_LIMITS,
   type DesktopAction,
+  type DesktopConfirm,
   type DesktopLookReply,
   type PubSub,
 } from "@contobot/adapters";
@@ -35,7 +36,7 @@ import {
   screenStepOf,
   type TargetCache,
 } from "../screen";
-import type { JsonSchema } from "../tools/json-schema";
+import { canonicalJson, type JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
 import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
@@ -283,6 +284,59 @@ async function auditOpened(ctx: ToolContext, machineId: string, opened: DesktopA
  * as untrusted content; a dialog in the way is never closed on a guess; a
  * person in control of the screen makes the agent wait.
  */
+/**
+ * What a card on a person's Windows computer names besides the steps. The computer decides when one is needed and
+ * checks it against its screen: here it is only well formed, and on a call that does nothing else.
+ */
+const CONFIRM_SCHEMA = {
+  type: "object",
+  description:
+    "Only on a Windows computer, and only as its refusal told you: the press that needs a confirmation of its own (delete, record, send, close a period, import…), with that one step alone in `steps`. The owner's card names this program and button, and the computer presses nothing else.",
+  properties: {
+    what: { type: "string", enum: ["button", "unknown_button", "unknown_field"] },
+    program: { type: "string", minLength: 1, maxLength: 100 },
+    button: { type: "string", minLength: 1, maxLength: 100 },
+  },
+  required: ["what", "program"],
+  additionalProperties: false,
+} as const;
+
+function confirmOf(value: unknown): DesktopConfirm | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const program = typeof v.program === "string" ? v.program.trim() : "";
+  const button = typeof v.button === "string" ? v.button.trim() : "";
+  if (!program) return null;
+  if (v.what === "button") return button ? { what: "button", program, button } : null;
+  if (v.what === "unknown_button" || v.what === "unknown_field") return { what: v.what, program };
+  return null;
+}
+
+function confirmRefusal(input: Record<string, unknown>): string | null {
+  const confirm = confirmOf(input.confirm);
+  if (!confirm)
+    return "`confirm` is exactly what the computer's refusal said: `what`, `program` and, for a button, `button`.";
+  if (confirm.what !== "unknown_field" && (!Array.isArray(input.steps) || input.steps.length !== 1)) {
+    return "A press that needs its own confirmation goes alone: one step in `steps`.";
+  }
+  return null;
+}
+
+/** The card's words where an app has none of its own (`approval.titles.desktop_*`). */
+function describeCall(input: Record<string, unknown>) {
+  const c = confirmOf(input.confirm);
+  const detail = canonicalJson(input);
+  if (!c) return { title: "desktop_do", detail };
+  if (c.what === "button") return { title: `Press "${c.button}" in ${c.program}`, detail };
+  return {
+    title:
+      c.what === "unknown_button"
+        ? `Press a button that can't be identified in ${c.program}`
+        : `Type in ${c.program}: it can't be told whether the field is a password's`,
+    detail,
+  };
+}
+
 export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   const hub = deps.machines?.hub;
   const judge = deps.judge ?? NO_JUDGE;
@@ -434,6 +488,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     ctx: ToolContext,
     computer: string | undefined,
     use: "act" | "look",
+    confirm?: DesktopConfirm,
   ): Promise<
     | {
         ok: true;
@@ -494,7 +549,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     const options = { signal: ctx.signal };
     // Which call this is, and that its owner approved it: the computer stops one call and takes the next approved one.
     const grant = windows
-      ? { grant: { id: ctx.toolUseId ?? crypto.randomUUID(), approved: ctx.approved === true } }
+      ? {
+          grant: {
+            id: ctx.toolUseId ?? crypto.randomUUID(),
+            approved: ctx.approved === true,
+            ...(confirm ? { confirm } : {}),
+          },
+        }
       : {};
     // A computer just gone or asleep in standby is waited for, as the browser's and the sandbox's calls do (ADR 0161).
     const told = async <T>(call: () => Promise<T>) => {
@@ -544,8 +605,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   }
 
   /** Runs steps on the agent's desktop (`runPlan`) and answers with the report and the screen at the end. */
-  async function plan(ctx: ToolContext, steps: ScreenStep[], computer?: string): Promise<ToolOutput> {
-    const linked = await linkFor(ctx, computer, "act");
+  async function plan(
+    ctx: ToolContext,
+    steps: ScreenStep[],
+    computer?: string,
+    confirm?: DesktopConfirm,
+  ): Promise<ToolOutput> {
+    const linked = await linkFor(ctx, computer, "act", confirm);
     if (!linked.ok) return { content: linked.text, isError: true };
     const key = await seenKey(ctx, linked.remoteMachineId);
     let paused: ToolOutput | null = null;
@@ -638,22 +704,33 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   const computerProp = {
     type: "string",
     description: deps.windowsScreen
-      ? "Name or id of the person's connected Mac or Windows computer (to use its own screen instead of the workspace desktop). Its owner alone: they approve every desktop_do there and, on Windows, the first look of each task. ContoBot, web browsers and programs opened as administrator are never used there; when the person touches the mouse or the keyboard you stop."
+      ? "Name or id of the person's connected Mac or Windows computer (to use its own screen instead of the workspace desktop). Its owner alone: they approve every desktop_do there and, on Windows, the first look of each task. ContoBot, web browsers, terminals, File Explorer, Windows' own tools and settings and programs opened as administrator are never used there, and nothing is typed in a password's or a code's field: the person does that. When the person touches the mouse or the keyboard you stop."
       : "Name or id of your connected Mac (when acting on your own Mac's screen instead of the workspace desktop). Restricted strictly to the Mac's owner.",
     maxLength: 200,
   } as const;
 
   const strArg = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
+  const notWindows = {
+    ok: false as const,
+    message: "`confirm` is only for a connected Windows computer, and only when it asked for it: leave it out.",
+  };
+
   /** Whether the call may use its computer, checked before the gateway creates any approval card. */
   async function checkAccess(input: Record<string, unknown>, ctx: ToolContext) {
     const asked = strArg(input.computer);
+    if (input.confirm !== undefined) {
+      const message = confirmRefusal(input);
+      if (message) return { ok: false as const, message };
+    }
     if (asked) {
       const target = await resolveTarget(ctx, asked);
       if (!target.ok) return { ok: false as const, message: target.text };
+      if (input.confirm !== undefined && !isWindowsScreen(target.computer, screens)) return notWindows;
       return { ok: true as const };
     }
     const own = await ownStatus(ctx);
+    if (input.confirm !== undefined && !(own.available && isWindowsScreen(own, screens))) return notWindows;
     if (own.available && isPersonal(own)) {
       const owned = await verifyOwner(ctx, own.machineId);
       if (!owned.ok) return { ok: false as const, message: owned.text };
@@ -703,6 +780,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         properties: {
           steps: { type: "array", minItems: 1, maxItems: MAX_PLAN_STEPS, items: STEP_SCHEMA },
           computer: computerProp,
+          ...(deps.windowsScreen ? { confirm: CONFIRM_SCHEMA } : {}),
         },
         required: ["steps"],
         additionalProperties: false,
@@ -719,7 +797,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
           const stale = await requirePageRead(ctx.db, ctx, "desktop");
           if (stale) return stale;
         }
-        return plan(ctx, valid, strArg(input.computer) || undefined);
+        return plan(ctx, valid, strArg(input.computer) || undefined, confirmOf(input.confirm) ?? undefined);
       },
     ),
     tool(
@@ -876,6 +954,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         if (!gate.approvals && !hasPersonal) return withCheck;
         return {
           ...withCheck,
+          describe: describeCall,
           sensitive: true,
           ...(hasPersonal && !alwaysApprove && !gate.approvals
             ? { asksNobody: (input: Record<string, unknown>) => !strArg(input.computer) }
