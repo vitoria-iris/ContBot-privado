@@ -42,8 +42,8 @@ describe("changelog", () => {
     expect(new Set(days.map((d) => d.date)).size).toBe(days.length);
     const first = CHANGELOG[0];
     if (!first) throw new Error("empty");
-    expect(changeWords(first, "pt-BR")).toBe(first.pt);
-    expect(changeWords(first, "es")).toBe(first.en);
+    expect(changeWords(first, "pt-BR")).toEqual(first.pt);
+    expect(changeWords(first, "es")).toEqual(first.en);
   });
 
   test("a day reads as its short mark", () => {

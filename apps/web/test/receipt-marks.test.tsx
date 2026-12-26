@@ -38,7 +38,8 @@ const MARK = ":is(.ac-msg__own-head, .ac-msg__stamp)";
 /** What a row lays out in its text's column: everything but what only screen readers get. */
 const parts = (id: string) =>
   [...(row(id).querySelector(".ac-msg__body")?.children ?? [])]
-    .filter((part) => !part.classList.contains("ac-visually-hidden"))
+    // The edit button (F-048) floats over the row and takes no height.
+    .filter((part) => !part.classList.contains("ac-visually-hidden") && !part.classList.contains("msg-editable"))
     .map((part) => part.className);
 
 describe("a receipt never changes a message's height", () => {

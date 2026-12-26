@@ -13,6 +13,7 @@ test("deleting an agent for good (ADR 0082): owners and admins; it leaves the te
   const org = `/api/app/organizations/${orgId}`;
   const agent = `${org}/agents/${agentId}`;
 
+  const look = ((await (await owner(agent)).json()) as { appearance: unknown }).appearance;
   expect((await member(`${agent}?purge=true`, { method: "DELETE" })).status).toBe(403);
   expect((await owner(`${agent}?purge=true`, { method: "DELETE" })).status).toBe(204);
 
@@ -20,7 +21,7 @@ test("deleting an agent for good (ADR 0082): owners and admins; it leaves the te
   const left = (await (await member(`${org}/agents`)).json()) as { agents: { handle: string }[] };
   expect(left.agents.map((a) => a.handle)).toEqual(["conti"]);
   expect(await (await member(`${org}/former-agents`)).json()).toEqual({
-    agents: [{ id: agentId, name: "Dev", role: "", appearance: null, photo: null, deleted: true }],
+    agents: [{ id: agentId, name: "Dev", role: "", appearance: look, photo: null, deleted: true }],
   });
   expect((await owner(agent)).status).toBe(404);
   expect((await owner(agent, { method: "PATCH", json: { name: "Back" } })).status).toBe(404);

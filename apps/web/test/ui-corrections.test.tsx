@@ -369,8 +369,8 @@ describe("agent faces in a line of text", () => {
     expect(person?.querySelector(".ac-avatar[data-kind='person'] .ac-avatar__initials")?.textContent).toBe("J");
     expect(person?.querySelector("b")?.textContent).toBe("João");
     expect(person?.hasAttribute("data-lead")).toBe(true);
-    // DougBot draws an agent as its bot (no pixel canvas).
-    expect(agent?.querySelector(".ac-avatar--agent .ac-bot")).not.toBeNull();
+    // ContoBot draws an agent as its mascot (no pixel canvas).
+    expect(agent?.querySelector(".ac-avatar--agent .cb-mascote")).not.toBeNull();
     expect(agent?.hasAttribute("data-lead")).toBe(false);
   });
 

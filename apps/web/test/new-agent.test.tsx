@@ -1581,8 +1581,8 @@ describe("Criar agente: nothing leaves the steps", () => {
     // It opens the import: not one of the roles to choose, so it is never pressed-in.
     expect(other?.hasAttribute("aria-pressed")).toBe(false);
     expect([...(other?.querySelectorAll(".newag__marks img") ?? [])].map((i) => i.getAttribute("src"))).toEqual([
-      // DougBot opens dark: the dark mark of Grok.
-      "/brands/grok-bot-dark.svg",
+      // ContoBot opens light: the light mark of Grok.
+      "/brands/grok-bot.svg",
       "/brands/chatgpt-dots.svg",
       "/brands/openbotrun.svg",
     ]);
