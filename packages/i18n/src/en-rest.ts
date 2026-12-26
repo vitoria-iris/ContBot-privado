@@ -5362,6 +5362,21 @@ export const enRest = {
     screenshot: "Screenshot",
     showAll: "Show all",
   },
+  /** How a delivery was checked (docs/adr/doug-0231-verified-delivery.md), above its proof. */
+  deliveryCheck: {
+    verified: "Verified",
+    unchecked: "Not checked",
+    error: "Ended in an error",
+    stale: "Changed after the check: check again",
+    stopped: "Stopped halfway",
+    needs: "Left for you: {{what}}",
+    ran: "Ran: {{step}} → {{result}}",
+    ranOnly: "Ran: {{step}}",
+    open: "Open",
+    before: "Before",
+    after: "Now",
+    group: "How it was checked",
+  },
   partLoads: {
     lead: "Couldn’t load",
     retry: "I’ll try again on the next message.",

@@ -31,6 +31,7 @@ import {
   relayedAnswers,
 } from "@contobot/client/lib/consult-group";
 import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@contobot/client/lib/consultations";
+import { deliveryWord, worstDelivery } from "@contobot/client/lib/delivery";
 import { joinNames, namesText } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { calmChat } from "@contobot/client/lib/simple-mode";
@@ -223,6 +224,8 @@ function OriginalPairRow({ askerId, items }: { askerId: string; items: readonly 
   const seeCard = mine && actions?.seeRequest ? () => actions.seeRequest?.(mine.ask.id) : undefined;
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const from = nameOf(askerId);
+  // How the work handed over was checked (doug-0231): the row says it too.
+  const checked = live ? null : worstDelivery(items);
   const names = pair.faces.map((f) => nameOf(f.agentId));
   // The subject comes from the question a click opens, so a folded row of several is called by the one it shows.
   const opened = items.find((c) => c.id === pair.opens) ?? items[0];
@@ -292,6 +295,9 @@ function OriginalPairRow({ askerId, items }: { askerId: string; items: readonly 
           {pair.word && <span className="consult-pair__word">{t(pair.word.key, pair.word.values)}</span>}
           {pair.seconds !== null && (
             <span className="consult-pair__time">{consultTimeText(t, i18n.language, live, pair.seconds)}</span>
+          )}
+          {checked && (
+            <span className={`consult-pair__check consult-pair__check--${checked}`}>{t(deliveryWord(checked))}</span>
           )}
           <Icon name={openConsultation ? "chevronRight" : "chevronDown"} size={14} className="consult-pair__chev" />
         </button>

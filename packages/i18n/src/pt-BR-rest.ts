@@ -5262,6 +5262,21 @@ export const ptBRRest = {
     screenshot: "Print",
     showAll: "Mostrar tudo",
   },
+  /** How a delivery was checked (docs/adr/doug-0231-verified-delivery.md), above its proof. */
+  deliveryCheck: {
+    verified: "Conferido",
+    unchecked: "Não conferido",
+    error: "Terminou em erro",
+    stale: "Mudou depois da conferência: confira de novo",
+    stopped: "Parou no meio",
+    needs: "Falta para você: {{what}}",
+    ran: "Rodou: {{step}} → {{result}}",
+    ranOnly: "Rodou: {{step}}",
+    open: "Abrir",
+    before: "Antes",
+    after: "Agora",
+    group: "Como foi conferido",
+  },
   partLoads: {
     lead: "Falha ao carregar",
     retry: "Nova tentativa na próxima mensagem.",

@@ -540,7 +540,9 @@ export function toolKind(tool: PolicyTool): ToolKind {
     tool.name === "wait_for_device" ||
     tool.name === "ignore_usage_limit" ||
     // The goal of the work (docs/adr/doug-0042-goal-of-the-work.md): kept in the run, nothing changes outside it.
-    (tool.name === "set_goal" && tool.scope === "")
+    (tool.name === "set_goal" && tool.scope === "") ||
+    // What checked a delivery (doug-0231): kept on the run, nothing changes outside it.
+    (tool.name === "deliver_result" && tool.scope === "")
   )
     return { kind: "self" };
   // Long work (ADR 0121): the run's own work only; who may go to the background is the tool source's.

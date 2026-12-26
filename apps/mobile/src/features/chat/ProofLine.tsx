@@ -1,4 +1,5 @@
 import type { Message } from "@contobot/client";
+import { deliveryOf } from "@contobot/client/lib/delivery";
 import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@contobot/client/lib/proof";
 import { calmChat } from "@contobot/client/lib/simple-mode";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import { Icon, type IconName, Text, useTheme } from "@/ui";
 import { router } from "@/ui/navigation";
 import { useColors } from "../shared/hooks";
 import { type CalmCardSurface, calmCardSurface } from "./bubble-glass";
+import { DeliveryCheck } from "./DeliveryCheck";
 
 const ICONS: Record<ProofKind, IconName> = {
   file: "file",
@@ -33,9 +35,10 @@ export function ProofLine({ message, style }: { message: Message; style?: StyleP
   const [open, setOpen] = useState(false);
   const calm = calmChat(useOrgMaybe()?.org);
   const items = (calm ? calmProofOf : proofOf)(message.meta);
-  if (message.author.type !== "agent" || items.length === 0) return null;
+  const delivery = deliveryOf(message.meta);
+  if (message.author.type !== "agent" || (items.length === 0 && !delivery)) return null;
   const { shown, more } = proofLine(items, open);
-  return (
+  const line = items.length > 0 && (
     <View style={[styles.line, open && styles.open, style]} accessibilityLabel={t("deliveryProof.group")}>
       {shown.map((item) => (
         <Chip key={`${item.kind}:${item.ref ?? item.label}`} item={item} card={card} />
@@ -58,6 +61,12 @@ export function ProofLine({ message, style }: { message: Message; style?: StyleP
         </Pressable>
       ) : null}
     </View>
+  );
+  return (
+    <>
+      {delivery ? <DeliveryCheck delivery={delivery} style={style} /> : null}
+      {line}
+    </>
   );
 }
 

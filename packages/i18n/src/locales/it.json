@@ -10040,6 +10040,20 @@
     "screenshot": "Schermata",
     "showAll": "Mostra tutto"
   },
+  "deliveryCheck": {
+    "verified": "Verificato",
+    "unchecked": "Non verificato",
+    "error": "Terminato con errore",
+    "stale": "Modificato dopo la verifica: ricontrolla",
+    "stopped": "Interrotto a metà",
+    "needs": "Resta a te: {{what}}",
+    "ran": "Eseguito: {{step}} → {{result}}",
+    "ranOnly": "Eseguito: {{step}}",
+    "open": "Apri",
+    "before": "Prima",
+    "after": "Adesso",
+    "group": "Come è stato verificato"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} conteneva istruzioni nascoste per gli agenti IA. Sono state ignorate.",
     "line_many": "{{sites}} contenevano istruzioni nascoste per gli agenti IA. Sono state ignorate.",

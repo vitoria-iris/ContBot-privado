@@ -9699,6 +9699,20 @@
     "screenshot": "Schermafbeelding",
     "showAll": "Alles tonen"
   },
+  "deliveryCheck": {
+    "verified": "Gecontroleerd",
+    "unchecked": "Niet gecontroleerd",
+    "error": "Geëindigd met een fout",
+    "stale": "Na de controle gewijzigd: controleer opnieuw",
+    "stopped": "Halverwege gestopt",
+    "needs": "Voor jou over: {{what}}",
+    "ran": "Uitgevoerd: {{step}} → {{result}}",
+    "ranOnly": "Uitgevoerd: {{step}}",
+    "open": "Openen",
+    "before": "Voor",
+    "after": "Nu",
+    "group": "Hoe het is gecontroleerd"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} bevatte verborgen instructies voor AI-agenten. Ze zijn genegeerd.",
     "line_other": "{{sites}} bevatten verborgen instructies voor AI-agenten. Ze zijn genegeerd."

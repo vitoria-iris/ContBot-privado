@@ -51,6 +51,8 @@ export const DIRECT_TOOLS: ReadonlySet<string> = new Set([
   // Delivery, up front as in the lab (doug-0068 addendum 2026-12-01): a file the CLI made in its folder reaches the
   // person only through `upload_file`; behind `tool_call`, a model pasted the code and named a path nobody can open.
   "upload_file",
+  // What checked the delivery (doug-0231): behind `tool_call` it would never be said.
+  "deliver_result",
   // Research & visual inspection tools directly available so visual/editorial briefs never stall behind discovery.
   "image_search",
   "browser_open",

@@ -113,6 +113,20 @@ const Consultation = z.object({
     description:
       "Open: what the consulted agent posted in the agents' DM so far (how many messages, the start of the latest, when). Null when nothing yet.",
   }),
+  delivery: z
+    .object({
+      state: z.enum(["done", "stopped"]),
+      check: z.enum(["verified", "unchecked", "error", "stale"]),
+      ran: z.object({ label: z.string(), result: z.string() }).optional(),
+      notChecked: z.string().optional(),
+      needs: z.string().optional(),
+      link: z.string().optional(),
+      before: z.object({ ref: z.string(), label: z.string() }).optional(),
+      after: z.object({ ref: z.string(), label: z.string() }).optional(),
+      files: z.array(z.object({ ref: z.string(), version: z.number() })).optional(),
+    })
+    .optional()
+    .openapi({ description: "Answered: how the consulted agent's work was checked (`meta.delivery`)." }),
   createdAt: z.string(),
   answeredAt: z.string().nullable(),
   expiresAt: z.string(),

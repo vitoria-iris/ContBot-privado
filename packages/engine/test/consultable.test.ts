@@ -9,6 +9,7 @@ import {
   consultationOrigin,
   consultationsIn,
   createAgent,
+  createDeliveryToolSource,
   drainOutbox,
   insertMessage,
   noAgentText,
@@ -270,4 +271,22 @@ describe("other agents can consult it", () => {
     const runs = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.agentId, nino.id));
     expect(runs).toEqual([]);
   });
+});
+
+test("work handed to another agent shows how it was checked (docs/adr/doug-0231)", async () => {
+  f = await setup({
+    askAgent: true,
+    toolSources: [createDeliveryToolSource()],
+    reply: (req) => {
+      if (!systemText(req.system).includes("A private conversation between agents")) return { chunks: ["Ok."] };
+      if (JSON.stringify(req.messages.at(-1)).includes("Noted")) return { chunks: ["São R$ 10."] };
+      return { chunks: [], toolUses: [{ name: "deliver_result", input: { not_checked: "Sem o extrato" } }] };
+    },
+  });
+  await world();
+  await ask(await devRunFor(f.owner.id, "@dev a fatura 812 foi paga?"));
+  await drainOutbox(f.db, f.handlers);
+  const [asked] = await consultationsIn(f.db, f.org.id, f.general.id);
+  expect(asked?.answer).toBe("São R$ 10.");
+  expect(asked?.delivery).toEqual({ state: "done", check: "unchecked", notChecked: "Sem o extrato" });
 });

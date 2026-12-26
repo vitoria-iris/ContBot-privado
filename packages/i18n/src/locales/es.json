@@ -10011,6 +10011,20 @@
     "screenshot": "Captura",
     "showAll": "Mostrar todo"
   },
+  "deliveryCheck": {
+    "verified": "Verificado",
+    "unchecked": "Sin verificar",
+    "error": "Terminó con error",
+    "stale": "Cambió después de la verificación: verifica de nuevo",
+    "stopped": "Se detuvo a la mitad",
+    "needs": "Queda para ti: {{what}}",
+    "ran": "Ejecutó: {{step}} → {{result}}",
+    "ranOnly": "Ejecutó: {{step}}",
+    "open": "Abrir",
+    "before": "Antes",
+    "after": "Ahora",
+    "group": "Cómo se verificó"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} tenía instrucciones ocultas para agentes de IA. Se ignoraron.",
     "line_many": "{{sites}} tenían instrucciones ocultas para agentes de IA. Se ignoraron.",

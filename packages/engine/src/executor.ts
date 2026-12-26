@@ -491,6 +491,7 @@ import {
   scriptFor,
   scriptTrail,
 } from "./routine-script";
+import { DELIVER_RESULT_TOOL, ownCallOf, runDelivery } from "./run-delivery";
 import { type RunGoal, SET_GOAL_TOOL } from "./run-goal";
 import {
   backToInboxSinceHold,
@@ -717,7 +718,7 @@ const DECIDED_LINE_MAX = 2000;
 /** How many apps a reply's `meta.work.calls` names: its closed block stacks only a few logos. */
 const WORK_CALLS = 12;
 /** The calls a reply's `meta.work` never counts, by name: a reaction, and looking a tool up. */
-const UNCOUNTED_TOOLS = `^(${REACT_TOOL}|${SAY_NOW_TOOL}|${SET_GOAL_TOOL}|${ON_DEMAND_FIND}|${ON_DEMAND_USE})$|_${ON_DEMAND_FIND}$`;
+const UNCOUNTED_TOOLS = `^(${REACT_TOOL}|${SAY_NOW_TOOL}|${SET_GOAL_TOOL}|${DELIVER_RESULT_TOOL}|${ON_DEMAND_FIND}|${ON_DEMAND_USE})$|_${ON_DEMAND_FIND}$`;
 
 /**
  * What the agent engine needs (ADR 0032). The engine is this file: it owns the
@@ -3240,6 +3241,10 @@ async function executeRunInner(
       note || !transcript || calls <= (transcript.proof?.calls ?? 0)
         ? null
         : await runProof(tx, run, transcript.proof ?? null).catch(() => null);
+    // What checked it, or what is left (docs/adr/doug-0231-verified-delivery.md): read from the same steps.
+    const delivery = proof
+      ? await runDelivery(tx, run, proof.items, transcript?.proof?.seq ?? 0).catch(() => null)
+      : null;
     // Rich answers (docs/adr/doug-0054-rich-answers.md): the cards its `::card[…]` lines name and the sites it drew on.
     const answer = note ? null : await answerMeta(tx, run, said).catch(() => null);
     // "Ver o que ele fez" under the reply: how many tool calls so far, so the apps leave it out at 0, and one call
@@ -3341,6 +3346,7 @@ async function executeRunInner(
         work,
         ...(teamChecks.length > 0 ? { teamChecks } : {}),
         ...(proof && proof.items.length > 0 ? { proof: proof.items } : {}),
+        ...(delivery ? { delivery } : {}),
         ...(answer?.cards.length ? { cards: answer.cards } : {}),
         ...(answer?.sources.length ? { sources: answer.sources } : {}),
         ...(unreached.length > 0 ? { unreachedAgents: unreached } : {}),
@@ -7788,6 +7794,8 @@ async function executeRunInner(
       const turnStepSeq = plan.kind !== "model" ? await lastStepSeq(db, run.id) : 0;
       /** Calls the computer brain said it ran in this turn (through the bridge or on its own). */
       const executedNow: { id: string; name: string; input: unknown; result?: ToolResult }[] = [];
+      /** The steps of its own calls (`ownCallOf`), written in the order they ended. */
+      let ownSteps: Promise<unknown> = Promise.resolve();
       /** How many of them were its own (not ours through the bridge, which counts those itself). */
       const ownExecutedNow = () => executedNow.filter((c) => !turnTools.some((t) => t.name === c.name)).length;
       /** Files the brain's own tools made this turn (`file` events), on their way to the Drive. */
@@ -8254,6 +8262,11 @@ async function executeRunInner(
             onExecuted: (call) => {
               // Its line on the way (`say_now`) is talk, not work: a turn that fails after it did nothing to keep.
               if (!isSayNow(call.name)) executedNow.push(call);
+              // Its CLI's own commands and edits: the gateway never saw them, and a delivery's check reads them.
+              const own = turnTools.some((t) => t.name === call.name)
+                ? null
+                : ownCallOf({ name: call.name, input: call.input, result: call.result });
+              if (own) ownSteps = ownSteps.then(() => addRunStep(db, run, "context", { ownCall: own })).catch(() => {});
               progress?.step(call);
               // A brain that tells its calls only once they ended (Codex, an older runner) says the step now.
               if (!stepTold.delete(call.id)) ownStep(call);
@@ -8421,6 +8434,7 @@ async function executeRunInner(
           delete transcript.roomOrderSince;
           delete transcript.roomRefused;
         }
+        await ownSteps;
         // A turn that said or did something there made the fresh session one only it may go on in.
         if (executedNow.length > 0 || deltas.text()) delete transcript.freshSession;
         if (turnAbort?.signal.aborted) {

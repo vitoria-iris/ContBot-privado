@@ -10382,6 +10382,20 @@
     "screenshot": "Zrzut ekranu",
     "showAll": "Pokaż wszystko"
   },
+  "deliveryCheck": {
+    "verified": "Sprawdzone",
+    "unchecked": "Niesprawdzone",
+    "error": "Zakończone błędem",
+    "stale": "Zmienione po sprawdzeniu: sprawdź ponownie",
+    "stopped": "Przerwane w połowie",
+    "needs": "Zostało dla ciebie: {{what}}",
+    "ran": "Uruchomiono: {{step}} → {{result}}",
+    "ranOnly": "Uruchomiono: {{step}}",
+    "open": "Otwórz",
+    "before": "Przed",
+    "after": "Teraz",
+    "group": "Jak to sprawdzono"
+  },
   "hiddenInstructions": {
     "line_one": "Na {{sites}} były ukryte instrukcje dla agentów AI. Zostały zignorowane.",
     "line_few": "Na {{sites}} były ukryte instrukcje dla agentów AI. Zostały zignorowane.",

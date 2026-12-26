@@ -489,6 +489,21 @@ p {
 .consult-pair__time {
   margin-inline-start: 6px;
 }
+/* How the work handed over was checked (doug-0231): green only when verified. */
+.consult-pair__check {
+  flex: none;
+  margin-inline-start: 6px;
+}
+.consult-pair__check--verified {
+  color: var(--ok);
+}
+.consult-pair__check--error {
+  color: var(--danger);
+}
+.consult-pair__check--stale,
+.consult-pair__check--stopped {
+  color: var(--ink);
+}
 .consult-pair__row:hover {
   background: var(--plate);
   color: var(--ink2);

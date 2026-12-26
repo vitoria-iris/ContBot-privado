@@ -152,7 +152,7 @@ export function readPrefix(trail: ScriptStep[], at?: Date): ScriptRead[] {
     )
       break;
     if (typeof name !== "string") break;
-    if (builtIn && (name === "set_goal" || /(^|_)find_tools$/.test(name))) continue;
+    if (builtIn && (name === "set_goal" || name === "deliver_result" || /(^|_)find_tools$/.test(name))) continue;
     const routineRead = result.data.routineRead;
     if (typeof routineRead !== "string" || !input || typeof input !== "object" || Array.isArray(input)) break;
     const args = canonicalJson(input);

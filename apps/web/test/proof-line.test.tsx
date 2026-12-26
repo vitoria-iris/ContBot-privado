@@ -64,3 +64,38 @@ test("an agent's reply carries what it delivered as one quiet line that opens ea
   const action = [...line.querySelectorAll(".proof-line__chip")].at(-1);
   expect(action?.tagName).toBe("SPAN");
 });
+
+test("a delivery says how it was checked, what is left, and opens only http links (docs/adr/doug-0231)", async () => {
+  const state = seedState();
+  seedDm(state, { type: "agent", id: LODI_ID });
+  const reply = (id: string, delivery: unknown): Message => ({
+    id,
+    channelId: DM,
+    threadId: null,
+    author: { type: "agent", id: LODI_ID },
+    body: "Feito.",
+    mentionedAgentIds: [],
+    agentRunId: id,
+    meta: { delivery },
+    createdAt: new Date(Date.now() - 60_000).toISOString(),
+  });
+  state.messages.push(
+    reply("m-ok", { state: "done", check: "verified", ran: { label: "npm test", result: "exit 0" } }),
+    reply("m-half", { state: "stopped", check: "unchecked", needs: "Confirmar o preço", link: "javascript:alert(1)" }),
+  );
+  const r = await renderApp(`/org/${ORG_ID}/dm/agent/${LODI_ID}`, { api: createFakeApi(state) });
+  await settle(8);
+  await act(async () => r.sockets.last().open());
+  await settle(3);
+
+  const groups = screen().getAllByRole("group", { name: "Como foi conferido" });
+  const ok = groups.find((g) => g.textContent?.includes("Rodou"));
+  const half = groups.find((g) => g.textContent?.includes("Parou"));
+  expect(ok?.className).toContain("delivery--verified");
+  expect(ok?.textContent).toContain("Conferido");
+  expect(ok?.textContent).toContain("Rodou: npm test → exit 0");
+  expect(half?.className).toContain("delivery--stopped");
+  expect(half?.textContent).toContain("Parou no meio");
+  expect(half?.textContent).toContain("Falta para você: Confirmar o preço");
+  expect(half?.querySelector("a")).toBeNull();
+});

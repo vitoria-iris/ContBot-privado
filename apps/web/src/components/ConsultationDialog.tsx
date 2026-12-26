@@ -10,6 +10,7 @@ import {
   openableConsultation,
 } from "@contobot/client/lib/consult-group";
 import { consultSubject } from "@contobot/client/lib/consultations";
+import { deliveryOf } from "@contobot/client/lib/delivery";
 import { dayLabel, formatTime, joinNames, namesText } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { buildTimeline } from "@contobot/client/lib/timeline";
@@ -20,6 +21,7 @@ import { MessageBody } from "@/chat/MessageBody";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { consultLineLabel } from "@/components/ConsultGroup";
 import { type ChannelActions, ChannelActionsContext } from "@/components/channel-actions";
+import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { ErrorState, LoadingConversation } from "@/components/Loading";
 import { useNow } from "@/components/missions/MissionBits";
 import { useOrg } from "@/components/org-context";
@@ -97,6 +99,8 @@ export function ConsultationDialog({
   const subject = consultSubject(c?.question);
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const state = c ? consultLineState(c, now) : null;
+  // How the consulted agent's work was checked (doug-0231): the same card a reply carries.
+  const delivery = deliveryOf(c);
   // The cards keep their buttons (a question answers in its own field); nothing else acts
   // here: no reply, no thread, no quote (the messages live in the agents' DM). Stable: rows don't redraw for it.
   const latest = useRef({ onTalk, onAnswer });
@@ -246,6 +250,7 @@ export function ConsultationDialog({
               </div>
             </div>
           )}
+          {delivery && <DeliveryCheck delivery={delivery} />}
           {c && state && state !== "answered" && (
             <p className="cn-line ac-iconline" aria-live="polite">
               {state === "working" ? (
