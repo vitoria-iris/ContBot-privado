@@ -180,7 +180,10 @@ const words = (text: string) =>
     .filter(Boolean);
 
 function* shingles(text: string) {
-  const w = words(text);
+  yield* shinglesOf(words(text));
+}
+
+function* shinglesOf(w: readonly string[]) {
   for (let i = 0; i + SHINGLE <= w.length; i++) yield Bun.hash(w.slice(i, i + SHINGLE).join(" "));
 }
 
@@ -218,6 +221,52 @@ export function copiesHouseMaterial(text: string) {
   let shared = 0;
   for (const s of shingles(text)) if (prints.has(s) && ++shared >= LEAK_AT) return true;
   return false;
+}
+
+/**
+ * Where a text may be read in two parts with the words of the whole: right after one of these. Each parts words, is no
+ * half of a character, takes no accent that comes after it, and stops the look-around of a lowercased final sigma,
+ * which goes through a full stop, a colon or an apostrophe (so those are not here).
+ */
+const PARTS_WORDS = new Set(' \n\t\r,;!?()[]{}|/*<>=+"&。，、！？；');
+
+/**
+ * `copiesHouseMaterial` for a text that grows (a reply as it is written): each call takes the whole text so far and
+ * answers what the full check would, reading only what came since the last one. What is before the last separator is
+ * counted once; the words after it, which may still change, are counted again each time. A text that doesn't go on from
+ * the last one, or another material, gets the full check and starts over.
+ */
+export function createHouseMaterialCheck() {
+  let prints: ReturnType<typeof materialPrints> | null = null;
+  let last = "";
+  /** How much of `last` is settled, the fingerprints it shares, and its last words, which the next ones may complete. */
+  let settled = 0;
+  let shared = 0;
+  let tail: string[] = [];
+  return (text: string) => {
+    if (text.length < 80) return false;
+    const now = materialPrints();
+    if (now !== prints || !text.startsWith(last)) {
+      prints = now;
+      last = "";
+      settled = 0;
+      shared = 0;
+      tail = [];
+      return copiesHouseMaterial(text);
+    }
+    last = text;
+    let cut = text.length;
+    while (cut > settled && !PARTS_WORDS.has(text[cut - 1] as string)) cut--;
+    if (cut > settled) {
+      const w = [...tail, ...words(text.slice(settled, cut))];
+      for (const s of shinglesOf(w)) if (now.has(s)) shared++;
+      tail = w.slice(1 - SHINGLE);
+      settled = cut;
+    }
+    let found = shared;
+    for (const s of shinglesOf([...tail, ...words(text.slice(cut))])) if (now.has(s)) found++;
+    return found >= LEAK_AT;
+  };
 }
 
 /**

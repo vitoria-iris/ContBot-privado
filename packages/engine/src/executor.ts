@@ -307,7 +307,7 @@ import { deliverNotice, publishDelivery } from "./delivery";
 import { personalComputer } from "./devices";
 import { kickParkedWakes } from "./dispatch";
 import { isAgentOnlyDm } from "./dms";
-import { copiesHouseMaterial, houseAwayMark, withheldFor } from "./doug-team/protected";
+import { copiesHouseMaterial, createHouseMaterialCheck, houseAwayMark, withheldFor } from "./doug-team/protected";
 import {
   BudgetExceededError,
   codedErrorMessage,
@@ -11228,6 +11228,8 @@ function createTurnText(
   let draftTimer: ReturnType<typeof setTimeout> | null = null;
   let lastDraftAt = 0;
   const cardsSent = new Set<string>();
+  /** Reads only what came since the last draft: read whole each time, a reply cost the square of its length. */
+  let copiesHouse = createHouseMaterialCheck();
   const draftKey = () => `${run.turns + 1}.${stretchNo}`;
   const sendDraft = (at: number, text: string, cards?: AnswerCard[]) => {
     pending = pending.then(() =>
@@ -11248,7 +11250,7 @@ function createTurnText(
     if (/NO_REPLY/.test(open)) return;
     // A reply that copies the house's material stops going out as it is written; its post says so instead
     // (`publishable`, docs/adr/doug-0063-protected-house-material.md).
-    if (withheld || copiesHouseMaterial(open) || (first.holds?.() && claimsAnything(open))) {
+    if (withheld || copiesHouse(open) || (first.holds?.() && claimsAnything(open))) {
       withheld = true;
       return;
     }
@@ -11300,6 +11302,7 @@ function createTurnText(
     } else stretchNo++;
     drafting = false;
     sentText = "";
+    copiesHouse = createHouseMaterialCheck();
   };
   return {
     push(text: string) {
