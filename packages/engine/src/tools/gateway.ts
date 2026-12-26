@@ -316,10 +316,13 @@ const ASKING_TOOLS = new Set([
   "meeting_join",
   "send_for_approval",
 ]);
-export const asksByChoice = (tool: Pick<ToolDefinition, "name" | "scope" | "connectionId" | "drafts">) =>
-  tool.connectionId
+export const asksByChoice = (
+  tool: Pick<ToolDefinition, "name" | "scope" | "connectionId" | "drafts" | "askedAlways">,
+) =>
+  tool.askedAlways === true ||
+  (tool.connectionId
     ? tool.drafts === true || (tool.name === "request_branch_push" && serverGitTool(tool))
-    : ASKING_TOOLS.has(tool.name);
+    : ASKING_TOOLS.has(tool.name));
 
 /**
  * "Nunca perguntar" (`agents.approvals_level` = `never`, ADR 0173 as amended 2026-11-12): whether a call of this tool
@@ -765,7 +768,8 @@ const rightHandRoutine = (ctx: ToolContext, authority: RunAuthority | null, leve
  */
 function asListed(tool: ToolDefinition, decision: PolicyDecision, never = false): ToolDefinition {
   // An agent that never asks sees the tool as it runs for it: no card, no `why`.
-  if (never && needsApproval(tool, decision)) return { ...tool, sensitive: false, unasked: true };
+  // Unless some of its calls ask even then: the `why` those need is said up front.
+  if (never && needsApproval(tool, decision) && !tool.asksAlways) return { ...tool, sensitive: false, unasked: true };
   if (!asksPerson(tool, decision)) return tool;
   return {
     ...tool,
@@ -2159,7 +2163,11 @@ export function createToolGateway(deps: {
         const actions = tool.actions(takeWhy(tool.inputSchema, call.input).input);
         if (actions?.length && actions.every(opensPullRequestName)) tool = { ...tool, opensPullRequest: true };
       }
-      if (tool.sensitive && tool.asksNobody?.(call.input)) tool = { ...tool, sensitive: false };
+      if (tool.sensitive && tool.asksNobody?.(call.input)) {
+        // Its listing asks for `why`, for the calls of it that do ask: here nobody reads it.
+        if (tool.asksAlways) call = { ...call, input: takeWhy(tool.inputSchema, call.input).input };
+        tool = { ...tool, sensitive: false };
+      } else if (tool.sensitive && tool.asksAlways?.(call.input)) tool = { ...tool, askedAlways: true };
       const builtIn = isBuiltIn(tool);
       const decides = level === "risky" && (await creatorDecides(ctx, authority));
       const consultation = isConsultationHidden(tool) ? await askConsultationOf(ctx) : false;
