@@ -369,6 +369,8 @@ export function publicHttpsFetch(
           ...(family ? {} : { servername: host }),
           headers,
           lookup: pinnedLookup(pinned.address, pinned.family) as never,
+          // A model call sent again asks for a new connection (`withFirstByteDeadline`).
+          ...(init.keepalive === false ? { agent: false } : {}),
         },
         (res) => {
           const status = res.statusCode ?? 0;

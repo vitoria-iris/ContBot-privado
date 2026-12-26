@@ -100,7 +100,7 @@ export function createAnthropicProvider(
   return {
     id,
     supportsPromptCache: true,
-    async stream(input, { apiKey, workspaceId, endpoint, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(input, { apiKey, workspaceId, endpoint, onDelta, onOutput, onStart }): Promise<ModelResult> {
       const request = laidOut(input);
       // A key that names its own address (a workspace endpoint, or ContoBot's wallet relay serving a house key,
       // docs/adr/doug-0135-doug-wallet.md §8.5) is sent there instead of the provider's.
@@ -213,6 +213,7 @@ export function createAnthropicProvider(
           signal: request.signal,
         });
         stream.on("streamEvent", (event) => {
+          onStart?.();
           if (event.type === "content_block_start" || event.type === "content_block_delta") onOutput?.();
           if (event.type === "message_start") {
             partial.inputTokens = event.message.usage.input_tokens;

@@ -176,7 +176,7 @@ describe("Gemini adapter (Interactions API, scripted transport)", () => {
         },
         { type: "function", name: "b", description: "b", parameters: { type: "object" } },
       ],
-      generation_config: { max_output_tokens: 65_536, thinking_summaries: "none", thinking_level: "high" },
+      generation_config: { max_output_tokens: 65_536, thinking_summaries: "auto", thinking_level: "high" },
       stream: true,
       store: false,
     });

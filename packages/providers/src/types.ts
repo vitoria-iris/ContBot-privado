@@ -227,6 +227,11 @@ export interface StreamOptions {
    * call or long thinking says so here that it started. The stream's own bookkeeping and keep-alives don't count.
    */
   onOutput?(): void;
+  /**
+   * Called as the first event of the reply arrives, its bookkeeping included: the provider took the call, so it is
+   * no longer cut nor sent again (`withFirstByteDeadline`).
+   */
+  onStart?(): void;
 }
 
 /**

@@ -691,7 +691,7 @@ export function createOpenRouterProvider(
   const compatible = options.compatible;
   return {
     id: compatible?.id ?? "openrouter",
-    async stream(input, { apiKey, endpoint, region, session, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(input, { apiKey, endpoint, region, session, onDelta, onOutput, onStart }): Promise<ModelResult> {
       const request = laidOut(input);
       // A workspace's route (docs/adr/doug-0198-ai-route-privacy.md): OpenRouter's own calls go to the regional
       // address. A relay can't promise where it calls from, so a routed call through one is never made.
@@ -761,6 +761,7 @@ export function createOpenRouterProvider(
         }
         reading = true;
         for await (const raw of stream) {
+          onStart?.();
           const chunk = raw as unknown as Chunk;
           if (typeof chunk.model === "string" && chunk.model) model = chunk.model;
           if (chunk.usage) usage = chunk.usage;
