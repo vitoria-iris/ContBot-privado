@@ -217,6 +217,12 @@ export class RoomCall {
       this.mic = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
+      // Left while the browser asked: the microphone goes off again and nobody joins. Muted then: it comes in muted.
+      if (this.torn) {
+        for (const t of this.mic.getTracks()) t.stop();
+        return;
+      }
+      for (const t of this.mic.getAudioTracks()) t.enabled = this.state.micOn;
       this.ctx = new AudioContext();
       if (this.ctx.state === "suspended") await this.ctx.resume().catch(() => {});
       this.micSource = this.ctx.createMediaStreamSource(this.mic);
@@ -233,6 +239,11 @@ export class RoomCall {
         ...join,
         language: this.o.language,
       });
+      // Left while it joined: the room is told so.
+      if (this.torn) {
+        await this.o.api.liveVoice.leave(this.o.orgId, room.id).catch(() => {});
+        return;
+      }
       if (invite?.length)
         void this.o.api.liveVoice.invite(this.o.orgId, room.id, invite, this.o.language).catch(() => {});
       this.lines = [...room.lines];

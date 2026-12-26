@@ -38,6 +38,8 @@ export function PhoneCallCardView({ card }: { card: PhoneCallCard }) {
   const [ctrlError, setCtrlError] = useState<string | null>(null);
 
   const legRef = useRef<PhoneTakeoverLeg | null>(null);
+  /** The takeover this card opened, from its first moment: aborting it closes the microphone, opening or open. */
+  const takeoverRef = useRef<AbortController | null>(null);
   const chatEndRef = useRef<HTMLOListElement | null>(null);
 
   const status = call?.status ?? "calling";
@@ -59,14 +61,15 @@ export function PhoneCallCardView({ card }: { card: PhoneCallCard }) {
 
   // Stop the in-app audio relay if the call ends or unmounts.
   const stopRelay = useCallback(() => {
-    legRef.current?.stop();
+    takeoverRef.current?.abort();
+    takeoverRef.current = null;
     legRef.current = null;
     setRelayActive(false);
     setMuted(false);
   }, []);
 
   useEffect(() => {
-    if (!active && legRef.current) stopRelay();
+    if (!active && takeoverRef.current) stopRelay();
   }, [active, stopRelay]);
 
   useEffect(() => stopRelay, [stopRelay]);
@@ -107,16 +110,26 @@ export function PhoneCallCardView({ card }: { card: PhoneCallCard }) {
     takeOver.mutate(undefined, {
       onSuccess: async (res) => {
         if (res.transport === "relay") {
+          stopRelay();
+          const takeover = new AbortController();
+          takeoverRef.current = takeover;
           try {
-            const leg = await openPhoneTakeoverLeg(res, () => {
-              legRef.current = null;
-              setRelayActive(false);
-              setMuted(false);
-            });
+            const leg = await openPhoneTakeoverLeg(
+              res,
+              () => {
+                if (takeoverRef.current !== takeover) return;
+                takeoverRef.current = null;
+                legRef.current = null;
+                setRelayActive(false);
+                setMuted(false);
+              },
+              takeover.signal,
+            );
+            if (takeover.signal.aborted) return;
             legRef.current = leg;
             setRelayActive(true);
           } catch {
-            setCtrlError(t("places.call.micUnavailable"));
+            if (!takeover.signal.aborted) setCtrlError(t("places.call.micUnavailable"));
           }
         }
       },

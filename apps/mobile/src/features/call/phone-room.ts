@@ -135,6 +135,13 @@ export class PhoneRoom {
   async start(agentIds: string[], options: { topic?: string | null; invite?: string[] } = {}) {
     try {
       this.mic = (await mediaDevices.getUserMedia({ audio: true, video: false })) as MediaStream;
+      // Left while the phone asked: the microphone goes off again and nobody joins. Muted then: it comes in muted.
+      if (this.torn) {
+        for (const t of this.mic.getTracks()) t.stop();
+        this.mic.release?.();
+        return;
+      }
+      for (const t of this.mic.getAudioTracks()) t.enabled = this.state.micOn;
       callActive.set(true);
       startCallAudio(this.state.route);
       this.off =
@@ -149,6 +156,11 @@ export class PhoneRoom {
         language: this.o.language,
         phone: true,
       });
+      // Left while it joined: the room is told so.
+      if (this.torn) {
+        await this.o.api.liveVoice.leave(this.o.orgId, room.id).catch(() => {});
+        return;
+      }
       if (options.invite?.length)
         void this.o.api.liveVoice.invite(this.o.orgId, room.id, options.invite, this.o.language).catch(() => {});
       this.set({

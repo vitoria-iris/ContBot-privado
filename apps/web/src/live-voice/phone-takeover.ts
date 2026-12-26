@@ -14,19 +14,21 @@ export interface PhoneTakeoverLeg {
 /**
  * Opens an in-app bidirectional 16-bit PCM audio leg for taking over a live Doug phone call
  * over `/api/phone-calls/relay?ticket=`. Uses the shared AudioWorklet capture and WebRTC loopback
- * echo cancellation from `leg-house.ts`, and feeds live frequency bands to `VoiceWave`.
+ * echo cancellation from `leg-house.ts`, and feeds live frequency bands to `VoiceWave`. `signal`: whoever opened it is
+ * gone or the call is over; the microphone and the socket close at once, also while they are still opening.
  */
 export async function openPhoneTakeoverLeg(
   relay: Extract<PhoneTakeOverResult, { transport: "relay" }>,
   onClose: () => void,
+  signal: AbortSignal,
 ): Promise<PhoneTakeoverLeg> {
   const micStream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
   const track = micStream.getAudioTracks()[0];
-  if (!track) {
+  if (!track || signal.aborted) {
     for (const t of micStream.getTracks()) t.stop();
-    throw new Error("no microphone");
+    throw new Error(signal.aborted ? "aborted" : "no microphone");
   }
 
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
@@ -67,6 +69,8 @@ export async function openPhoneTakeoverLeg(
     void ctx.close().catch(() => {});
     onClose();
   };
+  signal.addEventListener("abort", finish, { once: true });
+  ws.addEventListener("close", finish);
 
   try {
     await Promise.all([
@@ -78,6 +82,7 @@ export async function openPhoneTakeoverLeg(
       ctx.audioWorklet.addModule(workletUrl),
     ]);
     if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+    if (stopped) throw new Error("closed");
 
     const out = ctx.createMediaStreamDestination();
     const meAnalyser = ctx.createAnalyser();
@@ -99,6 +104,11 @@ export async function openPhoneTakeoverLeg(
     source.connect(capture);
 
     const played = await echoSafe(out.stream);
+    // Closed while this was opening: what came after goes off too.
+    if (stopped) {
+      played.close();
+      throw new Error("closed");
+    }
     loop = played;
     audioEl = new Audio();
     audioEl.autoplay = true;
@@ -125,7 +135,6 @@ export async function openPhoneTakeoverLeg(
       playing.add(node);
       node.onended = () => playing.delete(node);
     });
-    ws.addEventListener("close", finish);
 
     return {
       setMuted(next: boolean) {

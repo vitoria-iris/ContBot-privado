@@ -156,6 +156,8 @@ export class AgentCall {
     // Hung up while the browser asked: the microphone goes off again.
     if (this.done) for (const t of mic.getTracks()) t.stop();
     if (!track) throw new Error("no microphone");
+    // Muted while the browser asked: it comes in muted.
+    for (const t of mic.getAudioTracks()) t.enabled = this.state.micOn;
     this.mic = mic;
     if (this.ctx && !this.done) {
       this.micAnalyser = this.ctx.createAnalyser();
