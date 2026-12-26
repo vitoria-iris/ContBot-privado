@@ -1,4 +1,4 @@
-import { DESKTOP_USE_PROTOCOL, MAC_DESKTOP_PROTOCOL } from "@contobot/adapters";
+import { DESKTOP_USE_PROTOCOL, MAC_DESKTOP_PROTOCOL, WIN_DESKTOP_PROTOCOL } from "@contobot/adapters";
 import type { Database } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import type { MachineCaller, MachineStatus } from "../machine-hub";
@@ -34,16 +34,28 @@ export type AgentDesktopUseStatus =
       detail: string | null;
     };
 
+export interface DesktopUseOptions {
+  /** Agents may use a connected Windows computer's own screen (`WINDOWS_SCREEN_ENABLED`); off by default. */
+  windowsScreen?: boolean;
+}
+
+/** A person's own Windows computer, whose screen this server lets agents use. */
+export const isWindowsScreen = (c: { kind?: string; os: string | null }, opts: DesktopUseOptions) =>
+  opts.windowsScreen === true && c.kind === "connected" && c.os === "windows";
+
 /**
  * Whether `machineId` can serve desktop use right now:
  * - Linux (ADR 0062 §3): protocol >= 21, `desktop` and `commands` switches on, `desktopUse.available`.
  * - Connected macOS (docs/adr/doug-0100-vps-to-mac-direct-bridge.md, ADR 0031 §7): protocol >= 76,
  *   `desktop` switch on, `desktopUse.available` (native Accessibility/CGEvent, no Xvnc/XFCE or `commands` switch).
+ * - Connected Windows, only with `windowsScreen` (the server's `WINDOWS_SCREEN_ENABLED`): the same as the Mac, on
+ *   protocol >= 88 and `windowsScreen.available`.
  */
 export async function machineDesktopUseStatus(
   hub: Pick<MachineCaller, "status"> | undefined,
   orgId: string,
   machineId: string | null,
+  opts: DesktopUseOptions = {},
 ): Promise<AgentDesktopUseStatus> {
   const none = (code: DesktopUseUnavailable, id: string | null = null, name: string | null = null) => ({
     available: false as const,
@@ -56,11 +68,12 @@ export async function machineDesktopUseStatus(
   const status = await hub.status(machineId);
   if (!status || status.orgId !== orgId) return none("machine_removed", machineId);
   const isConnectedMac = status.os === "darwin" && status.kind === "connected";
-  const minProtocol = isConnectedMac ? MAC_DESKTOP_PROTOCOL : DESKTOP_USE_PROTOCOL;
+  const windows = isWindowsScreen(status, opts);
+  const minProtocol = windows ? WIN_DESKTOP_PROTOCOL : isConnectedMac ? MAC_DESKTOP_PROTOCOL : DESKTOP_USE_PROTOCOL;
   if (status.protocol < minProtocol) return none("outdated", machineId, status.name);
   if (!status.access?.tools.desktop) return none("switched_off", machineId, status.name);
-  if (!isConnectedMac && !status.access.tools.commands) return none("commands_off", machineId, status.name);
-  const info = status.executors.desktopUse;
+  if (!isConnectedMac && !windows && !status.access.tools.commands) return none("commands_off", machineId, status.name);
+  const info = windows ? status.executors.windowsScreen : status.executors.desktopUse;
   if (!info) return none("not_reported", machineId, status.name);
   if (!info.available) {
     return { ...none("not_ready", machineId, status.name), detail: info.reason?.slice(0, 500) ?? null };
@@ -84,10 +97,11 @@ export async function agentDesktopUseStatus(
   hub: Pick<MachineCaller, "status"> | undefined,
   orgId: string,
   agentId: string,
+  opts: DesktopUseOptions = {},
 ): Promise<AgentDesktopUseStatus> {
   const agent = await getAgentCached(db, orgId, agentId);
   const machineId = await toolMachineId(db, agent);
-  return machineDesktopUseStatus(hub, orgId, machineId);
+  return machineDesktopUseStatus(hub, orgId, machineId, opts);
 }
 
 /** One sentence for the agent (tool errors) about a desktop it can't use. */

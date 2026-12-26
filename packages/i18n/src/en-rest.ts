@@ -6462,6 +6462,9 @@ export const enRest = {
     titles: {
       run_code: "Perform an action on the computer",
       run_as_admin: "Perform an administrator action on the computer",
+      desktop_button: "Press “{{button}}” in {{program}}",
+      desktop_unknown_button: "Press a button nobody could identify in {{program}}",
+      desktop_unknown_field: "Type in {{program}}, in a field that may be a password's",
       run_code_keys: "Use saved key {{keys}}",
       run_code_push: "Push changes to the repository",
       run_code_github: "Update GitHub directly",

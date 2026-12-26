@@ -3,9 +3,11 @@ import {
   DESKTOP_AGENT_BROWSER,
   DESKTOP_LIMITS,
   type DesktopAction,
+  type DesktopConfirm,
   type DesktopLookReply,
   type PubSub,
 } from "@contobot/adapters";
+import { and, eq, inArray, schema } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { handedBackSince, markPageRead, requirePageRead, waitIfPersonInControl } from "../browser/handoff";
 import { agentFolderPath, MAX_PAGE_TEXT, MAX_PLAN_STEPS } from "../browser/tools";
@@ -34,12 +36,12 @@ import {
   screenStepOf,
   type TargetCache,
 } from "../screen";
-import type { JsonSchema } from "../tools/json-schema";
+import { canonicalJson, type JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
 import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
 import { SHARE_HINT, SHARE_INPUT, shareSavedFile } from "../uploads";
-import { agentDesktopUseStatus, desktopUseUnavailableText, machineDesktopUseStatus } from "./status";
+import { agentDesktopUseStatus, desktopUseUnavailableText, isWindowsScreen, machineDesktopUseStatus } from "./status";
 import { BROWSER_HINT, type DesktopLink, desktopSurface, observationOf } from "./surface";
 
 export {
@@ -67,6 +69,11 @@ export interface DesktopToolDeps {
   now?: () => number;
   /** Our public base URL: a shared screenshot goes to its upload URL there, as `upload_file`'s files do. */
   publicUrl?: string;
+  /**
+   * A connected Windows computer's own screen, under the Mac's rules and one more: the first look of each run is asked
+   * too (`WINDOWS_SCREEN_ENABLED`; off by default).
+   */
+  windowsScreen?: boolean;
 }
 
 /** Driving a desktop runs commands (a terminal window, "Open Terminal Here"): only for agents that may run code. */
@@ -199,9 +206,13 @@ const refusedOutput = (error: unknown): ToolOutput => ({
 });
 
 /** Runner refusals → what the agent reads. A step's own failure (a stale element, what covers it) stays as said. */
-function explain(error: unknown, machineName: string): string {
+function explain(error: unknown, machineName: string, windows = false): string {
   if (error instanceof MachineOfflineError || error instanceof MachinePausedError) return error.message;
   if (!(error instanceof MachineRequestError)) return error instanceof Error ? error.message : String(error);
+  // A Windows computer's own refusals say what happened and what to do: another agent there, a lock, a hand.
+  if (windows && ["desktop_unavailable", "desktop_busy", "user_interrupted"].includes(error.code)) {
+    return `On the computer ${machineName}: ${error.message}`;
+  }
   switch (error.code) {
     case "not_allowed":
       return `The desktop or commands are turned off on the computer ${machineName}. Whoever connected it turns them on with the button under your reply; tell the people.`;
@@ -273,6 +284,59 @@ async function auditOpened(ctx: ToolContext, machineId: string, opened: DesktopA
  * as untrusted content; a dialog in the way is never closed on a guess; a
  * person in control of the screen makes the agent wait.
  */
+/**
+ * What a card on a person's Windows computer names besides the steps. The computer decides when one is needed and
+ * checks it against its screen: here it is only well formed, and on a call that does nothing else.
+ */
+const CONFIRM_SCHEMA = {
+  type: "object",
+  description:
+    "Only on a Windows computer, and only as its refusal told you: the press that needs a confirmation of its own (delete, record, send, close a period, import…), with that one step alone in `steps`. The owner's card names this program and button, and the computer presses nothing else.",
+  properties: {
+    what: { type: "string", enum: ["button", "unknown_button", "unknown_field"] },
+    program: { type: "string", minLength: 1, maxLength: 100 },
+    button: { type: "string", minLength: 1, maxLength: 100 },
+  },
+  required: ["what", "program"],
+  additionalProperties: false,
+} as const;
+
+function confirmOf(value: unknown): DesktopConfirm | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const program = typeof v.program === "string" ? v.program.trim() : "";
+  const button = typeof v.button === "string" ? v.button.trim() : "";
+  if (!program) return null;
+  if (v.what === "button") return button ? { what: "button", program, button } : null;
+  if (v.what === "unknown_button" || v.what === "unknown_field") return { what: v.what, program };
+  return null;
+}
+
+function confirmRefusal(input: Record<string, unknown>): string | null {
+  const confirm = confirmOf(input.confirm);
+  if (!confirm)
+    return "`confirm` is exactly what the computer's refusal said: `what`, `program` and, for a button, `button`.";
+  if (confirm.what !== "unknown_field" && (!Array.isArray(input.steps) || input.steps.length !== 1)) {
+    return "A press that needs its own confirmation goes alone: one step in `steps`.";
+  }
+  return null;
+}
+
+/** The card's words where an app has none of its own (`approval.titles.desktop_*`). */
+function describeCall(input: Record<string, unknown>) {
+  const c = confirmOf(input.confirm);
+  const detail = canonicalJson(input);
+  if (!c) return { title: "desktop_do", detail };
+  if (c.what === "button") return { title: `Press "${c.button}" in ${c.program}`, detail };
+  return {
+    title:
+      c.what === "unknown_button"
+        ? `Press a button that can't be identified in ${c.program}`
+        : `Type in ${c.program}: it can't be told whether the field is a password's`,
+    detail,
+  };
+}
+
 export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   const hub = deps.machines?.hub;
   const judge = deps.judge ?? NO_JUDGE;
@@ -285,8 +349,14 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     return remoteMachineId ? `${base}:${remoteMachineId}` : base;
   };
 
-  const MAC_OWNER_ONLY_MESSAGE =
-    "Screen control on a connected Mac is strictly restricted to its owner, never other workspace members or routines.";
+  const screens = { windowsScreen: deps.windowsScreen === true };
+  type Computer = { kind?: string; os: string | null };
+  /** A person's own computer, whose screen is its owner's alone. */
+  const isPersonal = (c: Computer) => (c.kind === "connected" && c.os === "darwin") || isWindowsScreen(c, screens);
+  const ownerOnly = (c?: Computer) =>
+    `Screen control on a connected ${c?.os === "windows" ? "Windows computer" : "Mac"} is strictly restricted to its owner, never other workspace members or routines.`;
+  const statusOf = (ctx: ToolContext, machineId: string) => machineDesktopUseStatus(hub, ctx.orgId, machineId, screens);
+  const ownStatus = (ctx: ToolContext) => agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId, screens);
 
   /** Interactive person behind this call (null for routines or background triggers). */
   async function interactivePerson(ctx: ToolContext): Promise<string | null> {
@@ -298,24 +368,25 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     }).catch(() => null);
   }
 
-  /** Connected Macs owned by the interactive requester that currently serve native Computer Use. */
-  async function ownedMacs(ctx: ToolContext): Promise<DeviceComputer[]> {
+  /** The interactive requester's own Macs (and Windows computers) that currently serve their screen. */
+  async function ownedComputers(ctx: ToolContext): Promise<DeviceComputer[]> {
     if (!hub) return [];
     const person = await interactivePerson(ctx);
     if (!person) return [];
     const { computers } = await workspaceDevices(ctx.db, ctx.orgId);
     const out: DeviceComputer[] = [];
     for (const c of computers) {
-      if (c.kind !== "connected" || c.os !== "darwin") continue;
+      if (!isPersonal(c)) continue;
       if (c.pairedByUserId !== person) continue;
-      const st = await machineDesktopUseStatus(hub, ctx.orgId, c.id);
+      const st = await statusOf(ctx, c.id);
       if (st.available) out.push(c);
     }
     return out;
   }
 
   /**
-   * The computer named in `computer`, once the call may use it: a connected Mac is its owner's alone; any other goes
+   * The computer named in `computer`, once the call may use it: a person's own (a Mac, a Windows
+   * computer) is its owner's alone; any other goes
    * by its own rule of who uses it (`checkDeviceUse`), as the browser's, the code's and the Mac's tools do.
    */
   async function resolveTarget(
@@ -326,10 +397,10 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     const picked = pickDevice(computers, computer, "computer");
     if (!picked.ok) return { ok: false, text: picked.message };
     const comp = picked.item;
-    if (comp.kind === "connected" && comp.os === "darwin") {
+    if (isPersonal(comp)) {
       const person = await interactivePerson(ctx);
       if (!person || !comp.pairedByUserId || comp.pairedByUserId !== person) {
-        return { ok: false, text: MAC_OWNER_ONLY_MESSAGE };
+        return { ok: false, text: ownerOnly(comp) };
       }
       return { ok: true, computer: comp, requester: person };
     }
@@ -343,16 +414,16 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     return { ok: true, computer: comp, requester: allowed.requester };
   }
 
-  /** Resolves a connected Mac by machineId and verifies owner-only access. */
-  async function verifyMacOwner(
+  /** Resolves a person's own computer by machineId and verifies owner-only access. */
+  async function verifyOwner(
     ctx: ToolContext,
     machineId: string,
   ): Promise<{ ok: true; ownerUserId: string; name: string } | { ok: false; text: string }> {
     const { computers } = await workspaceDevices(ctx.db, ctx.orgId);
     const comp = computers.find((c) => c.id === machineId);
-    if (!comp?.pairedByUserId) return { ok: false, text: MAC_OWNER_ONLY_MESSAGE };
+    if (!comp?.pairedByUserId) return { ok: false, text: ownerOnly(comp) };
     const person = await interactivePerson(ctx);
-    if (!person || comp.pairedByUserId !== person) return { ok: false, text: MAC_OWNER_ONLY_MESSAGE };
+    if (!person || comp.pairedByUserId !== person) return { ok: false, text: ownerOnly(comp) };
     return { ok: true, ownerUserId: comp.pairedByUserId, name: comp.name };
   }
 
@@ -379,16 +450,52 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     return { approvals: settings.requireApproval };
   }
 
+  const { approvals } = schema;
+  const DESKTOP_TOOLS = ["desktop_do", "desktop_read", "desktop_screenshot"];
+
+  /**
+   * Whether its owner already approved this run on the Windows computer `machineId`: one yes lets the run look again
+   * (never act), so the next task asks again. A yes to another computer's screen isn't one to this.
+   */
+  async function lookAllowed(ctx: ToolContext, machineId: string, ownerUserId: string): Promise<boolean> {
+    if (!ctx.runId) return false;
+    const rows = await ctx.db
+      .select({ params: approvals.params })
+      .from(approvals)
+      .where(
+        and(
+          eq(approvals.orgId, ctx.orgId),
+          eq(approvals.runId, ctx.runId),
+          eq(approvals.agentId, ctx.agentId),
+          eq(approvals.status, "approved"),
+          eq(approvals.decidedByUserId, ownerUserId),
+          inArray(approvals.tool, DESKTOP_TOOLS),
+        ),
+      );
+    if (rows.length === 0) return false;
+    const { computers } = await workspaceDevices(ctx.db, ctx.orgId);
+    for (const { params } of rows) {
+      const asked = strArg(params.computer);
+      const picked = asked ? pickDevice(computers, asked, "computer") : null;
+      const own = asked ? null : await ownStatus(ctx);
+      if ((picked?.ok ? picked.item.id : own?.machineId) === machineId) return true;
+    }
+    return false;
+  }
+
   /** The agent's desktop for this call (its computer and agent bound), or why it can't be used. */
   async function linkFor(
     ctx: ToolContext,
-    computer?: string,
+    computer: string | undefined,
+    use: "act" | "look",
+    confirm?: DesktopConfirm,
   ): Promise<
     | {
         ok: true;
         link: DesktopLink;
         machineId: string;
         remoteMachineId?: string;
+        windows: boolean;
         write(path: string, base64: string): Promise<unknown>;
       }
     | { ok: false; text: string }
@@ -403,16 +510,22 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     if (asked) {
       const target = await resolveTarget(ctx, asked);
       if (!target.ok) return target;
-      status = await machineDesktopUseStatus(hub, ctx.orgId, target.computer.id);
+      status = await statusOf(ctx, target.computer.id);
       remoteMachineId = target.computer.id;
       named = target;
     } else {
-      status = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
+      status = await ownStatus(ctx);
     }
     if (!status.available) return { ok: false, text: desktopUseUnavailableText(status) };
-    if (status.os === "darwin" && status.kind === "connected") {
-      const owned = await verifyMacOwner(ctx, status.machineId);
+    const windows = isWindowsScreen(status, screens);
+    if (isPersonal(status)) {
+      const owned = await verifyOwner(ctx, status.machineId);
       if (!owned.ok) return owned;
+      // The card is the gateway's; whatever way a call came by, none reaches a person's Windows without one.
+      const yes = ctx.approved === true && ctx.approvedBy === owned.ownerUserId;
+      if (windows && !yes && (use === "act" || !(await lookAllowed(ctx, status.machineId, owned.ownerUserId)))) {
+        return { ok: false, text: "Nothing was done: the owner of this Windows computer has to approve this first." };
+      }
     }
     const caller = hub;
     const { machineId, machineName } = status;
@@ -434,27 +547,43 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
       );
     }
     const options = { signal: ctx.signal };
+    // Which call this is, and that its owner approved it: the computer stops one call and takes the next approved one.
+    const grant = windows
+      ? {
+          grant: {
+            id: ctx.toolUseId ?? crypto.randomUUID(),
+            approved: ctx.approved === true,
+            ...(confirm ? { confirm } : {}),
+          },
+        }
+      : {};
     // A computer just gone or asleep in standby is waited for, as the browser's and the sandbox's calls do (ADR 0161).
     const told = async <T>(call: () => Promise<T>) => {
       try {
         return await callWhenBack(caller, machineId, call, ctx.signal);
       } catch (error) {
         if (error instanceof MachineRequestError && error.code === "not_allowed")
-          throw new ToolOffError(explain(error, machineName), { machineId, tool: "desktop" }, { cause: error });
-        throw new Error(explain(error, machineName));
+          throw new ToolOffError(
+            explain(error, machineName, windows),
+            { machineId, tool: "desktop" },
+            { cause: error },
+          );
+        throw new Error(explain(error, machineName, windows));
       }
     };
     return {
       ok: true,
       machineId,
+      windows,
       ...(remoteMachineId ? { remoteMachineId } : {}),
       link: {
-        look: () => told(() => caller.call<"desktop.look">(machineId, { op: "desktop.look", agent }, options)),
+        look: () =>
+          told(() => caller.call<"desktop.look">(machineId, { op: "desktop.look", agent, ...grant }, options)),
         act: (action, settle) =>
           told(() =>
             caller.call<"desktop.act">(
               machineId,
-              { op: "desktop.act", agent, action, settle },
+              { op: "desktop.act", agent, action, settle, ...grant },
               { ...options, timeoutMs: ACT_MS },
             ),
           ),
@@ -462,12 +591,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
           told(() =>
             caller.call<"desktop.capture">(
               machineId,
-              { op: "desktop.capture", agent, ...(region ? { region } : {}) },
+              { op: "desktop.capture", agent, ...(region ? { region } : {}), ...grant },
               options,
             ),
           ),
         apps: async () =>
-          (await told(() => caller.call<"desktop.apps">(machineId, { op: "desktop.apps", agent }, options))).apps,
+          (await told(() => caller.call<"desktop.apps">(machineId, { op: "desktop.apps", agent, ...grant }, options)))
+            .apps,
       },
       write: (path, base64) =>
         told(() => caller.call<"write">(machineId, { op: "write", agent, path, base64 }, options)),
@@ -475,8 +605,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   }
 
   /** Runs steps on the agent's desktop (`runPlan`) and answers with the report and the screen at the end. */
-  async function plan(ctx: ToolContext, steps: ScreenStep[], computer?: string): Promise<ToolOutput> {
-    const linked = await linkFor(ctx, computer);
+  async function plan(
+    ctx: ToolContext,
+    steps: ScreenStep[],
+    computer?: string,
+    confirm?: DesktopConfirm,
+  ): Promise<ToolOutput> {
+    const linked = await linkFor(ctx, computer, "act", confirm);
     if (!linked.ok) return { content: linked.text, isError: true };
     const key = await seenKey(ctx, linked.remoteMachineId);
     let paused: ToolOutput | null = null;
@@ -514,7 +649,8 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         },
         last: seen.within(key, FRESH_LOOK_MS),
         before: seen.within(key, KNOWN_LOOK_MS),
-        vision: deps.vision?.(ctx.orgId) === true,
+        // A person's Windows screen isn't shown to the judge as a picture: only its text is searched.
+        vision: !linked.windows && deps.vision?.(ctx.orgId) === true,
         // What covers a target on a desktop is usually a real dialog ("Save changes?"): never closed on a guess.
         dismiss: false,
         now,
@@ -567,54 +703,66 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
 
   const computerProp = {
     type: "string",
-    description:
-      "Name or id of your connected Mac (when acting on your own Mac's screen instead of the workspace desktop). Restricted strictly to the Mac's owner.",
+    description: deps.windowsScreen
+      ? "Name or id of the person's connected Mac or Windows computer (to use its own screen instead of the workspace desktop). Its owner alone: they approve every desktop_do there and, on Windows, the first look of each task. ContoBot, web browsers, terminals, File Explorer, Windows' own tools and settings and programs opened as administrator are never used there, and nothing is typed in a password's or a code's field: the person does that. When the person touches the mouse or the keyboard you stop."
+      : "Name or id of your connected Mac (when acting on your own Mac's screen instead of the workspace desktop). Restricted strictly to the Mac's owner.",
     maxLength: 200,
   } as const;
 
   const strArg = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
+  const notWindows = {
+    ok: false as const,
+    message: "`confirm` is only for a connected Windows computer, and only when it asked for it: leave it out.",
+  };
+
   /** Whether the call may use its computer, checked before the gateway creates any approval card. */
-  async function checkMacAccess(input: Record<string, unknown>, ctx: ToolContext) {
+  async function checkAccess(input: Record<string, unknown>, ctx: ToolContext) {
     const asked = strArg(input.computer);
+    if (input.confirm !== undefined) {
+      const message = confirmRefusal(input);
+      if (message) return { ok: false as const, message };
+    }
     if (asked) {
       const target = await resolveTarget(ctx, asked);
       if (!target.ok) return { ok: false as const, message: target.text };
+      if (input.confirm !== undefined && !isWindowsScreen(target.computer, screens)) return notWindows;
       return { ok: true as const };
     }
-    const own = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
-    if (own.available && own.os === "darwin" && own.kind === "connected") {
-      const owned = await verifyMacOwner(ctx, own.machineId);
+    const own = await ownStatus(ctx);
+    if (input.confirm !== undefined && !(own.available && isWindowsScreen(own, screens))) return notWindows;
+    if (own.available && isPersonal(own)) {
+      const owned = await verifyOwner(ctx, own.machineId);
       if (!owned.ok) return { ok: false as const, message: owned.text };
     }
     return { ok: true as const };
   }
 
-  /** Resolve owner-only approvers when `desktop_do` targets a connected Mac. */
-  async function macApprovers(input: Record<string, unknown>, ctx: ToolContext, requestedBy: string | null) {
+  /** Its owner alone approves a call on a person's own computer. */
+  async function ownerApprovers(input: Record<string, unknown>, ctx: ToolContext, requestedBy: string | null) {
     const asked = strArg(input.computer);
-    let mac: { ownerUserId: string; name: string } | null = null;
+    let computer: { ownerUserId: string; name: string } | null = null;
     if (asked) {
       const target = await resolveTarget(ctx, asked);
       if (!target.ok) return { ok: false as const, message: target.text };
-      if (target.computer.kind === "connected" && target.computer.os === "darwin") {
-        if (!target.computer.pairedByUserId) return { ok: false as const, message: MAC_OWNER_ONLY_MESSAGE };
-        mac = { ownerUserId: target.computer.pairedByUserId, name: target.computer.name };
+      if (isPersonal(target.computer)) {
+        if (!target.computer.pairedByUserId) return { ok: false as const, message: ownerOnly(target.computer) };
+        computer = { ownerUserId: target.computer.pairedByUserId, name: target.computer.name };
       }
     } else {
-      const own = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
-      if (own.available && own.os === "darwin" && own.kind === "connected") {
-        const owned = await verifyMacOwner(ctx, own.machineId);
+      const own = await ownStatus(ctx);
+      if (own.available && isPersonal(own)) {
+        const owned = await verifyOwner(ctx, own.machineId);
         if (!owned.ok) return { ok: false as const, message: owned.text };
-        mac = { ownerUserId: owned.ownerUserId, name: owned.name };
+        computer = { ownerUserId: owned.ownerUserId, name: owned.name };
       }
     }
-    if (!mac) return { ok: true as const, approvers: null };
+    if (!computer) return { ok: true as const, approvers: null };
     return {
       ok: true as const,
       approvers: {
-        userIds: [mac.ownerUserId],
-        label: mac.name,
+        userIds: [computer.ownerUserId],
+        label: computer.name,
         requestedBy,
         requesterDecides: true,
         required: true,
@@ -632,6 +780,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         properties: {
           steps: { type: "array", minItems: 1, maxItems: MAX_PLAN_STEPS, items: STEP_SCHEMA },
           computer: computerProp,
+          ...(deps.windowsScreen ? { confirm: CONFIRM_SCHEMA } : {}),
         },
         required: ["steps"],
         additionalProperties: false,
@@ -648,7 +797,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
           const stale = await requirePageRead(ctx.db, ctx, "desktop");
           if (stale) return stale;
         }
-        return plan(ctx, valid, strArg(input.computer) || undefined);
+        return plan(ctx, valid, strArg(input.computer) || undefined, confirmOf(input.confirm) ?? undefined);
       },
     ),
     tool(
@@ -667,7 +816,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         additionalProperties: false,
       },
       async (input, ctx) => {
-        const linked = await linkFor(ctx, strArg(input.computer) || undefined);
+        const linked = await linkFor(ctx, strArg(input.computer) || undefined, "look");
         if (!linked.ok) return { content: linked.text, isError: true };
         let look: DesktopLookReply;
         try {
@@ -729,7 +878,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
         if (!chosen) return { content: "Give a path inside your own folder (relative, without `..`).", isError: true };
         // The image is a JPEG, whatever the name asked for.
         const path = /\.jpe?g$/i.test(chosen) ? chosen : `${chosen.replace(/\.[^./]*$/, "")}.jpg`;
-        const linked = await linkFor(ctx, strArg(input.computer) || undefined);
+        const linked = await linkFor(ctx, strArg(input.computer) || undefined, "look");
         if (!linked.ok) return { content: linked.text, isError: true };
         try {
           const shot = await linked.link.capture();
@@ -763,31 +912,55 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
       if (!definitions.some((t) => isAllowed(accessWithNeeds(granted, t).state))) return definitions;
       const gate = await gateOf(ctx, granted, run);
       if ("refused" in gate) return [];
-      const own = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
-      const macs = await ownedMacs(ctx);
-      const ownIsConnectedMac = own.available && own.os === "darwin" && own.kind === "connected";
-      if (!own.available && macs.length === 0) return [];
-      if (ownIsConnectedMac) {
-        const owned = await verifyMacOwner(ctx, own.machineId);
-        if (!owned.ok && macs.length === 0) return [];
-      }
-      const hasMacs = ownIsConnectedMac || macs.length > 0;
-      const alwaysApproveMac = ownIsConnectedMac || (!own.available && macs.length > 0);
-      // A Mac's screen is asked for on every call: only a card of the agent's own desktop is kept, by the tool.
-      const onMac = (input: Record<string, unknown>) =>
-        alwaysApproveMac || pickDevice(macs, strArg(input.computer), "computer").ok;
+      const own = await ownStatus(ctx);
+      const owned = await ownedComputers(ctx);
+      const ownIsPersonal = own.available && isPersonal(own);
+      if (!own.available && owned.length === 0) return [];
+      if (ownIsPersonal && !(await verifyOwner(ctx, own.machineId)).ok && owned.length === 0) return [];
+      const hasPersonal = ownIsPersonal || owned.length > 0;
+      const alwaysApprove = ownIsPersonal || (!own.available && owned.length > 0);
+      // A person's screen is asked for on every call: only a card of the agent's own desktop is kept, by the tool.
+      const onPersonal = (input: Record<string, unknown>) =>
+        alwaysApprove || pickDevice(owned, strArg(input.computer), "computer").ok;
+      const windows = owned.filter((c) => isWindowsScreen(c, screens));
+      const ownIsWindows = own.available && isWindowsScreen(own, screens);
+      const onWindows = (input: Record<string, unknown>) => {
+        const asked = strArg(input.computer);
+        return asked ? pickDevice(windows, asked, "computer").ok : ownIsWindows;
+      };
+      const hasWindows = ownIsWindows || windows.length > 0;
+      const rememberTarget = (input: Record<string, unknown>) => (onPersonal(input) ? null : undefined);
       return definitions.map((t) => {
-        const withCheck: ToolDefinition = { ...t, checkCall: checkMacAccess };
-        if (t.name !== "desktop_do") return withCheck;
-        if (!gate.approvals && !hasMacs) return withCheck;
+        const withCheck: ToolDefinition = { ...t, checkCall: checkAccess };
+        if (t.name !== "desktop_do") {
+          if (!hasWindows) return withCheck;
+          return {
+            ...withCheck,
+            sensitive: true,
+            asksNobody: (input) => !onWindows(input),
+            asksAlways: onWindows,
+            rememberTarget,
+            approvers: ownerApprovers,
+            standingRule: async (input, call) => {
+              const target = strArg(input.computer);
+              const at = target ? pickDevice(windows, target, "computer") : null;
+              const machineId = at ? (at.ok ? at.item.id : null) : own.machineId;
+              const owner = machineId ? await verifyOwner(call, machineId) : null;
+              if (!machineId || !owner?.ok || !(await lookAllowed(call, machineId, owner.ownerUserId))) return null;
+              return "its owner already let this task look at this computer's screen";
+            },
+          };
+        }
+        if (!gate.approvals && !hasPersonal) return withCheck;
         return {
           ...withCheck,
+          describe: describeCall,
           sensitive: true,
-          ...(hasMacs && !alwaysApproveMac && !gate.approvals
+          ...(hasPersonal && !alwaysApprove && !gate.approvals
             ? { asksNobody: (input: Record<string, unknown>) => !strArg(input.computer) }
             : {}),
-          ...(hasMacs ? { rememberTarget: (input: Record<string, unknown>) => (onMac(input) ? null : undefined) } : {}),
-          ...(hasMacs ? { approvers: macApprovers } : {}),
+          ...(hasPersonal ? { rememberTarget, approvers: ownerApprovers } : {}),
+          ...(hasWindows ? { asksAlways: onWindows } : {}),
         };
       });
     },

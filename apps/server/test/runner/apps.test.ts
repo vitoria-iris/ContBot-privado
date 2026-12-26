@@ -179,7 +179,13 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
     const listed = ok(await t.apps.run(dev, { command: "list-apps", args: [] }));
     expect(listed.apps).toEqual([{ name: "Mail" }, { name: "Finder" }]);
     const windows = ok(await t.apps.run(dev, { command: "list-windows", args: [] }));
-    expect(windows.windows).toEqual([{ id: "w-1", title: "Inbox", app: "Mail" }]);
+    expect(windows).toMatchObject([{ id: "w-1", title: "Inbox", app_name: "Mail" }]);
+    expect(windows).toHaveLength(1);
+    // The list under a key of its own, and a program named in `app`, are filtered too.
+    const mail = { id: "w-1", title: "Inbox", app: "Mail" };
+    t.setState({ windows: { windows: [mail, { id: "w-2", title: "Preferences", app: "DougBot" }] } });
+    expect(ok(await t.apps.run(dev, { command: "list-windows", args: [] }))).toEqual({ windows: [mail] });
+    t.setState({});
 
     // Our web app runs in the person's browser signed in as them, under titles that don't name us.
     for (const app of [
@@ -197,7 +203,7 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
     expect(
       await errorCode(() => t.apps.run(dev, { command: "press", args: ["return", "--app", "Google Chrome"] })),
     ).toBe("not_allowed");
-    expect(t.calls()).toHaveLength(2);
+    expect(t.calls()).toHaveLength(3);
     // A browser we don't know, showing a page of ours that names us: dropped, by its window, its tree or a find's path.
     for (const state of [
       { window: "Settings · ContoBot", snapshot: "s2abc" },

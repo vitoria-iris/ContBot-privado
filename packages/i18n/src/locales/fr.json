@@ -11022,6 +11022,9 @@
     "titles": {
       "run_code": "Effectuer une action sur l'ordinateur",
       "run_as_admin": "Effectuer une action d'administrateur sur l'ordinateur",
+      "desktop_button": "Appuyer sur « {{button}} » dans {{program}}",
+      "desktop_unknown_button": "Appuyer sur un bouton impossible à identifier dans {{program}}",
+      "desktop_unknown_field": "Écrire dans {{program}}, dans un champ qui est peut-être un mot de passe",
       "run_code_keys": "Utiliser la clé enregistrée {{keys}}",
       "run_code_push": "Envoyer les modifications vers le dépôt",
       "run_code_github": "Mettre à jour GitHub directement",

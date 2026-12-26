@@ -10690,6 +10690,9 @@
     "titles": {
       "run_code": "Een actie op de computer uitvoeren",
       "run_as_admin": "Een beheerdersactie op de computer uitvoeren",
+      "desktop_button": "Op “{{button}}” drukken in {{program}}",
+      "desktop_unknown_button": "Op een knop drukken die niet te herkennen is in {{program}}",
+      "desktop_unknown_field": "Typen in {{program}}, in een veld dat een wachtwoordveld kan zijn",
       "run_code_keys": "Opgeslagen sleutel {{keys}} gebruiken",
       "run_code_push": "Wijzigingen naar de repository pushen",
       "run_code_github": "GitHub rechtstreeks bijwerken",

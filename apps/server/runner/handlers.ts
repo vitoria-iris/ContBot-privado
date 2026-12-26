@@ -74,6 +74,7 @@ import type { TaskManager } from "./tasks";
 import type { Terminals } from "./terminal";
 import { openExecKeys, parseExecVault, runnerVault, sealMadePassword } from "./vault";
 import type { PairRequest } from "./wifi-pair";
+import type { WinDesktopManager } from "./win-desktop";
 
 /**
  * Requests one connection runs at once, whatever they are: a bound on a flood, far above what room allows
@@ -436,6 +437,8 @@ export interface HandlerContext {
   macAutomation?: MacAutomationRunner;
   /** Protocol 76 (ADR doug-0100, ADR 0031 §7): native macOS Computer Use (darwin only, no Xvnc/XFCE). */
   macDesktop?: MacDesktopManager;
+  /** The person's own screen on Windows. */
+  winDesktop?: WinDesktopManager;
   /** A person takes control of the agent's desktop: what the agent's pointer and keys are doing stops. */
   desktopTaken?: (agentId: string) => void;
   /** The phones this computer reaches (`PHONES_PROTOCOL`); without it every phone op answers `phone_missing`. */
@@ -1213,6 +1216,21 @@ function handleDesktopUse(
         return ctx.macDesktop.apps(req.agent);
       case "desktop.text":
         throw new RunnerError("unsupported", "desktop.text is not used on macOS");
+    }
+  }
+  if (ctx.winDesktop) {
+    requireTool(ctx, "desktop");
+    switch (req.op) {
+      case "desktop.look":
+        return ctx.winDesktop.look(req.agent, req.grant);
+      case "desktop.act":
+        return ctx.winDesktop.act(req.agent, req.action, req.settle !== false, req.grant);
+      case "desktop.capture":
+        return ctx.winDesktop.capture(req.agent, req.region, req.grant);
+      case "desktop.apps":
+        return ctx.winDesktop.apps(req.agent, req.grant);
+      case "desktop.text":
+        throw new RunnerError("unsupported", "desktop.text is not used on Windows");
     }
   }
   const desktop = ctx.desktopUse;

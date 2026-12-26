@@ -214,6 +214,20 @@ describe("an approval's title", () => {
   const en = lang("en");
   const comment = { tool: "add_issue_comment", params: {}, email: null, connector: "github" };
 
+  test("a press on a Windows computer names the program and the button, or says it can't be told", () => {
+    const say = (confirm?: unknown) =>
+      approvalTitle(pt, {
+        tool: "desktop_do",
+        title: "desktop_do",
+        params: { steps: [], confirm },
+        email: null,
+      } as never);
+    expect(say({ what: "button", program: "contabil.exe", button: "Gravar" })).toBe("Apertar “Gravar” em contabil.exe");
+    expect(say({ what: "unknown_button", program: "contabil.exe" })).toContain("não deu para identificar");
+    expect(say({ what: "unknown_field", program: "contabil.exe" })).toContain("pode ser de senha");
+    expect(say()).toBe(say({ what: "button", program: "contabil.exe" }));
+  });
+
   test("a server title that is only the tool's name reads as the tool in words, bare or after the connector", () => {
     // A tool the catalog knows, by its words (`tool-labels.ts`).
     expect(approvalTitle(pt, { ...comment, title: "GitHub: add_issue_comment" })).toBe("Comentar numa issue");

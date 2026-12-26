@@ -10600,6 +10600,9 @@
     "titles": {
       "run_code": "Bilgisayarda bir işlem yap",
       "run_as_admin": "Bilgisayarda yönetici işlemi yap",
+      "desktop_button": "{{program}} içinde “{{button}}” düğmesine bas",
+      "desktop_unknown_button": "{{program}} içinde tanınamayan bir düğmeye bas",
+      "desktop_unknown_field": "{{program}} içinde parola alanı olabilecek bir alana yaz",
       "run_code_keys": "Kayıtlı {{keys}} anahtarını kullan",
       "run_code_push": "Değişiklikleri depoya gönder",
       "run_code_github": "GitHub'ı doğrudan güncelle",

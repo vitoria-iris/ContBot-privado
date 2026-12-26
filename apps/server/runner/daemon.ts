@@ -207,6 +207,8 @@ import { type SettledTask, TaskManager } from "./tasks";
 import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalUser } from "./terminal";
 import { requestUseOf, type ToolUse, toolUseOf } from "./tool-use";
 import { appleToolchains, cachedToolchains, TOOLCHAINS_FILE, xcodeBlocked } from "./toolchains";
+import { WinDesktopManager } from "./win-desktop";
+import { createWinNative } from "./win-input";
 import { compareIdleCandidates } from "./work-hold";
 import { XcodeFixer, type XcodeFixOptions } from "./xcode-fix";
 
@@ -658,6 +660,8 @@ export class RunnerDaemon implements RequestObserver {
   private readonly macAutomation = new MacAutomationRunner();
   /** macOS: native Computer Use (`desktop.*`, ADR doug-0100, ADR 0031 §7). */
   private readonly macDesktop: MacDesktopManager | null;
+  /** Windows: the person's own screen, off unless the server offers it (`WINDOWS_SCREEN_ENABLED`). */
+  private readonly winDesktop: WinDesktopManager | null;
   /** The OS permissions agents' work waits on here: the app asks the person, the server shows the wait. */
   private readonly permissionNeeds: PermissionNeeds;
 
@@ -666,6 +670,18 @@ export class RunnerDaemon implements RequestObserver {
     this.macDesktop =
       process.platform === "darwin"
         ? new MacDesktopManager({ onSessionChange: () => this.queueStatus(), log: opts.log })
+        : null;
+    this.winDesktop =
+      process.platform === "win32"
+        ? new WinDesktopManager({
+            native: createWinNative(),
+            cli: (agentId, argv, cliOpts) => {
+              const apps = this.session?.apps;
+              if (!apps) throw new RunnerError("desktop_unavailable", "This computer is disconnecting");
+              return apps.driver(agentId, argv, cliOpts);
+            },
+            log: opts.log,
+          })
         : null;
     this.uidNetworks = new AgentNetworks({}, readNetworkPins(opts.home));
     this.networkDrain = new NetworkDrain(readNetworkTransitions(opts.home));
@@ -1090,6 +1106,7 @@ export class RunnerDaemon implements RequestObserver {
     if (this.sharedLoginRetry) clearTimeout(this.sharedLoginRetry);
     this.desktops.close();
     this.macDesktop?.stopAll();
+    this.winDesktop?.stopAll();
     this.acPower.stop();
     if (this.resumeTimer) clearTimeout(this.resumeTimer);
     this.pairing?.abort();
@@ -1278,6 +1295,7 @@ export class RunnerDaemon implements RequestObserver {
       if (prevAccess.tools.desktop === true && nextAccess.tools.desktop !== true) {
         void this.desktops.stopAll();
         this.macDesktop?.stopSession();
+        this.winDesktop?.stopSession();
       }
       if (prevAccess.tools.terminal === true && nextAccess.tools.terminal !== true) this.terminals.closeAll();
       // Desktop use needs both: its helpers stop with either.
@@ -1923,11 +1941,13 @@ export class RunnerDaemon implements RequestObserver {
       ...(t3Code ? { t3Code } : {}),
       macAutomation: this.macAutomation,
       ...(this.macDesktop ? { macDesktop: this.macDesktop } : {}),
+      ...(this.winDesktop ? { winDesktop: this.winDesktop } : {}),
       desktopTaken: (agentId) => {
         if (supervisor) supervisor.desktopTaken(agentId);
         else {
           desktopUse.stopInput(agentId);
           this.macDesktop?.stopInput(agentId);
+          this.winDesktop?.stopInput(agentId);
           browser.stopInput(agentId);
         }
       },
@@ -2046,6 +2066,7 @@ export class RunnerDaemon implements RequestObserver {
           desktop: this.desktops.info(),
           terminal: this.terminals.info(),
           desktopUse: this.macDesktop ? this.macDesktop.info() : desktopUse.info(),
+          ...(this.winDesktop ? { windowsScreen: this.winDesktop.info() } : {}),
           apps: apps.info(),
           ...(accounts ? { accounts } : {}),
           ...usage,
@@ -2955,6 +2976,7 @@ export class RunnerDaemon implements RequestObserver {
     const agent = this.agents.find((a) => a.id === agentId);
     this.opts.log(`computer use of ${agent?.handle ?? agentId} stopped from the app`);
     this.macDesktop?.release(agentId);
+    this.winDesktop?.release(agentId);
     this.session?.apps.stop(agentId);
     // The tray and the notch stop saying it uses the screen.
     for (const job of this.jobs.values()) {
@@ -2966,9 +2988,9 @@ export class RunnerDaemon implements RequestObserver {
     return { stopped: true };
   }
 
-  /** The Notch's "Parar": immediately stops an active macOS Computer Use session. */
+  /** The Notch's "Parar": immediately stops an agent using this Mac's or Windows computer's own screen. */
   desktopStop(): { stopped: boolean } {
-    return { stopped: this.macDesktop?.stopSession() ?? false };
+    return { stopped: (this.macDesktop ?? this.winDesktop)?.stopSession() ?? false };
   }
 
   /** The desktop app's iPhone setup asking to look at the iPhone again now (`phone.look`). */

@@ -10632,6 +10632,9 @@
     "titles": {
       "run_code": "Eine Aktion auf dem Computer ausführen",
       "run_as_admin": "Eine Administratoraktion auf dem Computer ausführen",
+      "desktop_button": "„{{button}}“ in {{program}} drücken",
+      "desktop_unknown_button": "Eine nicht erkennbare Schaltfläche in {{program}} drücken",
+      "desktop_unknown_field": "In {{program}} schreiben, in ein Feld, das ein Passwortfeld sein könnte",
       "run_code_keys": "Gespeicherten Schlüssel {{keys}} verwenden",
       "run_code_push": "Änderungen in das Repository pushen",
       "run_code_github": "GitHub direkt aktualisieren",

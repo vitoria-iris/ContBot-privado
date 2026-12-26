@@ -172,6 +172,19 @@ function githubObjectTitle(t: TFunction, own: string, p: Record<string, unknown>
   return null;
 }
 
+/** A press on a person's Windows computer that has a card of its own: the program and the button, as its screen says. */
+function desktopPressTitle(t: TFunction, confirm: unknown): string | null {
+  if (typeof confirm !== "object" || confirm === null) return null;
+  const c = confirm as Record<string, unknown>;
+  const program = say(c.program).trim();
+  if (!program) return null;
+  if (c.what === "button" && say(c.button).trim())
+    return t("approval.titles.desktop_button", { button: say(c.button).replace(/\s+/g, " ").trim(), program });
+  if (c.what === "unknown_button") return t("approval.titles.desktop_unknown_button", { program });
+  if (c.what === "unknown_field") return t("approval.titles.desktop_unknown_field", { program });
+  return null;
+}
+
 type TitledApproval = Pick<Approval, "tool" | "title" | "params" | "email"> &
   Partial<Pick<Approval, "connector" | "scope" | "why">>;
 
@@ -183,6 +196,10 @@ function wordedTitle(t: TFunction, approval: TitledApproval): string | null {
   const inner = innerTool(approval);
   if (inner) return toolName(t, partsOf(inner), inner);
   const p = approval.params ?? {};
+  if (approval.tool === "desktop_do") {
+    const press = desktopPressTitle(t, p.confirm);
+    if (press) return press;
+  }
   if (CODE_APPROVAL_TOOLS.has(approval.tool) || isCodeApprovalTitle(approval.title)) {
     const action = codeApprovalAction(approval);
     if (action) return action;

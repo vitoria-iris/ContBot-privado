@@ -2173,6 +2173,12 @@ export const envVars = {
       "Off by default. Lets agents with Desktop (`desktop:use`) and Run code inspect and operate apps on a person's connected computer via `agent-desktop` (ADR 0258: `apps_list`, `apps_read`, `apps_act`). While off, those tools are not offered and no agent can drive the person's desktop apps.",
     section: "Sandbox",
   },
+  WINDOWS_SCREEN_ENABLED: {
+    schema: z.stringbool().default(false),
+    description:
+      "Off by default, and unfinished: not yet proved on a real Windows computer. Lets agents with Desktop (`desktop:use`) and Run code see and use the screen of a connected Windows computer (`desktop_do`, `desktop_read`, `desktop_screenshot`), for its owner alone: they approve every call that acts and the first look of each task. While off, no agent is offered a Windows computer's screen.",
+    section: "Sandbox",
+  },
   OPERATOR_API_TOKEN: {
     schema: z
       .string()

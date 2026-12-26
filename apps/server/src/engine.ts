@@ -1225,6 +1225,7 @@ export function buildEngine(o: EngineOptions) {
         judge: context.judge,
         vision,
         publicUrl: config.PUBLIC_URL,
+        windowsScreen: config.WINDOWS_SCREEN_ENABLED,
       }),
       // The person's own apps on their connected computer (ADR 0258): off by default (`PERSON_APPS_ENABLED=true` to enable).
       ...(config.PERSON_APPS_ENABLED

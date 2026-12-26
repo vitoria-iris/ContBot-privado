@@ -199,6 +199,10 @@ export interface ToolDefinition {
    * (`keep_running` listing the agent's holds or ending one).
    */
   asksNobody?(input: Record<string, unknown>): boolean;
+  /** A `sensitive` call with this input keeps its card even for an agent at "Nunca perguntar". */
+  asksAlways?(input: Record<string, unknown>): boolean;
+  /** Set by the gateway for one call, never by a source: `asksAlways` said so of its input. */
+  askedAlways?: boolean;
   /**
    * A standing rule a person set that covers this call of a sensitive tool, read when the call would open a card: the
    * words the agent reads when it does (no card, no `why`), or null. The owner's purchase rule is one

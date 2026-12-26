@@ -10266,6 +10266,9 @@
     "titles": {
       "run_code": "在电脑上执行操作",
       "run_as_admin": "在电脑上执行管理员操作",
+      "desktop_button": "在 {{program}} 中按下“{{button}}”",
+      "desktop_unknown_button": "在 {{program}} 中按下一个无法识别的按钮",
+      "desktop_unknown_field": "在 {{program}} 中一个可能是密码框的位置输入文字",
       "run_code_keys": "使用已保存的密钥 {{keys}}",
       "run_code_push": "将更改推送到仓库",
       "run_code_github": "直接更新 GitHub",
