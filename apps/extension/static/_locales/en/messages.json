@@ -95,7 +95,7 @@
     "message": "Stop"
   },
   "agentConfirm": {
-    "message": "$NAME$ wants to click “$LABEL$”. This can't be undone.",
+    "message": "$NAME$ wants to use “$LABEL$” on this page. Check it before you approve.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -104,6 +104,17 @@
         "content": "$2"
       }
     }
+  },
+  "agentConfirmUnknown": {
+    "message": "$NAME$ wants to click something ContoBot couldn't identify. Check the page before you approve.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "agentConfirmChanged": {
+    "message": "The page changed after your answer."
   },
   "agentApprove": {
     "message": "Approve"
@@ -118,10 +129,10 @@
     "message": "Automatic"
   },
   "modeApproveHint": {
-    "message": "Before sending, paying, deleting or publishing, the agent asks for your approval here. Click to make it automatic."
+    "message": "The agent asks for your approval before sending, saving, importing, issuing, filing, paying or deleting. Reading and filling in fields go on without asking. Click to switch to Automatic."
   },
   "modeAutoHint": {
-    "message": "The agent does it all without asking; Stop stays here. Click to approve before sending."
+    "message": "The agent sends and saves without asking. Paying, filing, amending, closing, issuing, voiding an invoice, deleting and giving access still ask for your approval. Click to approve sends too."
   },
   "annotateBanner": {
     "message": "Annotation mode"
@@ -303,7 +314,7 @@
     "message": "Agent mode"
   },
   "settingsApprovalModeDesc": {
-    "message": "In Approve sends, the agent pauses and shows a confirmation card before irreversible actions."
+    "message": "Approve sends: the agent asks before sending, saving, importing or any critical action. Automatic: only the critical ones ask (paying, filing, amending, closing, issuing, voiding an invoice, deleting, giving or changing access). In both, anything ContoBot can't identify asks too."
   },
   "settingsNotifyLabel": {
     "message": "Notify when you're needed"
@@ -748,7 +759,7 @@
     "description": "The language a task's name is made in: pt or en (task-title.ts)."
   },
   "agentWorkingAuto": {
-    "message": "$NAME$ is working in auto mode",
+    "message": "$NAME$ is working · asks only for critical steps",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -756,7 +767,7 @@
     }
   },
   "agentWorkingApprove": {
-    "message": "$NAME$ is working · asks before sending",
+    "message": "$NAME$ is working · asks before sending or saving",
     "placeholders": {
       "name": {
         "content": "$1"

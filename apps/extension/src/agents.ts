@@ -1,5 +1,6 @@
 import { icon } from "./icons";
 import { webUrl } from "./protocol";
+import { asks, type Risk } from "./risk";
 import {
   AGENT_MODE_KEY,
   AGENTS_PORT,
@@ -9,7 +10,18 @@ import {
   type ToPanelPort,
 } from "./settings";
 import { el, t } from "./setup";
-import { capture, devtools, finalStep, forgetTab, listen, look, onPoint, perform, type TabAction } from "./tab-driver";
+import {
+  capture,
+  checkStep,
+  devtools,
+  forgetTab,
+  type Gate,
+  listen,
+  look,
+  onPoint,
+  perform,
+  type TabAction,
+} from "./tab-driver";
 
 /*
  * Agents acting in the person's tabs (docs/adr/doug-0079-person-browser.md), the panel's side.
@@ -48,6 +60,10 @@ export type { AgentMode };
 
 /** How long the panel waits for Aprovar before the step is taken as a no (the server waits a little longer). */
 const CONFIRM_MS = 170_000;
+/** A question with less than this left isn't asked: nobody would have the time to read it. */
+const CONFIRM_LEAST_MS = 5_000;
+/** A page that changes the target under every click is given up on. */
+const ROUNDS = 4;
 
 export function callOf(v: unknown): AgentCall | null {
   if (!v || typeof v !== "object") return null;
@@ -146,14 +162,19 @@ export function createAgents(deps: Deps) {
   // "Automático" lets agents in without asking (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09), until the
   // person says Parar: from then on the next agent asks again, so a stop is never undone by the agent itself.
   let stoppedByPerson = false;
-  let mode: AgentMode = "auto";
+  let stops = 0;
+  // "Aprovar envios" until the person's own choice is read, and no step goes before it is (doug-0228).
+  let mode: AgentMode = "approve";
   let currentWorking: string | null = null;
   let currentAnnotate: { tabId: number | null; count: number } = { tabId: null, count: 0 };
 
-  void chrome.storage.local.get(AGENT_MODE_KEY).then((v) => {
-    mode = parseAgentMode(v[AGENT_MODE_KEY]);
-    deps.changed();
-  });
+  const modeRead = chrome.storage.local
+    .get(AGENT_MODE_KEY)
+    .then((v) => {
+      mode = parseAgentMode(v[AGENT_MODE_KEY]);
+      deps.changed();
+    })
+    .catch(() => undefined);
 
   /** What the bar shows when nothing else is asked: refreshed when the mode changes. */
   let resting: (() => void) | null = null;
@@ -327,6 +348,7 @@ export function createAgents(deps: Deps) {
     promptText: string,
     yesText = t("agentApprove"),
     noText = t("agentDecline"),
+    waitMs = CONFIRM_MS,
   ): Promise<boolean> {
     return new Promise((resolve) => {
       let done = false;
@@ -343,7 +365,7 @@ export function createAgents(deps: Deps) {
         resolve(yes);
       };
       pendingApproval = { tabId, finish };
-      const timer = setTimeout(() => finish(false), CONFIRM_MS);
+      const timer = setTimeout(() => finish(false), waitMs);
       resting = null;
 
       postToWorker({ type: "approval-state", waiting: { agentName: name, label: promptText, tabId } });
@@ -369,6 +391,7 @@ export function createAgents(deps: Deps) {
 
   async function stop(notifyWorker = true) {
     allowed = false;
+    stops++;
     stoppedByPerson = true;
     currentWorking = null;
     if (idle) clearTimeout(idle);
@@ -526,9 +549,80 @@ export function createAgents(deps: Deps) {
     resting?.();
   });
 
-  async function handle(call: AgentCall): Promise<CallReply> {
+  const STOPPED: CallReply = { ok: false, error: "the person stopped agents in this window", code: "stopped" };
+
+  /** What is asked before a step, by what the check found. */
+  function question(name: string, risk: Risk, again: boolean): string {
+    const words =
+      risk.level === "unknown" ? t("agentConfirmUnknown", name) : t("agentConfirm", [name, risk.label || "?"]);
+    return again ? `${t("agentConfirmChanged")} ${words}` : words;
+  }
+
+  /**
+   * One step on the page, checked first (`risk.ts`, doug-0228). The yes is for what the person was shown: the target is
+   * read again with the pointer already on it, and another one, or Parar meanwhile, stops the click and starts over.
+   */
+  async function step(
+    call: AgentCall,
+    tabId: number,
+    action: TabAction,
+    until: number,
+    go: (gate: Gate) => Promise<CallReply>,
+  ): Promise<CallReply> {
+    // Parar followed by a new Allow doesn't bring back a step from before it.
+    const mine = stops;
+    const live = () => allowed && stops === mine;
+    const changed = new Error("the target changed before the click");
+    const stopped = new Error("stopped");
+    /** What the person said yes to. */
+    let approved: string | null = null;
+    for (let round = 0; round < ROUNDS; round++) {
+      const risk = await checkStep(tabId, action);
+      if (!live()) return STOPPED;
+      if (risk && asks(mode, risk.level)) {
+        const left = until - Date.now();
+        const label = risk.label || action.kind;
+        const yes =
+          left >= CONFIRM_LEAST_MS &&
+          (await confirmStep(
+            tabId,
+            call.agent.name,
+            question(call.agent.name, risk, round > 0),
+            t("agentApprove"),
+            t("agentDecline"),
+            left,
+          ));
+        if (!live()) return STOPPED;
+        working(call.agent.name, tabId);
+        if (!yes) {
+          return {
+            ok: false,
+            code: "declined",
+            error: `The person didn't approve "${label}" in their browser: it wasn't done. Don't try it again another way; ask them in the chat what to change.`,
+          };
+        }
+        approved = risk.key;
+      }
+      try {
+        return await go(async (at) => {
+          const now = await checkStep(tabId, at ? ({ ...action, at } as TabAction) : action);
+          if (!live()) throw stopped;
+          if (now && asks(mode, now.level) && now.key !== approved) throw changed;
+        });
+      } catch (error) {
+        if (error === stopped) return STOPPED;
+        if (error !== changed) throw error;
+      }
+    }
+    return { ok: false, error: "the page keeps changing under the click: it wasn't done. Read it again" };
+  }
+
+  async function handle(call: AgentCall, until: number): Promise<CallReply> {
+    await modeRead;
     if (call.op === "ask") return ask(call.agent.name);
-    if (!allowed) return { ok: false, error: "the person stopped agents in this window", code: "stopped" };
+    if (!allowed) return STOPPED;
+    // It waited behind another agent's question for so long that whoever asked has given up on it.
+    if (Date.now() >= until) return { ok: false, error: "the person's browser was busy: try again", code: "busy" };
     const tabId = await tabFor(call.agent);
     const action0 = call.op === "act" ? (call.action as TabAction) : null;
     if (action0?.kind === "open" && !(await isWebTab(tabId))) {
@@ -545,7 +639,14 @@ export function createAgents(deps: Deps) {
     working(call.agent.name, tabId);
     if (call.op === "look") return { ok: true, look: await look(tabId) };
     if (call.op === "capture") return { ok: true, image: await capture(tabId) };
-    if (call.op === "listen") return { ok: true, sound: await listen(tabId, call.ref ?? "") };
+    if (call.op === "listen") {
+      // A play button is clicked to hear it: any other control is asked about as in a plain click.
+      const ref = call.ref ?? "";
+      return step(call, tabId, { kind: "click", at: { ref } }, until, async (gate) => ({
+        ok: true,
+        sound: await listen(tabId, ref, gate),
+      }));
+    }
     if (call.op === "devtools") {
       return { ok: true, devtools: await devtools(tabId, { filter: call.filter, bodies: call.bodies }) };
     }
@@ -563,20 +664,10 @@ export function createAgents(deps: Deps) {
       return { ok: true, done };
     }
     const action = call.action as TabAction;
-    if (mode === "approve") {
-      const label = await finalStep(tabId, action).catch(() => null);
-      if (label !== null && !(await confirmStep(tabId, call.agent.name, t("agentConfirm", [call.agent.name, label])))) {
-        working(call.agent.name, tabId);
-        return {
-          ok: false,
-          code: "declined",
-          error: `The person said no to "${label}" in their browser (Aprovar envios): it wasn't done. Don't try it again; ask them in the chat what to change.`,
-        };
-      }
-      working(call.agent.name, tabId);
-    }
-    const out = await perform(tabId, action, call.settle === true);
-    return { ok: true, ...(out ? { look: out } : {}) };
+    return step(call, tabId, action, until, async (gate) => {
+      const out = await perform(tabId, action, call.settle === true, gate);
+      return { ok: true, ...(out ? { look: out } : {}) };
+    });
   }
 
   return {
@@ -596,8 +687,9 @@ export function createAgents(deps: Deps) {
     },
     /** One call at a time: a plan's steps come in order, and two agents don't type over each other. */
     answer(call: AgentCall): Promise<CallReply> {
+      const until = Date.now() + CONFIRM_MS;
       const next = queue.then(() =>
-        handle(call).catch((error: unknown) => ({
+        handle(call, until).catch((error: unknown) => ({
           ok: false as const,
           error: error instanceof Error ? error.message : String(error),
         })),
