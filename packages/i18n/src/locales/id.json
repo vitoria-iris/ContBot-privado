@@ -9318,6 +9318,20 @@
     "screenshot": "Tangkapan layar",
     "showAll": "Tampilkan semua"
   },
+  "deliveryCheck": {
+    "verified": "Terverifikasi",
+    "unchecked": "Belum diperiksa",
+    "error": "Berakhir dengan kesalahan",
+    "stale": "Berubah setelah diperiksa: periksa lagi",
+    "stopped": "Berhenti di tengah jalan",
+    "needs": "Tersisa untuk Anda: {{what}}",
+    "ran": "Dijalankan: {{step}} → {{result}}",
+    "ranOnly": "Dijalankan: {{step}}",
+    "open": "Buka",
+    "before": "Sebelum",
+    "after": "Sekarang",
+    "group": "Cara pemeriksaannya"
+  },
   "hiddenInstructions": {
     "line_other": "{{sites}} berisi instruksi tersembunyi untuk agen AI. Instruksi itu diabaikan."
   },

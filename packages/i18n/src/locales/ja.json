@@ -9243,6 +9243,20 @@
     "screenshot": "スクリーンショット",
     "showAll": "すべて表示"
   },
+  "deliveryCheck": {
+    "verified": "確認済み",
+    "unchecked": "未確認",
+    "error": "エラーで終了",
+    "stale": "確認後に変更されました：再確認してください",
+    "stopped": "途中で停止",
+    "needs": "残りの対応：{{what}}",
+    "ran": "実行：{{step}} → {{result}}",
+    "ranOnly": "実行：{{step}}",
+    "open": "開く",
+    "before": "変更前",
+    "after": "現在",
+    "group": "確認方法"
+  },
   "hiddenInstructions": {
     "line_other": "{{sites}} にはAIエージェント向けの隠し指示がありました。指示は無視しました。"
   },

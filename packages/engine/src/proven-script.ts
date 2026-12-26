@@ -94,7 +94,7 @@ function observation(trail: ScriptStep[], record: string, key: string, profile: 
       message
     )
       return null;
-    if (call.name === "set_goal" || call.name === "find_tools") continue;
+    if (call.name === "set_goal" || call.name === "deliver_result" || call.name === "find_tools") continue;
     if (call.name === "hand_off") {
       const sent = z.strictObject({ message: z.string().trim().min(1).max(2000) }).safeParse(call.input);
       if (!sent.success || sent.data.message.includes("@") || !safeText(sent.data.message)) return null;

@@ -23625,6 +23625,42 @@
   "deliveryProof.showAll": {
     "value": "Show all"
   },
+  "deliveryCheck.verified": {
+    "value": "Verified"
+  },
+  "deliveryCheck.unchecked": {
+    "value": "Not checked"
+  },
+  "deliveryCheck.error": {
+    "value": "Ended in an error"
+  },
+  "deliveryCheck.stale": {
+    "value": "Changed after the check: check again"
+  },
+  "deliveryCheck.stopped": {
+    "value": "Stopped halfway"
+  },
+  "deliveryCheck.needs": {
+    "value": "Left for you: {{what}}"
+  },
+  "deliveryCheck.ran": {
+    "value": "Ran: {{step}} → {{result}}"
+  },
+  "deliveryCheck.ranOnly": {
+    "value": "Ran: {{step}}"
+  },
+  "deliveryCheck.open": {
+    "value": "Open"
+  },
+  "deliveryCheck.before": {
+    "value": "Before"
+  },
+  "deliveryCheck.after": {
+    "value": "Now"
+  },
+  "deliveryCheck.group": {
+    "value": "How it was checked"
+  },
   "hiddenInstructions.line": {
     "value": {
       "one": "{{sites}} had hidden instructions for AI agents. They were ignored.",
@@ -28798,9 +28834,6 @@
   "agentPage.activity.errors.budget_exceeded": {
     "value": "The monthly budget ran out."
   },
-  "agentPage.activity.errors.cli_full": {
-    "value": "What the agent read was too large for {{brain}}: a file, a page or a result. Ask again in parts, or say which part matters."
-  },
   "agentPage.activity.errors.too_many_tool_calls": {
     "value": "Went over the tool limit for one run."
   },
@@ -28938,6 +28971,9 @@
   },
   "agentPage.activity.errors.cli_sandbox": {
     "value": "The {{brain}} program can't start its sandbox on this computer. Choose another AI in the agent's settings."
+  },
+  "agentPage.activity.errors.cli_full": {
+    "value": "What the agent read was too large for {{brain}}: a file, a page or a result. Ask again in parts, or say which part matters."
   },
   "agentPage.activity.errors.account_missing": {
     "value": "The account chosen for this agent isn't on its computer anymore. Choose another one in the agent's settings, or add it again."

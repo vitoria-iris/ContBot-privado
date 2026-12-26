@@ -1,4 +1,5 @@
 import type { Message } from "@contobot/client";
+import { deliveryOf } from "@contobot/client/lib/delivery";
 import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@contobot/client/lib/proof";
 import { calmChat } from "@contobot/client/lib/simple-mode";
 import { Icon, type IconName, Tip } from "@contobot/ui";
@@ -6,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMaybeArtifactViewer } from "@/components/artifacts/ArtifactViewer";
+import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { useInPlace } from "@/components/InPlace";
 import { useOrg } from "@/components/org-context";
 import { inPlaceClick } from "@/lib/navigate";
@@ -24,16 +26,18 @@ const ICONS: Record<ProofKind, IconName> = {
  * really delivered (a file, a screenshot, a task, a page, an outside action), each opening what it names. The first
  * few, then "+N", which shows the rest on the same line's wrap. Nothing when the run delivered nothing new. In calm chat
  * (docs/adr/doug-0046-conversation-without-technique.md, addendum 2026-12-04) only what the person keeps: files,
- * pictures and pages, never a task number or an outside action's target.
+ * pictures and pages, never a task number or an outside action's target. Above it, how the delivery was checked
+ * (docs/adr/doug-0231-verified-delivery.md).
  */
 export function ProofLine({ message }: { message: Message }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const [open, setOpen] = useState(false);
   const items = (calmChat(org) ? calmProofOf : proofOf)(message.meta);
-  if (message.author.type !== "agent" || items.length === 0) return null;
+  const delivery = deliveryOf(message.meta);
+  if (message.author.type !== "agent" || (items.length === 0 && !delivery)) return null;
   const { shown, more } = proofLine(items, open);
-  return (
+  const line = items.length > 0 && (
     // biome-ignore lint/a11y/useSemanticElements: a labelled group inside a message, not a fieldset
     <div className={`proof-line${open ? " proof-line--open" : ""}`} role="group" aria-label={t("deliveryProof.group")}>
       {shown.map((item) => (
@@ -50,6 +54,12 @@ export function ProofLine({ message }: { message: Message }) {
         </button>
       )}
     </div>
+  );
+  return (
+    <>
+      {delivery ? <DeliveryCheck delivery={delivery} /> : null}
+      {line}
+    </>
   );
 }
 

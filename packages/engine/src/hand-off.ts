@@ -29,7 +29,9 @@ import { holdPastedError } from "./pasted-errors";
 import { isRightHandId } from "./right-hand";
 import type { RoutineBrief } from "./routine-brief";
 import { endedItsRoutine, personCanPost, tellRoutineFinished } from "./routine-state";
+import { runDelivery } from "./run-delivery";
 import { goalOf } from "./run-goal";
+import { runProof } from "./run-proof";
 import { type AgentRun, addRunStep } from "./runs";
 import { localDateTimeOf } from "./schedule-reader";
 import { enqueueIndex } from "./search";
@@ -577,6 +579,13 @@ export async function deliverRoutineReport(
   // A routine's report is what its people read of the run: it says which pages hid instructions from it.
   const hidden = await hiddenHostsOfRun(tx, run.orgId, run.id);
   const hiding = hidden.length > 0 ? { hiddenInstructions: hidden } : {};
+  // The report carries its proof and how it was checked, as a reply does (doug-0040, doug-0231): a routine speaks once.
+  const proved = await runProof(tx, { ...run, channelId: brief.deliverTo.channelId }).catch(() => null);
+  const delivery = await runDelivery(tx, run, proved?.items ?? []).catch(() => null);
+  const proven = {
+    ...(proved && proved.items.length > 0 ? { proof: proved.items } : {}),
+    ...(delivery ? { delivery } : {}),
+  };
   if (!input.wake) {
     // Agents and people it names outside that conversation: its mention reaches nobody, and the tool's result says so.
     const unreached = await unreachedAgents(tx, {
@@ -605,13 +614,16 @@ export async function deliverRoutineReport(
     if (today) {
       const before = Array.isArray(today.meta.artifacts) ? (today.meta.artifacts as { id: string }[]) : [];
       const artifacts = [...before, ...attached.filter((f) => !before.some((b) => b.id === f.id))];
+      // What an earlier run checked says nothing of these new words: only this run's check stays.
+      const { delivery: _earlier, ...kept } = today.meta;
       const [message] = await tx
         .update(messages)
         .set({
           body: `${today.body}\n\n${text.trim()}`,
           meta: {
-            ...today.meta,
+            ...kept,
             ...(artifacts.length > 0 ? { artifacts } : {}),
+            ...proven,
             ...(relays ? { readOutside: true } : {}),
           },
           editedAt: new Date(),
@@ -658,6 +670,7 @@ export async function deliverRoutineReport(
         ...(missed.length > 0 ? { unreachedPeople: missed } : {}),
         ...(relays ? { readOutside: true } : {}),
         ...hiding,
+        ...proven,
         ...withoutHouse,
       },
     });
@@ -673,8 +686,8 @@ export async function deliverRoutineReport(
     hop: 0,
     stretchId: null,
     readOutside: relays,
-    ...(input.report || hidden.length > 0
-      ? { meta: { ...(input.report ? { routineReport: input.report } : {}), ...hiding } }
+    ...(input.report || hidden.length > 0 || delivery
+      ? { meta: { ...(input.report ? { routineReport: input.report } : {}), ...hiding, ...proven } }
       : {}),
     notice: {
       kind: "routine_handoff",

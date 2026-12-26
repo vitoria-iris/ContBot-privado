@@ -65,6 +65,7 @@ import { takeOpenedSession } from "./person-browser/sessions";
 import { afterReplyAnswered } from "./questions";
 import { isQuickAck } from "./quick-ack";
 import { rightHandReaches } from "./right-hand";
+import { staleDeliveries } from "./run-delivery";
 import {
   type Arrival,
   askedBy,
@@ -2472,7 +2473,9 @@ export async function withReceipts(db: Database, orgId: string, list: Message[])
       ...longWorkOf(m, works),
     };
   });
-  return withGoneQuotes(db, orgId, await withDeletedArtifacts(db, orgId, await withWikiLinks(db, orgId, views)));
+  // A file checked and changed since reads `stale`, never verified (docs/adr/doug-0231-verified-delivery.md).
+  const checked = await staleDeliveries(db, orgId, views);
+  return withGoneQuotes(db, orgId, await withDeletedArtifacts(db, orgId, await withWikiLinks(db, orgId, checked)));
 }
 
 /** A quote of a message deleted since keeps only that: the words saved with it go when the original does. */

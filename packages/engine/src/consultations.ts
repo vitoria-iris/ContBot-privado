@@ -42,6 +42,7 @@ import { notifyAgentUnreached } from "./notification-producers";
 import { runReadOutsideById } from "./outside";
 import { actingRoutineOfCall, personBehindCall, routineCreatorOf } from "./requester";
 import { isRoutineRoomKey } from "./routine-brief";
+import { type Delivery, staleDeliveries } from "./run-delivery";
 import { stoppedToSend } from "./run-inbox";
 import { deliverNoticeToRun, resumeRunWithResult } from "./run-resume";
 import { inChannelRun } from "./run-scope";
@@ -2142,6 +2143,8 @@ export interface RunConsultation {
    * it moving: how many messages, the start of the latest, and when. Null when it posted nothing yet.
    */
   progress: { posts: number; latest: string; at: Date } | null;
+  /** Answered: how the consulted run's work was checked (`meta.delivery` of what it posted, doug-0231). */
+  delivery?: Delivery;
   createdAt: Date;
   answeredAt: Date | null;
   expiresAt: Date;
@@ -2218,10 +2221,21 @@ async function viewConsultations(db: Executor, orgId: string, rows: ListedRow[])
       )
     ).flat(),
   );
+  const delivered = await deliveriesIn(
+    db,
+    orgId,
+    rows.flatMap((r) =>
+      r.status === "answered" && r.targetRunId && !hidden.has(r.targetRunId)
+        ? [{ runId: r.targetRunId, dmId: r.dmId, since: r.createdAt }]
+        : [],
+    ),
+  );
   return rows.map((r) => {
     const kept = !!r.targetRunId && hidden.has(r.targetRunId);
+    const delivery = r.status === "answered" && r.targetRunId ? delivered.get(r.targetRunId) : undefined;
     return {
       ...consultationView(r, waitOf, kept),
+      ...(delivery ? { delivery } : {}),
       progress: r.status === "open" && r.targetRunId && !kept ? (progressOf.get(r.targetRunId) ?? null) : null,
     };
   });
@@ -2327,6 +2341,30 @@ export async function agentExchangesIn(
   }
   // No working drafts from the agents’ DM. Only the final answer is part of the exchange.
   return kept.map((row) => consultationView(row, new Map()));
+}
+
+/** How each answered run's work was checked, from the latest message of it in the agents' DM that says so. */
+async function deliveriesIn(db: Executor, orgId: string, targets: { runId: string; dmId: string; since: Date }[]) {
+  if (targets.length === 0) return new Map<string, Delivery>();
+  const rows = await db
+    .select({ runId: messages.agentRunId, meta: messages.meta })
+    .from(messages)
+    .where(
+      and(
+        eq(messages.orgId, orgId),
+        inArray(messages.channelId, [...new Set(targets.map((t) => t.dmId))]),
+        gte(messages.createdAt, new Date(Math.min(...targets.map((t) => t.since.getTime())))),
+        inArray(
+          messages.agentRunId,
+          targets.map((t) => t.runId),
+        ),
+        isNull(messages.deletedAt),
+        sql`${messages.meta} ? 'delivery'`,
+      ),
+    )
+    .orderBy(messages.createdAt);
+  const checked = await staleDeliveries(db, orgId, rows);
+  return new Map(checked.flatMap((r) => (r.runId ? [[r.runId, r.meta.delivery as Delivery] as const] : [])));
 }
 
 /**

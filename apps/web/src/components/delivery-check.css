@@ -1,0 +1,78 @@
+/* How a delivery was checked (docs/adr/doug-0231-verified-delivery.md): a quiet footnote above the proof line. Green
+   only for a verified one. */
+.delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: min(100%, var(--msg-card-w));
+  margin-top: 8px;
+  color: var(--ink2);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.delivery p {
+  margin: 0;
+}
+.delivery__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 600;
+}
+.delivery__head > svg {
+  flex: none;
+  margin-top: calc(0.5lh - 7px);
+}
+.delivery--verified .delivery__head {
+  color: var(--ok);
+}
+.delivery--error .delivery__head,
+.delivery__also--error {
+  color: var(--danger);
+}
+.delivery--stale .delivery__head,
+.delivery--stopped .delivery__head,
+.delivery__also--stale {
+  color: var(--ink);
+}
+.delivery__needs {
+  color: var(--ink);
+}
+.delivery__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.delivery__act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--lab-lens-hover-bg, var(--plate));
+  box-shadow: var(--lab-lens-hover-shadow, inset 0 0 0 1px var(--line));
+  color: var(--ink2);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.delivery__act > svg {
+  flex: none;
+}
+.delivery__act:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .delivery__act:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.delivery__t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

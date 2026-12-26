@@ -9641,6 +9641,20 @@
     "screenshot": "Bildschirmfoto",
     "showAll": "Alle zeigen"
   },
+  "deliveryCheck": {
+    "verified": "Geprüft",
+    "unchecked": "Nicht geprüft",
+    "error": "Mit Fehler beendet",
+    "stale": "Nach der Prüfung geändert: erneut prüfen",
+    "stopped": "Auf halbem Weg gestoppt",
+    "needs": "Für dich offen: {{what}}",
+    "ran": "Ausgeführt: {{step}} → {{result}}",
+    "ranOnly": "Ausgeführt: {{step}}",
+    "open": "Öffnen",
+    "before": "Vorher",
+    "after": "Jetzt",
+    "group": "Wie geprüft wurde"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} enthielt versteckte Anweisungen für KI-Agenten. Sie wurden ignoriert.",
     "line_other": "{{sites}} enthielten versteckte Anweisungen für KI-Agenten. Sie wurden ignoriert."

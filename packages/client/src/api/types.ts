@@ -2392,6 +2392,8 @@ export interface RunConsultation {
   answer: string | null;
   /** Open: what the consulted agent posted in the agents' DM so far (ADR 0097). Older servers send none. */
   progress?: { posts: number; latest: string; at: string } | null;
+  /** Answered: how its work was checked; read it with `deliveryOf` (`lib/delivery.ts`). Older servers send none. */
+  delivery?: unknown;
   createdAt: string;
   answeredAt: string | null;
   expiresAt: string;

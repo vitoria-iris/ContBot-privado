@@ -10023,6 +10023,20 @@
     "screenshot": "Capture",
     "showAll": "Tout afficher"
   },
+  "deliveryCheck": {
+    "verified": "Vérifié",
+    "unchecked": "Non vérifié",
+    "error": "Terminé en erreur",
+    "stale": "Modifié après la vérification : à revérifier",
+    "stopped": "Arrêté à mi-chemin",
+    "needs": "Il vous reste : {{what}}",
+    "ran": "Exécuté : {{step}} → {{result}}",
+    "ranOnly": "Exécuté : {{step}}",
+    "open": "Ouvrir",
+    "before": "Avant",
+    "after": "Maintenant",
+    "group": "Comment cela a été vérifié"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} contenait des instructions cachées destinées aux agents IA. Elles ont été ignorées.",
     "line_many": "{{sites}} contenaient des instructions cachées destinées aux agents IA. Elles ont été ignorées.",

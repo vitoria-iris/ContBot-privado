@@ -9238,6 +9238,20 @@
     "screenshot": "스크린샷",
     "showAll": "모두 보기"
   },
+  "deliveryCheck": {
+    "verified": "확인됨",
+    "unchecked": "확인 안 함",
+    "error": "오류로 끝남",
+    "stale": "확인 후 변경됨: 다시 확인하세요",
+    "stopped": "중간에 멈춤",
+    "needs": "남은 할 일: {{what}}",
+    "ran": "실행: {{step}} → {{result}}",
+    "ranOnly": "실행: {{step}}",
+    "open": "열기",
+    "before": "이전",
+    "after": "현재",
+    "group": "확인 방법"
+  },
   "hiddenInstructions": {
     "line_other": "{{sites}}에 AI 에이전트를 겨냥한 숨겨진 지시가 있었어요. 그 지시는 무시했어요."
   },

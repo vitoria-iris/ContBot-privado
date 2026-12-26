@@ -9610,6 +9610,20 @@
     "screenshot": "Ekran görüntüsü",
     "showAll": "Tümünü göster"
   },
+  "deliveryCheck": {
+    "verified": "Doğrulandı",
+    "unchecked": "Kontrol edilmedi",
+    "error": "Hatayla bitti",
+    "stale": "Kontrolden sonra değişti: yeniden kontrol edin",
+    "stopped": "Yarıda durdu",
+    "needs": "Size kalan: {{what}}",
+    "ran": "Çalıştırıldı: {{step}} → {{result}}",
+    "ranOnly": "Çalıştırıldı: {{step}}",
+    "open": "Aç",
+    "before": "Önce",
+    "after": "Şimdi",
+    "group": "Nasıl kontrol edildi"
+  },
   "hiddenInstructions": {
     "line_one": "{{sites}} sitesinde yapay zekâ ajanları için gizli talimatlar vardı. Bunlar yok sayıldı.",
     "line_other": "{{sites}} sitelerinde yapay zekâ ajanları için gizli talimatlar vardı. Bunlar yok sayıldı."

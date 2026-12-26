@@ -9302,6 +9302,20 @@
     "screenshot": "截图",
     "showAll": "全部显示"
   },
+  "deliveryCheck": {
+    "verified": "已核对",
+    "unchecked": "未核对",
+    "error": "以错误结束",
+    "stale": "核对后已更改：请重新核对",
+    "stopped": "中途停止",
+    "needs": "还需您处理：{{what}}",
+    "ran": "已运行：{{step}} → {{result}}",
+    "ranOnly": "已运行：{{step}}",
+    "open": "打开",
+    "before": "之前",
+    "after": "现在",
+    "group": "核对方式"
+  },
   "hiddenInstructions": {
     "line_other": "{{sites}} 含有针对 AI 智能体的隐藏指令，这些指令已被忽略。"
   },

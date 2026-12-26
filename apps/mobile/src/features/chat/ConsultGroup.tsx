@@ -27,6 +27,7 @@ import {
   type RelayedAnswer,
 } from "@contobot/client/lib/consult-group";
 import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@contobot/client/lib/consultations";
+import { deliveryWord, worstDelivery } from "@contobot/client/lib/delivery";
 import { joinNames, namesText } from "@contobot/client/lib/format";
 import { agentGrammar as agentGrammarOf } from "@contobot/client/lib/grammar";
 import { TimelineExchanges } from "@contobot/client/lib/use-agent-exchanges";
@@ -43,6 +44,7 @@ import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { usePresenceOf } from "../status/hooks";
 import { askForConsult } from "./ask-store";
 import { useWaitingAsks } from "./asks";
+import { deliveryColor } from "./DeliveryCheck";
 import { rowBodyInset } from "./logic";
 import { useCardTop, useRowLook } from "./look";
 import { MessageText } from "./MessageText";
@@ -196,9 +198,12 @@ function OriginalPairRow({
   const opens = openableConsultation(pair.opens);
   // A pill of several opens on all of them: the screen offers each agent's exchange.
   const ids = items.map((x) => x.id);
+  // How the work handed over was checked (doug-0231): the pill says it too.
+  const checked = live ? null : worstDelivery(items);
   const how = [
     pair.word ? t(pair.word.key, pair.word.values) : null,
     pair.seconds !== null ? consultTimeText(t, i18n.language, live, pair.seconds) : null,
+    checked ? t(deliveryWord(checked)) : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -292,6 +297,11 @@ function OriginalPairRow({
         {pair.seconds !== null ? (
           <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.time}>
             {consultTimeText(t, i18n.language, live, pair.seconds)}
+          </Text>
+        ) : null}
+        {checked ? (
+          <Text variant="footnote" numberOfLines={1} style={[styles.keep, { color: deliveryColor(c, checked) }]}>
+            {t(deliveryWord(checked))}
           </Text>
         ) : null}
       </Pressable>

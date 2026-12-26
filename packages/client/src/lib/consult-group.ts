@@ -190,7 +190,16 @@ export function consultGroupSummary(
  */
 export type ConsultPairItem = Pick<
   RunConsultation,
-  "id" | "kind" | "consultedAgentId" | "status" | "waiting" | "question" | "answer" | "expiresAt" | "waitingSince"
+  | "id"
+  | "kind"
+  | "consultedAgentId"
+  | "status"
+  | "waiting"
+  | "question"
+  | "answer"
+  | "expiresAt"
+  | "waitingSince"
+  | "delivery"
 > & {
   agentId?: string;
   /** The consulted agent's run, from the list: whose card here waits on the reader. */
