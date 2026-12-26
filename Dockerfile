@@ -7,28 +7,36 @@
 # amd64 server builds the arm64 image without Bun under QEMU, which crashes (only apt runs emulated).
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
 WORKDIR /app
+# The packages Bun downloads stay in a cache mount, shared by the two installs below and kept out of every layer.
+ENV BUN_INSTALL_CACHE_DIR=/bun-cache
 COPY . .
 # The commit's export for the source offer is read by its own stage below and never ships as it is.
-RUN rm -rf .source-offer \
- && bun install --frozen-lockfile \
+RUN rm -rf .source-offer
+# One step from the full install to the outputs, and the development packages leave before it ends: a step of its own
+# would keep them (about 790 MB compressed) in a layer that no later build can reuse, since it follows `COPY . .`, and
+# that `cache-to: mode=max` still compresses and uploads on every publish. In order:
+#   - the web app;
+#   - the runner under its names (apps/server/runner/names.ts): a computer's update fetches the one it runs as;
+#   - the setup the installer runs, served at /install/setup.js so it matches this image
+#     (docs/adr/doug-0044-dougbot-official-repo.md);
+#   - the ContoBot team's texts, when the build context has them (`.doug-texts/texts.json`, never in git:
+#     docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03): taken out of the code tree into /doug-texts.
+#     Only the bundle the cleaning made goes in. Without a file, or with a broken, incomplete or original one, the image
+#     carries none and the build goes on, saying why (also in doug-team-texts.status).
+RUN --mount=type=cache,id=contobot-bun,target=/bun-cache,sharing=locked \
+    bun install --frozen-lockfile \
  && bun run --filter '@contobot/web' build \
  && bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs \
  && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs \
- && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/contobot-runner.mjs
-# The runner under both its names (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
-# The setup the installer runs, served at /install/setup.js so it matches this image
-# (docs/adr/doug-0044-dougbot-official-repo.md).
-RUN bun build packages/setup/src/index.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/install/setup.js
-# The ContoBot team's texts, when the build context has them (`.doug-texts/texts.json`, never in git:
-# docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03): taken out of the code tree into /doug-texts.
-# Only the bundle the cleaning made goes in. Without a file, or with a broken, incomplete or original one, the image
-# carries none and the build goes on, saying why (also in doug-team-texts.status).
-RUN bun packages/engine/scripts/doug-team-image.ts .doug-texts /doug-texts
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/contobot-runner.mjs \
+ && bun build packages/setup/src/index.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/install/setup.js \
+ && bun packages/engine/scripts/doug-team-image.ts .doug-texts /doug-texts \
+ && find . -name node_modules -type d -prune -exec rm -rf {} +
 # The packages again, for the platform the image runs on (amd64 → x64, arm64 → arm64). No install scripts: they
 # would run this machine's binaries against the other platform's, and nothing the server runs needs one.
 ARG TARGETARCH
-RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
- && bun install --frozen-lockfile --ignore-scripts --os=linux --cpu="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "${TARGETARCH:-x64}")" --production --filter '@contobot/server'
+RUN --mount=type=cache,id=contobot-bun,target=/bun-cache,sharing=locked \
+    bun install --frozen-lockfile --ignore-scripts --os=linux --cpu="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "${TARGETARCH:-x64}")" --production --filter '@contobot/server'
 
 # Firecrawl Local (docs/adr/doug-0113-firecrawl-local.md): the pinned release, compiled from its source. Like Bun above,
 # the compiler runs on the machine that builds: for the other platform it cross-compiles, so an amd64 server doesn't
