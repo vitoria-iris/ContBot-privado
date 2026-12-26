@@ -46,6 +46,7 @@ import { SkeletonList } from "@/ui/Skeleton";
 import { ToastHost, useToast } from "@/ui/Toast";
 import { confirmationSentTo, forgetConfirmationSent } from "../auth/confirmation";
 import { InviteCrew } from "../auth/invite-parts";
+import { chooseComputer } from "../computer/NewAgentComputer";
 import { AccountComputers } from "../devices/AccountComputers";
 import { chatHref } from "../links/logic";
 import { DeleteAccountScreen } from "../me/DeleteAccountScreen";
@@ -264,13 +265,15 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
     });
 
   /** A ready-made team, or the ContoBot team's agents checked one by one (`handles`, added to what is here). */
-  const pick = (id: string, handles?: string[]) => {
+  const pick = async (id: string, handles?: string[]) => {
     if (!orgId || pending || apply.isPending) return;
     setError(null);
+    const on = await chooseComputer(orgId);
+    if (!on) return;
     apply.mutate(
       handles
-        ? { templateId: id, locale: i18n.language, handles, add: true }
-        : { templateId: id, locale: i18n.language, basic: choices.find((c) => c.id === id)?.basic },
+        ? { templateId: id, locale: i18n.language, handles, add: true, ...on }
+        : { templateId: id, locale: i18n.language, basic: choices.find((c) => c.id === id)?.basic, ...on },
       {
         onSuccess: (out) => {
           if (out.state !== "created")
@@ -580,7 +583,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
                 label={t("onboarding.first.pickCreate", { count: checkedCount })}
                 loading={apply.isPending}
                 disabled={checkedCount === 0}
-                onPress={() => pick("doug", dougPickHandles(pickList, checked))}
+                onPress={() => void pick("doug", dougPickHandles(pickList, checked))}
               />
               {freeHandles.length > 1 ? (
                 <Button
@@ -607,7 +610,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
                   label={[choice.name, choice.sub, choice.basic ? t("dougTeam.unavailable.basic") : ""]
                     .filter(Boolean)
                     .join(". ")}
-                  onPress={() => pick(choice.id)}
+                  onPress={() => void pick(choice.id)}
                 >
                   <View style={styles.choice}>
                     <View style={styles.choiceHead}>

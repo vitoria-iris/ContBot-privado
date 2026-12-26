@@ -12234,6 +12234,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Bilgisayar",
+      "title": "Hangi bilgisayarda?",
+      "lead": "Yeni ajanlar onda çalışır. Daha sonra değiştirebilirsin.",
+      "placeholder": "Bir bilgisayar seç",
+      "choose": "Ajanın çalışacağı bilgisayarı seç.",
+      "none": "Her ajan bir bilgisayarda çalışır. Oluşturmak için bir bilgisayar bağla.",
+      "connect": "Bilgisayar bağla",
+      "failed": "Bilgisayarlar yüklenemedi.",
+      "onItsWay": "hazırlanıyor"
+    },
     "title": "Ajan oluştur",
     "railOrg": "{{org}} · rolünüz: {{role}}",
     "stepsLabel": "Ajan oluşturma adımları",

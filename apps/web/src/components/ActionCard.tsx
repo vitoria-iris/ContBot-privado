@@ -58,6 +58,7 @@ import { useTranslation } from "react-i18next";
 import { useConnectedById } from "@/components/AccessLevels";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOpenAgentPanel } from "@/components/agent-panel-context";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { useConnectAi } from "@/components/ConnectAi";
 import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
 import { CostlyProposalCardView } from "@/components/CostlyProposalCard";
@@ -549,6 +550,7 @@ export function AgentProposalCardView({
   const members = useMembers(org.id).data ?? [];
   const roles = useRoles(org.id).data?.roles ?? [];
   const create = useCreateProposedAgent(org.id);
+  const chooseComputer = useChooseComputer();
   const makeRoutine = useCreateProposedRoutine(org.id);
   const connect = useConnectAi();
   const [reviewing, setReviewing] = useState(false);
@@ -688,9 +690,11 @@ export function AgentProposalCardView({
                 loading={create.isPending}
                 disabled={deny.isPending}
                 icon={test ? "bolt" : undefined}
-                onClick={() =>
+                onClick={async () => {
+                  const on = await chooseComputer(org.id, draft.ai.kind === "account" ? draft.ai.machineId : null);
+                  if (!on) return;
                   create.mutate(
-                    { messageId, test },
+                    { messageId, test, ...on },
                     {
                       // Nothing to think with yet (the clicker's accounts decide, not the suggestion): it is
                       // created all the same, and Connect opens for it. Tried: its DM, the task in the composer.
@@ -706,8 +710,8 @@ export function AgentProposalCardView({
                       },
                       onError: failed,
                     },
-                  )
-                }
+                  );
+                }}
               >
                 {test ? t("rightHand.card.createTest") : t("newAgent.create", { name: draft.name })}
               </Button>

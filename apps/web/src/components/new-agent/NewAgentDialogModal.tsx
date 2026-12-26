@@ -1,6 +1,7 @@
 import type { ConnectorDef } from "@contobot/client";
 import {
   keys,
+  useAiAccounts,
   useAllAgents,
   useCatalog,
   useChannels,
@@ -82,6 +83,7 @@ import { useConnectAi } from "@/components/ConnectAi";
 import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { useMediaQuery } from "@/components/NavDrawer";
+import { NewAgentComputerField, useNewAgentComputer } from "@/components/NewAgentComputer";
 import { useOrg } from "@/components/org-context";
 import { ImageCropDialog } from "@/components/ProfilePhoto";
 import { agentCoverOptions, facePool } from "@/components/Sky";
@@ -205,7 +207,14 @@ export function NewAgentDialog({
   const dms = useDms(org.id);
   const library = useSkills(org.id);
   const create = useCreateAgent(org.id);
-  const brain = useNewAgentBrain(request.accountId);
+  // "Criar um agente com este plano" starts on that plan's computer; else the person says which.
+  const accounts = useAiAccounts(org.id);
+  const computer = useNewAgentComputer({
+    preferred: request.accountId
+      ? accounts.data?.accounts.find((account) => account.id === request.accountId)?.machineId
+      : undefined,
+  });
+  const brain = useNewAgentBrain(request.accountId, computer.machineId);
   const connectAi = useConnectAi();
   const qc = useQueryClient();
 
@@ -421,7 +430,8 @@ export function NewAgentDialog({
 
   const instructionsLimit = useTextLimit(FIELD_LIMITS.instructions);
   const tooLong = overLimit(draft.instructions, instructionsLimit);
-  const ready = name !== "" && handle !== "" && (sel !== "zero" || draft.what.trim() !== "") && !tooLong;
+  const ready =
+    name !== "" && handle !== "" && (sel !== "zero" || draft.what.trim() !== "") && !tooLong && computer.ready;
   const react = () => playAgentReaction(REACTION, "up");
   const hopFrom = useRef<DOMRect | null>(null);
   // While words are typed into its bubble it looks at them.
@@ -531,6 +541,7 @@ export function NewAgentDialog({
       const agent = await create.mutateAsync({
         name,
         handle,
+        machineId: computer.machineId,
         role: roleName,
         instructions,
         ...brain.input,
@@ -931,6 +942,10 @@ export function NewAgentDialog({
                           </button>
                         </span>
                       )}
+                      <section className="nac__sec" aria-label={t("newAgent.computer.label")}>
+                        <span className="nac__label">{t("newAgent.computer.label")}</span>
+                        <NewAgentComputerField computer={computer} />
+                      </section>
                       <section className="nac__sec" aria-label={t("newAgentCard.uses")}>
                         <span className="nac__head">
                           <span className="nac__label">{t("newAgentCard.uses")}</span>

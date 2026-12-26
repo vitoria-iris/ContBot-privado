@@ -11,7 +11,7 @@ import { aiSelect, chooseAi, payWith } from "./ai-picker";
 import {
   ADA_ID,
   ATLAS_ID,
-  createFakeApi,
+  createFakeApiWithComputer,
   ENG_ID,
   fakeMachinesOf,
   meWithRole,
@@ -67,7 +67,7 @@ const withCard = (noAi: Record<string, unknown> = {}, status = aiStatus(false, A
 };
 
 const open = async (state: State = seedState(), path = `c/${ENG_ID}`) => {
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const r = await renderApp(`/org/${ORG_ID}/${path}`, { api });
   await settle(5);
   const socket = r.sockets.last();
@@ -89,7 +89,7 @@ const cardRow = () =>
     .find((a) => a.querySelector(".rq-open, .rq-done")) as HTMLElement;
 const dialog = (name: string | RegExp) => screen().queryByRole("dialog", { name });
 /** The computer's own sign-in isn't Walter's here: a plan signs in from the page. */
-const noOwnSignIn = (api: ReturnType<typeof createFakeApi>) => {
+const noOwnSignIn = (api: ReturnType<typeof createFakeApiWithComputer>) => {
   const brain = api.agents.brain;
   api.agents.brain = async (orgId, agentId) => ({ ...(await brain(orgId, agentId)), ownSignIn: false });
 };
@@ -191,7 +191,7 @@ describe("no AI connected: above the composer", () => {
 
   test("the ready email's Connect your AI: the picker on Claude, with the computer said ready first; not from the banner", async () => {
     const state = walters(seedState({ aiStatus: aiStatus(false, ADA_ID, ATLAS_ID) }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     noOwnSignIn(api);
     fakeMachinesOf.get(api)?.setSetup({ state: "ready", machineId: "machine_1" });
     const { router } = await renderApp(`/org/${ORG_ID}?connect=ai`, { api });
@@ -251,7 +251,7 @@ describe("no AI connected: above the composer", () => {
     };
     const state = seedState({ aiStatus: { any: false, agents: [] } });
     state.agents = [];
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [],
       computers: [
@@ -300,7 +300,7 @@ describe("no AI connected: above the composer", () => {
     const state = seedState({ aiStatus: { any: false, agents: [] } });
     state.agents = [];
     seed?.(state);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const machines = fakeMachinesOf.get(api) as Machines;
     machines.setAiAccounts(ai(machines));
     await renderApp(`/org/${ORG_ID}/settings/keys`, { api });
@@ -382,7 +382,9 @@ describe("no AI connected: above the composer", () => {
     const card = screen().getByRole("dialog", { name: "Novo agente" });
     await click(within(card).getByRole("button", { name: /^Criar / }), 8);
     const agentId = state.agents[0]?.id;
-    expect(calls(state, "sandbox.setTarget").map((c) => c.args)).toEqual([[ORG_ID, agentId, "machine_1"]]);
+    expect(calls(state, "agents.create").map((c) => c.args[1])).toEqual([
+      expect.objectContaining({ machineId: "machine_1" }),
+    ]);
     expect(calls(state, "agents.setBrain").map((c) => c.args)).toEqual([
       [ORG_ID, agentId, { brain: "claude_code", account: "acct_1" }],
     ]);
@@ -485,7 +487,7 @@ describe("no AI connected: above the composer", () => {
     withRightHand(state);
     state.agents.unshift(state.agents.pop() as (typeof state.agents)[number]);
     state.aiStatus?.agents.push({ agentId: state.agents[0]?.id ?? "", state: "no_ai", reason: "no_key" });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.pair({
       id: "machine_1",
       name: "MacBook",
@@ -636,7 +638,7 @@ describe("the agent's no-AI card", () => {
       keyHint: null,
     };
     const state = walters(withCard({ intent: "claude" }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     noOwnSignIn(api);
     // The computer finishes the sign-in as soon as the page asks.
     fakeMachinesOf.get(api)?.endLogin("login_1", { state: "done", account });
@@ -685,7 +687,7 @@ describe("the agent's no-AI card", () => {
     const state = walters(withCard({ reason: "not_signed_in" }), ADA_ID);
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) ada.brain = { kind, model: null };
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const brain = api.agents.brain;
     api.agents.brain = async (orgId, agentId) => ({
       ...(await brain(orgId, agentId)),
@@ -748,7 +750,7 @@ describe("the agent's no-AI card", () => {
     const state = walters(withCard({ reason: "not_signed_in", own: "codex" }), ADA_ID);
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) ada.brain = { kind: "codex", model: null };
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const brain = api.agents.brain;
     // The workspace's computer: nobody connected it, so its own sign-in thinks for nobody.
     api.agents.brain = async (orgId, agentId) => ({
@@ -773,7 +775,7 @@ describe("the agent's no-AI card", () => {
 
   test("the open ChatGPT panel unlocks when the runner reports Codex installed", async () => {
     const state = walters(withCard({ intent: "chatgpt" }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const brain = api.agents.brain;
     let installed = false;
     api.agents.brain = async (orgId, agentId) => {
@@ -817,7 +819,7 @@ describe("the agent's no-AI card", () => {
 
   test("a plan while the workspace's computer is on its way: it waits, for the time left; a key meanwhile", async () => {
     const state = walters(withCard({ intent: "claude" }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setSetup({ state: "preparing", step: "installing", secondsLeft: 330 });
     const brain = api.agents.brain;
     api.agents.brain = async (orgId, agentId) => ({ ...(await brain(orgId, agentId)), computer: null });
@@ -842,7 +844,7 @@ describe("the agent's no-AI card", () => {
 
   test("the workspace's computer ready and still none for her after asking again: the sign-in stops loading and says what's needed", async () => {
     const state = walters(withCard({ intent: "claude" }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setSetup({ state: "ready", machineId: "machine_1" });
     const brain = api.agents.brain;
     api.agents.brain = async (orgId, agentId) => ({ ...(await brain(orgId, agentId)), computer: null, accounts: [] });
@@ -860,7 +862,7 @@ describe("the agent's no-AI card", () => {
 
   test("its views don't load: the plan's panel says so with Tentar de novo, which asks again", async () => {
     const state = walters(withCard({ intent: "claude" }), ADA_ID);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const brain = api.agents.brain;
     let down = true;
     api.agents.brain = async (orgId, agentId) => {
@@ -976,7 +978,7 @@ describe("Conectar uma IA for an agent with no AI: what the person already has, 
    * Someone else's agent keeps the plain dialog, its picker first (`picker`).
    */
   const connectAda = async (state: State, brain: Partial<AgentBrain> = {}) => {
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const viewOf = api.agents.brain;
     api.agents.brain = async (orgId, agentId) => ({
       ...(await viewOf(orgId, agentId)),
@@ -1323,7 +1325,7 @@ describe("receipts and the live block", () => {
   test("her card and her run's end, posted while the socket still opened after a page change: they show once the channel's subscription is confirmed", async () => {
     const state = seedState({ aiStatus: aiStatus(false, ADA_ID, ATLAS_ID) });
     state.messages.push(asked([{ agentId: ADA_ID, runId: "r-noai", status: "running" }]));
-    const { sockets } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    const { sockets } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(5);
     // Read as her run started.
     expect(check().getAttribute("aria-label")).toBe("Vista por Ada. Ada está respondendo");

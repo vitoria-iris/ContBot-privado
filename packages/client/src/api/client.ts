@@ -1384,7 +1384,7 @@ export interface ApiClient {
     /** Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
     xReplies(orgId: string): Promise<XReplies>;
     /** Makes the X agent (or keeps the one there is): `create_agents`. */
-    setUpXReplies(orgId: string): Promise<XReplies>;
+    setUpXReplies(orgId: string, machineId?: string | null): Promise<XReplies>;
     /** Stops answering replies on X here; the agent stays. */
     turnOffXReplies(orgId: string): Promise<XReplies>;
     /** Standing instructions shared across every agent in the workspace. */
@@ -1596,7 +1596,7 @@ export interface ApiClient {
     createProposed(
       orgId: string,
       messageId: string,
-      options?: { test?: boolean; edits?: ProposalEdits },
+      options?: { test?: boolean; edits?: ProposalEdits; machineId?: string | null },
     ): Promise<{ agent: Agent; proposal: AgentProposal; ai: SuggestedAi["kind"]; testChannelId?: string | null }>;
     /** "Pedir a um admin" on a card the person it is for can't create (ADR 0137): to whoever may, once. */
     askProposal(orgId: string, messageId: string): Promise<AgentProposal>;
@@ -1605,7 +1605,11 @@ export interface ApiClient {
     /** Says no to it (who may create agents): the card stays, marked denied. */
     denyProposal(orgId: string, messageId: string): Promise<AgentProposal>;
     /** "Criar o time" on the right hand's team card: everything at once, or nothing and the card's `error`. */
-    createTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard; noAi?: string[] }>;
+    createTeam(
+      orgId: string,
+      messageId: string,
+      machineId?: string | null,
+    ): Promise<{ card: TeamProposalCard; noAi?: string[] }>;
     denyTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard }>;
     /** "Desfazer" on the team's receipt, within a day. */
     undoTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard }>;
@@ -1636,6 +1640,7 @@ export interface ApiClient {
       basic?: boolean,
       /** ContoBot team only: add the chosen agents its team here lacks (a team made already otherwise refuses). */
       add?: boolean,
+      machineId?: string | null,
     ): Promise<{
       channelId: string;
       messageId: string;
@@ -2096,7 +2101,7 @@ export interface ApiClient {
     /** Brings them: an agent's own connections come with it. */
     bring(
       orgId: string,
-      input: { connectionIds?: string[]; agentIds?: string[]; credentialIds?: string[] },
+      input: { connectionIds?: string[]; agentIds?: string[]; credentialIds?: string[]; machineId?: string | null },
     ): Promise<CarryResult>;
     /** The same agent in the person's other workspaces, trained as one (ADR doug-0013). */
     twins(orgId: string, agentId: string): Promise<AgentTwins>;

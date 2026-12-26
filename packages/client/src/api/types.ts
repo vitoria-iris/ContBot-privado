@@ -1532,6 +1532,8 @@ export interface AgentLookInput {
 export interface AgentInput {
   name: string;
   handle: string;
+  /** The computer it works on (docs/adr/doug-0228-new-agent-computer.md); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   role?: string;
   instructions?: string;
   /** Opt out of workspace-wide common instructions. */
@@ -7253,6 +7255,8 @@ export interface ImportItemResult {
 }
 
 export interface ImportInput {
+  /** The computer the new agents work on (docs/adr/doug-0228-new-agent-computer.md); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   bundle: MigrationBundle;
   dryRun: boolean;
   /**

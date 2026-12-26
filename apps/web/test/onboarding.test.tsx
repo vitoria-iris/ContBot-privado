@@ -11,7 +11,7 @@ import { act, cleanup, fireEvent } from "@testing-library/react";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { connectRequest } from "@/pages/onboarding/AiStep";
 import {
-  createFakeApi,
+  createFakeApiWithComputer,
   type FakeState,
   fakeAgentBrain,
   fakeMachinesOf,
@@ -180,7 +180,7 @@ const landed = (router: Router) => router.state.location.pathname;
 describe("Pessoal or Profissional", () => {
   test("the team over the title, two cards, nothing made until one is tapped", async () => {
     const state = newcomer();
-    await renderApp("/onboarding", { api: createFakeApi(state) });
+    await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(10);
     expect(heading()).toBe(TYPE);
     const forms = (selector: string) =>
@@ -208,7 +208,7 @@ describe("Pessoal or Profissional", () => {
 
   test("Pessoal: one call makes it, no company; Pular and Conectar depois open the conversation with the Doug", async () => {
     const state = newcomer();
-    const { router } = await renderApp("/onboarding", { api: createFakeApi(state) });
+    const { router } = await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(10);
     await click(button(/Pessoal/), 20);
     expect(calls(state, "orgs.create").map((c) => c.args[0])).toEqual([
@@ -229,7 +229,7 @@ describe("Pessoal or Profissional", () => {
 
   test("Profissional: the company makes it with its context; a ready-made team in one tap; then the AI and the people", async () => {
     const state = newcomer();
-    const { router } = await renderApp("/onboarding", { api: createFakeApi(state) });
+    const { router } = await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(10);
     await click(button(/Profissional/), 8);
     expect(heading()).toBe(COMPANY);
@@ -273,7 +273,7 @@ describe("Pessoal or Profissional", () => {
     const state = settingUp({ context: "Loja online.", step: "workspace" });
     state.dougTemplate = undefined;
     state.dougUnavailable = { cause: "relay_unreachable", retrying: true };
-    await renderApp("/onboarding", { api: createFakeApi(state) });
+    await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(20);
     expect(heading()).toBe(TEMPLATES);
     const away = document.querySelector(".frun__grid > .doug-away");
@@ -296,7 +296,7 @@ describe("Pessoal or Profissional", () => {
     state.dougTemplate = undefined;
     state.dougUnavailable = { cause: "relay_unreachable", retrying: true };
     state.teamTemplates = (state.teamTemplates ?? []).map((x) => ({ ...x, basic: true }));
-    await renderApp("/onboarding", { api: createFakeApi(state) });
+    await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(20);
     const cards = [...document.querySelectorAll(".frun__tpl")];
     expect(cards.length).toBeGreaterThan(0);
@@ -313,7 +313,7 @@ describe("Pessoal or Profissional", () => {
     const here = state.teamTemplates ?? [];
     state.dougTemplate = DOUG;
     state.teamTemplates = here.map((x) => ({ ...x, basic: true }));
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const read = api.agents.teamTemplates;
     api.agents.teamTemplates = async (...args) => {
       const answered = await read(...args);
@@ -331,7 +331,7 @@ describe("Pessoal or Profissional", () => {
 
   test("a workspace that thinks already never asks for an AI", async () => {
     const state = newcomer({ thinks: true });
-    const { router } = await renderApp("/onboarding", { api: createFakeApi(state) });
+    const { router } = await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(10);
     await click(button(/Pessoal/), 20);
     await click(button("Pular"), 40);
@@ -342,7 +342,7 @@ describe("Pessoal or Profissional", () => {
 describe("a workspace being set up resumes from its data", () => {
   test("a new workspace offers my other computers without granting access or blocking Skip", async () => {
     const state = settingUp({ personal: true });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const source = {
       id: "source-pc",
       name: "Mac da Ana",
@@ -393,7 +393,7 @@ describe("a workspace being set up resumes from its data", () => {
   test("a computer paired before picking the team can be assigned at the AI step without another pairing", async () => {
     const state = settingUp({ personal: true, step: "agents" });
     state.agents.push(...seedState().agents);
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const local = { id: "local-computer", name: "Studio", os: "darwin" as const, online: true };
     fakeMachinesOf.get(api)?.pair({ ...local, kind: "connected" });
     api.machines.accountMachines = async () => [
@@ -423,7 +423,7 @@ describe("a workspace being set up resumes from its data", () => {
       // An older page's step names: "brand" read as "agents".
       [{ context: "Loja online.", step: "brand" }, AI],
     ] as const) {
-      await renderApp("/onboarding", { api: createFakeApi(settingUp(opts)) });
+      await renderApp("/onboarding", { api: createFakeApiWithComputer(settingUp(opts)) });
       await settle(14);
       expect({ opts, at: heading() }).toEqual({ opts, at });
       cleanup();
@@ -436,7 +436,7 @@ describe("a workspace being set up resumes from its data", () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () => new Response("", { status: 404 })) as unknown as typeof fetch;
     try {
-      await renderApp("/onboarding", { api: createFakeApi(state) });
+      await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
       await settle(14);
       expect(heading()).toBe("Ligue o time");
       expect(calls(state, "orgs.saveOnboarding").map((c) => c.args[1])).toEqual([{ step: "plan" }]);
@@ -453,7 +453,7 @@ describe("the first screen's other cases", () => {
     if (!state.me) throw new Error("no me");
     state.me.user = { ...state.me.user, canCreateWorkspace: false, emailVerified: true };
     state.authConfig = { ...state.authConfig, supportEmail: "suporte@dougbot.app" };
-    await renderApp("/onboarding", { api: createFakeApi(state) });
+    await renderApp("/onboarding", { api: createFakeApiWithComputer(state) });
     await settle(8);
     expect([...document.querySelectorAll(".frun__note")].map((n) => n.textContent)).toEqual([
       "Novos workspaces precisam de convite por enquanto. Peça um em suporte@dougbot.app.",
@@ -464,7 +464,7 @@ describe("the first screen's other cases", () => {
 
   test("owning a workspace that waits for its plan: another is refused, with the way to that one", async () => {
     const state = newcomer();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     api.orgs.create = async () => {
       throw new ApiError(402, "org.create_unpaid", "Pay first", { orgId: "org-unpaid" });
     };
@@ -482,7 +482,7 @@ describe("the first screen's other cases", () => {
       await signOut();
       state.me = null;
     };
-    const { router } = await renderApp("/onboarding", { api: createFakeApi(state), auth });
+    const { router } = await renderApp("/onboarding", { api: createFakeApiWithComputer(state), auth });
     await settle(4);
     const me = button("Sua conta");
     me.focus();
@@ -508,7 +508,7 @@ describe("installing the plan's CLI during onboarding", () => {
   const computer = { machineId: "studio", name: "Estúdio", online: true };
   const open = async (cli: "claude" | "codex" | "antigravity" | "opencode", os = "linux", present = false) => {
     const state = settingUp({ personal: true, step: "agents" });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const machines = fakeMachinesOf.get(api);
     const { machineId: id, name } = computer;
     machines?.pair({ id: "other", name: "Outro computador", os: "windows", cliInstall: true });

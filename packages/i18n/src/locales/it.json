@@ -12771,6 +12771,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Computer",
+      "title": "Su quale computer?",
+      "lead": "I nuovi agenti lavorano lì. Puoi cambiarlo dopo.",
+      "placeholder": "Scegli un computer",
+      "choose": "Scegli il computer su cui lavorerà l'agente.",
+      "none": "Ogni agente lavora su un computer. Collegane uno per crearlo.",
+      "connect": "Collega un computer",
+      "failed": "Impossibile caricare i computer.",
+      "onItsWay": "in preparazione"
+    },
     "title": "Crea agente",
     "railOrg": "{{org}} · sei {{role}}",
     "stepsLabel": "Passaggi per creare l'agente",

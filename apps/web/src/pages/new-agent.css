@@ -45,6 +45,13 @@
 .newag__rv:first-child {
   border-top: 0;
 }
+/* A value chosen in the review itself (the computer): its field, the name on its middle, no Editar beside it. */
+.newag__rv--pick {
+  align-items: center;
+}
+.newag__rv--pick > .newag__rv-v {
+  grid-column: 2 / -1;
+}
 .newag__rv-k {
   display: flex;
   align-items: center;
@@ -71,7 +78,8 @@
   .newag__rv-k {
     grid-area: k;
   }
-  .newag__rv-v {
+  .newag__rv-v,
+  .newag__rv--pick > .newag__rv-v {
     grid-area: v;
   }
   .newag__rv > :last-child:not(.newag__rv-v) {

@@ -8488,6 +8488,18 @@ export const enRest = {
     },
   },
   newAgent: {
+    // Kept out of Trans's key union (see LooseWords).
+    computer: {
+      label: "Computer",
+      title: "Which computer?",
+      lead: "New agents work on it. You can change it later.",
+      placeholder: "Choose a computer",
+      choose: "Choose the computer the agent will work on.",
+      none: "Every agent works on a computer. Connect one to create it.",
+      connect: "Connect computer",
+      failed: "Couldn't load the computers.",
+      onItsWay: "getting ready",
+    } as LooseWords,
     title: "Create agent",
     railOrg: "{{org}} · you are {{role}}",
     stepsLabel: "Steps to create the agent",

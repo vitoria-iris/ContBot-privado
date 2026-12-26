@@ -15,7 +15,7 @@ import {
   toolsAt,
 } from "@contobot/client/lib/access-levels";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { ADA_ID, ATLAS_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
+import { ADA_ID, ATLAS_ID, createFakeApiWithComputer, ORG_ID, seedState } from "./fake-api";
 import { fakeAccessTree } from "./fakes/access";
 import { proceed, startAs } from "./new-agent-flow";
 import { renderApp, screen, settle } from "./render";
@@ -163,7 +163,7 @@ describe("one level per connector and built-in area", () => {
 
 describe("Configurações → Agentes e acesso: the matrix", () => {
   const goAccess = async (state = seedState()) => {
-    await renderApp(`/org/${ORG_ID}/settings/access`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/settings/access`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     return within(screen().getByRole("region", { name: "Acesso dos agentes" }));
   };
@@ -271,7 +271,7 @@ describe("Configurações → Agentes e acesso: the matrix", () => {
   test("members don't see it", async () => {
     const state = seedState();
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
-    await renderApp(`/org/${ORG_ID}/settings/access`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/settings/access`, { api: createFakeApiWithComputer(state) });
     await settle(6);
     expect(screen().queryByRole("region", { name: "Acesso dos agentes" })).toBeNull();
   });
@@ -280,7 +280,7 @@ describe("Configurações → Agentes e acesso: the matrix", () => {
 describe("Criar agente → connector levels", () => {
   /** Opens "Criar agente" as QA (reads GitHub) and goes to "Ferramentas e acesso". */
   const toTools = async (state = seedState()) => {
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     await renderApp(`/org/${ORG_ID}/agents/new`, { api });
     await settle(8);
     await startAs("QA");

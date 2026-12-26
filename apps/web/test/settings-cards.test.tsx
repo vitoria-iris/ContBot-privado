@@ -8,10 +8,11 @@ import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
   ATLAS_ID,
-  createFakeApi,
+  createFakeApiWithComputer,
   type FakeState,
   LODI_ID,
   meWithRole,
+  NEW_AGENT_COMPUTER,
   NOW,
   ORG_ID,
   seedDm,
@@ -119,7 +120,7 @@ const withAgentCard = (state: FakeState, card: AgentProposalCard, id = "m-iara")
 };
 
 const go = async (state: FakeState, path = `dm/agent/${LODI_ID}`) => {
-  const r = await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
+  const r = await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApiWithComputer(state) });
   await settle(8);
   return { ...r, state };
 };
@@ -480,7 +481,7 @@ describe("a new agent, on the right hand's card", () => {
     await click(within(c).getByRole("button", { name: "Criar e testar" }), 10);
     expect(state.calls.find((x) => x.method === "agents.createProposed")?.args.slice(1)).toEqual([
       "m-iara",
-      { test: true },
+      { test: true, machineId: NEW_AGENT_COMPUTER },
     ]);
     const made = state.agents.find((a) => a.handle === "iara");
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${made?.id}`);

@@ -2687,8 +2687,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return structuredClone({ purchaseLimitCents: null, ...state.instinct });
       },
       xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["dougbotapp"], canSetUp: true }),
-      setUpXReplies: async (orgId) => {
-        log("orgs.setUpXReplies", orgId);
+      setUpXReplies: async (orgId, machineId) => {
+        log("orgs.setUpXReplies", orgId, ...(machineId ? [machineId] : []));
         state.xReplies = {
           agent: { id: "agent-x", name: "X", handle: "x-agent" },
           handles: ["dougbotapp"],
@@ -3473,8 +3473,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       proposal: async (_orgId, messageId) => proposalView(messageId),
       // The right hand's team card (ADR 0137 §10): the card in its message changes as the server's does.
-      createTeam: async (orgId, messageId) => {
-        log("agents.createTeam", orgId, messageId);
+      createTeam: async (orgId, messageId, machineId) => {
+        log("agents.createTeam", orgId, messageId, ...(machineId ? [machineId] : []));
         const m = state.messages.find((x) => x.id === messageId);
         const card = m?.meta?.actionCard as TeamProposalCard | undefined;
         if (!m || !card) throw new ApiError(404, "team_proposal.not_found", "Not found");
@@ -6198,3 +6198,17 @@ export function rightHandOff(state: FakeState): RightHandApprovals {
     used: { decisionsToday: 0, newAgentsToday: 0, monthNanoUsd: 0 },
   };
 }
+
+/**
+ * `createFakeApi` in a workspace with one connected computer, where an agent can be made at all
+ * (docs/adr/doug-0228-new-agent-computer.md): the ones that think in `state.brainMachines`, else `NEW_AGENT_COMPUTER`.
+ */
+export function createFakeApiWithComputer(...args: Parameters<typeof createFakeApi>): ApiClient {
+  const api = createFakeApi(...args);
+  const thinking = (args[0]?.brainMachines ?? []).map((m) => ({ id: m.machineId, name: m.name, online: m.online }));
+  const computers = thinking.length ? thinking : [{ id: NEW_AGENT_COMPUTER, name: "Servidor do escritório" }];
+  for (const computer of computers) fakeMachinesOf.get(api)?.pair(computer);
+  return api;
+}
+
+export const NEW_AGENT_COMPUTER = "mac-office";

@@ -32,6 +32,7 @@ import {
   syncOrgMarketplaceInstalls,
   TooManyError,
   unshareMarketplaceListing,
+  withAgentComputer,
 } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { sessionUser } from "../../auth";
@@ -43,6 +44,7 @@ import {
   createAppRouter,
   errors,
   json,
+  newAgentMachineId,
   noContent,
   OrgParams,
   requireSession,
@@ -542,6 +544,7 @@ export function marketplaceRoutes(deps: AppDeps) {
             includeKnowledge: z.boolean().optional(),
             autoUpdate: z.boolean().optional(),
             locale: z.string().max(20).optional(),
+            machineId: newAgentMachineId,
           }),
         ),
       },
@@ -549,8 +552,10 @@ export function marketplaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, itemId } = c.req.valid("param");
-      const input = c.req.valid("json");
-      const result = await importMarketplaceBot(marketplaceDeps(), c.get("user").id, orgId, itemId, input);
+      const { machineId, ...input } = c.req.valid("json");
+      const result = await withAgentComputer(machineId, () =>
+        importMarketplaceBot(marketplaceDeps(), c.get("user").id, orgId, itemId, input),
+      );
       return c.json(
         {
           agent: {
@@ -595,6 +600,7 @@ export function marketplaceRoutes(deps: AppDeps) {
             project: z.string().trim().min(1).max(OPERATION_PROJECT_MAX),
             startNow: z.boolean().optional(),
             locale: z.string().max(20).optional(),
+            machineId: newAgentMachineId,
           }),
         ),
       },
@@ -602,13 +608,15 @@ export function marketplaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, itemId } = c.req.valid("param");
-      const input = c.req.valid("json");
-      const result = await installMarketplaceOperation(
-        { ...marketplaceDeps(), pubsub: deps.adapters.pubsub },
-        c.get("user").id,
-        orgId,
-        itemId,
-        input,
+      const { machineId, ...input } = c.req.valid("json");
+      const result = await withAgentComputer(machineId, () =>
+        installMarketplaceOperation(
+          { ...marketplaceDeps(), pubsub: deps.adapters.pubsub },
+          c.get("user").id,
+          orgId,
+          itemId,
+          input,
+        ),
       );
       return c.json(result, 201);
     },
@@ -1076,6 +1084,7 @@ export function marketplaceRoutes(deps: AppDeps) {
             handle: z.string().trim().min(1).max(40).optional(),
             agentIds: z.array(z.uuid()).max(200).optional(),
             locale: z.string().max(20).optional(),
+            machineId: newAgentMachineId,
           }),
         ),
       },
@@ -1096,13 +1105,9 @@ export function marketplaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, shareId } = c.req.valid("param");
-      const added = await importSharedMarketplaceItem(
-        marketplaceDeps(),
-        c.get("user").id,
-        orgId,
-        shareId,
-        c.req.valid("json"),
-        feedSource,
+      const { machineId, ...input } = c.req.valid("json");
+      const added = await withAgentComputer(machineId, () =>
+        importSharedMarketplaceItem(marketplaceDeps(), c.get("user").id, orgId, shareId, input, feedSource),
       );
       return c.json(
         added.kind === "bot"

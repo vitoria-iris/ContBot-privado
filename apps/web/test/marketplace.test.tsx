@@ -11,9 +11,10 @@ import { marketplaceWords } from "@/components/marketplace/words";
 import {
   ADA_ID,
   ATLAS_ID,
-  createFakeApi,
+  createFakeApiWithComputer,
   type FakeState,
   fakeMarketplaceOf,
+  NEW_AGENT_COMPUTER,
   ORG_ID,
   seedState,
   withChatPrefs,
@@ -38,7 +39,7 @@ async function open({
   state?: FakeState;
   set?: (fake: FakeMarketplace) => void;
 } = {}) {
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   set?.(fake);
   const app = await renderApp(`/org/${ORG_ID}/marketplace${path}`, { api });
@@ -211,7 +212,7 @@ describe("the page", () => {
 
   test("a failed read says so and tries again", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const { catalog } = api.marketplace;
     api.marketplace.catalog = async () => {
       throw new ApiError(500, "internal", "boom");
@@ -239,7 +240,9 @@ describe("importing a bot", () => {
   test("one click imports it, says what came and turns the card into the bot's link", async () => {
     const { state, router } = await open();
     await press(inCard("Maia"), "Importar bot Maia");
-    expect(calls(state, "marketplace.importBot")).toEqual([[ORG_ID, "builtin-bot-maia", { locale: "pt-BR" }]]);
+    expect(calls(state, "marketplace.importBot")).toEqual([
+      [ORG_ID, "builtin-bot-maia", { locale: "pt-BR", machineId: NEW_AGENT_COMPUTER }],
+    ]);
     const toast = document.querySelector(".ac-toast--success") as HTMLElement;
     expect(toast.textContent).toContain("importado com 2 skills e 2 conhecimentos");
     const made = state.agents.find((a) => a.handle === "maia") as Agent;
@@ -304,7 +307,14 @@ describe("importing a bot", () => {
       [
         ORG_ID,
         "builtin-bot-maia",
-        { name: "Maia Dois", handle: "maia-dois", includeSkills: true, includeKnowledge: false, locale: "pt-BR" },
+        {
+          name: "Maia Dois",
+          handle: "maia-dois",
+          includeSkills: true,
+          includeKnowledge: false,
+          locale: "pt-BR",
+          machineId: NEW_AGENT_COMPUTER,
+        },
       ],
     ]);
     expect(screen().queryByRole("dialog")).toBeNull();
@@ -592,7 +602,7 @@ describe("publishing", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) Object.assign(ada, { canManage: false, canEdit: false, seesDetails: true });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const { router } = await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api });
     await settle(8);
     expect(screen().getByText("Template do Marketplace")).toBeTruthy();
@@ -626,7 +636,7 @@ describe("publishing", () => {
     cleanup();
     const hiddenState = seedState();
     if (hiddenState.me?.organizations[0]) hiddenState.me.organizations[0].hiddenTools = ["marketplace"];
-    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api: createFakeApi(hiddenState) });
+    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api: createFakeApiWithComputer(hiddenState) });
     await settle(8);
     expect(screen().queryByText("Template do Marketplace")).toBeNull();
   });
@@ -636,7 +646,7 @@ describe("publishing", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) Object.assign(ada, { canManage: false, seesDetails: true });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api });
     await settle(8);
     const rules = screen().getByRole("region", { name: "Regras" });
@@ -650,7 +660,7 @@ describe("publishing", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) Object.assign(ada, { canManage: false, seesDetails: true });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api });
     await settle(8);
     const moreTrigger = screen().getAllByRole("button", { name: "Mais ações" })[0] as HTMLElement;
@@ -664,7 +674,7 @@ describe("publishing", () => {
     cleanup();
     const skillState = seedState();
     if (skillState.me?.organizations[0]) skillState.me.organizations[0].role = "member";
-    const skillApi = createFakeApi(skillState);
+    const skillApi = createFakeApiWithComputer(skillState);
     await renderApp(`/org/${ORG_ID}/settings/skills`, { api: skillApi });
     await settle(8);
     fireEvent.click(screen().getByRole("radio", { name: /Equipe/ }));
@@ -780,7 +790,7 @@ describe("provenance and safe 3-way updates", () => {
       lastSync: null,
     };
 
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api });
     await settle(8);
 
@@ -807,7 +817,7 @@ describe("provenance and safe 3-way updates", () => {
 
   test("skills list and sheet display Marketplace provenance and trigger safe sync and auto-update", async () => {
     const skillState = seedState();
-    const skillApi = createFakeApi(skillState);
+    const skillApi = createFakeApiWithComputer(skillState);
     const seedSkill = (await skillApi.skills.list(ORG_ID))[0];
     if (!seedSkill) throw new Error("Expected at least one seeded skill");
     const listing = await skillApi.marketplace.publishSkill(ORG_ID, {

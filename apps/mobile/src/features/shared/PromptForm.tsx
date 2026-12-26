@@ -55,6 +55,7 @@ export function PromptForm({
   icon,
   initial = "",
   allowEmpty = false,
+  blocked = false,
   limit,
   children,
   onSubmit,
@@ -67,6 +68,8 @@ export function PromptForm({
   icon?: IconName;
   initial?: string;
   allowEmpty?: boolean;
+  /** Something in `children` is still to be answered: Send waits. */
+  blocked?: boolean;
   /** How much the answer holds (the server's own limit): Send waits while it is past it. */
   limit?: TextLimit;
   /** Extra rows between the text and the button (who does it, where). */
@@ -77,7 +80,7 @@ export function PromptForm({
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const submit = async () => {
-    if (busy || (!allowEmpty && !text.trim()) || overLimit(text, limit)) return;
+    if (busy || blocked || (!allowEmpty && !text.trim()) || overLimit(text, limit)) return;
     setBusy(true);
     try {
       await onSubmit(text.trim());
@@ -110,7 +113,7 @@ export function PromptForm({
         {...(icon ? { icon } : {})}
         label={submitLabel}
         loading={busy}
-        disabled={(!allowEmpty && !text.trim()) || overLimit(text, limit)}
+        disabled={blocked || (!allowEmpty && !text.trim()) || overLimit(text, limit)}
         onPress={() => void submit()}
       />
     </>

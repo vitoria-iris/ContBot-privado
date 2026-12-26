@@ -116,6 +116,7 @@ import { ConnectorIcon } from "@/components/connector-icon";
 import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
 import { MailIcon } from "@/components/MailConnect";
 import { useMediaQuery } from "@/components/NavDrawer";
+import { NewAgentComputerField, useNewAgentComputer } from "@/components/NewAgentComputer";
 import { AppsPickerDialog } from "@/components/new-agent/AppsPicker";
 import { useOrg } from "@/components/org-context";
 import { InstallSkillDialog, SkillPicker } from "@/components/Skills";
@@ -220,6 +221,8 @@ interface SavedDraft {
   skillIds: string[] | null;
   channelIds: string[];
   owner: string;
+  /** The computer chosen for it, or `NO_COMPUTER` (the workspace's own, on its way). */
+  computer?: string | null;
   audience: AgentAudience;
   model: string;
   plan: PlanChoice | null;
@@ -480,6 +483,13 @@ function NewAgentFlow({
     [models.data, credentials.data, platform.data],
   );
   const usable = useMemo(() => usableModels(choices), [choices]);
+  const ownerId = owner === NO_OWNER ? null : owner;
+  // The computer it works on (docs/adr/doug-0228-new-agent-computer.md); a proposal's plan already names one.
+  const computer = useNewAgentComputer({
+    kept: was?.computer,
+    preferred: draft?.ai.kind === "account" ? draft.ai.machineId : null,
+  });
+  const computerId = computer.machineId;
   const held = usePlanHold() !== null;
   const edition = useComputerEdition(org.id);
   // "Quem pensa": what the agent's page offers, every plan on every computer that runs it, in one list.
@@ -487,26 +497,30 @@ function NewAgentFlow({
     () =>
       brainPickOptions(t, locale, {
         api: choices,
-        machines: brainMachines.data ?? [],
-        accounts: aiAccounts.data?.accounts ?? [],
+        // What it thinks with is on its own computer: a plan on another one isn't offered.
+        machines: (brainMachines.data ?? []).filter((m) => computerId === null || m.machineId === computerId),
+        accounts: (aiAccounts.data?.accounts ?? []).filter((a) => computerId === null || a.machineId === computerId),
         ownerIsMe: owner === me.user.id,
         held,
         edition,
       }),
-    [t, locale, choices, brainMachines.data, aiAccounts.data, owner, me.user.id, held, edition],
+    [t, locale, choices, brainMachines.data, aiAccounts.data, owner, me.user.id, held, edition, computerId],
   );
   const taken = useMemo(() => takenHandles(agents.data ?? [], members.data ?? []), [agents.data, members.data]);
 
   // What it starts thinking with (ADR 0094): the last setup saved or used on other agents, where it can think for it.
-  const startOf = (ownerId: string | null): NewAgentStart | null =>
-    from
-      ? null
-      : newAgentStart(lastSetup.data, {
-          ownerIsMe: ownerId === me.user.id,
-          admin: can(org, "manage_agents"),
-          usable,
-          keys: credentials.data ?? [],
-        });
+  const startOf = (ownerId: string | null): NewAgentStart | null => {
+    if (from) return null;
+    const start = newAgentStart(lastSetup.data, {
+      ownerIsMe: ownerId === me.user.id,
+      admin: can(org, "manage_agents"),
+      usable,
+      keys: credentials.data ?? [],
+    });
+    // The last setup thinks on another computer than the one chosen: nothing to start from here.
+    if (start && start.brain !== "model" && computerId !== null && start.machineId !== computerId) return null;
+    return start;
+  };
   const startWith = (start: NewAgentStart | null) => {
     const api = start?.brain === "model" ? start : null;
     setModel(api?.model ?? AUTO);
@@ -535,6 +549,14 @@ function NewAgentFlow({
     started.current = true;
     startWith(startOf(me.user.id));
   }, [startsReady]);
+
+  // Its computer changed under a plan of another one: it thinks with what this computer has.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on each computer
+  useEffect(() => {
+    if (!plan || computerId === null || plan.machineId === computerId) return;
+    setAiPicked(false);
+    startWith(startOf(ownerId));
+  }, [computerId, plan?.machineId]);
 
   // Defaults once the data arrives: the skills on for new agents, the levels.
   useEffect(() => {
@@ -569,6 +591,7 @@ function NewAgentFlow({
       skillIds: skillIds ? [...skillIds] : null,
       channelIds: [...channelIds],
       owner,
+      computer: computer.value,
       audience,
       model,
       plan,
@@ -588,7 +611,6 @@ function NewAgentFlow({
     () => new Set(connectedList.flatMap((i) => (i.def ? [i.def.id] : []))),
     [connectedList],
   );
-  const ownerId = owner === NO_OWNER ? null : owner;
   // Alone, both are the person's and leave the screen while they hold that: mine, answering only me.
   const ownerHidden = solo && ownerId === me.user.id;
   const audienceHidden = ownerHidden && audience.mode === "owner";
@@ -644,6 +666,7 @@ function NewAgentFlow({
     modelOk:
       plan !== null || connectPlan !== null || connectAfter || (isAuto(model) ? usable.size > 0 : usable.has(model)),
     instructionsTooLong: overLimit(instructions, instructionsLimit),
+    computerOk: computer.ready,
   };
   const errors = tried.has(step) ? stepErrors(step, check) : [];
   const errorOf = (field: DraftError["field"]) => errors.find((e) => e.field === field);
@@ -653,6 +676,8 @@ function NewAgentFlow({
   const errorText = (e: DraftError): string => {
     if (e.field === "role") return t("newAgent.errors.roleRequired");
     if (e.field === "name") return t("newAgent.errors.nameRequired");
+    if (e.field === "computer")
+      return t(computer.state === "none" ? "newAgent.computer.none" : "newAgent.computer.choose");
     if (e.field === "handle") {
       if (e.code === "taken")
         return t("newAgent.errors.handleTaken", { handle, suggestion: freeHandle(handle, taken) });
@@ -761,6 +786,7 @@ function NewAgentFlow({
     const agent = await create.mutateAsync({
       name: name.trim(),
       handle,
+      machineId: computerId,
       role: role && role !== "custom" ? t(`newAgent.roles.${role}.name`) : roleText.trim(),
       instructions,
       model,
@@ -781,12 +807,11 @@ function NewAgentFlow({
     });
     // Made: the Doug carries it into the team (docs/adr/doug-0060-animations.md, addendum 2026-11-30).
     showAgentMade(agent.name, agent.appearance?.color);
-    // A plan thinks on its computer: the agent goes there, then thinks with it (an automatic model stays automatic).
+    // It is on its plan's computer already: it thinks with it from there (an automatic model stays automatic).
     // The agent exists either way: if the plan can't be saved now it stays on the API, and its page says so.
     let signIn = false;
     if (plan) {
       try {
-        await api.sandbox.setTarget(org.id, agent.id, plan.machineId);
         await api.agents.setBrain(
           org.id,
           agent.id,
@@ -924,6 +949,7 @@ function NewAgentFlow({
     startWith(startOf(me.user.id));
     setAiPicked(false);
     setWithAutonomy(true);
+    computer.pick(null);
     setBudget("");
     scrollTop();
   };
@@ -1312,6 +1338,19 @@ function NewAgentFlow({
           </div>
         </Card>
         <div className="newag__sect">
+          <div className="ac-hintline">
+            <h2>
+              <Icon name="computer" />
+              {t("newAgent.computer.label")}
+            </h2>
+            <InfoHint name={t("common.about", { label: t("newAgent.computer.label") })}>
+              {t("newAgent.computer.lead")}
+            </InfoHint>
+          </div>
+        </div>
+        <NewAgentComputerField computer={computer} invalid={Boolean(errorOf("computer"))} />
+        {computer.state !== "none" && errorLine(errorOf("computer"))}
+        <div className="newag__sect">
           <h2>{t("newAgent.look")}</h2>
           <Button
             size="sm"
@@ -1670,6 +1709,8 @@ function NewAgentFlow({
                 return;
               }
               setConnectPlan(null);
+              // Picked before the computer (a proposal's review): the plan's is the agent's.
+              if (computerId === null) computer.pick(p.machineId);
               setPlan({
                 kind: p.kind,
                 machineId: p.machineId,
@@ -1801,6 +1842,16 @@ function NewAgentFlow({
                 </span>
               </>,
             )}
+            {/* Chosen right here: a proposal opens on this step. */}
+            <div className="newag__rv newag__rv--pick">
+              <span className="newag__rv-k">
+                <Icon name="computer" size={16} />
+                {t("newAgent.computer.label")}
+              </span>
+              <div className="newag__rv-v">
+                <NewAgentComputerField computer={computer} />
+              </div>
+            </div>
             {row(
               "instructions",
               "document",

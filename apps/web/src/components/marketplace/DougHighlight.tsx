@@ -4,6 +4,7 @@ import { Button, Card, Chip, GroupHeading, matchesWords } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { DougUnavailable } from "@/components/DougUnavailable";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
@@ -25,6 +26,7 @@ export function DougHighlight({ query, canAdd }: { query: string; canAdd: boolea
   const doug = useDougTemplate(org.id, i18n.language);
   const away = useDougUnavailable(org.id, i18n.language);
   const apply = useApplyTeamTemplate(org.id);
+  const chooseComputer = useChooseComputer();
   const [adding, setAdding] = useState<string | null>(null);
   const missing = missingDougAgents(doug.data).filter(
     (m) => !query.trim() || matchesWords([m.name, m.handle, m.role, m.line].join(" "), query),
@@ -37,10 +39,12 @@ export function DougHighlight({ query, canAdd }: { query: string; canAdd: boolea
       </section>
     );
   if (missing.length === 0) return null;
-  const add = (m: (typeof missing)[number]) => {
+  const add = async (m: (typeof missing)[number]) => {
+    const on = await chooseComputer(org.id);
+    if (!on) return;
     setAdding(m.handle);
     apply.mutate(
-      { templateId: "doug", locale: i18n.language, handles: m.adds, add: true },
+      { templateId: "doug", locale: i18n.language, handles: m.adds, add: true, ...on },
       {
         onSuccess: (out) => {
           if (out.state === "created") toast.show(w.doug.added(m.name));

@@ -36,6 +36,7 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useAuth } from "@/auth/context";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { DeleteAccountDialog } from "@/components/DeleteAccount";
 import { DeleteWorkspaceDialog } from "@/components/DeleteWorkspace";
 import { BootSplash } from "@/components/DougScreens";
@@ -209,6 +210,7 @@ export function OnboardingPage() {
   const dougAway = useDougUnavailable(orgId ?? "", i18n.language, onTemplates && !personal);
   const choices = templateChoices(personal ? null : (doug.data ?? null), gallery.data ?? [], company.business);
   const apply = useApplyTeamTemplate(orgId ?? "");
+  const chooseComputer = useChooseComputer();
   // A company's Doug team comes agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06).
   const picking = !personal && (doug.data?.members.length ?? 0) > 0;
   const [applying, setApplying] = useState<string | null>(null);
@@ -346,13 +348,15 @@ export function OnboardingPage() {
   });
 
   /** A ready-made team, or the Doug team's agents checked one by one (`handles`, added to what is here). */
-  const pickTemplate = (id: string, handles?: string[]) => {
+  const pickTemplate = async (id: string, handles?: string[]) => {
     if (!orgId || applying) return;
+    const on = await chooseComputer(orgId);
+    if (!on) return;
     setApplying(id);
     apply.mutate(
       handles
-        ? { templateId: id, locale: i18n.language, handles, add: true }
-        : { templateId: id, locale: i18n.language, basic: choices.find((c) => c.id === id)?.basic },
+        ? { templateId: id, locale: i18n.language, handles, add: true, ...on }
+        : { templateId: id, locale: i18n.language, basic: choices.find((c) => c.id === id)?.basic, ...on },
       {
         onSuccess: (out) => {
           setApplying(null);

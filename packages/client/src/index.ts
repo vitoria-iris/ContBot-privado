@@ -17,6 +17,7 @@ export * from "./api/http";
 export * from "./api/http-client";
 export * from "./api/keys";
 export * from "./api/missions";
+export * from "./api/new-agent-computer";
 export * from "./api/outbox";
 export * from "./api/portal-queries";
 export * from "./api/queries";

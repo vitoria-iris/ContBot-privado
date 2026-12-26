@@ -19,7 +19,7 @@ import {
 } from "@/lib/new-agent";
 import { aiSelect, chooseAi, payWith } from "./ai-picker";
 import {
-  createFakeApi,
+  createFakeApiWithComputer,
   ENG_ID,
   fakeMachinesOf,
   fakeMailOf,
@@ -50,7 +50,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-const open = async (state = seedState(), api = createFakeApi(state)) => {
+const open = async (state = seedState(), api = createFakeApiWithComputer(state)) => {
   await renderApp(`/org/${ORG_ID}/agents/new`, { api });
   await settle(8);
   return state;
@@ -105,7 +105,9 @@ describe("Criar agente: steps", () => {
   });
 
   test("opened from a channel, × and Cancelar go back to that channel, as it was", async () => {
-    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?m=m-1`, { api: createFakeApi(seedState()) });
+    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?m=m-1`, {
+      api: createFakeApiWithComputer(seedState()),
+    });
     await settle(6);
     await act(() => router.navigate({ to: "/org/$orgId/agents/new", params: { orgId: ORG_ID } }));
     await settle(8);
@@ -174,7 +176,7 @@ describe("Criar agente: steps", () => {
 
   test("an app's account or its server's host sits under its name, inside the row; every row has the same shape", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // The worst case: a long name over a long host, beside an app with nothing under its name.
     const HOST = "mcp.painel-de-vendas-e-atendimento-da-filial-sul.example.com";
     await api.customConnectors.connect(ORG_ID, {
@@ -275,7 +277,7 @@ describe("Criar agente: steps", () => {
   });
 
   test("from a channel's Adicionar (?channel=): that channel stays picked beside the role's", async () => {
-    await renderApp(`/org/${ORG_ID}/agents/new?channel=${GENERAL_ID}`, { api: createFakeApi(seedState()) });
+    await renderApp(`/org/${ORG_ID}/agents/new?channel=${GENERAL_ID}`, { api: createFakeApiWithComputer(seedState()) });
     await settle(8);
     await startAs("QA");
     await proceed(3);
@@ -583,7 +585,7 @@ describe("Criar agente: what gets created", () => {
     defaultModel: null,
   });
 
-  test("plan: with no key, Claude Code on a computer can think; the agent moves there and thinks with it", async () => {
+  test("plan: with no key, Claude Code on a computer can think; the agent is made there and thinks with it", async () => {
     const state = seedState();
     state.credentials = [];
     state.platformKey = false;
@@ -595,7 +597,7 @@ describe("Criar agente: what gets created", () => {
         options: [plan("claude_code", true), plan("codex", false)],
       },
     ];
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // The Mac mini is his, its Claude Code signed in there: its own sign-in thinks for his agents.
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [],
@@ -645,7 +647,8 @@ describe("Criar agente: what gets created", () => {
     await click(screen().getByRole("button", { name: "Criar Eva" }));
     await settle(8);
     const agentId = state.agents.find((a) => a.handle === "eva")?.id;
-    expect(state.calls.find((c) => c.method === "sandbox.setTarget")?.args).toEqual([ORG_ID, agentId, "machine_mini"]);
+    expect(createdWith(state)?.machineId).toBe("machine_mini");
+    expect(state.calls.some((c) => c.method === "sandbox.setTarget")).toBe(false);
     expect(state.calls.find((c) => c.method === "agents.setBrain")?.args).toEqual([
       ORG_ID,
       agentId,
@@ -709,7 +712,7 @@ describe("Criar agente: what gets created", () => {
   test("no AI yet: the plan connected in place is for the agent being made, never one they already have", async () => {
     const state = noAi();
     for (const a of state.agents) a.ownerUserId = "u-walter";
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [],
       computers: [
@@ -739,8 +742,9 @@ describe("Criar agente: what gets created", () => {
     state.agents = [];
     // The workspace's key is OpenAI's: Claude's models need a Claude key until a Claude plan is here.
     state.credentials = state.credentials.map((c) => ({ ...c, provider: "openai", label: "OpenAI da Acme" }));
-    state.brainMachines = [];
-    const api = createFakeApi(state);
+    // The Mac mini is the workspace's only computer, with nothing that thinks on it yet.
+    state.brainMachines = [{ machineId: "machine_mini", name: "Mac mini", online: true, options: [] }];
+    const api = createFakeApiWithComputer(state);
     const mini = {
       machineId: "machine_mini",
       name: "Mac mini",
@@ -839,7 +843,7 @@ describe("Criar agente: what gets created", () => {
     state.brainMachines = [
       { machineId: "machine_mini", name: "Mac mini", online: true, options: [plan("claude_code", true)] },
     ];
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [
         {
@@ -894,7 +898,7 @@ describe("Criar agente: what gets created", () => {
     state.brainMachines = [
       { machineId: "machine_mini", name: "Mac mini", online: true, options: [plan("claude_code", true)] },
     ];
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [
         {
@@ -932,7 +936,7 @@ describe("Criar agente: what gets created", () => {
     ]);
   });
 
-  test("plan: with more than one computer, each plan's heading names its own", async () => {
+  test("plan: with more than one computer, one is chosen first and only its plans are offered", async () => {
     const state = seedState();
     state.brainMachines = [
       {
@@ -950,10 +954,15 @@ describe("Criar agente: what gets created", () => {
     ];
     await open(state);
     await startAs("Assistente");
+    // Several computers: none is taken by itself, and the step doesn't go on without one.
+    await proceed();
+    expect(title()).toBe("Quem é");
+    expect(screen().getByRole("alert").textContent).toBe("Escolha o computador em que o agente vai trabalhar.");
+    await pick(screen().getByRole("combobox", { name: "Computador" }), /Mac mini/);
     await proceed(4);
     const list = await openBrain();
+    // Only what thinks on the chosen computer: a plan never takes the agent to another one.
     expect(groupNames(list).filter((g) => g?.startsWith("Plano do"))).toEqual([
-      "Plano do Claude · MacBook",
       "Plano do Claude · Mac mini · offline",
       "Plano do ChatGPT",
     ]);
@@ -989,7 +998,7 @@ describe("Criar agente: what gets created", () => {
         options: [plan("claude_code", true), plan("codex", false)],
       },
     ];
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [
         {
@@ -1178,7 +1187,7 @@ describe("Criar agente: what gets created", () => {
       ownSignIn: true,
       effort: "high",
     };
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     fakeMachinesOf.get(api)?.setAiAccounts({
       accounts: [],
       computers: [
@@ -1219,7 +1228,7 @@ describe("Criar agente: what gets created", () => {
   test("the last setup still arriving when the role is picked: it starts there once it comes", async () => {
     const state = seedState();
     state.newAgentSetup = { brain: "model", model: "claude-opus-5-5", key: null, contextTokens: null };
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     let arrive = () => {};
     const arrived = new Promise<void>((resolve) => {
       arrive = resolve;
@@ -1385,7 +1394,7 @@ describe("Criar agente: what gets created", () => {
 
   test("my connected mailboxes are in 'Ferramentas e acesso', off by default; the chosen level is saved", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const mail = fakeMailOf.get(api);
     if (!mail) throw new Error("no mail fake");
     const box = (id: string, address: string, ownerUserId: string | null) => ({
@@ -1468,7 +1477,7 @@ describe("Criar agente: what gets created", () => {
         r.querySelector(label)?.textContent,
         r.querySelector(value)?.textContent,
       ]);
-    expect(labelled(".newag__review .newag__rv", ".newag__rv-k", ".newag__rv-v").slice(5, 7)).toEqual([
+    expect(labelled(".newag__review .newag__rv", ".newag__rv-k", ".newag__rv-v").slice(6, 8)).toEqual([
       ["Responsável", "João"],
       ["Quem pode falar", "Walter e João"],
     ]);
@@ -1538,7 +1547,7 @@ describe("Criar agente: what gets created", () => {
 
   test("a save refused once the agent exists is said, and the flow still ends on the agent, without the channel", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     api.agents.setChannels = async () => {
       throw new ApiError(403, "forbidden", "Forbidden");
     };
@@ -1913,12 +1922,14 @@ describe("new-agent rules", () => {
       audience: { mode: "everyone" as const, userIds: [] },
       budget: "",
       modelOk: true,
+      computerOk: true,
     };
     expect(stepErrors("role", { ...base, role: null })).toEqual([{ field: "role", code: "required" }]);
     expect(stepErrors("identity", { ...base, name: " ", handle: "ada" })).toEqual([
       { field: "name", code: "required" },
       { field: "handle", code: "taken" },
     ]);
+    expect(stepErrors("identity", { ...base, computerOk: false })).toEqual([{ field: "computer", code: "required" }]);
     expect(stepErrors("where", { ...base, ownerUserId: null, audience: { mode: "owner", userIds: [] } })).toEqual([
       { field: "audience", code: "noOwner" },
     ]);
