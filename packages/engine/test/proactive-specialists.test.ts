@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@contobot/db";
+import { countQueries, eq, schema } from "@contobot/db";
 import {
   activateDougTeamProactivity,
   asksGatedAction,
@@ -23,7 +23,7 @@ import {
   updateIssue,
   worthThresholdOf,
 } from "../src";
-import { type Fixture, setup } from "./fixtures";
+import { addMember, type Fixture, setup } from "./fixtures";
 import { giveMail, imapAccount, mailSetup } from "./mail-fixtures";
 import { fire, minutesFromNow } from "./routine-fixtures";
 
@@ -387,6 +387,166 @@ describe("expanded ROUTINE_EVENTS and sweepProactiveRoutineEvents", () => {
     expect(secondSweep.calendarStartingSoon).toBe(0);
     expect(secondSweep.issueOverdue).toBe(0);
     expect(secondSweep.whatsappUnanswered).toBe(0);
+  });
+
+  const now = new Date();
+  const day = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+  const listen = (event: "issue.overdue" | "kanban.card_stale" | "kanban.card_due_soon", name: string = event) =>
+    createRoutine(deps(), f.owner.id, f.org.id, {
+      name,
+      agentId: f.agent.id,
+      prompt: "Veja o que venceu.",
+      trigger: { type: "event", event },
+      target: { type: "dm" },
+    });
+  const overdueIssues = async (count: number, from = 0) => {
+    await f.db.insert(schema.issues).values(
+      Array.from({ length: count }, (_, i) => ({
+        orgId: f.org.id,
+        number: 1000 + from + i,
+        title: `Tarefa ${from + i}`,
+        status: "todo" as const,
+        dueDate: day(-2),
+        createdByType: "person" as const,
+        createdById: f.owner.id,
+      })),
+    );
+  };
+  const cards = async (listId: string, boardId: string, count: number, due: string | null, staleDays: number) => {
+    const at = new Date(now.getTime() - staleDays * 86_400_000);
+    await f.db.insert(schema.kanbanCards).values(
+      Array.from({ length: count }, (_, i) => ({
+        orgId: f.org.id,
+        boardId,
+        listId,
+        title: `Card ${i}`,
+        due,
+        stageEnteredAt: at,
+        updatedAt: at,
+        createdByType: "person" as const,
+        createdById: f.owner.id,
+      })),
+    );
+  };
+  /** Every key a routine got, one per event however many were gathered in a run. */
+  const keysGot = async (routineId: string) => {
+    const runs = await f.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, routineId));
+    return runs.flatMap((r) => (r.event as { dedupeKeys?: string[] }).dedupeKeys ?? []);
+  };
+
+  test("a sweep over things already fired costs the same however many they are, and a later routine still gets all", async () => {
+    f = await setup();
+    const board = await createBoard(deps(), { type: "person", userId: f.owner.id }, f.org.id, {
+      name: "Operação",
+      lists: ["A fazer"],
+    });
+    const listId = board.lists[0]?.id ?? "";
+    const first = await listen("issue.overdue");
+    await listen("kanban.card_stale");
+    await listen("kanban.card_due_soon");
+    await overdueIssues(3);
+    await cards(listId, board.id, 3, null, 30);
+    await cards(listId, board.id, 2, day(1), 0);
+
+    expect(await sweepProactiveRoutineEvents(deps(), { now })).toMatchObject({
+      issueOverdue: 3,
+      kanbanStale: 3,
+      kanbanDueSoon: 2,
+    });
+    const few = await countQueries(() => sweepProactiveRoutineEvents(deps(), { now }));
+    expect(few.result).toMatchObject({ issueOverdue: 0, kanbanStale: 0, kanbanDueSoon: 0 });
+
+    await overdueIssues(9, 3);
+    await cards(listId, board.id, 9, null, 40);
+    await cards(listId, board.id, 9, day(1), 0);
+    expect(await sweepProactiveRoutineEvents(deps(), { now })).toMatchObject({
+      issueOverdue: 9,
+      kanbanStale: 9,
+      kanbanDueSoon: 9,
+    });
+    // Later things joined the run still waiting: their keys are only in its event, and count as seen.
+    const waiting = await f.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, first.id));
+    expect(waiting).toHaveLength(1);
+    expect(await keysGot(first.id)).toHaveLength(12);
+    const many = await countQueries(() => sweepProactiveRoutineEvents(deps(), { now }));
+    expect(many.result).toMatchObject({ issueOverdue: 0, kanbanStale: 0, kanbanDueSoon: 0 });
+    expect(many.queries).toBe(few.queries);
+
+    // Made after everything fired: it gets each thing already overdue or stale, once; the first ones get nothing.
+    const late = await listen("issue.overdue", "Cobrança");
+    const lateStale = await listen("kanban.card_stale", "Parados");
+    expect(await sweepProactiveRoutineEvents(deps(), { now })).toMatchObject({
+      issueOverdue: 12,
+      kanbanStale: 12,
+      kanbanDueSoon: 0,
+    });
+    expect(await keysGot(late.id)).toHaveLength(12);
+    expect(await keysGot(lateStale.id)).toHaveLength(12);
+    expect(await keysGot(first.id)).toHaveLength(12);
+
+    // Any status counts as seen; a new due date is a new event, for both routines.
+    await f.db.update(schema.routineRuns).set({ status: "failed", finishedAt: now });
+    expect((await sweepProactiveRoutineEvents(deps(), { now })).issueOverdue).toBe(0);
+    await f.db
+      .update(schema.issues)
+      .set({ dueDate: day(-1) })
+      .where(eq(schema.issues.number, 1000));
+    expect((await sweepProactiveRoutineEvents(deps(), { now })).issueOverdue).toBe(2);
+  });
+
+  test("a chat hidden from one routine's creator still reaches the other, and fires once the creator can see it", async () => {
+    f = await setup();
+    const lia = await addMember(f.db, f.org.id, "member", "lia");
+    await f.db
+      .update(schema.agents)
+      .set({ editorUserIds: [lia.id] })
+      .where(eq(schema.agents.id, f.agent.id));
+    const chatRoutine = (userId: string) =>
+      createRoutine(deps(), userId, f.org.id, {
+        name: `WhatsApp ${userId}`,
+        agentId: f.agent.id,
+        prompt: "Prepare a resposta.",
+        trigger: { type: "event", event: "whatsapp.chat_unanswered" },
+        target: { type: "dm" },
+      });
+    const hidden = await chatRoutine(lia.id);
+    const sees = await chatRoutine(f.owner.id);
+    const [account] = await f.db
+      .insert(schema.whatsappAccounts)
+      .values({
+        orgId: f.org.id,
+        label: "Suporte WA",
+        phone: "5511977770000",
+        status: "connected",
+        instanceId: "inst-wa-3",
+        tokenCiphertext: "c",
+        wrappedDataKey: "w",
+        kekId: "k",
+        hookHash: "hook-wa-3",
+        createdBy: f.owner.id,
+        agentId: f.agent.id,
+        people: [f.owner.id],
+      })
+      .returning();
+    await f.db.insert(schema.whatsappChats).values({
+      orgId: f.org.id,
+      accountId: account?.id ?? "",
+      jid: "5511966661111@s.whatsapp.net",
+      name: "Pedro Lima",
+      lastText: "Ainda aguardando retorno",
+      lastFromMe: false,
+      lastAt: new Date(now.getTime() - 45 * 60_000),
+    });
+
+    expect((await sweepProactiveRoutineEvents(deps(), { now })).whatsappUnanswered).toBe(1);
+    expect((await sweepProactiveRoutineEvents(deps(), { now })).whatsappUnanswered).toBe(0);
+    expect(await keysGot(sees.id)).toHaveLength(1);
+    expect(await keysGot(hidden.id)).toHaveLength(0);
+
+    await f.db.update(schema.whatsappAccounts).set({ people: [f.owner.id, lia.id] });
+    expect((await sweepProactiveRoutineEvents(deps(), { now })).whatsappUnanswered).toBe(1);
+    expect(await keysGot(hidden.id)).toHaveLength(1);
+    expect(await keysGot(sees.id)).toHaveLength(1);
   });
 });
 
