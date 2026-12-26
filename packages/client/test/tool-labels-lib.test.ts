@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { en as enStrings, resources, STRINGS } from "@contobot/i18n";
+import { resources, STRINGS } from "@contobot/i18n";
 import { type AppLocale, LOCALE_CODES, localeInfo } from "@contobot/i18n/locale";
 import { checkLocale } from "@contobot/i18n/testing";
 import i18next, { type TFunction } from "i18next";
@@ -22,7 +22,7 @@ const es = tOf("es");
 
 /** The catalog: a tool's own name → its words, in each language's strings. */
 const labelsOf = (code: AppLocale) => (STRINGS[code].toolNames as { label: Record<string, string> }).label;
-const KEYS = Object.keys(enStrings.toolNames.label);
+const KEYS = Object.keys(labelsOf("en"));
 
 const approval = (over: Partial<Approval>): Approval =>
   ({

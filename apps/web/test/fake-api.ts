@@ -5097,6 +5097,12 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("connectors.takeOffAgent", orgId, connectionId, agentId);
         state.scopes[agentId] = (state.scopes[agentId] ?? []).filter((g) => g.connectionId !== connectionId);
       },
+      driveScope: async () => [],
+      setDriveScope: async (orgId, connectionId, folderIds) => {
+        log("connectors.setDriveScope", orgId, connectionId, folderIds);
+        return (folderIds ?? []).map((id) => ({ id, name: id, ancestorIds: [] }));
+      },
+      driveFolders: async () => ({ folders: [], truncated: false }),
       moveToTeam: async (orgId, connectionId) => {
         log("connectors.moveToTeam", orgId, connectionId);
         const conn = state.connections.find((c) => c.id === connectionId);
