@@ -981,6 +981,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         frame.desktop ||
         frame.terminal ||
         frame.desktopUse ||
+        frame.windowsScreen ||
         frame.apps ||
         frame.claudeLoginMethods ||
         frame.toolchains ||
@@ -996,6 +997,7 @@ export function createMachineHub(deps: MachineHubDeps) {
                 ...(frame.desktop ? { desktop: frame.desktop } : {}),
                 ...(frame.terminal ? { terminal: frame.terminal } : {}),
                 ...(frame.desktopUse ? { desktopUse: frame.desktopUse } : {}),
+                ...(frame.windowsScreen ? { windowsScreen: frame.windowsScreen } : {}),
                 // ADR 0258: whether agents can use the person's apps there.
                 ...(frame.apps ? { apps: frame.apps } : {}),
                 // The OS permissions its agents' work waits on: kept there too, so a hello says them all.

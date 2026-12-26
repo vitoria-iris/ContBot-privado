@@ -96,16 +96,16 @@ const CLICKS: ReadonlySet<AppsCommand> = new Set(["click", "double-click", "righ
 const READS: ReadonlySet<AppsCommand> = new Set(["list-apps", "list-windows", "snapshot", "find", "get", "is"]);
 
 /** ContoBot itself (and agentes.chat), by display name, bundle id (`app.dougbot.desktop`) or executable. */
-const OURS = /contobot|contbot|dougbot|agentes/i;
+export const OURS = /contobot|contbot|dougbot|agentes/i;
 /**
  * The person's web browsers, by the names `list-apps` and `launch` take (macOS, Windows, Linux) and bundle ids. Our web
  * app runs in them signed in as the person, and its tab titles don't name us ("#general · Acme"), so a window title
  * can't tell it apart.
  */
-const BROWSERS =
+export const BROWSERS =
   /chrome|chromium|safari|firefox|microsoft edge|msedge|edgemac|\bbrave\b|\bopera\b|vivaldi|\barc\b|thebrowser|\borion\b|zen browser|app\.zen|duckduckgo|yandex|tor browser|waterfox|librewolf|floorp|thorium|sidekick|sigmaos|epiphany|falkon|midori|konqueror|\bcomet\b|chatgpt atlas|iexplore|internet explorer/i;
 /** A window showing our web app where its title still names us (the default tab title, a page's own). */
-const OUR_WINDOW = /contobot|contbot|dougbot|agentes\.chat/i;
+export const OUR_WINDOW = /contobot|contbot|dougbot|agentes\.chat/i;
 const REF = /^@([a-z0-9]{1,40}):e\d{1,6}$/;
 const ACT_TIMEOUT_MS = 60_000;
 /** `launch` waits up to 30 s for the app on its own. */
@@ -296,6 +296,29 @@ export class AppControl {
     if (command === "list-apps" || command === "list-windows") return filterOwnEntries(reply, command);
     if (command === "snapshot" || command === "find") return this.keepSnapshot(s, reply, app);
     return reply;
+  }
+
+  /**
+   * One `agent-desktop` command for the runner's own code (`WinDesktopManager`), with none of `run`'s checks: its
+   * caller builds every argument, and nothing the server sends reaches here as one.
+   */
+  async driver(
+    agentId: string,
+    argv: readonly string[],
+    opts: { text?: string; timeoutMs?: number; maxOutput?: number } = {},
+  ): Promise<AppsRunReply> {
+    const bin = await this.ensureReady();
+    const state = await this.stateDir(agentId);
+    const out = await this.spawn(
+      [...bin, ...argv],
+      { AGENT_DESKTOP_HOME: state },
+      opts.text,
+      opts.timeoutMs ?? ACT_TIMEOUT_MS,
+      undefined,
+      undefined,
+      opts.maxOutput,
+    );
+    return parseEnvelope(out.stdout, out.code);
   }
 
   /** The agent's own state root for `agent-desktop`. */
@@ -571,6 +594,7 @@ export class AppControl {
     timeoutMs: number,
     signal?: AbortSignal,
     cwd?: string,
+    maxOutput = MAX_OUTPUT,
   ): Promise<{ stdout: string; code: number | null }> {
     const [file, ...args] = argv as [string, ...string[]];
     return new Promise((resolve, reject) => {
@@ -587,7 +611,7 @@ export class AppControl {
       signal?.addEventListener("abort", abort, { once: true });
       child.stdout.on("data", (c: Buffer) => {
         size += c.length;
-        if (size <= MAX_OUTPUT) chunks.push(c);
+        if (size <= maxOutput) chunks.push(c);
         else child.kill("SIGKILL");
       });
       // Through EventEmitter: some @types/node versions lose ChildProcess's event methods.

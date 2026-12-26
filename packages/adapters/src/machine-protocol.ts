@@ -12,12 +12,19 @@ import type { MergeDone } from "./command-policy";
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
 // Protocol 86 adds optional Claude loopback sign-in and its sealed callback; 87, OpenCode and the Antigravity CLI
-// installed from the apps, and installs for every agent in system mode (`CLI_INSTALL_ALL_PROTOCOL`).
-export const MACHINE_PROTOCOL_VERSION = 87;
+// installed from the apps, and installs for every agent in system mode (`CLI_INSTALL_ALL_PROTOCOL`); 88, the screen of a
+// connected Windows computer (`WIN_DESKTOP_PROTOCOL`).
+export const MACHINE_PROTOCOL_VERSION = 88;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** Protocol 76 (ADR doug-0100): native macOS automation ops (`mac.*`) and macOS ScreenSurface desktop use. */
 export const MAC_AUTOMATION_PROTOCOL = 76;
 export const MAC_DESKTOP_PROTOCOL = 76;
+/**
+ * Protocol 88: the screen of a connected Windows computer through the
+ * `desktop.*` ops, each with its `DesktopGrant`. `hello.windowsScreen` says whether the runner serves it; `desktopUse`
+ * keeps saying no there, so a server older than this never offers that screen under the rules of a Linux desktop.
+ */
+export const WIN_DESKTOP_PROTOCOL = 88;
 export const MAC_AUTOMATION_LIMITS = {
   app: 120,
   shortcut: 160,
@@ -223,6 +230,15 @@ export type DesktopAction =
   /** A file in the agent's folder (a relative path), or an absolute one in its home or a folder allowed for it. */
   | { kind: "open_file"; path: string }
   | { kind: "pause"; ms: number };
+
+/**
+ * `WIN_DESKTOP_PROTOCOL`: the tool call a `desktop.*` op belongs to, and whether its person approved that very call.
+ * Windows only acts under an approved one, and after the person stops the agent only a newly approved call goes on.
+ */
+export interface DesktopGrant {
+  id: string;
+  approved: boolean;
+}
 
 /** Protocol 21: a part of the screen, in pixels. */
 export interface DesktopRegion {
@@ -3633,6 +3649,8 @@ export interface RunnerInfo {
   terminal?: RunnerTerminalInfo;
   /** Protocol 21: whether agents can use their own desktops here (ADR 0062). */
   desktopUse?: RunnerDesktopUseInfo;
+  /** `WIN_DESKTOP_PROTOCOL`: whether agents can use this Windows computer's own screen. */
+  windowsScreen?: RunnerDesktopUseInfo;
   /** `PERSON_APPS_PROTOCOL`: whether agents can use the person's apps here (ADR 0258). */
   apps?: RunnerTerminalInfo;
   /**
@@ -3847,13 +3865,13 @@ export type MachineRequest = (
   /** Protocol 18: answered once the data socket for `streamId` got `stream.ready`. */
   | ({ op: "stream.open" } & StreamOpenRequest)
   /** Protocol 21: what the agent's desktop shows now (it starts when it isn't running). */
-  | { op: "desktop.look" }
+  | { op: "desktop.look"; grant?: DesktopGrant }
   /** Protocol 21: one action on the agent's desktop; with `settle`, the screen settles and the answer has a look. */
-  | { op: "desktop.act"; action: DesktopAction; settle: boolean }
+  | { op: "desktop.act"; action: DesktopAction; settle: boolean; grant?: DesktopGrant }
   /** Protocol 21: a JPEG of the screen, or of a region of it at its own size. */
-  | { op: "desktop.capture"; region?: DesktopRegion }
+  | { op: "desktop.capture"; region?: DesktopRegion; grant?: DesktopGrant }
   /** Protocol 21: the apps the agent can start. */
-  | { op: "desktop.apps" }
+  | { op: "desktop.apps"; grant?: DesktopGrant }
   /** Protocol 25: the text on the agent's screen, read on the computer. */
   | { op: "desktop.text" }
   /** `PERSON_APPS_PROTOCOL`: one `agent-desktop` command on the person's apps; `text` goes in on its stdin. */
@@ -5108,6 +5126,7 @@ export function parseRunnerFrame(raw: string): RunnerFrame | null {
         ...(isObject(f.desktop) ? { desktop: parseDesktopInfo(f.desktop) } : {}),
         ...(isObject(f.terminal) ? { terminal: parseAvailability(f.terminal) } : {}),
         ...(isObject(f.desktopUse) ? { desktopUse: parseAvailability(f.desktopUse) } : {}),
+        ...(isObject(f.windowsScreen) ? { windowsScreen: parseAvailability(f.windowsScreen) } : {}),
         ...(isObject(f.apps) ? { apps: parseAvailability(f.apps) } : {}),
         ...(f.mode === "system" ? { mode: "system" as const } : {}),
         ...(isObject(f.ownUsage) ? { ownUsage: parseOwnUsage(f.ownUsage) } : {}),
