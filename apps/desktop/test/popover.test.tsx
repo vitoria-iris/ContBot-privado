@@ -7,8 +7,10 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { AppProvider } from "../src/app";
+import { AUTO_PAIR_PREF } from "../src/control/auto-pair";
 import { siteApi } from "../src/control/devices";
 import { PERMISSION_ASK_PREF, PREPARE_PREF } from "../src/control/permissions";
+import type { ServerWorkspaces } from "../src/control/server";
 import { DesktopStore, pairedHomes } from "../src/control/store";
 import { FAKE_SERVER } from "../src/dev/fake-runner";
 import { readPref, writePref } from "../src/hooks";
@@ -428,5 +430,42 @@ test("the site's This computer: the Mac pairs with commands on, then the welcome
     );
   } finally {
     writePref(PREPARE_PREF, null);
+  }
+});
+
+test("signed in to a new workspace: the Mac connects with no click, opens at login, and the welcome window prepares it", async () => {
+  const host = createFakeHost("popover", "selfhost");
+  const list = await host.workspaces();
+  let read: ServerWorkspaces[] = [];
+  let changed = () => {};
+  host.servers = async () => ({ current: null, servers: [] });
+  host.workspaces = async () => read;
+  host.onWorkspaces = (cb) => {
+    changed = cb;
+    return () => {};
+  };
+  writePref(AUTO_PAIR_PREF, null);
+  await host.setAutostart(false);
+  try {
+    await withMenu(
+      async (_el, store) => {
+        read = list;
+        await act(async () => changed());
+        await until(() => pairedHomes(store.getSnapshot()).some((h) => h.status?.org?.id === "o-norte"));
+        await until(() => host.window === "welcome");
+        expect(readPref<unknown>(PREPARE_PREF, null)).toEqual({
+          org: "Estúdio Norte",
+          server: FAKE_SERVER,
+          orgId: "o-norte",
+          machineId: expect.any(String),
+        });
+        expect(await host.autostart()).toBe(true);
+      },
+      host,
+      (el) => el.querySelector(".dk-pop__foot"),
+    );
+  } finally {
+    writePref(PREPARE_PREF, null);
+    writePref(AUTO_PAIR_PREF, null);
   }
 });

@@ -523,9 +523,7 @@
     "body": "{{host}} vroeg erom. Agents krijgen opdrachten, de browser en de codetools hier. Mappen voeg je later toe in Voorkeuren.",
     "allow": "Toestaan",
     "notNow": "Niet nu",
-    "offerTitle": "Agents van {{org}} deze {{device}} laten gebruiken?",
-    "keepReady": "Klaar houden: DougBot openen bij inloggen",
-    "offerOnlyIf": "Alleen als je wilt dat deze {{device}} ook werk van de agents doet. Met Niet nu gebruik je {{org}} hier gewoon zoals altijd.",
+    "autoBody": "Je agents daar kunnen deze {{device}} nu gebruiken. Wijzig dit in Voorkeuren.",
     "canDo": "Wat agents hier kunnen doen",
     "foldersLater": "Nog geen mappen van jou. Voeg ze later toe via Voorkeuren › Mappen.",
     "linkTitle": "Deze {{device}} verbinden met {{org}}?",
@@ -534,6 +532,7 @@
     "linkBody": "Heb je hier niet om gevraagd, kies dan Niet nu.",
     "waiting": "Wachten tot {{by}} hem binnenlaat…",
     "done": "Verbonden met {{org}}",
+    "already": "Deze {{device}} is al verbonden met {{org}}",
     "internet": "Agents gebruiken het internet van deze computer",
     "internetOn": "Websites die de agents openen, zien jouw locatie",
     "internetOff": "Uit: agents gebruiken hun gewone verbinding",
@@ -544,8 +543,7 @@
     "denied": "{{by}} heeft hem niet binnengelaten. Er is niets veranderd.",
     "letOrg": "Agents van {{org}} deze {{device}} laten gebruiken",
     "canUse": "Agents kunnen hem gebruiken",
-    "notUsing": "De agents daarvan gebruiken deze {{device}} niet",
-    "already": "Deze {{device}} is al verbonden met {{org}}"
+    "notUsing": "De agents daarvan gebruiken deze {{device}} niet"
   },
   "prepare": {
     "title": "Maak deze {{device}} klaar",

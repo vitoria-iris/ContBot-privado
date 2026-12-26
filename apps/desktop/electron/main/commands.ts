@@ -214,6 +214,11 @@ export function registerCommands(): void {
       workspaces.withSession(text(args, "server"), text(args, "method"), text(args, "path"), maybeText(args, "body")),
     ["prefs", "welcome"],
   );
+  register(
+    "pair_confirm",
+    (args) => workspaces.confirmPair(text(args, "server"), text(args, "orgId"), text(args, "userCode")),
+    ["popover"],
+  );
   // A database another build migrated: the welcome window opens on Run here, which asks what to do with it.
   register("welcome_mode_take", () => workspaces.takeWelcomeMode() ?? (local.otherBuild() ? "owner" : null), [
     "welcome",
