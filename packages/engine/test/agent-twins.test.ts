@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@contobot/db";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { and, eq, inArray, schema, tracingLogger } from "@contobot/db";
 import {
   agentTwinView,
   autoLinkTwins,
@@ -16,12 +16,14 @@ import {
   joinInstructions,
   joinTwin,
   leaveTwin,
+  linkTwins,
   listAgentScopes,
   markPersonRulesMetadata,
   mergeInstructions,
   saveSkill,
   setAgentSkills,
   setSeparateOperation,
+  syncAllTwins,
   syncTwins,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
@@ -29,7 +31,7 @@ import { addMember, type Fixture, setup } from "./fixtures";
 let f: Fixture;
 afterEach(() => f?.close());
 
-const { agents, contextItems, skills } = schema;
+const { agents, agentTwins, contextItems, organizations, skills } = schema;
 
 const connectorsOf = (fx: Fixture): ConnectorDeps => ({
   db: fx.db,
@@ -590,5 +592,160 @@ describe("a separate operation: employees of two companies (ADR doug-0035)", () 
 
     expect(await getSeparateOperation(f.db, f.owner.id, globex.id)).toMatchObject({ on: true, sharedSignIns: [] });
     await expect(getSeparateOperation(f.db, admin.id, globex.id)).resolves.toMatchObject({ canEdit: false });
+  });
+});
+
+describe("the workers' tick over every group", () => {
+  /** One tick, with the statements it ran. */
+  async function tick(fx: Fixture) {
+    const log = spyOn(tracingLogger, "logQuery");
+    try {
+      const synced = await syncAllTwins(twinDeps(fx));
+      const statements = (log.mock.calls as unknown[][]).map((call) => String(call[0]));
+      return { synced, statements: statements.length, writes: statements.filter((s) => !/^\s*select/i.test(s)).length };
+    } finally {
+      log.mockRestore();
+    }
+  }
+  const IDLE = { synced: 0, statements: 1, writes: 0 };
+
+  /** A group with one copy in each of these workspaces. */
+  async function group(fx: Fixture, orgIds: string[], handle: string) {
+    const rows = await fx.db
+      .insert(agents)
+      .values(
+        orgIds.map((orgId) => ({
+          orgId,
+          name: handle,
+          handle,
+          role: "Writer",
+          instructions: "- Short sentences.",
+          model: fx.agent.model,
+          ownerUserId: fx.owner.id,
+        })),
+      )
+      .returning();
+    const ids = rows.map((r) => r.id);
+    const twinId = await linkTwins(fx.db, fx.owner.id, ids);
+    if (!twinId || !ids[0] || !ids[1]) throw new Error("not linked");
+    return { twinId, first: ids[0], second: ids[1] };
+  }
+  const twinOf = async (fx: Fixture, id: string) =>
+    (await fx.db.select().from(agentTwins).where(eq(agentTwins.id, id)))[0];
+
+  test("no group: one read; nothing new: one read however many groups, and no write", async () => {
+    f = await setup();
+    expect(await tick(f)).toEqual(IDLE);
+    const { organization: second } = await createOrganization(f.db, f.owner.id, { name: "Second" });
+    await group(f, [f.org.id, second.id], "ana-1");
+    expect((await tick(f)).synced).toBe(1);
+    expect(await tick(f)).toEqual(IDLE);
+    for (const handle of ["ana-2", "ana-3", "ana-4"]) await group(f, [f.org.id, second.id], handle);
+    expect((await tick(f)).synced).toBe(3);
+    expect(await tick(f)).toEqual(IDLE);
+  });
+
+  test("a change in the profile, memory, skills or access of one group syncs that group alone", async () => {
+    f = await setup();
+    const { organization: second } = await createOrganization(f.db, f.owner.id, { name: "Second" });
+    const orgs = [f.org.id, second.id];
+    const changed = await group(f, orgs, "ana");
+    const quiet = await group(f, orgs, "bia");
+    const remember = (agentId: string, content: string) =>
+      insertContextItem(f.db, {
+        orgId: f.org.id,
+        kind: "lesson",
+        scopeType: "agent",
+        scopeId: agentId,
+        agentId,
+        content,
+        createdByKind: "person",
+        createdById: f.owner.id,
+      });
+    const writeSkill = (body: string) =>
+      saveSkill(skillDeps(f), f.owner.id, f.org.id, {
+        name: "headlines",
+        description: "How headlines are written",
+        body,
+        metadata: {},
+        source: "manual",
+      });
+    // The other group holds something of everything: the tick's fingerprint must equal the stored one with all parts.
+    await remember(quiet.first, "Write the headline last.");
+    const other = await saveSkill(skillDeps(f), f.owner.id, f.org.id, {
+      name: "captions",
+      description: "How captions are written",
+      body: "One idea each.",
+      metadata: {},
+      source: "manual",
+    });
+    await setAgentSkills(f.db, f.owner.id, f.org.id, quiet.first, [{ skillId: other.id, enabled: true }]);
+    await grantScopes(f.db, f.org.id, quiet.first, [{ connectionId: null, scope: "wiki:read" }]);
+    expect((await tick(f)).synced).toBe(2);
+    expect(await tick(f)).toEqual(IDLE);
+    const before = await twinOf(f, quiet.twinId);
+
+    const changes: [string, () => Promise<unknown>][] = [
+      [
+        "profile",
+        () =>
+          f.db
+            .update(agents)
+            .set({ instructions: "- Short sentences.\n- No jargon.", updatedAt: new Date() })
+            .where(eq(agents.id, changed.first)),
+      ],
+      ["memory", () => remember(changed.first, "Read the brief twice.")],
+      [
+        "skill",
+        async () => {
+          const skill = await writeSkill("Under ten words.");
+          await setAgentSkills(f.db, f.owner.id, f.org.id, changed.first, [{ skillId: skill.id, enabled: true }]);
+        },
+      ],
+      ["skill version", () => writeSkill("Under eight words.")],
+      ["scope", () => grantScopes(f.db, f.org.id, changed.first, [{ connectionId: null, scope: "wiki:read" }])],
+    ];
+    for (const [what, change] of changes) {
+      await change();
+      expect([what, (await tick(f)).synced]).toEqual([what, 1]);
+      expect([what, await tick(f)]).toEqual([what, IDLE]);
+    }
+    expect((await agentOf(f, changed.second)).instructions).toBe("- Short sentences.\n- No jargon.");
+    expect(await twinOf(f, quiet.twinId)).toEqual(before as NonNullable<typeof before>);
+  });
+
+  test("a group with no fingerprint or no agreed profile always syncs", async () => {
+    f = await setup();
+    const { organization: second } = await createOrganization(f.db, f.owner.id, { name: "Second" });
+    const { twinId } = await group(f, [f.org.id, second.id], "ana");
+    await tick(f);
+    expect(await tick(f)).toEqual(IDLE);
+    await f.db.update(agentTwins).set({ fingerprint: null }).where(eq(agentTwins.id, twinId));
+    expect((await tick(f)).synced).toBe(1);
+    await f.db.update(agentTwins).set({ base: {} }).where(eq(agentTwins.id, twinId));
+    expect((await tick(f)).synced).toBe(1);
+    expect(await tick(f)).toEqual(IDLE);
+  });
+
+  test("a group left with one live copy is skipped: the other archived, deleted or in a closed workspace", async () => {
+    f = await setup();
+    const { organization: second } = await createOrganization(f.db, f.owner.id, { name: "Second" });
+    const { organization: closed } = await createOrganization(f.db, f.owner.id, { name: "Closed" });
+    const archived = await group(f, [f.org.id, second.id], "ana");
+    const deleted = await group(f, [f.org.id, second.id], "bia");
+    await group(f, [f.org.id, closed.id], "caio");
+    await f.db.update(agents).set({ archivedAt: new Date() }).where(eq(agents.id, archived.second));
+    await f.db.update(agents).set({ deletedAt: new Date() }).where(eq(agents.id, deleted.second));
+    await f.db.update(organizations).set({ standing: "suspended" }).where(eq(organizations.id, closed.id));
+    // Never synced, so with no fingerprint, and still nothing to do.
+    expect(await tick(f)).toEqual(IDLE);
+
+    // Back to two live copies: they sync.
+    await f.db
+      .update(agents)
+      .set({ archivedAt: null, deletedAt: null })
+      .where(inArray(agents.id, [archived.second, deleted.second]));
+    await f.db.update(organizations).set({ standing: "active" }).where(eq(organizations.id, closed.id));
+    expect((await tick(f)).synced).toBe(3);
   });
 });
