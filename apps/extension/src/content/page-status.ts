@@ -1,5 +1,5 @@
 /**
- * In-page top-layer notch (status, Parar and approvals) and green edge glow for tabs controlled by ContoBot agents.
+ * In-page top-layer notch (status, Parar and approvals) and teal edge glow for tabs controlled by ContoBot agents.
  *
  * Design principles:
  * - Closed Shadow Root on a `popover="manual"` host (top layer, no `id` attribute) so page CSS and
@@ -15,6 +15,9 @@
 
 // The logo drawn by the app icons' drawer (docs/adr/doug-0010-doug-app-icons.md), never a hand-made copy of it.
 import { DOUG_LOGO_SVG } from "../../../../packages/ui/src/brand/doug-logo.gen";
+
+/** The panel's own key (`setup.ts`), written again: this script runs in the page and packs nothing of the panel. */
+const THEME_KEY = "uiTheme";
 
 type PageStatusPayload =
   | { __contobotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
@@ -49,11 +52,51 @@ type PageStatusPayload =
 
   const SYSTEM_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-  // ContoBot's green (`--db-verde`, packages/ui/src/styles/dougbot-tokens.css): the notch and the glow say "an agent is
-  // here" in the product's own color. The notch is always dark, like the hardware it borrows its shape from.
-  const GREEN = "156, 250, 5";
+  /**
+   * ContoBot's colors (`--cb-*`, packages/ui/src/styles/contobot-tokens.css) in the person's theme: the one chosen in the
+   * panel, else the system's. They sit on elements inside the closed shadow roots, never on a host, which the page's own
+   * CSS could reach.
+   */
+  const PALETTE = `
+    .p {
+      --teal: #33aca2; --teal-hover: #7adbd1; --on-teal: #0e1114;
+      --ground: #14181c; --ink: #e6eaee; --soft: #9ba6b0; --plate: #262d35; --plate-hover: #2e3640; --line: #3a434d;
+    }
+    .p.light {
+      --teal: #0e7c7b; --teal-hover: #0b6e6d; --on-teal: #ffffff;
+      --ground: #ffffff; --ink: #1f2b2d; --soft: #596466; --plate: #eef0f2; --plate-hover: #e6eaeb; --line: #cdd3d6;
+    }
+  `;
+  const teal = (percent: number) => `color-mix(in srgb, var(--teal) ${percent}%, transparent)`;
+  const systemLight = window.matchMedia("(prefers-color-scheme: light)");
+  let chosenTheme: unknown = null;
+  const themed = new Set<Element>();
+  const light = () =>
+    chosenTheme === "light" || chosenTheme === "dark" ? chosenTheme === "light" : systemLight.matches;
+  const paint = () => {
+    for (const el of themed) el.classList.toggle("light", light());
+  };
+  function theme(el: Element) {
+    for (const old of themed) if (!old.isConnected) themed.delete(old);
+    el.classList.add("p");
+    themed.add(el);
+    paint();
+  }
+  systemLight.addEventListener("change", paint);
+  void chrome.storage?.local.get(THEME_KEY).then(
+    (v) => {
+      chosenTheme = v[THEME_KEY];
+      paint();
+    },
+    () => undefined,
+  );
+  chrome.storage?.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !(THEME_KEY in changes)) return;
+    chosenTheme = changes[THEME_KEY]?.newValue;
+    paint();
+  });
 
-  const CSS_TEXT = `
+  const CSS_TEXT = `${PALETTE}
     :host {
       all: initial;
       font-family: ${SYSTEM_FONT};
@@ -84,14 +127,14 @@ type PageStatusPayload =
       max-width: 440px;
       padding: 8px 8px 8px 16px;
       border-radius: 0 0 22px 22px;
-      background: #0a0a0a;
-      color: #f4f4f5;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--ground);
+      color: var(--ink);
+      border: 1px solid var(--line);
       border-top: 0;
       box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.35),
-        0 8px 40px rgba(${GREEN}, 0.35),
-        inset 0 -1px 0 rgba(${GREEN}, 0.22);
+        0 8px 40px ${teal(35)},
+        inset 0 -1px 0 ${teal(22)};
       user-select: none;
     }
     .row {
@@ -106,21 +149,21 @@ type PageStatusPayload =
       height: 22px;
       border-radius: 7px;
       overflow: hidden;
-      box-shadow: 0 0 12px rgba(${GREEN}, 0.55);
+      box-shadow: 0 0 12px ${teal(55)};
     }
     .mark svg { display: block; width: 100%; height: 100%; }
     .brand {
       flex: none;
       font-size: 13px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--ink);
     }
     .status {
       flex: 1 1 auto;
       min-width: 0;
       font-size: 13px;
       line-height: 1.3;
-      color: #a1a1aa;
+      color: var(--soft);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -130,20 +173,20 @@ type PageStatusPayload =
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: rgb(${GREEN});
-      box-shadow: 0 0 0 0 rgba(${GREEN}, 0.6);
+      background: var(--teal);
+      box-shadow: 0 0 0 0 ${teal(60)};
       animation: db-pulse 1.4s ease-out infinite;
     }
     /* The agent at work: a ring that grows from the dot and fades, the notch itself still. */
     @keyframes db-pulse {
-      from { box-shadow: 0 0 0 0 rgba(${GREEN}, 0.6); }
-      to { box-shadow: 0 0 0 8px rgba(${GREEN}, 0); }
+      from { box-shadow: 0 0 0 0 ${teal(60)}; }
+      to { box-shadow: 0 0 0 8px transparent; }
     }
     .ask {
       margin: 10px 8px 4px 0;
       font-size: 14px;
       line-height: 1.45;
-      color: #f4f4f5;
+      color: var(--ink);
       word-break: break-word;
     }
     .actions {
@@ -164,23 +207,22 @@ type PageStatusPayload =
       transition: background-color 120ms ease, box-shadow 120ms ease;
     }
     .btn-primary {
-      background: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);
-      color: #0a0a0a;
-      box-shadow: 0 0 16px rgba(${GREEN}, 0.4);
+      background: var(--teal);
+      color: var(--on-teal);
     }
-    .btn-primary:hover { box-shadow: 0 0 22px rgba(${GREEN}, 0.6); }
+    .btn-primary:hover { background: var(--teal-hover); }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f4f4f5;
+      background: var(--plate);
+      color: var(--ink);
     }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.17); }
+    .btn-secondary:hover { background: var(--plate-hover); }
     .btn-stop {
       flex: none;
       height: 28px;
       padding: 0 12px;
     }
     button:focus-visible {
-      outline: 2px solid rgb(${GREEN});
+      outline: 2px solid var(--teal);
       outline-offset: 2px;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -251,7 +293,7 @@ type PageStatusPayload =
 
   // The glow is drawn inside the vignette's own closed shadow root: the host's `all: initial !important` keeps a
   // page's CSS off it, and would also beat any inline `box-shadow` or animation set on the host itself.
-  const GLOW_CSS = `
+  const GLOW_CSS = `${PALETTE}
     .glow {
       position: fixed;
       inset: 0;
@@ -261,24 +303,24 @@ type PageStatusPayload =
     }
     .glow--working {
       box-shadow:
-        inset 0 0 0 1.5px rgba(${GREEN}, 0.8),
-        inset 0 0 34px rgba(${GREEN}, 0.45),
-        inset 0 0 120px rgba(${GREEN}, 0.18);
+        inset 0 0 0 1.5px ${teal(80)},
+        inset 0 0 34px ${teal(45)},
+        inset 0 0 120px ${teal(18)};
     }
     .glow--approval {
       animation-duration: 0.9s;
       box-shadow:
-        inset 0 0 0 2px rgba(${GREEN}, 0.95),
-        inset 0 0 44px rgba(${GREEN}, 0.55),
-        inset 0 0 150px rgba(${GREEN}, 0.24);
+        inset 0 0 0 2px ${teal(95)},
+        inset 0 0 44px ${teal(55)},
+        inset 0 0 150px ${teal(24)};
     }
-    /* Pixels along the edges, over the glow: square dots of the ContoBot green, in steps that thin out inward. */
+    /* Pixels along the edges, over the glow: square dots of the teal, in steps that thin out inward. */
     .glow--working::after,
     .glow--approval::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: repeating-conic-gradient(rgba(${GREEN}, 0.6) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+      background: repeating-conic-gradient(${teal(60)} 0 25%, transparent 0 50%) 0 0 / 8px 8px;
       --edge-steps: #000 0 4px, rgba(0, 0, 0, 0.5) 4px 8px, rgba(0, 0, 0, 0.2) 8px 12px, transparent 12px;
       -webkit-mask-image:
         linear-gradient(to right, var(--edge-steps)),
@@ -310,6 +352,7 @@ type PageStatusPayload =
       root.append(style, glow);
     }
     glow.className = tone === "none" ? "" : `glow glow--${tone}`;
+    theme(glow);
   }
 
   function evictForeignFrames() {
@@ -396,6 +439,7 @@ type PageStatusPayload =
     clearContent();
     const wrap = document.createElement("div");
     wrap.className = "wrap";
+    theme(wrap);
     wrap.appendChild(notch);
     shadow.appendChild(wrap);
   }
@@ -466,7 +510,7 @@ type PageStatusPayload =
     vignette = null;
   }
 
-  // ── The agent's cursor: a green arrow with what it is doing, gliding to each point before the click lands ──
+  // ── The agent's cursor: a teal arrow with what it is doing, gliding to each point before the click lands ──
   // Its own top-layer host, closed and click-through, so the page can't restyle it and the click goes to the page.
   let cursorHost: HTMLElement | null = null;
   let cursorBox: HTMLElement | null = null;
@@ -482,23 +526,24 @@ type PageStatusPayload =
         "all:initial;position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;z-index:2147483647;";
       const root = cursorHost.attachShadow({ mode: "closed" });
       const style = document.createElement("style");
-      style.textContent = `
+      style.textContent = `${PALETTE}
         .c { position: fixed; left: 0; top: 0; display: flex; align-items: flex-start; gap: 2px; opacity: 0;
           transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease; will-change: transform; }
         .c::before { content: ""; position: absolute; left: -10px; top: -9px; width: 28px; height: 28px; border-radius: 50%;
-          border: 2px solid rgb(${GREEN}); opacity: 0; transform: scale(0.3); pointer-events: none; }
+          border: 2px solid var(--teal); opacity: 0; transform: scale(0.3); pointer-events: none; }
         .c.tap::before { animation: tap 0.32s ease-out; }
         @keyframes tap { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.2); } }
         .c.on { opacity: 1; }
         .c svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); }
-        .w { margin-top: 24px; margin-left: -6px; padding: 5px 10px; border-radius: 999px; background: #0d0e0c; color: #fff;
+        .w { margin-top: 24px; margin-left: -6px; padding: 5px 10px; border-radius: 999px; background: var(--ground); color: var(--ink);
           font: 600 12px/16px system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap;
-          box-shadow: 0 0 0 1px rgba(${GREEN}, 0.55), 0 4px 14px rgba(0,0,0,0.3); }
+          box-shadow: 0 0 0 1px ${teal(55)}, 0 4px 14px rgba(0,0,0,0.3); }
         @media (prefers-reduced-motion: reduce) { .c { transition: opacity 0.12s ease; } .c.tap::before { animation: none; } }
       `;
       cursorBox = document.createElement("div");
       cursorBox.className = "c";
-      cursorBox.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l15 7.2-6.4 1.9L9.8 18.6Z" fill="rgb(${GREEN})" stroke="#0d0e0c" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      theme(cursorBox);
+      cursorBox.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l15 7.2-6.4 1.9L9.8 18.6Z" style="fill:var(--teal);stroke:var(--ground)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
       cursorWords = document.createElement("span");
       cursorWords.className = "w";
       cursorBox.append(cursorWords);

@@ -131,8 +131,6 @@ if (!pageStatus.success) {
 await cp(join(here, "static"), dist, { recursive: true });
 // ContoBot's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
 await cp(join(here, "../../packages/ui/src/styles/contobot-tokens.css"), join(dist, "tokens.css"));
-// The glass's fine grain (docs/adr/doug-0055-redesign-vidro.md), the same tile the app lays over its gradients.
-await cp(join(here, "../../packages/ui/src/styles/vidro-grain.png"), join(dist, "vidro-grain.png"));
 await mkdir(join(dist, "fonts"), { recursive: true });
 const faces = join(here, "../web/node_modules/@fontsource-variable");
 for (const [pkg, file] of <[string, string][]>[
