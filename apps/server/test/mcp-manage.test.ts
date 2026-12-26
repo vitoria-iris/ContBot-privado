@@ -242,7 +242,8 @@ describe("update_agent", () => {
 
     data(await callTool(t, app.access, "update_agent", { agent: "@dev", avatar_accessory: "crown" }));
     const [after] = await t.db.select().from(schema.agents).where(eq(schema.agents.id, agentId));
-    expect(after?.appearance).toEqual({ color: "teal", eyes: "happy", accessory: "crown" });
+    if (!agent?.appearance) throw new Error("no look");
+    expect(after?.appearance).toEqual({ ...agent.appearance, accessory: "crown" });
     expect((await callTool(t, app.access, "update_agent", { agent: "@dev" })).isError).toBe(true);
   });
 

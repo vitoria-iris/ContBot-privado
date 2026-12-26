@@ -70,7 +70,7 @@ test("with tools: a chart without being asked, earlier messages linked, question
   // One rule on mentions (doug-0142 §3): asking and handing work go through the tools, credit is a plain name.
   expect(text).toContain(MENTION_RULE);
   const [askUser] = await createAskUserToolSource().tools({} as never);
-  expect(askUser?.description).toContain("never write any of them in your text too");
+  expect(askUser?.description).toContain("`question` is the question alone, at most 300 characters");
   expect(askUser?.description).toContain("Never to approve an action whose own card asks");
 });
 
@@ -84,7 +84,7 @@ test("an ok, a thanks or an 'I'll wait' gets at most a reaction; a question card
   );
   expect(reactTool?.description).toContain("reply instead of reacting");
   const [askUser] = await createAskUserToolSource().tools({} as never);
-  expect(askUser?.description).toContain("The card shows the question, its choices and your `why`: never write any");
+  expect(askUser?.description).toContain("never a card that only names or sums it up");
   expect(askUser?.description).toContain("Never to approve an action whose own card asks: call it.");
 });
 

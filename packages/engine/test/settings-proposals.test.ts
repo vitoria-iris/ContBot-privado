@@ -121,6 +121,7 @@ const USD = 1_000_000_000;
 describe("a change the person asked for and may make (ADR 0092 §5)", () => {
   test("applies as the card is posted, with Undo on it, and goes back", async () => {
     f = await setup({ rightHand: true });
+    const before = await getAgent(f.db, f.org.id, f.agent.id);
     const ctx = await lodiRun(f, f.owner.id, "chama o dev de Ada e deixa ele teal", true);
     const out = await call(f, ctx, {
       changes: [{ agent: "@dev", name: "Ada", look: { color: "teal", eyes: "happy" } }],
@@ -137,7 +138,7 @@ describe("a change the person asked for and may make (ADR 0092 §5)", () => {
     const receipts = (await actionsFor(f.db, f.org.id, [card.id])).get(card.id) ?? [];
     expect(receipts.map((r) => r.kind)).toEqual(["agent.settings_changed", "agent.settings_changed"]);
     for (const r of receipts) await undoAgentAction({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, r.id);
-    expect(await getAgent(f.db, f.org.id, f.agent.id)).toMatchObject({ name: "Dev", appearance: null });
+    expect(await getAgent(f.db, f.org.id, f.agent.id)).toMatchObject({ name: "Dev", appearance: before?.appearance });
   });
 
   test("a look keeps the form the agent has, takes one sent, and offers only what the bot draws (#508)", async () => {
