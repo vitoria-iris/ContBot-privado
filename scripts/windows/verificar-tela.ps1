@@ -1,10 +1,20 @@
 ﻿# Verificação só de leitura: o que o ContoBot conseguiria enxergar numa janela deste PC.
 # Como usar e o que cobrir antes: docs/controle-tela-windows-roteiro.md
 #
-# Não clica, não digita, não muda configuração e não envia nada pela internet.
+# Não clica, não digita, não muda configuração e não envia nada pela internet. Se o aplicativo do ContoBot não
+# estiver neste PC, baixa o leitor de tela do endereço oficial, confere e apaga no fim.
 # O resultado só tem números, tipos de controle, palavras de uma lista fixa e as suas respostas.
 # Título de janela, texto lido e imagens nunca entram nele; a imagem temporária é apagada no fim.
 $ErrorActionPreference = 'Stop'
+
+# O leitor de tela, na mesma versão e com os mesmos SHA-256 de packages/adapters/src/machine-protocol.ts.
+$Versao = '1.3.1'
+$Sha256 = @{
+  'x86_64-pc-windows-msvc'  = '6ee4b1e078f4e78792e79f16e32e4a78b9919464aa3c55629b7e27ed53a08c13'
+  'aarch64-pc-windows-msvc' = '805f1f61890f9983fceaf38cda94a37a049c379435d65607db5cedd22c8ef97b'
+}
+$Bloqueado = 'O Windows, o antivírus ou uma regra da empresa parece ter bloqueado o leitor de tela. Parei aqui. ' +
+  'Não desligue nenhuma proteção: mande esta mensagem para quem cuida do ContoBot ou do seu PC.'
 
 # As únicas palavras que podem aparecer no resultado, sem acento e em minúsculas.
 $Conhecidas = 'arquivo', 'editar', 'utilitarios', 'importacao', 'importar', 'exportar', 'relatorios', 'ajuda', 'novo',
@@ -58,11 +68,49 @@ function Measure-Imagem($bmp) {
 function Invoke-Leitor {
   # Só comandos de leitura passam daqui.
   if ('list-windows', 'list-displays', 'snapshot', 'screenshot' -notcontains $args[0]) { throw 'Comando recusado.' }
+  if (-not (Test-Path $script:Leitor)) { throw $Bloqueado }
   $ErrorActionPreference = 'Continue' # no PowerShell 5.1, um aviso do programa viraria erro
-  $saida = & $script:Leitor @args 2>$null
+  try { $saida = & $script:Leitor @args 2>$null } catch { throw "$Bloqueado (o Windows disse: $($_.Exception.Message))" }
+  if (-not $saida) { throw "O leitor fechou sem responder (código $LASTEXITCODE). $Bloqueado" }
   $json = ($saida -join "`n") | ConvertFrom-Json
   if (-not $json.ok) { throw "O leitor recusou $($args[0]): $($json.error.code)" }
   return $json.data
+}
+
+# Confere o arquivo baixado: só passa o que é byte a byte o publicado.
+function Assert-Sha256([string]$arquivo, [string]$esperado) {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $leitura = [IO.File]::OpenRead($arquivo)
+  try { $obtido = [BitConverter]::ToString($sha.ComputeHash($leitura)).Replace('-', '').ToLowerInvariant() }
+  finally { $leitura.Dispose(); $sha.Dispose() }
+  if ($obtido -ne $esperado) { throw 'O arquivo baixado não é igual ao oficial. Não vou usá-lo. Nada foi aberto.' }
+}
+
+# Baixa o leitor para a pasta temporária, que é apagada no fim.
+function Get-Leitor([string]$pasta) {
+  $processador = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+  $alvo = switch ($processador) { 'AMD64' { 'x86_64-pc-windows-msvc' } 'ARM64' { 'aarch64-pc-windows-msvc' } }
+  if (-not $alvo) { throw 'O leitor de tela não existe para este Windows (precisa ser de 64 bits).' }
+  $url = "https://github.com/vercel-labs/agent-desktop/releases/download/v$Versao/agent-desktop-v$Versao-$alvo.tar.gz"
+  Write-Host "`nNão achei o aplicativo do ContoBot neste PC. Vou baixar só o leitor de tela que ele usa (agent-desktop $Versao):"
+  Write-Host "  $url"
+  Write-Host 'Ele fica numa pasta temporária e é apagado no fim. Nada deste PC é enviado.'
+  if ((Read-SimNao 'Posso baixar?') -ne 'sim') { throw 'Parei sem baixar nada.' }
+  $pacote = Join-Path $pasta 'leitor.tar.gz'
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  $ProgressPreference = 'SilentlyContinue'
+  try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $pacote -TimeoutSec 300 }
+  catch { throw "Não consegui baixar o leitor. Veja a internet deste PC; se a empresa bloqueia o GitHub, pare aqui. ($($_.Exception.Message))" }
+  if (-not (Test-Path $pacote)) { throw $Bloqueado }
+  Assert-Sha256 $pacote $Sha256[$alvo]
+  Write-Host 'Baixado e conferido: é igual ao oficial.'
+  $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+  if (-not (Test-Path $tar)) { throw 'Este Windows é antigo demais para abrir o arquivo (precisa do Windows 10 de 2018 ou mais novo).' }
+  Push-Location $pasta
+  try { & $tar -xzf 'leitor.tar.gz' 'agent-desktop.exe'; $codigo = $LASTEXITCODE } finally { Pop-Location }
+  $exe = Join-Path $pasta 'agent-desktop.exe'
+  if ($codigo -ne 0 -or -not (Test-Path $exe)) { throw $Bloqueado }
+  return $exe
 }
 
 function Read-SimNao([string]$pergunta) {
@@ -118,7 +166,7 @@ public static class Tela {
     if ($app) { $lugares += Join-Path (Split-Path $app.Path) 'resources\bin\agent-desktop.exe' }
     foreach ($nome in 'ContoBot', 'ContBot') { $lugares += Join-Path $env:LOCALAPPDATA "Programs\$nome\resources\bin\agent-desktop.exe" }
     $script:Leitor = $lugares | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $script:Leitor) { throw 'Não achei o ContoBot neste PC. Abra o aplicativo do ContoBot e rode de novo.' }
+    if (-not $script:Leitor) { $script:Leitor = Get-Leitor $pasta }
     $env:AGENT_DESKTOP_HOME = Join-Path $pasta 'estado'
 
     $janelas = @(Invoke-Leitor list-windows | ForEach-Object { $_ } | Where-Object { $_.title })
@@ -142,7 +190,11 @@ public static class Tela {
       $linhas.Add("Itens lidos: $($m.Total); de acao: $($m.Acao); de acao com nome: $($m.ComNome); acionaveis: $($m.ComRef)")
       $linhas.Add('Tipos: ' + (($m.Tipos.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ', '))
       $linhas.Add('Palavras conhecidas: ' + (($m.Palavras.Keys | Sort-Object) -join ', '))
-    } catch { $linhas.Add("Leitura da janela falhou: $($_.Exception.Message)") }
+    } catch {
+      # Só o código da recusa entra no resultado; qualquer outra mensagem (pode ter um caminho do PC) para tudo.
+      if ($_.Exception.Message -notlike 'O leitor recusou*') { throw }
+      $linhas.Add("Leitura da janela falhou: $($_.Exception.Message)")
+    }
 
     Write-Host "`nAgora a imagem. Aperte Enter e, em 8 segundos, clique você na janela do programa para"
     Write-Host 'trazê-la para a frente e deixe a ponta do mouse parada em cima de um botão.'
@@ -188,9 +240,12 @@ public static class Tela {
     if ($bmp) { $bmp.Dispose() }
     $env:AGENT_DESKTOP_HOME = $antes
     Remove-Item -Recurse -Force $pasta -ErrorAction SilentlyContinue
+    if (Test-Path $pasta) { Start-Sleep -Seconds 2; Remove-Item -Recurse -Force $pasta -ErrorAction SilentlyContinue }
     if (Test-Path $pasta) { Write-Host "Atenção: apague esta pasta, ela pode ter a imagem da tela: $pasta" }
   }
 }
 
 # Carregar com ponto (`. verificar-tela.ps1`) só traz as funções, para teste.
-if ($MyInvocation.InvocationName -ne '.') { Start-Verificacao }
+if ($MyInvocation.InvocationName -ne '.') {
+  try { Start-Verificacao } catch { Write-Host "`nParei: $($_.Exception.Message)" -ForegroundColor Yellow; exit 1 }
+}
