@@ -568,10 +568,7 @@ export const desktopPtBR = {
     body: "{{host}} pediu. Os agentes terão comandos, navegador e ferramentas de código daqui. Pastas vêm depois, nas Preferências.",
     allow: "Permitir",
     notNow: "Agora não",
-    offerTitle: "Deixar os agentes de {{org}} usarem este {{device}}?",
-    keepReady: "Deixar pronto: abrir o DougBot ao iniciar a sessão",
-    offerOnlyIf:
-      "Só se você quiser que este {{device}} também faça trabalho dos agentes. Com Agora não, você continua usando {{org}} aqui normalmente.",
+    autoBody: "Os seus agentes de lá já podem usar este {{device}}. Mude nas Preferências.",
     canDo: "O que os agentes podem fazer aqui",
     foldersLater: "Nenhuma pasta sua por enquanto. Adicione depois em Preferências\u00a0›\u00a0Pastas.",
     linkTitle: "Conectar este {{device}} a {{org}}?",

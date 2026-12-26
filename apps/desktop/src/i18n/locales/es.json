@@ -527,9 +527,7 @@
     "body": "{{host}} lo pidió. Los agentes tendrán comandos, navegador y herramientas de código. Las carpetas, luego en Preferencias.",
     "allow": "Permitir",
     "notNow": "Ahora no",
-    "offerTitle": "¿Dejar que los agentes de {{org}} usen esta {{device}}?",
-    "keepReady": "Tenerla lista: abrir DougBot al iniciar sesión",
-    "offerOnlyIf": "Solo si quieres que esta {{device}} también haga trabajo de los agentes. Con Ahora no sigues usando {{org}} aquí como siempre.",
+    "autoBody": "Tus agentes de allí ya pueden usar esta {{device}}. Cámbialo en Preferencias.",
     "canDo": "Lo que los agentes pueden hacer aquí",
     "foldersLater": "Aún ninguna carpeta tuya. Añádelas después en Preferencias › Carpetas.",
     "linkTitle": "¿Conectar esta {{device}} a {{org}}?",
@@ -538,6 +536,7 @@
     "linkBody": "Si no lo pediste, elige Ahora no.",
     "waiting": "Esperando a que {{by}} la deje entrar…",
     "done": "Conectada a {{org}}",
+    "already": "Esta {{device}} ya está conectada a {{org}}",
     "internet": "Los agentes usan el internet de esta computadora",
     "internetOn": "Los sitios que abren los agentes ven tu ubicación",
     "internetOff": "Desactivado: los agentes usan su conexión de siempre",
@@ -548,8 +547,7 @@
     "denied": "{{by}} no la dejó entrar. No cambió nada.",
     "letOrg": "Dejar que los agentes de {{org}} usen esta {{device}}",
     "canUse": "Los agentes pueden usarla",
-    "notUsing": "Sus agentes no usan esta {{device}}",
-    "already": "Esta {{device}} ya está conectada a {{org}}"
+    "notUsing": "Sus agentes no usan esta {{device}}"
   },
   "prepare": {
     "title": "Prepara este {{device}}",

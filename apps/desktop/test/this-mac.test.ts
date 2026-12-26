@@ -218,7 +218,7 @@ test("connect: a new organization copies the others' tools for the whole compute
   ]);
 });
 
-test("connect: the pairing sheet's choices go over the defaults; a home that comes back keeps its own", async () => {
+test("connect: a new home gets the open defaults; one that comes back keeps its own", async () => {
   const { store, sent, event, deps } = setup({ h1: paired("o1", "refused") });
   store.start();
   await settle();
@@ -232,7 +232,7 @@ test("connect: the pairing sheet's choices go over the defaults; a home that com
   const toolsOf = (homeId: string) =>
     sent.filter((s) => s.homeId === homeId && s.type === "tools.set").map((s) => [s.tool, s.on]);
 
-  const fresh = connect({ ...deps, tools: { commands: false, browser: false } }, "o2", SERVER);
+  const fresh = connect(deps, "o2", SERVER);
   await settle();
   code("new1");
   await fresh;
@@ -242,12 +242,12 @@ test("connect: the pairing sheet's choices go over the defaults; a home that com
   expect(toolsOf("new1")).toEqual([
     ["claude", true],
     ["codex", true],
-    ["commands", false],
-    ["browser", false],
+    ["commands", true],
+    ["browser", true],
   ]);
 
   // Refused by its organization and paired again: the runner kept its access, nothing is set over it.
-  const back = connect({ ...deps, tools: { commands: true } }, "o1", SERVER);
+  const back = connect(deps, "o1", SERVER);
   await settle();
   code("h1");
   await back;
