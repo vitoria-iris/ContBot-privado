@@ -899,5 +899,8 @@
         "example": "contobot.empresa.com"
       }
     }
+  },
+  "setupData": {
+    "message": "Ao conectar, cada pedido seu leva ao servidor o endereço e o título da aba. A página só é lida depois que você permitir."
   }
 }

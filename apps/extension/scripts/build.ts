@@ -1,6 +1,6 @@
 /**
  * Builds the extension into `dist/` (load it unpacked at chrome://extensions), and with `--zip` packs
- * `dist/dougbot-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
+ * `dist/contobot-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
  * The version is this package's; every script is bundled in, since Manifest V3 runs no code from elsewhere.
  */
 import { cp, mkdir, readdir, rm } from "node:fs/promises";

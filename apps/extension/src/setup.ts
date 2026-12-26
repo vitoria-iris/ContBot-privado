@@ -122,7 +122,7 @@ export function setupForm(current: string | null, onSaved: (origin: string) => v
     "form",
     { className: "view", noValidate: true },
     el("h1", {}, t("setupTitle")),
-    el("p", { className: "lead" }, t("setupLead")),
+    el("p", { className: "lead" }, `${t("setupLead")} ${t("setupData")}`),
     found,
     field,
     input,

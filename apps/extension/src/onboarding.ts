@@ -172,7 +172,7 @@ function render(snapshot: WorkerSnapshot) {
           ),
         ),
       ]
-    : [el("p", { className: "step__lead" }, t("setupLead")), renderServerForm(snapshot.server)];
+    : [el("p", { className: "step__lead" }, `${t("setupLead")} ${t("setupData")}`), renderServerForm(snapshot.server)];
 
   // Step 2 — Sign in
   const step2Body: HTMLElement[] = !step1Done

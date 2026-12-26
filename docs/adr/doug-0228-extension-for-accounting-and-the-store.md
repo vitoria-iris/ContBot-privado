@@ -79,6 +79,13 @@ Left out: the page's text in every request (section 2), a conversation apart fro
 (`surface: "chrome"`: ContoBot keeps one history with each agent), DougBot's look and tab icon, meeting blocks and
 control of Windows.
 
+### 6. What the store and the person are told
+
+The privacy policy said `debugger` was asked for later and that a page was read only on an explicit request; Chrome only
+grants `debugger` at installation, and every request carries the tab's address and title. The policy, the connect screen
+and `docs/extensao-chrome-publicacao.md` now say what the code does. A change to what the extension reads or sends
+changes the three.
+
 ## Checks
 
 `apps/extension/test/risk.test.ts` and `agents-approval.test.ts`; in a real Chrome, `bun

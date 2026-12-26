@@ -899,5 +899,8 @@
         "example": "contobot.empresa.com"
       }
     }
+  },
+  "setupData": {
+    "message": "Once connected, each request you send carries the tab's address and title to the server. The page is read only after you allow it."
   }
 }

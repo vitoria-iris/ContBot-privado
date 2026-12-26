@@ -213,7 +213,17 @@ This installation has no waiting-list form, and nothing is collected that way.
 
 The Service uses a session cookie to keep the person signed in. The browser and the apps keep preferences on the device itself, such as language, theme, app icon and unsent message drafts. We use no advertising or cross-site tracking cookies.
 
-**Browser extension (ContoBot):** the extension reads the URL, title, text selection, readable page text, visual annotations and screenshots of the open tab only when the person explicitly asks for it ("Use this page", "Annotate elements" or opening a chat link beside the conversation) or authorizes an agent to use tabs in the window. That data goes exclusively to the ContoBot server configured by the person and is never sold, used for advertising or sent to third parties outside the providers configured by the workspace. In the browser's local `storage`, the extension stores only the chosen server address and extension preferences (tab grouping, idle tab cleanup and approval mode). Optional permissions (`debugger` and `notifications`) are requested only after explicit consent: while tab control is active, every step is visible with an immediate **Stop** button, access ends when the panel closes, agents ask for approval before irreversible actions (sending, paying, deleting or publishing) and never type or read passwords. All extension code is bundled locally with no remote code execution.
+**Browser extension (ContoBot):** each request made in the panel carries the address (URL) and title of the tab beside it, with the files the person attaches, the audio they record and the points they mark on the page. The page's text, the contents of its fields, screenshots, the page's audio and technical error and network information are read only when an agent needs them for the work asked, after the person taps Allow in the panel or chooses Automatic mode. Access lasts until the person taps Stop or closes the panel. The value of password fields is not read.
+
+That data goes to the ContoBot server the person connected. From there, what the agent needs to answer goes on to the artificial intelligence providers configured in the workspace. It is not sold, nor used for advertising or to assess credit.
+
+In the browser, the extension keeps the server's address, preferences (language, theme, approval mode, tabs and notices), the last workspace and agent used and, while the browser is open, which conversation is in each tab.
+
+Access to sites and the `debugger` permission, which lets it click and type in the tab, are granted at installation, because Chrome does not let an extension ask for `debugger` later. The extension uses `debugger` only while the agent has been given access, and Chrome shows a notice meanwhile. The `notifications` permission is optional and is asked for only if the person turns notices on.
+
+In the default mode, Approve sends, the agent asks for approval before sending, saving, paying, filing, deleting or publishing. In Automatic mode it asks before critical actions, such as paying, filing, closing a period, issuing or voiding an invoice, deleting and changing access. The check relies on what the page shows and can be wrong, so the person should follow the steps. All code comes in the extension's package, with no remote code execution.
+
+The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.
 
 ## 14. Rights of the people whose data we process
 
