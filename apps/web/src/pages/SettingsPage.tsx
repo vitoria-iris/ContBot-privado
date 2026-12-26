@@ -227,8 +227,8 @@ function Settings({
   const parts = settingsParts(org, advancedOn);
   const nav = settingsNav(visible, short, parts);
   // A section a link names that this person can't open: their first one, their account, saying why. Opening the
-  // settings with no section named has nothing to explain. Billing where no billing service runs, or Sobre and Voz on
-  // agentes.chat Cloud, isn't about their role. With no section named: Geral for who opens it, in simple mode the first
+  // settings with no section named has nothing to explain. Billing where no billing service runs, or Sobre before
+  // the server's config arrives, isn't about their role. With no section named: Geral for who opens it, in simple mode the first
   // entry, so the settings don't open inside Advanced.
   const wanted = section ?? (personal ? "general" : "start");
   // Desenvolvedor with Modo Dev off isn't about the role either: it opens Geral, where the switch is.
@@ -236,7 +236,7 @@ function Settings({
     (section === "billing" && !server?.billingUrl) ||
     (section === "about" && !showsAbout(server)) ||
     (section === "developer" && !advancedOn);
-  // What this server lacks (Sobre on the Cloud, a part of Sua conta in docs/adr/doug-0055-redesign-vidro.md) lands on
+  // What this server lacks (Billing with no billing service, a part of Sua conta in docs/adr/doug-0055-redesign-vidro.md) lands on
   // their account; what their role doesn't open, on their first section, which says why.
   const lacksHere = (section === "billing" || section === "about") && serverLacks;
   const current = visible.some((s) => s.id === wanted)

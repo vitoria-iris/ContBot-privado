@@ -70,10 +70,11 @@ export function mobileTabItems(
   orgId: string,
   pathname: string,
   counts: Record<MobileTabId, number>,
-  options: { portalOn: boolean; lab: boolean },
+  options: { portalOn: boolean; lab: boolean; portalPlaced?: boolean },
 ): MobileTabItem[] {
   const active = mobilePlaceOfPath(pathname, options.lab);
-  return MOBILE_TABS.map((tab) => {
+  // A server with no approval portal has no Gestão tab (`portalPlaced`).
+  return MOBILE_TABS.filter((tab) => tab.id !== "portal" || options.portalPlaced !== false).map((tab) => {
     const href = tab.to.replace("$orgId", orgId);
     const rawCount = tab.id === "portal" && !options.portalOn ? 0 : Math.max(0, Math.floor(counts[tab.id] || 0));
     const badge = mobileTabBadge(rawCount);

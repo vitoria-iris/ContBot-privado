@@ -15,6 +15,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useOrg } from "@/components/org-context";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { useReviewWords } from "./words";
 import "./task-video.css";
 
@@ -162,7 +163,7 @@ export function TaskVideoDelivery({ issue }: { issue: Issue }) {
   const task = useTaskVideo(org.id, issue.id);
   const ids = task.data?.reviewIds ?? [];
   const w = useReviewWords().editor;
-  const isPost = issue.source.type === "portal";
+  const isPost = usePortalPlaced() && issue.source.type === "portal";
   if (task.isPending || (!isPost && ids.length === 0)) return null;
   return (
     <DetailsSection title={ids.length > 1 ? w.titleMany(ids.length) : w.title}>

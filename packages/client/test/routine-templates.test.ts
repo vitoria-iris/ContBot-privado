@@ -115,6 +115,12 @@ describe("the options", () => {
     expect(option("digest", catalog)).toBeDefined();
   });
 
+  test("on a server with no approval portal, no template waits for the portal", () => {
+    const values = (portal?: boolean) => routineTemplateOptions(t, undefined, portal).map((o) => o.value);
+    expect(values()).toContain("portalAdjust");
+    expect(values(false)).toEqual(values().filter((v) => v !== "portalAdjust"));
+  });
+
   test("before the catalog comes, every template shows", () => {
     expect(routineTemplateOptions(t, undefined)).toHaveLength(ROUTINE_TEMPLATES.length);
   });

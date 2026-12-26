@@ -557,7 +557,7 @@ export function accountRoutes(deps: AppDeps) {
             }),
             cloud: z.boolean().openapi({
               description:
-                "One of ContoBot's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
+                "One of ContoBot's own servers (`cloud` in `GET /api/instance`). The apps show About on every server, these included.",
             }),
             sourceDownload: z.string().nullable().openapi({
               description:
@@ -629,7 +629,7 @@ export function accountRoutes(deps: AppDeps) {
           cloud: isAgentesCloud(config.PUBLIC_URL),
           sourceDownload: deps.sourceDownload ?? null,
           landingPage: landingPageOn(config),
-          companyRequests: await signedInOwner(c),
+          companyRequests: config.COMPANY_REQUESTS && (await signedInOwner(c)),
           turnstileSiteKey: deps.adapters.humanCheck?.siteKey ?? null,
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),

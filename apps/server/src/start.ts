@@ -129,6 +129,7 @@ import {
   retireMillionSendMailboxes,
   SealedTextsNeedKeyError,
   serverLending,
+  setApprovalPortalOn,
   setCliSessionDefault,
   setDougTeamTexts,
   setDougTeamTrouble,
@@ -276,10 +277,10 @@ export function portalCardFilesOf(portal: ApprovalPortal | null) {
 
 /**
  * The approval portal's adapters (ADR 9001, docs/adr/doug-0031-embedded-approval-portal.md): the installation's bridge
- * when it has one, else the portal kept in this server's own database. `APPROVAL_PORTAL_URL` without
- * `APPROVAL_PORTAL_TOKEN` is a misconfiguration, never a reason to fall back to the embedded one: the server says so
- * (a warning, once) and keeps the bridge's portal off, so nobody's surprise is another operation's portal. With both
- * set, nothing of the embedded portal is made.
+ * when it has one, else the portal kept in this server's own database where `APPROVAL_PORTAL_EMBEDDED` turns it on,
+ * else none. `APPROVAL_PORTAL_URL` without `APPROVAL_PORTAL_TOKEN` is a misconfiguration, never a reason to fall back
+ * to the embedded one: the server says so (a warning, once) and keeps the bridge's portal off, so nobody's surprise is
+ * another operation's portal. With both set, nothing of the embedded portal is made.
  */
 export function approvalPortalAdapters(
   config: Config,
@@ -297,10 +298,12 @@ export function approvalPortalAdapters(
   }
   if (config.APPROVAL_PORTAL_URL) {
     log.warn("APPROVAL_PORTAL_URL is set with no APPROVAL_PORTAL_TOKEN: no approval portal is on", {
-      fix: "set APPROVAL_PORTAL_TOKEN, or unset APPROVAL_PORTAL_URL for the installation's own portal",
+      fix: "set APPROVAL_PORTAL_TOKEN, or unset APPROVAL_PORTAL_URL and set APPROVAL_PORTAL_EMBEDDED=true for the installation's own portal",
     });
     return { approvalPortal: null };
   }
+  // Off by default: no portal of any kind, and what an earlier start kept of it stays in the database untouched.
+  if (!config.APPROVAL_PORTAL_EMBEDDED) return { approvalPortal: null };
   return {
     approvalPortal: createEmbeddedApprovalPortal({
       db,
@@ -648,8 +651,8 @@ async function boot(
           : null,
     walletRelay,
     // The approval portal (ADR 9001): through the installation's bridge when it has one, else the portal kept in this
-    // server's own database (docs/adr/doug-0031-embedded-approval-portal.md), so every installation has its own, served
-    // at its own address. An address without its token is a setup mistake, not "no bridge": the server says so and
+    // server's own database where `APPROVAL_PORTAL_EMBEDDED` turns it on (docs/adr/doug-0031-embedded-approval-portal.md),
+    // else none. An address without its token is a setup mistake, not "no bridge": the server says so and
     // keeps the bridge's portal off, instead of quietly turning on the embedded one and reading another operation's
     // portal differently than expected. With both set nothing of the embedded one is made.
     ...approvalPortalAdapters(config, database.db, platformBlobs, log),
@@ -977,6 +980,8 @@ async function boot(
     }),
   };
   log.info("job slots", { start: slots, upTo: outbox.limits ?? "fixed", memoryBytes, role: config.SERVER_ROLE });
+  // What agents read of the portal in the database and in fixed texts, only where this server has one.
+  setApprovalPortalOn(Boolean(adapters.approvalPortal));
   // Files the portal's cards carry open for every agent of its workspace (docs/adr/doug-0071-doug-reads-everything.md).
   setPortalCardFiles(portalCardFilesOf(adapters.approvalPortal ?? null));
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
@@ -1318,6 +1323,7 @@ async function boot(
     // The switch is the process's: a server started after this one sets its own.
     allowPrivateOutbound(false);
     setServerLending(false);
+    setApprovalPortalOn(true);
     // `/api/health` answers 503 from now on: the proxy's health check takes this instance out before it stops
     // listening, and holds new requests for the next one instead of failing them.
     if (config.SHUTDOWN_DELAY_MS > 0) await Bun.sleep(config.SHUTDOWN_DELAY_MS);

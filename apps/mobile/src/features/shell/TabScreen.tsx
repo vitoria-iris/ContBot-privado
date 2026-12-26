@@ -44,12 +44,13 @@ import { Stage } from "@/ui/Stage";
 import { useSettledFocus } from "@/ui/settled-focus";
 import { useReducedTransparency } from "@/ui/transparency";
 import { CHROME_MAX_SCALE } from "@/ui/type-scale";
+import { usePortalPlaced } from "../portal/hooks";
 import { OrgAvatar } from "../shared/OrgAvatar";
 import { SectionErrorBoundary } from "../shared/SectionErrorBoundary";
 import { useMyFace } from "../shared/tabHeader";
 import { HeaderStatusPill } from "./HeaderStatusPill";
 import { HeaderUsageRing } from "./HeaderUsageRing";
-import { NOTICES_ROUTE, PLACES, searchTabShown, tabRootEnd } from "./places";
+import { NOTICES_ROUTE, placesHere, searchTabShown, tabRootEnd } from "./places";
 import { useNoticesButton } from "./useTabPlaces";
 
 export { TOP_BOTTOM, TOP_GAP, TOP_ROW, tabHeaderHeight, tabRootEnd };
@@ -650,7 +651,7 @@ export function TabScreen({
   // its title (`SearchUnderTitle`): never from the top bar, which keeps the bell, the face and the name's room.
   const underSearch = large && search && !noSearch ? search : null;
   const headerH = tabHeaderHeight(safe.top);
-  const hasSearchTab = searchTabShown(liquidHere, PLACES.length);
+  const hasSearchTab = searchTabShown(liquidHere, placesHere(usePortalPlaced()).length);
   const underBarGlow = tabBarUnderGlowLayout(Platform.OS, Platform.Version, hasSearchTab);
   const headIn = useEntranceStyle(0, focused);
   const bodyIn = useEntranceStyle(1, focused);

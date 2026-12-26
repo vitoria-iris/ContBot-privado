@@ -3797,7 +3797,7 @@ export const featureKeysPtBR = {
   },
   /** ContoBot: o crédito do fork no Sobre (AGPL-3.0). */
   brand: {
-    basedOn: "Baseado no DougBot da Codari Global, LLC · AGPL-3.0",
+    basedOn: "Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0",
     source: "Código-fonte do ContoBot",
   },
   /** Live files on the phone (ADR 0196): their bar, who is here, the spreadsheet. */

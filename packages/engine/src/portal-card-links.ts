@@ -1,5 +1,6 @@
 import type { ApprovalPortal, PortalCard } from "@contobot/adapters";
 import { and, type Database, desc, eq, gte, inArray, isNull, or, schema, sql } from "@contobot/db";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { watchedFor } from "./notices";
 import { untrustedBlock } from "./untrusted";
 
@@ -305,6 +306,7 @@ export async function portalCardContextBlock(
   ctx: ConversationPlace,
   portal?: ApprovalPortal | null,
 ): Promise<string> {
+  if (!approvalPortalOn()) return "";
   const refs = await findConversationPortalCards(db, orgId, ctx, { scope: "context" });
   if (refs.length === 0) return "";
   const blocks: string[] = [];
@@ -530,6 +532,7 @@ export async function resolveReviewCard(
   ctx: ConversationPlace,
   input: { card?: string; task?: string; portalClient?: string },
 ): Promise<ReviewCardLink | null> {
+  if (!approvalPortalOn()) return null;
   const named = input.card ? parsePortalCardRef(input.card) : null;
   if (named) return cardLinkOf(db, orgId, named);
   const number = Number(String(input.task ?? "").replace(/^#/, ""));

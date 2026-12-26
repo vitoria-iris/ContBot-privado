@@ -28,6 +28,7 @@ import { type ReactNode, useCallback, useId, useMemo, useRef, useState } from "r
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { useToast } from "@/lib/toast";
 
 /**
@@ -281,11 +282,12 @@ export function BlockPipeline({ pipe, open }: { pipe: BlockPipelineState; open: 
   const { i18n } = useTranslation();
   const w = useMemo(() => pipelineWords(i18n.language), [i18n.language]);
   const x = useMemo(() => screenWords(i18n.language), [i18n.language]);
+  const placed = usePortalPlaced();
   if (!pipe.applicable || !pipe.classified) return null;
 
   const plan = pipe.plan.data ?? null;
   const persisted = plan?.persisted ?? pipe.persisted;
-  const steps =
+  const allSteps =
     plan?.steps ??
     buildPipelineSteps(
       pipe.classified.contentKind,
@@ -295,9 +297,11 @@ export function BlockPipeline({ pipe, open }: { pipe: BlockPipelineState; open: 
       null,
       persisted,
     );
+  // A server with no approval portal has no board: no step there and no card, whatever the block's state kept.
+  const steps = placed ? allSteps : allSteps.filter((s) => s.id !== "portal");
   // Tied to a card only when the shared state says so: the plan's card may be another post's, found by its title,
   // which the open next step offers as a choice and never shows as this block's.
-  const cardId = persisted?.cardId ?? null;
+  const cardId = placed ? (persisted?.cardId ?? null) : null;
   const approved = !!persisted?.approvedAt || !!plan?.approved;
 
   return (
@@ -451,6 +455,7 @@ function Decision({
   const edit = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
   const r = plan.recommendation;
   const action = actionOf(plan, form);
+  const placed = usePortalPlaced();
   const usable = portalUsable(plan);
   const agents = plan.options.agents;
   const agent = agents.find((a) => a.id === form.agentId) ?? null;
@@ -576,7 +581,9 @@ function Decision({
     { value: "", label: w.fields.newCard },
   ];
   const portalNote = !plan.portalEnabled
-    ? w.portalOff
+    ? placed
+      ? w.portalOff
+      : null
     : !plan.canAssignWork
       ? w.cannotAssign
       : plan.options.clients.length === 0

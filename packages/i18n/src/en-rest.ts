@@ -19835,10 +19835,6 @@ export const enRest = {
       governance: "What agents may do, one switch to stop them, and what they tried.",
       mcps: "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in DougBot's turns.",
     },
-    /**
-     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
-     * "DougBot" and "Codari Global, LLC" and its meaning.
-     */
     support: {
       title: "Reach support",
       lead: "The people who run this installation, for something in the system that doesn't work.",
@@ -19863,6 +19859,10 @@ export const enRest = {
        */
       askNoEmail: "{{name}} opens the conversation with the details in the box. Write what happened and send it.",
     },
+    /**
+     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
+     * "agentes.chat" and "Codari Global, LLC" and its meaning.
+     */
     about: {
       basedOn: "Based on <site>agentes.chat</site> by Codari Global, LLC · AGPL-3.0",
       version: "Version",

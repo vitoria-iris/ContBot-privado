@@ -69,6 +69,20 @@ Tailscale (This machine only, and by hand), a public domain (Caddy) or your own 
 
 </details>
 
+### Optional parts, off by default
+
+Set these in `.env` and run `docker compose up -d`. Off, the part doesn't show anywhere in the app and its addresses
+answer "not found". Nothing is deleted: turned on again, what was there is back.
+
+| Variable | What it turns on |
+|---|---|
+| `APPROVAL_PORTAL_EMBEDDED=true` | The approval portal kept in this server's database: **Gestão**, the clients' settings and each client's own page at `/p/<token>`. Not needed with a bridge (`APPROVAL_PORTAL_URL` and `APPROVAL_PORTAL_TOKEN`), which works the same with or without it. |
+| `COMPANY_REQUESTS=true` | The company requests: the routes that take, confirm and erase one, and the owner's list in **Settings › Company requests**. Requests already kept are still deleted after `COMPANY_REQUESTS_RETENTION_DAYS`, on or off. |
+
+**Updating a server that already used one of them:** both were always on before. Set the variable before you update,
+or the part goes away until you do (its data stays). While `COMPANY_REQUESTS` is off, the link in the emails that lets
+a person erase their request answers "not found" too, so erase by hand what someone asks you to.
+
 ### Updating
 
 The product lives in the server: the desktop app loads your server's own site and the phone app reads its API, so new

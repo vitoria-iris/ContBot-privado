@@ -102,3 +102,16 @@ servers are not where an installation is sold from, and the page and its route a
   and `delete_token_at`, with a partial unique index over the non-null hashes.
 - The client's code lives on the request; the deployment side reads it from there when it installs the company. Wiring
   that last step is the installer's, not this list's.
+
+## Addendum 2026-12-25: Off by default
+
+- `COMPANY_REQUESTS` (`false` by default) turns the requests on. Off, `/api/companies` and `/api/app/companies` aren't
+  registered and answer 404, and `auth-config` says `companyRequests: false`, so Configurações has no "Pedidos de
+  empresas".
+- **The deletion goes on.** `sweepCompanyRequests` runs on or off, on the two clocks of point 8 above, and the Privacy
+  Policy keeps saying so: a server that took requests before still holds them until their time. Deleting an account
+  still deletes the requests of its address. The link that erases a request from its email needs the route, so an
+  installation with requests on record that turns this off answers erasure asked by email by hand, or keeps it on.
+- No table and no row is removed. An installation that used the list before this change must set
+  `COMPANY_REQUESTS=true` when it updates.
+- The waiting list, `/empresas` and `LANDING_PAGE` don't read this switch.
