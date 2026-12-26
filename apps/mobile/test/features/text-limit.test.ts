@@ -33,7 +33,7 @@ describe("a long text field never cuts what is pasted or dictated", () => {
     expect(area).toContain("overLimitText");
     expect(area).toContain('tone="danger"');
     const form = read("features/shared/PromptForm.tsx");
-    expect(form).toContain("disabled={(!allowEmpty && !text.trim()) || overLimit(text, limit)}");
+    expect(form).toContain("disabled={blocked || (!allowEmpty && !text.trim()) || overLimit(text, limit)}");
     expect(form).not.toContain("maxLength");
   });
 

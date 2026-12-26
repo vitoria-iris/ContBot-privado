@@ -129,6 +129,7 @@ import {
   retireMillionSendMailboxes,
   SealedTextsNeedKeyError,
   serverLending,
+  setAgentComputerRequired,
   setApprovalPortalOn,
   setCliSessionDefault,
   setDougTeamTexts,
@@ -828,6 +829,8 @@ async function boot(
     log.warn("the models a scan learned could not be loaded", { error });
   }
   applyBootSwitches(config);
+  // Every new agent works on a computer someone chose (docs/adr/doug-0228-new-agent-computer.md), whatever the config.
+  setAgentComputerRequired(true);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
   if (config.OPERATOR_API_TOKEN) {
     // Before the API serves a page: a caller restarting after a restore must find these rows first.

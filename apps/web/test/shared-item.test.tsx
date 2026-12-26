@@ -5,7 +5,7 @@ setupDom();
 
 import type { SharedMarketplaceItem } from "@contobot/client";
 import { cleanup, fireEvent } from "@testing-library/react";
-import { createFakeApi, fakeMarketplaceOf, ORG_ID, seedState } from "./fake-api";
+import { createFakeApiWithComputer, fakeMarketplaceOf, ORG_ID, seedState } from "./fake-api";
 import type { FakeMarketplace } from "./fakes/marketplace";
 import { renderApp, screen, settle } from "./render";
 
@@ -45,7 +45,7 @@ const item: SharedMarketplaceItem = {
 };
 
 test("shows the bot, folds long instructions and adds it to the person's workspace", async () => {
-  const api = createFakeApi(seedState());
+  const api = createFakeApiWithComputer(seedState());
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   const added: unknown[] = [];
   fake.client.shared = async () => item;
@@ -72,7 +72,7 @@ test("shows the bot, folds long instructions and adds it to the person's workspa
 });
 
 test("a link that no longer works says so", async () => {
-  const api = createFakeApi(seedState());
+  const api = createFakeApiWithComputer(seedState());
   await renderApp(`/s/${SHARE_ID}`, { api });
   await settle(8);
   expect(screen().getByRole("heading", { level: 1, name: "Este link não funciona mais" })).toBeTruthy();
@@ -81,7 +81,7 @@ test("a link that no longer works says so", async () => {
 test("signed out, the person's own server comes first, remembered next time, and the link is reported", async () => {
   const state = seedState();
   state.me = null;
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   const reported: string[] = [];
   fake.client.shared = async () => item;
@@ -125,7 +125,7 @@ test("signed out, the person's own server comes first, remembered next time, and
 test("a server that takes no new accounts offers only signing in there, and a machine's name opens as an address", async () => {
   const state = seedState({ authConfig: { signupOpen: false } });
   state.me = null;
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   fake.client.shared = async () => item;
   const went: string[] = [];

@@ -1133,6 +1133,8 @@ export function setWorkspaceComputers(on: boolean) {
   workspaceComputers = on;
 }
 
+export const workspaceComputersOn = () => workspaceComputers;
+
 /** Whether a computer may be anyone's agent's home (`setWorkspaceComputers`). */
 export const mayBeHome = (m: Pick<MachineRow, "kind">) => !workspaceComputers || m.kind !== "connected";
 

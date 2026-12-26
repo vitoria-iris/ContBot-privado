@@ -30,8 +30,9 @@ import { useComputerEdition } from "@/components/WorkspaceComputer";
  * more agent; else a computer of theirs whose Claude Code or Codex is signed in; else Automático on the API.
  * `hasAi`: it will be able to think right away (else its chat asks for an AI).
  * `accountId`: a plan account of the person's own it starts on instead ("Criar um agente com este plano").
+ * `machineId`: the computer chosen for it. Its plan is one of that computer's, never one that would move it elsewhere.
  */
-export function useNewAgentBrain(accountId?: string) {
+export function useNewAgentBrain(accountId: string | undefined, machineId: string | null) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
@@ -48,23 +49,26 @@ export function useNewAgentBrain(accountId?: string) {
     [models.data, credentials.data, platform.data],
   );
   const usable = useMemo(() => usableModels(choices), [choices]);
-  const start = newAgentStart(lastSetup.data, {
+  const lastStart = newAgentStart(lastSetup.data, {
     ownerIsMe: true,
     admin: can(org, "manage_agents"),
     usable,
     keys: credentials.data ?? [],
   });
+  const elsewhere = (id: string) => machineId !== null && id !== machineId;
+  // The last setup thinks on another computer: this one's own plans, as with no last setup.
+  const start = lastStart && lastStart.brain !== "model" && elsewhere(lastStart.machineId) ? null : lastStart;
   const options = useMemo(
     () =>
       brainPickOptions(t, i18n.language, {
         api: choices,
-        machines: brainMachines.data ?? [],
-        accounts: aiAccounts.data?.accounts ?? [],
+        machines: (brainMachines.data ?? []).filter((m) => machineId === null || m.machineId === machineId),
+        accounts: (aiAccounts.data?.accounts ?? []).filter((a) => machineId === null || a.machineId === machineId),
         ownerIsMe: true,
         held,
         edition,
       }),
-    [t, i18n.language, choices, brainMachines.data, aiAccounts.data, held, edition],
+    [t, i18n.language, choices, brainMachines.data, aiAccounts.data, held, edition, machineId],
   );
   const asked = accountId ? planAccountOptionOf(options, accountId)?.pick : undefined;
   const last = asked ? null : start;
@@ -94,12 +98,11 @@ export function useNewAgentBrain(accountId?: string) {
     input: {
       model: onModel?.model ?? AUTO,
       credentialId: onModel?.key ?? null,
-      ...(start?.autonomy ? { autonomy: start.autonomy } : {}),
+      ...(lastStart?.autonomy ? { autonomy: lastStart.autonomy } : {}),
     },
-    /** Its plan, once it exists: the computer it thinks on, then its "Quem pensa". */
+    /** Its plan, once it exists on its computer: its "Quem pensa". */
     apply: async (agentId: string) => {
       if (!plan) return;
-      await api.sandbox.setTarget(org.id, agentId, plan.machineId);
       await api.agents.setBrain(org.id, agentId, last && last.brain !== "model" ? last.input : brainPickInput(plan));
     },
   };

@@ -582,8 +582,12 @@ export function useCarry(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { connectionIds?: string[]; agentIds?: string[]; credentialIds?: string[] }) =>
-      api.carry.bring(orgId, input),
+    mutationFn: (input: {
+      connectionIds?: string[];
+      agentIds?: string[];
+      credentialIds?: string[];
+      machineId?: string | null;
+    }) => api.carry.bring(orgId, input),
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: keys.carrySources(orgId) }),
@@ -645,7 +649,8 @@ export function useSetXReplies(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (on: boolean) => (on ? api.orgs.setUpXReplies(orgId) : api.orgs.turnOffXReplies(orgId)),
+    mutationFn: ({ on, machineId }: { on: boolean; machineId?: string | null }) =>
+      on ? api.orgs.setUpXReplies(orgId, machineId) : api.orgs.turnOffXReplies(orgId),
     onSuccess: (view) => {
       qc.setQueryData(keys.xReplies(orgId), view);
       void qc.invalidateQueries({ queryKey: keys.agents(orgId) });

@@ -15,6 +15,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from ".
 import { publishAgentsChanged, publishMessageCreated } from "../events";
 import { setAgentComputerTarget } from "../machines";
 import { getMessage, messageView } from "../messages";
+import { agentComputerSettled, newAgentComputer } from "../new-agent-computer";
 import { can, requirePermission } from "../organizations";
 import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
@@ -530,6 +531,8 @@ export async function useDougTeam(
   const present = had ? await liveDougHandles(deps.db, orgId, had) : new Map<string, string>();
   const chosen = asked.filter((a) => !present.has(a.handle));
   if (chosen.length === 0) throw new ConflictError("This workspace already has these agents", "doug_team.made");
+  // Before its card is posted; the right hand alone gets a role, no computer.
+  if (chosen.some((a) => a.handle !== DOUG_RIGHT_HAND)) await newAgentComputer(deps.db, userId, membership);
   const [locale, { lodi, dm }] = await Promise.all([
     personLocale(deps.db, userId, input.locale),
     rightHandDm(deps.db, orgId, userId),
@@ -822,7 +825,7 @@ export async function useDougTeam(
   const noAi: string[] = [];
   let thinking = false;
   for (const agent of made.agents) {
-    const ai = await suggestAgentAi(deps, orgId, userId);
+    const ai = await suggestAgentAi(deps, orgId, userId, agentComputerSettled() ? agent.machineId : null);
     if (ai.kind === "none") noAi.push(agent.id);
     if (ai.kind !== "account") continue;
     try {
@@ -836,7 +839,9 @@ export async function useDougTeam(
   if (thinking) await publishAgentsChanged(deps.pubsub, orgId);
   const computers = members.flatMap((a) => {
     const agent = made.agents.find((m) => m.id === made.byTemplate[a.handle]);
-    return a.needsComputer && agent ? [{ agentId: agent.id, handle: agent.handle, name: agent.name }] : [];
+    return a.needsComputer && agent && !(agentComputerSettled() && agent.machineId)
+      ? [{ agentId: agent.id, handle: agent.handle, name: agent.name }]
+      : [];
   });
   const { agents: _agents, byTemplate: _byTemplate, ...ids } = made;
   const done: TeamProposalCard = {

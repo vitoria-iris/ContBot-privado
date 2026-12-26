@@ -52,6 +52,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from ".
 import { publishAgentsChanged, publishChannelEvent, publishMessageCreated } from "./events";
 import { setAgentComputerTarget } from "./machines";
 import { getMessage, insertMessage, type Message, messageView } from "./messages";
+import { agentComputerSettled, newAgentComputer } from "./new-agent-computer";
 import type { Notice } from "./notices";
 import { can, getMembership, requirePermission } from "./organizations";
 import { personBehindCall, personLocale } from "./requester";
@@ -583,6 +584,8 @@ export async function createTeam(deps: TeamDeps, userId: string, orgId: string, 
   if (Date.parse(card.expiresAt) <= Date.now()) {
     throw new ConflictError("This team card expired", "team_proposal.expired");
   }
+  // Said before anything is made: a team with no computer to work on isn't a step that failed.
+  await newAgentComputer(deps.db, userId, membership);
   const claimed: TeamProposalCard = { ...card, state: "creating", error: null };
   // ContoBot team is made by its own path (`useDougTeam`, docs/adr/doug-0030-time-doug.md): its card outgrew this
   // one, and a card forged for it would make a plain team. Claimed and denied here, so nothing is left behind.
@@ -738,7 +741,7 @@ export async function createTeam(deps: TeamDeps, userId: string, orgId: string, 
   const noAi: string[] = [];
   let thinking = false;
   for (const agent of made.agents) {
-    const ai = await suggestAgentAi(deps, orgId, userId);
+    const ai = await suggestAgentAi(deps, orgId, userId, agentComputerSettled() ? agent.machineId : null);
     if (ai.kind === "none") noAi.push(agent.id);
     if (ai.kind !== "account") continue;
     try {

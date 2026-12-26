@@ -19,6 +19,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { useOrg } from "@/components/org-context";
 import { proposedRoutineWhen } from "@/lib/recurrence";
@@ -46,6 +47,7 @@ export function OperationDialog({
   const toast = useToast();
   const navigate = useNavigate();
   const install = useInstallMarketplaceOperation(org.id);
+  const chooseComputer = useChooseComputer();
   const catalog = useCatalog();
   // Only what this server knows, by name and logo: an id never reaches a person.
   const apps = operation.connectors.flatMap((cid) => catalog.data?.connectors.find((c) => c.id === cid) ?? []);
@@ -57,11 +59,13 @@ export function OperationDialog({
   const close = () => {
     if (!install.isPending) onClose();
   };
-  const submit = () => {
+  const submit = async () => {
     const name = project.trim();
     if (!name) return;
+    const on = await chooseComputer(org.id);
+    if (!on) return;
     install.mutate(
-      { itemId: operation.id, input: { project: name, startNow, locale: i18n.language } },
+      { itemId: operation.id, input: { project: name, startNow, locale: i18n.language, ...on } },
       {
         onSuccess: (res) => {
           const leadAgent = res.agents.find((a) => a.lead) ?? res.agents[0];

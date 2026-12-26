@@ -319,12 +319,15 @@ export interface DraftCheck {
   modelOk: boolean;
   /** The instructions text exceeds the configured character limit. */
   instructionsTooLong?: boolean;
+  /** The computer it works on is chosen (docs/adr/doug-0228-new-agent-computer.md). */
+  computerOk: boolean;
 }
 
 export type DraftError =
   | { field: "role"; code: "required" }
   | { field: "name"; code: "required" }
   | { field: "handle"; code: HandleProblem }
+  | { field: "computer"; code: "required" }
   | { field: "instructions"; code: "tooLong" }
   | { field: "audience"; code: "noOwner" | "nobody" }
   | { field: "budget"; code: "invalid" }
@@ -338,6 +341,7 @@ export function stepErrors(step: NewAgentStep, d: DraftCheck): DraftError[] {
     if (!d.name.trim()) out.push({ field: "name", code: "required" });
     const h = handleProblem(d.handle, d.taken);
     if (h) out.push({ field: "handle", code: h });
+    if (!d.computerOk) out.push({ field: "computer", code: "required" });
   }
   if (step === "instructions" && d.instructionsTooLong) out.push({ field: "instructions", code: "tooLong" });
   if (step === "where") {

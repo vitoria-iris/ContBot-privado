@@ -20,6 +20,7 @@ import {
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { useOrg } from "@/components/org-context";
 import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
@@ -49,6 +50,7 @@ export function BotDetailDialog({
   const say = useMarketplaceError();
   const toast = useToast();
   const importBot = useImportMarketplaceBot(org.id);
+  const chooseComputer = useChooseComputer();
   const syncBot = useSyncMarketplaceAgent(org.id);
   const publishVersion = usePublishMarketplaceVersion(org.id);
   const imported = useBotImported();
@@ -63,7 +65,9 @@ export function BotDetailDialog({
   const close = () => {
     if (!busy) onClose();
   };
-  const submit = () => {
+  const submit = async () => {
+    const on = await chooseComputer(org.id);
+    if (!on) return;
     const typedHandle = handle.trim().replace(/^@/, "");
     importBot.mutate(
       {
@@ -75,6 +79,7 @@ export function BotDetailDialog({
           includeKnowledge,
           ...(!autoUpdate ? { autoUpdate: false } : {}),
           locale: i18n.language,
+          ...on,
         },
       },
       {

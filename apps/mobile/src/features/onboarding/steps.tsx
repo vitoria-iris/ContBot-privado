@@ -25,6 +25,7 @@ import {
 import { AuthField } from "@/ui/auth/AuthField";
 import { CENTER } from "@/ui/auth/AuthScaffold";
 import { fullLook } from "../agents/edit";
+import { chooseComputer } from "../computer/NewAgentComputer";
 import { TeamRows } from "../right-hand/TeamCard";
 import { chooseAction } from "../settings/parts";
 import { tapHaptic } from "../shared/parts";
@@ -257,10 +258,12 @@ export function TeamStep({
         </View>
       </>
     );
-  const create = () =>
-    chosen &&
+  const create = async () => {
+    if (!chosen) return;
+    const on = await chooseComputer(orgId);
+    if (!on) return;
     use.mutate(
-      { templateId: chosen.id, locale: i18n.language, basic: chosen.basic },
+      { templateId: chosen.id, locale: i18n.language, basic: chosen.basic, ...on },
       {
         onSuccess: (out) => {
           // A step that failed: its reason here, and the same button tries again.
@@ -271,6 +274,7 @@ export function TeamStep({
         onError: (e) => setFailed(stepFailedText(t, e, i18n.language)),
       },
     );
+  };
   return (
     <>
       <Locked when={use.isPending || leaving} style={styles.stack}>

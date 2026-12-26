@@ -5,7 +5,7 @@ setupDom();
 
 import type { CarrySource } from "@contobot/client";
 import { cleanup, fireEvent } from "@testing-library/react";
-import { createFakeApi, ORG_ID, seedState } from "./fake-api";
+import { createFakeApiWithComputer, NEW_AGENT_COMPUTER, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
@@ -117,7 +117,7 @@ const SOURCES: CarrySource[] = [
 async function open(sources: CarrySource[] = SOURCES) {
   const state = seedState();
   state.carrySources = structuredClone(sources);
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   await renderApp(`/org/${ORG_ID}/settings/connectors`, { api });
   await settle(8);
   return { state };
@@ -168,7 +168,7 @@ describe("Trazer de outro workspace", () => {
     await settle(6);
     expect(screen().queryByRole("dialog", { name: "Trazer de outro workspace" })).toBeNull();
     expect(state.calls.filter((c) => c.method === "carry.bring").map((c) => c.args[1])).toEqual([
-      { agentIds: ["a-bia"], connectionIds: ["c-linear"] },
+      { agentIds: ["a-bia"], connectionIds: ["c-linear"], machineId: NEW_AGENT_COMPUTER },
     ]);
     expect(screen().getByText("2 itens trazidos para este workspace")).toBeTruthy();
   });

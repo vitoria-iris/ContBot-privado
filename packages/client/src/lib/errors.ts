@@ -88,6 +88,8 @@ const KNOWN = {
   "session.not_allowed": "places.session.notAllowed",
   "channel.permission_forbidden": "channel.perms.forbidden",
   "agent.handle_taken": "newAgent.errors.handleTaken",
+  "agent.computer_required": "newAgent.computer.choose",
+  "agent.no_computer": "newAgent.computer.none",
   "agent.right_hand_permanent": "errors.rightHand.permanent",
   "agent.not_owner": "errors.agent.ownerOrAdmin",
   "usage_queue.cancel_forbidden": "errors.agent.ownerOrAdmin",

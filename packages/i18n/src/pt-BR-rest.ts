@@ -8420,6 +8420,17 @@ export const ptBRRest = {
     },
   },
   newAgent: {
+    computer: {
+      label: "Computador",
+      title: "Em qual computador?",
+      lead: "Os agentes novos trabalham nele. Dá para trocar depois.",
+      placeholder: "Escolha um computador",
+      choose: "Escolha o computador em que o agente vai trabalhar.",
+      none: "Todo agente trabalha em um computador. Conecte um para criar.",
+      connect: "Conectar computador",
+      failed: "Não deu para carregar os computadores.",
+      onItsWay: "em preparo",
+    },
     title: "Criar agente",
     railOrg: "{{org}} · você é {{role}}",
     stepsLabel: "Passos para criar o agente",

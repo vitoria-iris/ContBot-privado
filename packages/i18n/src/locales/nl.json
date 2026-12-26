@@ -12367,6 +12367,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Computer",
+      "title": "Op welke computer?",
+      "lead": "Nieuwe agenten werken daarop. Je kunt dit later wijzigen.",
+      "placeholder": "Kies een computer",
+      "choose": "Kies de computer waarop de agent gaat werken.",
+      "none": "Elke agent werkt op een computer. Verbind er een om de agent te maken.",
+      "connect": "Computer verbinden",
+      "failed": "De computers konden niet worden geladen.",
+      "onItsWay": "wordt voorbereid"
+    },
     "title": "Agent maken",
     "railOrg": "{{org}} · je bent {{role}}",
     "stepsLabel": "Stappen om de agent te maken",

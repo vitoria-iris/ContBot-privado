@@ -5,6 +5,7 @@ import { createRootRouteWithContext, Outlet, useRouter, useRouterState } from "@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RouterContext } from "@/app/router-context";
+import { ChooseComputerProvider } from "@/components/ChooseComputer";
 import { DesktopDragStrip } from "@/components/DesktopWindow";
 import { BootCurtain, DougMoments, WorkspaceSwitch } from "@/components/DougScreens";
 import { ErrorScreen } from "@/components/ErrorScreen";
@@ -153,7 +154,9 @@ function SignedIn() {
           <AccountDeletingScreen dueAt={deletion.dueAt} />
         </Suspense>
       ) : (
-        <Outlet />
+        <ChooseComputerProvider>
+          <Outlet />
+        </ChooseComputerProvider>
       )}
     </>
   );

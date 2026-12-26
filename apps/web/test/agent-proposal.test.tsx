@@ -6,7 +6,17 @@ setupDom();
 import type { AgentDraft, AgentInput, AgentProposalCard, MailAccount, Message } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { aiSelect } from "./ai-picker";
-import { ATLAS_ID, createFakeApi, ENG_ID, fakeMailOf, meWithRole, NOW, ORG_ID, seedState } from "./fake-api";
+import {
+  ATLAS_ID,
+  createFakeApiWithComputer,
+  ENG_ID,
+  fakeMailOf,
+  meWithRole,
+  NEW_AGENT_COMPUTER,
+  NOW,
+  ORG_ID,
+  seedState,
+} from "./fake-api";
 import { railStep, title, typeIn } from "./new-agent-flow";
 import { renderApp, screen, settle } from "./render";
 
@@ -83,7 +93,7 @@ describe("an agent's proposal of a new agent, in the chat", () => {
   test("a request card: its reason, the draft in the well; Revisar opens Criar agente over the conversation, Recusar says no", async () => {
     const state = seedState();
     state.messages.push(proposal("p-1"));
-    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(5);
     const card = screen().getByRole("group", { name: "Atlas propõe um novo agente" });
     // Waiting for who may create agents, like every other request (the bar can bring it back).
@@ -125,7 +135,7 @@ describe("an agent's proposal of a new agent, in the chat", () => {
     const state = seedState();
     const expiresAt = Date.now() + 3_000;
     state.messages.push(proposal("p-1", { expiresAt: new Date(expiresAt).toISOString() }));
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(5);
     expect(document.querySelector('[data-ask-id="p-1"]')?.hasAttribute("data-ask-mine")).toBe(true);
     // Nothing comes from the server: the card's own timer closes it at that moment.
@@ -154,7 +164,7 @@ describe("an agent's proposal of a new agent, in the chat", () => {
       ),
       proposal("p-old", { expiresAt: new Date(Date.now() - HOUR).toISOString() }, { name: "Vera", handle: "vera" }, 2),
     );
-    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(5);
     const [open] = cardOf("@nina");
     expect(open?.textContent).toContain("Pensa com Claude Max");
@@ -190,7 +200,7 @@ describe("an agent's proposal of a new agent, in the chat", () => {
   test("live: decided by someone else, the card changes in place (only the decision comes)", async () => {
     const state = seedState();
     state.messages.push(proposal("p-1"));
-    const { sockets } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    const { sockets } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(5);
     const socket = sockets.last();
     await act(async () => socket.open());
@@ -260,7 +270,7 @@ describe("one request, one card: what it gets, created in one click", () => {
   test("each line, with who gives it when I can't; Criar makes it as it is and the card says what it got", async () => {
     const state = seedState();
     state.messages.push(withLines());
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(6);
     const [card] = cardOf("@nina");
     if (!card) throw new Error("no card");
@@ -274,7 +284,11 @@ describe("one request, one card: what it gets, created in one click", () => {
     // What each run is told, folded under its line: one click makes it under my name.
     expect(card.querySelector(".waitcard__prompt")?.textContent).toContain(ROUTINE.prompt);
     await click(within(card).getByRole("button", { name: "Criar Nina" }), 8);
-    expect(state.calls.find((c) => c.method === "agents.createProposed")?.args).toEqual([ORG_ID, "p-1"]);
+    expect(state.calls.find((c) => c.method === "agents.createProposed")?.args).toEqual([
+      ORG_ID,
+      "p-1",
+      { machineId: NEW_AGENT_COMPUTER },
+    ]);
     expect(state.calls.some((c) => c.method === "agents.create")).toBe(false);
     const [made] = cardOf("Nina");
     if (!made) throw new Error("no card");
@@ -302,7 +316,7 @@ describe("one request, one card: what it gets, created in one click", () => {
         { routine: { ...ROUTINE, reportsIn: ENG_ID } },
       ),
     );
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(6);
     const [card] = cardOf("Nina");
     if (!card) throw new Error("no card");
@@ -328,7 +342,7 @@ describe("one request, one card: what it gets, created in one click", () => {
     );
     // The asker's plan, but whoever clicks has no account of their own free.
     state.proposalAi = "none";
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(6);
     const [card] = cardOf("@nina");
     if (!card) throw new Error("no card");
@@ -339,7 +353,7 @@ describe("one request, one card: what it gets, created in one click", () => {
   test("Revisar, then Criar: the dialog closes on the conversation as it was, and the routine is made", async () => {
     const state = seedState();
     state.messages.push(withLines());
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const fakeMail = fakeMailOf.get(api);
     if (!fakeMail) throw new Error("no mail fake");
     const mailbox = (id: string, address: string): MailAccount => ({
@@ -393,7 +407,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
     // No key and no plan: nothing to think with yet, so it is created and connected after.
     const state = seedState({ credentials: [], platformKey: false });
     state.messages.push(proposal("p-1", {}, { ai: { kind: "none" } }));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     expect(title()).toBe("Tudo certo com a Nina?");
     const review = document.querySelector(".newag__review")?.textContent ?? "";
@@ -424,7 +438,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
   test("no AI, and a coding plan to connect picked: Connect opens once, on that plan", async () => {
     const state = seedState({ credentials: [], platformKey: false });
     state.messages.push(proposal("p-1", {}, { ai: { kind: "none" } }));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     await click(railStep("Modelo e orçamento"));
     await click(screen().getByRole("combobox", { name: "Quem pensa" }));
@@ -438,6 +452,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
 
   test("on an account of mine it suggests: created on that account, with no plan sign-in to open", async () => {
     const state = seedState();
+    state.brainMachines = [{ machineId: "m-1", name: "MacBook", online: true, options: [] }];
     state.messages.push(
       proposal(
         "p-1",
@@ -445,7 +460,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
         { ai: { kind: "account", brain: "claude_code", machineId: "m-1", accountId: "a-1", label: "Claude Max" } },
       ),
     );
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     await click(screen().getByRole("button", { name: "Criar Nina" }), 10);
     const agentId = state.agents.find((a) => a.handle === "nina")?.id;
@@ -461,7 +476,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
   test("a proposal already decided: no flow, a way back to the conversation", async () => {
     const state = seedState();
     state.messages.push(proposal("p-1", { state: "denied" }));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     expect(screen().getByText("Esta proposta já foi decidida ou expirou.")).toBeTruthy();
     expect(screen().getByRole("link", { name: "Voltar para a conversa" }).getAttribute("href")).toBe(
@@ -480,7 +495,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
       createdAt: NOW.toISOString(),
     });
     state.messages.push({ ...proposal("p-1"), channelId: DESIGN_ID });
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     expect(screen().getByText("Só quem está na conversa vê esta proposta.")).toBeTruthy();
     expect(screen().queryByText("Esta proposta já foi decidida ou expirou.")).toBeNull();
@@ -497,7 +512,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
       createdAt: NOW.toISOString(),
     });
     state.messages.push(proposal("p-1", {}, { channelIds: [ENG_ID, DESIGN_ID] }));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     const review = document.querySelector(".newag__review")?.textContent ?? "";
     expect(review).toContain("eng");
@@ -519,7 +534,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
       createdAt: NOW.toISOString(),
     });
     state.messages.push(proposal("p-1", {}, { channelIds: [ENG_ID, DESIGN_ID] }));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     const chips = [...document.querySelectorAll(".newag__review .ac-chip")].map((c) => c.textContent);
     expect(chips).toContain("eng");
@@ -532,7 +547,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
   test("changing the role keeps the rest of the draft; its words are a field of their own", async () => {
     const state = seedState();
     state.messages.push(proposal("p-1"));
-    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     await click(screen().getByRole("button", { name: "Editar Função" }));
     const custom = screen().getByRole("button", { name: /^Do zero/ });
@@ -561,7 +576,9 @@ describe("Revisar: Criar agente filled in with the draft", () => {
   test("Recusar on the review says no and goes back to the conversation", async () => {
     const state = seedState();
     state.messages.push(proposal("p-1"));
-    const { router } = await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, { api: createFakeApi(state) });
+    const { router } = await renderApp(`/org/${ORG_ID}/agents/new?proposal=p-1`, {
+      api: createFakeApiWithComputer(state),
+    });
     await settle(8);
     await click(screen().getByRole("button", { name: "Recusar" }), 8);
     expect(state.calls.some((c) => c.method === "agents.denyProposal" && c.args[1] === "p-1")).toBe(true);

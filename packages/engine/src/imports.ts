@@ -14,6 +14,7 @@ import { addContextItemByPerson, editContextItem, holdsSecret, looksLikeSecret }
 import { nextCronTime, zonedParts } from "./cron";
 import { sha256 } from "./crypto";
 import { ConflictError, NotFoundError, ValidationError } from "./errors";
+import { newAgentComputer } from "./new-agent-computer";
 import { requirePermission } from "./organizations";
 import { createRoutine, type RoutineDeps, type RoutineTriggerInput, routineTimezone, updateRoutine } from "./routines";
 import { localDate, nextOccurrence, normalizeRule, type ScheduleRule } from "./rrule";
@@ -682,7 +683,7 @@ export async function applyImport(
   defaults: { model: string },
 ): Promise<ImportPlan> {
   const { db, pubsub } = deps;
-  await requirePermission(db, actorId, orgId, "create_agents");
+  const membership = await requirePermission(db, actorId, orgId, "create_agents");
   const { source } = input.bundle;
   const state = await loadImportState(db, actorId, orgId, source);
   const plan = planImport(input, state);
@@ -695,6 +696,10 @@ export async function applyImport(
       { max: IMPORT_LIMITS.perApply },
     );
   }
+
+  // Refused whole: an agent with no computer isn't one item that failed among the rest.
+  if (plan.items.some((i) => i.kind === "agent" && i.action === "create"))
+    await newAgentComputer(db, actorId, membership);
 
   const routineDeps: RoutineDeps = { db, pubsub, connectors: deps.connectors };
   const ids: Record<ImportItemKind, Map<string, string>> = {

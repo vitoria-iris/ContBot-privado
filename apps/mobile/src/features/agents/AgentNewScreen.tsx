@@ -30,6 +30,7 @@ import {
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
+import { NewAgentComputerField, openConnectComputer, useNewAgentComputer } from "../computer/NewAgentComputer";
 import { SettingsPage } from "../settings/parts";
 import { useColors, useDirectory, useErrorToast, useMeId, useOrgId } from "../shared/hooks";
 import { successHaptic, tapHaptic } from "../shared/parts";
@@ -52,7 +53,7 @@ export const openAgentNew = (channel?: string) =>
 
 /**
  * Native agent creation screen: live avatar preview with look pickers, name, auto-derived @handle,
- * role, and instructions. Creates via `api.agents.create` and opens the new agent's profile.
+ * role, instructions and the computer it works on (docs/adr/doug-0228-new-agent-computer.md). Creates via `api.agents.create` and opens the new agent's profile.
  */
 export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
   const { t } = useTranslation();
@@ -74,6 +75,7 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
   const [instructions, setInstructions] = useState("");
   const [look, setLook] = useState<FullLook>(INITIAL_LOOK);
   const [creating, setCreating] = useState(false);
+  const computer = useNewAgentComputer(org);
 
   const taken = useMemo(() => takenHandles(dir.agents, [...dir.memberById.values()]), [dir.agents, dir.memberById]);
 
@@ -89,7 +91,7 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
   const handleError = handle ? handleProblemText(t, handle, taken) : null;
   const handleOk = AGENT_HANDLE.test(handle) && !handleError;
   const tooLong = overLimit(instructions, INSTRUCTIONS_LIMIT);
-  const ready = trimmedName.length > 0 && handleOk && !tooLong && !creating;
+  const ready = trimmedName.length > 0 && handleOk && !tooLong && computer.ready && !creating;
 
   const targetChannel = channel ? channels.find((ch) => ch.id === channel) : undefined;
 
@@ -124,6 +126,7 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
         ...(meId ? { ownerUserId: meId } : {}),
         audience: { mode: personal ? "owner" : "everyone", userIds: [], roleIds: [], consultable: true },
         appearance: look,
+        machineId: computer.machineId,
       });
       if (channel) {
         await api.agents.setChannels(orgId, created.id, [{ channelId: channel }]).catch(() => undefined);
@@ -221,6 +224,9 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
       <GroupedFooter>
         {handleError ? handleError : handleOk ? t("newAgent.handleHelp", { handle }) : t("newAgent.handleEmpty")}
       </GroupedFooter>
+
+      <GroupedHeader>{t("newAgent.computer.label")}</GroupedHeader>
+      <NewAgentComputerField org={org} computer={computer} disabled={creating} onConnect={openConnectComputer} />
 
       {targetChannel ? (
         <>

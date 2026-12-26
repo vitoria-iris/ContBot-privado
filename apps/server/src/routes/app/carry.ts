@@ -13,11 +13,22 @@ import {
   KEPT_NAMES_MAX,
   leaveTwin,
   setSeparateOperation,
+  withAgentComputer,
   withComposio,
 } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { endpointNet } from "./agents";
-import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
+import {
+  type AppDeps,
+  body,
+  createAppRouter,
+  errors,
+  json,
+  newAgentMachineId,
+  OrgParams,
+  requireSession,
+  security,
+} from "./context";
 
 const tags = ["Connectors"];
 
@@ -176,12 +187,19 @@ export function carryRoutes(deps: AppDeps) {
             connectionIds: z.array(z.uuid()).max(CARRY_LIMITS.connections).optional(),
             agentIds: z.array(z.uuid()).max(CARRY_LIMITS.agents).optional(),
             credentialIds: z.array(z.uuid()).max(CARRY_LIMITS.keys).optional(),
+            machineId: newAgentMachineId,
           }),
         ),
       },
       responses: { 200: json(Result), ...errors },
     }),
-    async (c) => c.json(await carryOver(carry, c.get("user").id, c.req.valid("param").orgId, c.req.valid("json")), 200),
+    async (c) => {
+      const { machineId, ...input } = c.req.valid("json");
+      const brought = await withAgentComputer(machineId, () =>
+        carryOver(carry, c.get("user").id, c.req.valid("param").orgId, input),
+      );
+      return c.json(brought, 200);
+    },
   );
 
   const Copy = z

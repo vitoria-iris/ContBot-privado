@@ -12,6 +12,7 @@ import {
 } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { ErrorState, LoadingCards } from "@/components/Loading";
 import { BotCard } from "@/components/marketplace/BotCard";
 import { BotDetailDialog } from "@/components/marketplace/BotDetailDialog";
@@ -54,6 +55,7 @@ export function MarketplacePage({
   const say = useMarketplaceError();
   const catalog = useMarketplaceCatalog(org.id, { locale: i18n.language });
   const importBot = useImportMarketplaceBot(org.id);
+  const chooseComputer = useChooseComputer();
   const syncOrg = useSyncMarketplaceOrg(org.id);
   const imported = useBotImported();
   const [importing, setImporting] = useState<string | null>(null);
@@ -94,10 +96,12 @@ export function MarketplacePage({
     setPublished(false);
     onFilter({ tab });
   };
-  const importNow = (item: MarketplaceBotView) => {
+  const importNow = async (item: MarketplaceBotView) => {
+    const on = await chooseComputer(org.id);
+    if (!on) return;
     setImporting(item.id);
     importBot.mutate(
-      { itemId: item.id, input: { locale: i18n.language } },
+      { itemId: item.id, input: { locale: i18n.language, ...on } },
       {
         onSuccess: imported,
         onError: (e) => toast.show(say(e), "error"),
