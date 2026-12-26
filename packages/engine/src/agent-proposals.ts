@@ -20,6 +20,7 @@ import { setAgentComputerTarget } from "./machines";
 import { DEFAULT_MAIL_POLICY, setAgentMail } from "./mail/policies";
 import { setAgentChannels } from "./management";
 import { getMessage, type Message } from "./messages";
+import { agentComputerSettled, chosenAgentComputer, withAgentComputer } from "./new-agent-computer";
 import type { Notice } from "./notices";
 import { notify, resolveNotifications } from "./notifications";
 import { can, getMembership, requirePermission } from "./organizations";
@@ -945,22 +946,28 @@ export async function createProposedAgent(
   const found = await claim(deps, userId, orgId, messageId, "creating");
   const draft = options.edits ? editedDraft(found.card.params.draft, options.edits) : found.card.params.draft;
   const { delegated } = options;
+  // None chosen on the card: the computer it was proposed for, when it is this person's.
+  const computer =
+    chosenAgentComputer() ??
+    (agentComputerSettled() && draft.computer?.ownerUserId === userId ? draft.computer.machineId : null);
   let agent: Agent;
   try {
-    agent = await createAgent(
-      deps.db,
-      userId,
-      orgId,
-      {
-        name: draft.name,
-        handle: draft.handle,
-        role: draft.role,
-        instructions: draft.instructions,
-        ...(draft.goal ? { goal: draft.goal } : {}),
-        ...(delegated ? { monthlyBudgetNanoUsd: delegated.budgetNanoUsd } : {}),
-      },
-      NEW_AGENT_DEFAULTS,
-      { via: found.proposedBy, pubsub: deps.pubsub },
+    agent = await withAgentComputer(computer, () =>
+      createAgent(
+        deps.db,
+        userId,
+        orgId,
+        {
+          name: draft.name,
+          handle: draft.handle,
+          role: draft.role,
+          instructions: draft.instructions,
+          ...(draft.goal ? { goal: draft.goal } : {}),
+          ...(delegated ? { monthlyBudgetNanoUsd: delegated.budgetNanoUsd } : {}),
+        },
+        NEW_AGENT_DEFAULTS,
+        { via: found.proposedBy, pubsub: deps.pubsub },
+      ),
     );
     if (draft.appearance) agent = await setAgentAppearance(deps.db, userId, orgId, agent.id, draft.appearance, deps);
   } catch (error) {
@@ -1155,12 +1162,15 @@ async function giveLines(
   };
   // Its AI: an account of this person's that thinks for no agent.
   // Its computer (docs/adr/doug-0166-agents-on-the-persons-computer.md): only who connected it gives it.
-  const computer = draft.computer?.ownerUserId === userId ? draft.computer : null;
+  // One chosen as it was created stays: only its being the proposed one is left to say.
+  const settled = agentComputerSettled() && agent.machineId !== null;
+  const proposed = draft.computer?.ownerUserId === userId ? draft.computer : null;
+  const computer = settled && proposed?.machineId !== agent.machineId ? null : proposed;
   const ai: SuggestedAi = apiOnly
     ? { kind: "model" }
-    : await suggestAgentAi(deps, orgId, userId, draft.computer ? (computer?.machineId ?? null) : null);
+    : await suggestAgentAi(deps, orgId, userId, settled ? agent.machineId : (computer?.machineId ?? null));
   const onComputer =
-    !computer || (ai.kind === "account" && ai.machineId === computer.machineId)
+    !computer || settled || (ai.kind === "account" && ai.machineId === computer.machineId)
       ? null
       : await attempt(() =>
           setAgentComputerTarget(deps, userId, orgId, agent.id, computer.machineId, { wakeWaits: false }),
@@ -1175,7 +1185,7 @@ async function giveLines(
         await publishAgentsChanged(deps.pubsub, orgId);
       })
     ).ok;
-  const machineIds = computer && (onComputer ? onComputer.ok : thinks) ? [computer.machineId] : [];
+  const machineIds = computer && (settled || (onComputer ? onComputer.ok : thinks)) ? [computer.machineId] : [];
   // Its channels, as the review puts them (an admin's): all of them or none.
   const joined =
     draft.channelIds.length > 0

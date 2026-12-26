@@ -1137,11 +1137,23 @@ export function useCreateProposedAgent(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ messageId, test, edits }: { messageId: string; test?: boolean; edits?: ProposalEdits }) =>
+    mutationFn: ({
+      messageId,
+      test,
+      edits,
+      machineId,
+    }: {
+      messageId: string;
+      test?: boolean;
+      edits?: ProposalEdits;
+      machineId?: string | null;
+    }) =>
       api.agents.createProposed(
         orgId,
         messageId,
-        test || edits ? { ...(test ? { test } : {}), ...(edits ? { edits } : {}) } : undefined,
+        test || edits || machineId
+          ? { ...(test ? { test } : {}), ...(edits ? { edits } : {}), ...(machineId ? { machineId } : {}) }
+          : undefined,
       ),
     onSuccess: ({ proposal }) => {
       cacheAgentProposal(qc, orgId, proposal, proposal);
@@ -1177,7 +1189,10 @@ export function useTeamCard(orgId: string, where: { channelId: string; messageId
   };
   const { messageId } = where;
   return {
-    create: useMutation({ mutationFn: () => api.agents.createTeam(orgId, messageId), onSuccess: settle }),
+    create: useMutation({
+      mutationFn: (machineId?: string | null) => api.agents.createTeam(orgId, messageId, machineId),
+      onSuccess: settle,
+    }),
     deny: useMutation({ mutationFn: () => api.agents.denyTeam(orgId, messageId), onSuccess: settle }),
     undo: useMutation({ mutationFn: () => api.agents.undoTeam(orgId, messageId), onSuccess: settle }),
     adjust: useMutation({
@@ -1305,6 +1320,7 @@ export function useApplyTeamTemplate(orgId: string) {
       handles,
       basic,
       add,
+      machineId,
     }: {
       templateId: string;
       locale?: string;
@@ -1312,7 +1328,8 @@ export function useApplyTeamTemplate(orgId: string) {
       basic?: boolean | undefined;
       /** ContoBot team only: add the chosen agents its team here lacks. */
       add?: boolean | undefined;
-    }) => api.agents.applyTeamTemplate(orgId, templateId, locale, handles, basic, add),
+      machineId?: string | null;
+    }) => api.agents.applyTeamTemplate(orgId, templateId, locale, handles, basic, add, machineId),
     onSuccess: async ({ channelId, state }) => {
       void qc.invalidateQueries({ queryKey: keys.messages(orgId, channelId) });
       if (state === "created")

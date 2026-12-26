@@ -11883,6 +11883,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "电脑",
+      "title": "在哪台电脑上？",
+      "lead": "新智能体在这台电脑上工作，之后可以更改。",
+      "placeholder": "选择电脑",
+      "choose": "请选择智能体要使用的电脑。",
+      "none": "每个智能体都在一台电脑上工作。请先连接一台电脑再创建。",
+      "connect": "连接电脑",
+      "failed": "无法加载电脑。",
+      "onItsWay": "准备中"
+    },
     "title": "创建智能体",
     "railOrg": "{{org}} · 你的角色是{{role}}",
     "stepsLabel": "创建智能体的步骤",

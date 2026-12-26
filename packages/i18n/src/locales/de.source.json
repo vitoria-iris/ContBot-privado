@@ -30187,6 +30187,33 @@
   "agentSetup.firstRun.asks.whoPersonal": {
     "value": "Which agent does what?"
   },
+  "newAgent.computer.label": {
+    "value": "Computer"
+  },
+  "newAgent.computer.title": {
+    "value": "Which computer?"
+  },
+  "newAgent.computer.lead": {
+    "value": "New agents work on it. You can change it later."
+  },
+  "newAgent.computer.placeholder": {
+    "value": "Choose a computer"
+  },
+  "newAgent.computer.choose": {
+    "value": "Choose the computer the agent will work on."
+  },
+  "newAgent.computer.none": {
+    "value": "Every agent works on a computer. Connect one to create it."
+  },
+  "newAgent.computer.connect": {
+    "value": "Connect computer"
+  },
+  "newAgent.computer.failed": {
+    "value": "Couldn't load the computers."
+  },
+  "newAgent.computer.onItsWay": {
+    "value": "getting ready"
+  },
   "newAgent.title": {
     "value": "Create agent"
   },

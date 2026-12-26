@@ -43,7 +43,19 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { StickerCanvas } from "@/agent/StickerCanvas";
 import { useOrg } from "@/providers/org";
-import { AgentAvatar, Button, fieldText, Icon, LineIcon, Locked, MEDIA_ROW, MediaRow, Sheet, Text } from "@/ui";
+import {
+  AgentAvatar,
+  Button,
+  fieldText,
+  GroupedHeader,
+  Icon,
+  LineIcon,
+  Locked,
+  MEDIA_ROW,
+  MediaRow,
+  Sheet,
+  Text,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { fullLook } from "../agents/edit";
 import { useCreateAgent } from "../agents/elsewhere";
@@ -51,6 +63,12 @@ import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
 import { type AskAnswer, AskButtons, AskCard, AskFoot } from "../chat/asks";
 import { MESSAGE_STICKER } from "../chat/media";
+import {
+  chooseComputer,
+  NewAgentComputerField,
+  openConnectComputer,
+  useNewAgentComputer,
+} from "../computer/NewAgentComputer";
 import { useOpenDm } from "../new/useOpenDm";
 import { ContoUnavailable } from "../onboarding/ContoUnavailable";
 import { useFailed } from "../routines/hooks";
@@ -430,15 +448,17 @@ function TeamCardView({ message: m, card }: { message: Message; card: TeamPropos
                 label={t(card.error ? "teamPlan.card.retry" : modeKey(org, "teamPlan.card.create"))}
                 loading={team.create.isPending || card.state === "creating"}
                 disabled={busy}
-                onPress={() =>
-                  team.create.mutate(undefined, {
+                onPress={async () => {
+                  const on = await chooseComputer(orgId);
+                  if (!on) return;
+                  team.create.mutate(on.machineId, {
                     onSuccess: ({ noAi }) => {
                       if (held) setWaveFrom(Date.now());
                       else if (noAi?.[0]) openConnectAi({ agentId: noAi[0] });
                     },
                     onError: failed,
-                  })
-                }
+                  });
+                }}
               />
             ) : null}
             {mapButton || dismissButton ? (
@@ -787,6 +807,7 @@ export function TeamTemplatesSheet({
   const doug = useDougTemplate(orgId, i18n.language, open && !personal);
   const dougAway = useDougUnavailable(orgId, i18n.language, open && !personal);
   const use = useApplyTeamTemplate(orgId);
+  const computer = useNewAgentComputer(org, { enabled: open });
   const [picked, setPicked] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   useEffect(() => {
@@ -827,15 +848,29 @@ export function TeamTemplatesSheet({
             <Text variant="caption" tone="muted">
               {countsText(t, chosen.team, personal)}
             </Text>
+            {made ? null : (
+              <View style={styles.formRow}>
+                <GroupedHeader>{t("newAgent.computer.label")}</GroupedHeader>
+                <NewAgentComputerField
+                  org={org}
+                  computer={computer}
+                  disabled={use.isPending}
+                  onConnect={() => {
+                    onClose();
+                    openConnectComputer();
+                  }}
+                />
+              </View>
+            )}
             <Button
               variant="primary"
               wide
               label={t(modeKey(org, "teamPlan.templates.create"))}
-              disabled={made}
+              disabled={made || !computer.ready}
               loading={use.isPending}
               onPress={() =>
                 use.mutate(
-                  { templateId: chosen.id, locale: i18n.language, basic: chosen.basic },
+                  { templateId: chosen.id, locale: i18n.language, basic: chosen.basic, machineId: computer.machineId },
                   {
                     // A step that failed: its reason, and the card stays open in the right hand's DM.
                     onSuccess: (out) => {

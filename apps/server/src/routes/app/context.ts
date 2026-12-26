@@ -420,6 +420,12 @@ export const body = <T extends z.ZodType>(schema: T) => ({
   required: true,
   content: { "application/json": { schema } },
 });
+/** The computer a new agent works on, on every route that makes agents (docs/adr/doug-0228-new-agent-computer.md). */
+export const newAgentMachineId = z.uuid().nullable().optional().openapi({
+  description:
+    "The computer the new agents work on, one you may use. Left out: the only one there is, or refused (400 `agent.computer_required` with more than one, 409 `agent.no_computer` with none). Null while the workspace's own computer is on its way: they get it when it is ready.",
+});
+
 export const OrgParams = z.object({ orgId: z.uuid().openapi({ param: { name: "orgId", in: "path" } }) });
 export const noContent = { 204: { description: "Done" } };
 

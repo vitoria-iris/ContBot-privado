@@ -8,8 +8,10 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { AgentAvatar, Button, GroupedList, GroupedRow, Text, useToast } from "@/ui";
+import { useOrg } from "@/providers/org";
+import { AgentAvatar, Button, GroupedHeader, GroupedList, GroupedRow, Text, useToast } from "@/ui";
 import { fullLook } from "../agents/edit";
+import { NewAgentComputerField, openConnectComputer, useNewAgentComputer } from "../computer/NewAgentComputer";
 import { useOpenDm } from "../new/useOpenDm";
 import { useOrgId } from "../shared/hooks";
 import { PromptForm, SheetTitle } from "../shared/PromptForm";
@@ -22,7 +24,7 @@ import { useMarketplaceSay, useMarketplaceWords } from "./words";
  * name and whether the routines start now. Done, the lead's conversation is one press away.
  */
 export function InstallOperationSheet({ operation }: { operation: MarketplaceOperationView }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const w = useMarketplaceWords();
   const say = useMarketplaceSay();
   const toast = useToast();
@@ -30,15 +32,21 @@ export function InstallOperationSheet({ operation }: { operation: MarketplaceOpe
   const openDm = useOpenDm();
   const install = useInstallMarketplaceOperation(useOrgId());
   const [startNow, setStartNow] = useState(false);
+  const { org } = useOrg();
+  const computer = useNewAgentComputer(org);
   return (
     <PromptForm
       title={w.operation.title(operation.name)}
       intro={operation.summary}
       placeholder={`${w.operation.project}. ${w.operation.projectExample}`}
       submitLabel={w.operation.install}
+      blocked={!computer.ready}
       onSubmit={(project) =>
         install
-          .mutateAsync({ itemId: operation.id, input: { project, startNow, locale: i18n.language } })
+          .mutateAsync({
+            itemId: operation.id,
+            input: { project, startNow, locale: i18n.language, machineId: computer.machineId },
+          })
           .then((res) => {
             const leadAgent = res.agents.find((a) => a.lead) ?? res.agents[0];
             sheet.close();
@@ -62,6 +70,17 @@ export function InstallOperationSheet({ operation }: { operation: MarketplaceOpe
           onPress={() => setStartNow(!startNow)}
         />
       </GroupedList>
+      <View>
+        <GroupedHeader>{t("newAgent.computer.label")}</GroupedHeader>
+        <NewAgentComputerField
+          org={org}
+          computer={computer}
+          onConnect={() => {
+            sheet.close();
+            openConnectComputer();
+          }}
+        />
+      </View>
     </PromptForm>
   );
 }

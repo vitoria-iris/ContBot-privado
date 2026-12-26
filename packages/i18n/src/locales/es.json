@@ -12705,6 +12705,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Ordenador",
+      "title": "¿En qué ordenador?",
+      "lead": "Los agentes nuevos trabajan en él. Puedes cambiarlo después.",
+      "placeholder": "Elige un ordenador",
+      "choose": "Elige el ordenador en el que trabajará el agente.",
+      "none": "Todo agente trabaja en un ordenador. Conecta uno para crearlo.",
+      "connect": "Conectar un ordenador",
+      "failed": "No se pudieron cargar los ordenadores.",
+      "onItsWay": "en preparación"
+    },
     "title": "Crear agente",
     "railOrg": "{{org}} · eres {{role}}",
     "stepsLabel": "Pasos para crear el agente",

@@ -54,6 +54,7 @@ import { modelInfoFor, usableCredentialRow } from "./credentials";
 import { ConflictError, ForbiddenError, isUniqueViolation, NotFoundError, ValidationError } from "./errors";
 import { publishAgentsChanged } from "./events";
 import type { CommandApproval } from "./missions";
+import { agentComputerSettled, newAgentComputer } from "./new-agent-computer";
 import { recordOperatorEvent } from "./operator-events";
 import { can, getMembership, type Membership, requireActiveMembership, requirePermission } from "./organizations";
 import { wakeParkedOnAiChange } from "./outage-wake";
@@ -421,8 +422,8 @@ export async function createAgent(
   // An agent born on "Automático" is automatic on every brain: switched to Claude Code or Codex later, it
   // starts with the model and effort picked per run (written here, so agents made before Automático keep theirs).
   const brainAuto = isAutoModel(values.model) ? { brainModel: AUTO_MODEL, brainEffort: AUTO_MODEL } : {};
-  // One still being prepared gives itself to the agents with none when it is ready.
-  const home = await workspaceHomeId(db, orgId);
+  // The computer the person chose; one still being prepared gives itself to the agents with none when it is ready.
+  const home = await newAgentComputer(db, actorId, membership);
   // A personal workspace's agent starts with broad access (ADR 0159 §3a): every app connected there and its
   // calendar. Only from someone who may give access, so a family member's own agent starts as a team's does.
   // Sensitive tools still ask a person on every call; mail, databases and the computer keep their own switches.
@@ -566,6 +567,11 @@ export async function createAgent(
   }
   caches.agents.delete(`${orgId}:team`);
   await publishAgentsChanged(options.pubsub, orgId);
+  // The computer it was given lists its agents again, whichever way it was made.
+  if (agent.machineId && agentComputerSettled()) {
+    const { publishMachineAgentsChanged } = await import("./machines");
+    await publishMachineAgentsChanged(options.pubsub, orgId);
+  }
   return agent;
 }
 

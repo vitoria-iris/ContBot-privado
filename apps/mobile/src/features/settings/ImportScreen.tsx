@@ -35,6 +35,7 @@ import { openLink } from "@/lib/open-link";
 import { useOrg } from "@/providers/org";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, type IconName, useToast } from "@/ui";
 import { Note } from "../ai/parts";
+import { chooseComputer } from "../computer/NewAgentComputer";
 import { useColors } from "../shared/hooks";
 import { errorHaptic, successHaptic } from "../shared/parts";
 import { Gap, SettingsPage } from "./parts";
@@ -153,13 +154,19 @@ export function ImportScreen() {
   const applyImport = async () => {
     if (!planned || chosenIds.length === 0 || phase !== "idle") return;
     setApplyError(null);
+    // Only what makes an agent asks where it works.
+    const makes = planned.items.some(
+      (i) => i.kind === "agent" && i.action === "create" && chosenIds.includes(itemId(i)),
+    );
+    const on = makes ? await chooseComputer(orgId) : {};
+    if (!on) return;
     setPhase("applying");
     setProgress({ done: 0, total: chosenIds.length });
     try {
       const applied = await applyInChunks(
         api,
         orgId,
-        { bundle: planned.bundle, pick: chosenIds },
+        { bundle: planned.bundle, pick: chosenIds, ...on },
         doneRef.current,
         (n) => setProgress({ done: n, total: chosenIds.length }),
       );

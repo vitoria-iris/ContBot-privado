@@ -260,7 +260,7 @@ export function sliceBundle(bundle: MigrationBundle, pick: ReadonlySet<string>):
 export async function applyInChunks(
   api: ApiClient,
   orgId: string,
-  input: { bundle: MigrationBundle; pick: string[] },
+  input: { bundle: MigrationBundle; pick: string[]; machineId?: string | null },
   done: Map<string, ImportItemResult>,
   onProgress?: (applied: number) => void,
 ): Promise<ImportItemResult[]> {
@@ -270,6 +270,7 @@ export async function applyInChunks(
       bundle: sliceBundle(input.bundle, new Set(pick)),
       dryRun: false,
       pick,
+      ...(input.machineId ? { machineId: input.machineId } : {}),
     });
     for (const item of items) {
       const before = done.get(itemId(item));

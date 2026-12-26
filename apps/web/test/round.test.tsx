@@ -7,13 +7,22 @@ import { join } from "node:path";
 import { modelChoices } from "@contobot/client/lib/providers";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { channelNameError, toChannelName } from "@/components/NewChannelDialog";
-import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState, withChatPrefs } from "./fake-api";
+import {
+  ADA_ID,
+  ATLAS_ID,
+  createFakeApiWithComputer,
+  ENG_ID,
+  ORG_ID,
+  seedDm,
+  seedState,
+  withChatPrefs,
+} from "./fake-api";
 import { proceed, startAs } from "./new-agent-flow";
 import { endExit, exitsLast, renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
 
-const go = async (path: string, state = seedState(), api = createFakeApi(state)) => {
+const go = async (path: string, state = seedState(), api = createFakeApiWithComputer(state)) => {
   const r = await renderApp(`/org/${ORG_ID}/${path}`, { api });
   await settle(5);
   const socket = r.sockets.last();
@@ -51,7 +60,7 @@ describe("sidebar: no agent twice", () => {
     const state = seedState();
     seedDm(state, { type: "agent", id: ADA_ID }, { ago: 1, unread: 3 });
     seedDm(state, { type: "person", id: "u-joao" }, { ago: 5, unread: 1 });
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApiWithComputer(state) });
     await settle(6);
     const adaLinks = within(nav())
       .getAllByRole("link")
@@ -281,7 +290,7 @@ describe("Detalhes do grupo: membros", () => {
     const state = seedState();
     // João isn't in #eng yet: the one person to add.
     state.channelMembers[ENG_ID] = (state.channelMembers[ENG_ID] ?? []).filter((m) => m.id !== "u-joao");
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const addMember = api.chat.addMember;
     let answer = () => {};
     const answered = new Promise<void>((resolve) => {

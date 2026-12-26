@@ -11872,6 +11872,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Komputer",
+      "title": "Di komputer mana?",
+      "lead": "Agen baru bekerja di sana. Kamu bisa mengubahnya nanti.",
+      "placeholder": "Pilih komputer",
+      "choose": "Pilih komputer tempat agen akan bekerja.",
+      "none": "Setiap agen bekerja di komputer. Hubungkan satu untuk membuatnya.",
+      "connect": "Hubungkan komputer",
+      "failed": "Komputer tidak dapat dimuat.",
+      "onItsWay": "sedang disiapkan"
+    },
     "title": "Buat agen",
     "railOrg": "{{org}} · kamu {{role}}",
     "stepsLabel": "Langkah membuat agen",

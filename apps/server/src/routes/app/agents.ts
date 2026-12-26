@@ -133,6 +133,7 @@ import {
   useDougTeam,
   useTeamTemplate,
   ValidationError,
+  withAgentComputer,
 } from "@contobot/engine";
 import { contextWindowOf, isNewModel, isRetiredModel, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@contobot/providers";
 import { learnedPlanModels } from "@contobot/providers/plans";
@@ -151,6 +152,7 @@ import {
   json,
   keyTester,
   MULTIPART_SLACK_BYTES,
+  newAgentMachineId,
   noContent,
   OrgParams,
   requireSession,
@@ -1301,13 +1303,15 @@ export function agentRoutes(deps: AppDeps) {
                 description:
                   "The ready-made role it starts from (`support`), for its setup checklist's suggestions (ADR 0155 §2), and what its card said (ADR 0164). Every new agent gets the checklist; without it, no role.",
               }),
+            machineId: newAgentMachineId,
           }),
         ),
       },
       responses: { 201: json(Agent, "Created"), ...errors },
     }),
     async (c) => {
-      const { monthlyBudgetUsd, audience, editors, appearance, proposal, brakes, ...input } = c.req.valid("json");
+      const { monthlyBudgetUsd, audience, editors, appearance, proposal, brakes, machineId, ...input } =
+        c.req.valid("json");
       const orgId = c.req.valid("param").orgId;
       const make = () =>
         createAgent(
@@ -1329,9 +1333,11 @@ export function agentRoutes(deps: AppDeps) {
           // The person's Criar agente: what they pick is what the next one starts with (ADR 0094).
           { remember: true, pubsub: adapters.pubsub },
         );
-      const agent = proposal
-        ? await createAgentFromProposal({ db, pubsub: adapters.pubsub }, c.get("user").id, orgId, proposal, make)
-        : await make();
+      const agent = await withAgentComputer(machineId, () =>
+        proposal
+          ? createAgentFromProposal({ db, pubsub: adapters.pubsub }, c.get("user").id, orgId, proposal, make)
+          : make(),
+      );
       // Born on the workspace's own computer: it lists its agents again.
       if (agent.machineId) await publishMachineAgentsChanged(adapters.pubsub, orgId);
       const userId = c.get("user").id;
@@ -1400,6 +1406,7 @@ export function agentRoutes(deps: AppDeps) {
           ...body(
             z.object({
               test: z.boolean().optional(),
+              machineId: newAgentMachineId,
               edits: z
                 .object({
                   name: z.string().trim().min(1).max(80).optional(),
@@ -1442,10 +1449,12 @@ export function agentRoutes(deps: AppDeps) {
       const gateway = deps.extras?.context?.gateway;
       const test = c.req.valid("json")?.test === true;
       const edits = c.req.valid("json")?.edits;
-      const made = await createProposedAgent({ db, pubsub: adapters.pubsub, gateway }, userId, orgId, messageId, {
-        test,
-        ...(edits ? { edits } : {}),
-      });
+      const made = await withAgentComputer(c.req.valid("json")?.machineId, () =>
+        createProposedAgent({ db, pubsub: adapters.pubsub, gateway }, userId, orgId, messageId, {
+          test,
+          ...(edits ? { edits } : {}),
+        }),
+      );
       if (made.agent.machineId) await publishMachineAgentsChanged(adapters.pubsub, orgId);
       return c.json(
         {
@@ -1541,12 +1550,18 @@ export function agentRoutes(deps: AppDeps) {
       summary: 'Create the whole team on the right hand\'s team card ("Criar o time", who may create agents)',
       description:
         "Its channels, agents, their channels and routines, its skills (admins) and the right hand's weekly check (who manages its routines), as you, in one transaction. A step that fails creates nothing: the card stays open with `error` (which step, and why). Created, the card carries `created` (for Desfazer and what was left out).",
-      request: { params: TeamParams },
+      request: {
+        params: TeamParams,
+        body: { ...body(z.object({ machineId: newAgentMachineId })), required: false },
+      },
       responses: { 200: json(TeamCardResult), ...errors },
     }),
     async (c) => {
       const { orgId, messageId } = c.req.valid("param");
-      return c.json(await createTeam(teamDeps(), c.get("user").id, orgId, messageId), 200);
+      const made = await withAgentComputer(c.req.valid("json")?.machineId, () =>
+        createTeam(teamDeps(), c.get("user").id, orgId, messageId),
+      );
+      return c.json(made, 200);
     },
   );
 
@@ -1769,6 +1784,7 @@ export function agentRoutes(deps: AppDeps) {
           ...body(
             z.object({
               locale: z.string().max(20).optional(),
+              machineId: newAgentMachineId,
               handles: z
                 .array(z.string().max(40))
                 .max(40)
@@ -1825,23 +1841,20 @@ export function agentRoutes(deps: AppDeps) {
       const context = deps.extras?.context;
       const input = c.req.valid("json");
       if (templateId === DOUG_TEMPLATE) {
-        const out = await useDougTeam({ ...teamDeps(), context }, c.get("user").id, orgId, {
-          handles: input?.handles ?? null,
-          locale: input?.locale,
-          activateProactive: input?.activateProactive,
-          add: input?.add,
-        });
+        const out = await withAgentComputer(input?.machineId, () =>
+          useDougTeam({ ...teamDeps(), context }, c.get("user").id, orgId, {
+            handles: input?.handles ?? null,
+            locale: input?.locale,
+            activateProactive: input?.activateProactive,
+            add: input?.add,
+          }),
+        );
         return c.json(out, 200);
       }
-      const out = await useTeamTemplate(
-        { ...teamDeps(), context },
-        c.get("user").id,
-        orgId,
-        templateId,
-        input?.locale,
-        {
+      const out = await withAgentComputer(input?.machineId, () =>
+        useTeamTemplate({ ...teamDeps(), context }, c.get("user").id, orgId, templateId, input?.locale, {
           basic: input?.basic,
-        },
+        }),
       );
       return c.json(out, 200);
     },

@@ -1,6 +1,16 @@
-import { getXReplies, setUpXReplies, turnOffXReplies } from "@contobot/engine";
+import { getXReplies, setUpXReplies, turnOffXReplies, withAgentComputer } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
-import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
+import {
+  type AppDeps,
+  body,
+  createAppRouter,
+  errors,
+  json,
+  newAgentMachineId,
+  OrgParams,
+  requireSession,
+  security,
+} from "./context";
 
 const tags = ["Agents"];
 
@@ -47,14 +57,18 @@ export function xRepliesRoutes(deps: AppDeps) {
       summary: "Set up replies on X",
       description:
         "Makes the X agent (or keeps the one the workspace has) and answers replies on X with it. Needs `create_agents`. Recorded in the audit log.",
-      request: { params: OrgParams },
+      request: {
+        params: OrgParams,
+        body: { ...body(z.object({ machineId: newAgentMachineId })), required: false },
+      },
       responses: { 200: json(View), ...errors },
     }),
-    async (c) =>
-      c.json(
-        await setUpXReplies(deps.db, c.get("user").id, c.req.valid("param").orgId, { pubsub: deps.adapters.pubsub }),
-        200,
-      ),
+    async (c) => {
+      const view = await withAgentComputer(c.req.valid("json")?.machineId, () =>
+        setUpXReplies(deps.db, c.get("user").id, c.req.valid("param").orgId, { pubsub: deps.adapters.pubsub }),
+      );
+      return c.json(view, 200);
+    },
   );
 
   app.openapi(

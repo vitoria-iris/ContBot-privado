@@ -48,6 +48,7 @@ import {
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type BrainTarget, ModelPickerButton } from "@/components/ai/ModelPicker";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
@@ -403,6 +404,7 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
   // as on the phone. A server that doesn't know it tells nothing, and nothing is asked.
   const [teamDoug, setTeamDoug] = useState(account.teamDoug ?? false);
   const createAgent = useCreateAgent(org.id);
+  const chooseComputer = useChooseComputer();
   const [newName, setNewName] = useState("");
   const [instructions, setInstructions] = useState(account.instructions ?? "");
   const [drafting, setDrafting] = useState(false);
@@ -434,16 +436,18 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
   const [step, setStep] = useState<"form" | "people" | "remove" | "newAgent" | "autoReply">("form");
   const chosen = (agents.data ?? []).find((a) => a.id === agentId);
   /** An agent made here, for this number: named by the person, with a handle nobody has. */
-  const makeAgent = () => {
+  const makeAgent = async () => {
     const name = newName.trim();
     if (!name) return;
+    const on = await chooseComputer(org.id);
+    if (!on) return;
     const taken = new Set([
       ...(agents.data ?? []).map((a) => a.handle),
       ...dir.members.map((m) => m.handle).filter((h): h is string => Boolean(h)),
     ]);
     const handle = handleForName(name) || "whatsapp";
     createAgent.mutate(
-      { name, handle: taken.has(handle) ? freeHandle(handle, taken) : handle, role: w.settings.newAgentRole },
+      { name, handle: taken.has(handle) ? freeHandle(handle, taken) : handle, role: w.settings.newAgentRole, ...on },
       {
         onSuccess: (made) => {
           setAgentId(made.id);

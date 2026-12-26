@@ -26,6 +26,7 @@ import { createCredential, decryptCredential } from "./credentials";
 import { openSecret, sealSecret } from "./crypto";
 import type { EndpointNet } from "./endpoints";
 import { ConflictError, ForbiddenError, ValidationError } from "./errors";
+import { newAgentComputer } from "./new-agent-computer";
 import { can, listMemberships, type Membership, requireChangePermission, requirePermission } from "./organizations";
 import { isRightHand } from "./right-hand";
 import { type SkillDeps, type SkillRow, saveSkill, skillFolderFiles } from "./skills";
@@ -674,6 +675,7 @@ export async function carryOver(
     agentIds.length > 0 ? "manage_agents" : "read",
   );
   if (agentIds.length > 0 && !can(target, "create_agents")) throw new ForbiddenError();
+  if (agentIds.length > 0) await newAgentComputer(db, actorId, target);
   const sources = new Map((await sourceMemberships(db, actorId, targetOrgId)).map((m) => [m.orgId, m]));
   const orgIds = [...sources.keys()];
   const result: CarryResult = { connections: [], agents: [], keys: [], skills: 0, skipped: [] };

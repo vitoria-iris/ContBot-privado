@@ -19,7 +19,7 @@ import { fileSaver, SAVE_GAP_MS } from "@/components/artifacts/fileSaver";
 import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
 import { EXPORT_PROMPT } from "@/lib/import";
 import { zip } from "./archives";
-import { createFakeApi, fakeAppsOf, ORG_ID, seedState } from "./fake-api";
+import { createFakeApiWithComputer, fakeAppsOf, ORG_ID, seedState } from "./fake-api";
 import { type FakeApps, SERVER_URL } from "./fakes/apps";
 import { renderApp, renderPage, screen, settle } from "./render";
 
@@ -34,7 +34,7 @@ type State = ReturnType<typeof seedState>;
 
 /** The reading line of the import (the notices' live region is a status too, on every page). */
 const reading = () => within(document.querySelector(".imp-pick") as HTMLElement).getByRole("status");
-const go = async (state: State = seedState(), api: ApiClient = createFakeApi(state)) => {
+const go = async (state: State = seedState(), api: ApiClient = createFakeApiWithComputer(state)) => {
   const r = await renderApp(`/org/${ORG_ID}/settings/import`, { api });
   await settle(6);
   return { ...r, state, api };
@@ -217,7 +217,7 @@ describe("Configurações → Importar e exportar", () => {
         leftOut: [],
       };
       const state = seedState();
-      const api = createFakeApi(state);
+      const api = createFakeApiWithComputer(state);
       api.imports = { ...api.imports, exportBundle: async () => bundle };
       await go(state, api);
       const card = screen().getByRole("region", { name: "Exportar" });
@@ -459,7 +459,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("a server apps on the internet can't reach: no MCP choice, today's steps and one line saying why", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     (fakeAppsOf.get(api) as FakeApps).serverPublic = false;
     await go(state, api);
     await click(button("Grok Bot"), 2);
@@ -501,7 +501,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("embedded (as onboarding places it): outside the workspace's pages, it never links out or moves the page", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const me = state.me?.user.id as string;
     const base = state.agents[0] as State["agents"][number];
     function Embedded() {
@@ -552,7 +552,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("the apps list fails: each source keeps its request or tip, with no MCP choice", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     api.apps = {
       ...api.apps,
       list: async () => {
@@ -570,7 +570,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("the agents can't be read when the MCP step opens: it says why and reads them again", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const list = api.agents.list;
     let fail = true;
     api.agents = {
@@ -592,7 +592,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("its notes and lists lead each line with an icon on the line's first row", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // The import leaves the routine out, so the report lists what didn't come.
     const fake = api.imports.apply;
     api.imports = {
@@ -716,7 +716,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("routines that arrived paused at their agent's limit are counted in the report", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const apply = api.imports.apply;
     api.imports.apply = async (orgId, input) => {
       const plan = await apply(orgId, input);
@@ -753,7 +753,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("each row says what happens: already here, will update, joins a channel, renamed, skipped and why, cut to fit", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     withPlan(api, state, () => [
       { kind: "skill", key: "pricing-policy", label: "pricing-policy", action: "unchanged" },
       { kind: "skill", key: "research-brief", label: "research-brief", action: "skip", reason: "exists" },
@@ -813,7 +813,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("an OpenBot.run export whose agents are ids: each row shows the @ the agent gets, never the id", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // The server names an agent whose handle is an id after the agent.
     const named = ["otavioofertas", "newagent"];
     withPlan(api, state, (input) =>
@@ -851,7 +851,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("nothing new, or nothing that can come: it says so instead of offering Importar", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     let action: ImportItemResult["action"] = "unchanged";
     withPlan(api, state, (input) =>
       input.bundle.agents.map((a) => ({
@@ -959,7 +959,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("what went wrong says what to do next, with Tentar de novo only where trying again helps", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const fake = api.imports.apply;
     let fail: ApiError | null = null;
     api.imports = {
@@ -1007,7 +1007,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("Cancelar stops waiting for a slow plan, and its answer is dropped", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     let answer: (plan: ImportPlan) => void = () => {};
     api.imports = { ...api.imports, apply: () => new Promise<ImportPlan>((resolve) => (answer = resolve)) };
     await go(state, api);
@@ -1022,7 +1022,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("a file dropped while another is being read is caught (never opened by the browser) and not read", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     let asked = 0;
     api.imports = {
       ...api.imports,
@@ -1059,7 +1059,7 @@ describe("Configurações → Importar e exportar", () => {
 
   test("an apply that fails keeps what came, says so, and Importar again brings the rest", async () => {
     const state = seedState();
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const fake = api.imports.apply;
     let failures = 1;
     api.imports = {

@@ -13210,6 +13210,17 @@
     }
   },
   "newAgent": {
+    "computer": {
+      "label": "Komputer",
+      "title": "Na którym komputerze?",
+      "lead": "Nowi agenci na nim pracują. Możesz to później zmienić.",
+      "placeholder": "Wybierz komputer",
+      "choose": "Wybierz komputer, na którym będzie pracować agent.",
+      "none": "Każdy agent pracuje na komputerze. Podłącz komputer, aby go utworzyć.",
+      "connect": "Podłącz komputer",
+      "failed": "Nie udało się wczytać komputerów.",
+      "onItsWay": "w przygotowaniu"
+    },
     "title": "Utwórz agenta",
     "railOrg": "{{org}} · twoja rola: {{role}}",
     "stepsLabel": "Kroki tworzenia agenta",

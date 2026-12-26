@@ -19,6 +19,7 @@ import { addContextItemByPerson } from "../context/items";
 import { ConflictError, ValidationError } from "../errors";
 import { handleFromName } from "../imports";
 import { publishMachineAgentsChanged } from "../machines";
+import { withAgentComputer } from "../new-agent-computer";
 import { notifyAppCreated } from "../notification-producers";
 import { getMembership } from "../organizations";
 import { createRoutine, listRoutines } from "../routines";
@@ -185,6 +186,10 @@ export function registerManageTools(deps: AppsToolDeps, p: AppPrincipal, tool: R
           instructions: z.string().max(50_000).optional().describe("How it works: its system prompt"),
           avatar_color: z.enum(AGENT_LOOK.colors).optional().describe("Its avatar's color"),
           handle: z.string().max(32).optional().describe("Its @handle; made from the name when left out"),
+          computer_id: z
+            .uuid()
+            .optional()
+            .describe("The computer it works on. Needed when the workspace has more than one: the refusal lists them"),
           idempotency_key: KEY,
         })
         .strict(),
@@ -203,18 +208,20 @@ export function registerManageTools(deps: AppsToolDeps, p: AppPrincipal, tool: R
         args.handle?.trim().replace(/^@/, "").toLowerCase() ||
         handleFromName(args.name, args.role ?? "", args.instructions ?? "");
       const taken = await takenHandles(deps.db, p.orgId);
-      let agent = await createAgent(
-        deps.db,
-        p.userId,
-        p.orgId,
-        {
-          name: args.name,
-          handle: taken.has(wanted) ? freeHandle(wanted, taken) : wanted,
-          role: args.role,
-          instructions: args.instructions,
-        },
-        NEW_AGENT_DEFAULTS,
-        { pubsub: deps.pubsub },
+      let agent = await withAgentComputer(args.computer_id, () =>
+        createAgent(
+          deps.db,
+          p.userId,
+          p.orgId,
+          {
+            name: args.name,
+            handle: taken.has(wanted) ? freeHandle(wanted, taken) : wanted,
+            role: args.role,
+            instructions: args.instructions,
+          },
+          NEW_AGENT_DEFAULTS,
+          { pubsub: deps.pubsub },
+        ),
       );
       if (args.avatar_color)
         agent = await setAgentAppearance(
