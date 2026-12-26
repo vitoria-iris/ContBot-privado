@@ -97,7 +97,8 @@ interface Built {
  * - Stateless (`store: false`): nothing is kept in the key owner's AI Studio logs, and each call sends the whole
  *   history as steps. Thought steps come back as `opaque` blocks and are replayed exactly as received, which Google
  *   requires to keep the reasoning; blocks of another provider are dropped.
- * - `effort` → `thinking_level` (`none`: the least the model allows), thought summaries off, the output capped at
+ * - `effort` → `thinking_level` (`none`: the least the model allows), thought summaries on (they are what says the
+ *   model started; kept inside the thought steps, never shown), the output capped at
  *   the 65,536 a call may ask for, `outputSchema` → `response_format`.
  * - Usage: input less the cached part, cached as cache reads, thinking as output (Google bills it at that rate), no
  *   cache writes (caching is implicit). Read from the finished interaction, else the last step's running total,
@@ -112,7 +113,7 @@ export function createGeminiProvider(
   return {
     id: "gemini",
     supportsPromptCache: true,
-    async stream(input, { apiKey, session, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(input, { apiKey, session, onDelta, onOutput, onStart }): Promise<ModelResult> {
       const request = laidOut(input);
       const partial: PartialUsage = {
         inputTokens: null,
@@ -153,6 +154,7 @@ export function createGeminiProvider(
         reading = true;
         for await (const data of sseData(res.body)) {
           if (data === "[DONE]") break;
+          onStart?.();
           const event = JSON.parse(data) as StreamEvent;
           const built = event.index === undefined ? undefined : steps[event.index];
           if (event.event_type === "interaction.created" || event.event_type === "interaction.completed") {
@@ -173,7 +175,7 @@ export function createGeminiProvider(
             const text = stepText(event.step.content);
             steps[event.index] = { step: { ...event.step }, text, args: "" };
             // A call's name is the model's output already; an empty step of another kind isn't yet.
-            if (event.step.type === "function_call") onOutput?.();
+            if (event.step.type === "function_call" || event.step.summary) onOutput?.();
             if (text) {
               out(text);
               onDelta(text);
@@ -271,7 +273,9 @@ function toBody(request: ModelRequest, session?: string) {
       : {}),
     generation_config: {
       max_output_tokens: Math.min(request.maxTokens, MAX_OUTPUT_TOKENS),
-      thinking_summaries: "none",
+      // With "none" Google sends nothing, not even its headers, until the model is done thinking: minutes on the
+      // larger ones, read as a call that never started (docs/adr/doug-0229-first-byte-deadline.md).
+      thinking_summaries: "auto",
       ...(level ? { thinking_level: level } : {}),
     },
     ...(request.outputSchema

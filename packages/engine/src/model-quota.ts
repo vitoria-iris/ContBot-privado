@@ -34,8 +34,8 @@ export const OVERLOADED_MODEL_MS = 10 * 60_000;
 export const SUBSTITUTE_FIRST_OUTPUT_MS = 90_000;
 
 /**
- * The same for "Automático"'s own pick, twice as long: it may be thinking at its largest size, and Gemini sends nothing
- * while it thinks. Only where another model of the key could still answer (docs/adr/doug-0122, addendum 2026-12-04).
+ * The same for "Automático"'s own pick, twice as long: it may be thinking at its largest size, saying nothing for
+ * long. Only where another model of the key could still answer (docs/adr/doug-0122, addendum 2026-12-04).
  */
 export const PICK_FIRST_OUTPUT_MS = 180_000;
 

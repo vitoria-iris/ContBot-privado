@@ -64,7 +64,7 @@ export function createOpenAIProvider(
   return {
     id: "openai",
     supportsPromptCache: true,
-    async stream(input, { apiKey, organization, project, session, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(input, { apiKey, organization, project, session, onDelta, onOutput, onStart }): Promise<ModelResult> {
       const request = laidOut(input);
       const partial: PartialUsage = {
         inputTokens: null,
@@ -106,6 +106,7 @@ export function createOpenAIProvider(
           reading = true;
         });
         stream.on("event", (event: ResponseStreamEvent) => {
+          onStart?.();
           // An item added is the model at work: its reasoning streams nothing else here.
           if (event.type === "response.output_item.added" || event.type.endsWith(".delta")) onOutput?.();
           if (event.type === "response.output_text.delta") {

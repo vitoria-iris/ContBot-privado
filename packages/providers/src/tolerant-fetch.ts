@@ -1,3 +1,4 @@
+import { watchedFetch } from "./first-byte";
 import { dropRequestParam, refusedParameter, sizeRefusal } from "./param-refusal";
 
 const errorText = async (res: Response) => {
@@ -24,7 +25,8 @@ const withoutContentLength = (headers: RequestInit["headers"]): RequestInit["hea
  * more (docs/adr/doug-0220-tolerant-provider-send.md). A size refusal is never retried here: the same payload would
  * fail again. Transient failures (network, 5xx, 429) stay with the SDK's own retries.
  */
-export function tolerantFetch(http: typeof fetch = fetch): typeof fetch {
+export function tolerantFetch(base: typeof fetch = fetch): typeof fetch {
+  const http = watchedFetch(base);
   return (async (input: string | URL | Request, init: RequestInit = {}) => {
     const first = await http(input, init);
     if (first.ok) return first;
