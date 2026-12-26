@@ -10,6 +10,10 @@ apps/mobile/harness/up.sh server      # restart only the fixture server (after e
 node apps/mobile/harness/shoot.mjs --out shots --theme dark home=http://localhost:8099/ dm=http://localhost:8099/chat/<id>
 ```
 
+`up.sh` returns when a photo can be taken (the fixtures answer and the app's bundle is built), so take it right after,
+with no `sleep` in between. It fails at once, with the end of the log, when either process dies; `HARNESS_WAIT` is the
+most it waits, in seconds (600; 0 doesn't wait).
+
 **Every screen, scored against the mockups.** `screens.mjs` lists each screen by name: its path, the mockup it is
 measured against (`mock`, the mockups' `phone.html?s=<key>`) or, with no mockup of its own, the mocked screen of its
 kind (`like`), and the step before the photo (the working line's "ver", words typed in Procurar, the card's description
