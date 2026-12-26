@@ -5,12 +5,14 @@ import { toolKey } from "../../../packages/client/src/lib/tool-labels";
 
 type ScopeWords = Record<string, { label?: string; description?: string } | undefined>;
 
+const LABELS = (en.toolNames as unknown as { label: Record<string, string> }).label;
+
 describe("the connector catalog and the words people read", () => {
   test("every tool has one of its connector's scopes and the catalog's words", () => {
     const missing = Object.values(CONNECTOR_CATALOG).flatMap((def) =>
       Object.entries(def.tools).flatMap(([name, tool]) => [
         ...(def.scopes[tool.scope] ? [] : [`${def.id}.${name}: no scope ${tool.scope}`]),
-        ...(Object.hasOwn(en.toolNames.label, toolKey(name).key) ? [] : [`${def.id}.${name}: no words`]),
+        ...(Object.hasOwn(LABELS, toolKey(name).key) ? [] : [`${def.id}.${name}: no words`]),
         ...(tool.sensitive && !tool.title ? [`${def.id}.${name}: asks a person with no title`] : []),
       ]),
     );

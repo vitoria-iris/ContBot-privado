@@ -1407,6 +1407,7 @@
       "todo": "할 일",
       "doneToday": "오늘 완료"
     },
+    "unreadElsewhere": "읽지 않음, 아래에 없는 작업",
     "filters": "작업 필터",
     "section": {
       "todo": "할 일",
@@ -3559,7 +3560,7 @@
     "meHint": "내 사진은 내 워크스페이스의 사람들에게 표시돼요."
   },
   "brand": {
-    "basedOn": "Codari Global, LLC의 DougBot 기반 · AGPL-3.0",
+    "basedOn": "Codari Global, LLC의 agentes.chat 기반 · AGPL-3.0",
     "source": "ContoBot 소스 코드"
   },
   "live": {

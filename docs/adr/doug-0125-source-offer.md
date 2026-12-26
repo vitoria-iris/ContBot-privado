@@ -1,6 +1,7 @@
 # doug-0125: The server offers its own source
 
-Status: accepted, on by default where the image carries the archive. 2026-12-03.
+Status: accepted, on by default where the image carries the archive. 2026-12-03. Point 7's rule for About is replaced
+by the addendum of 2026-12-25.
 
 ## Context
 
@@ -46,3 +47,25 @@ or a protected name no longer builds an image from any of these paths. A build t
 builds the repository by itself) ships no archive and keeps `SOURCE_URL`. Open for legal review: a server running a
 private `clients/` folder (doug-0032) does not offer that folder; the phone and desktop apps are not offered by this
 route; the exclusions of point 4 and the download limit.
+
+## Addendum 2026-12-25: About shows on every server
+
+Point 7 showed About on ContoBot's own servers only when they offered their archive. An image built without one (or with
+one that doesn't match its commit) therefore hid the screen there, and with it the attribution and the license.
+
+ContoBot is a work based on agentes.chat. `NOTICE` (AGPL-3.0 section 7(b)) asks for "Based on agentes.chat by Codari
+Global, LLC" where everyone who uses the work can find it, including remotely over a network. The exception ADR 0002 §5
+(amendment of 2026-11-08) made for the Cloud rests on it being "agentes.chat itself", which a ContoBot server is not.
+
+- `showsAbout` is true on every server, for every person, on the web and the phone, as soon as the server's config
+  arrives. No setting, environment variable or missing archive hides it. ADR 0002 stays as inherited; here this
+  addendum holds.
+- About always carries the attribution, the version, the license and the source. "Source code" is what the server says:
+  its archive when it offers one, else `SOURCE_URL`. When the server says nothing or its answer fails, the link is
+  `PUBLIC_SOURCE_URL`, so it is never left empty (`aboutSource` in `packages/client/src/lib/about.ts`).
+- The phone's own attribution line (`mobile.brand.basedOn`) named DougBot; it names agentes.chat, as `NOTICE` does, in
+  every language. Credits to DougBot elsewhere (the desktop app's About menu) stay.
+- `selfHosted`, `isAgentesCloud` and everything else the Cloud does differently are unchanged.
+
+Open: `SOURCE_URL`'s default is a private repository. A server with no archive shows a link that people outside the
+repository can't open, so it must carry the archive or set `SOURCE_URL` to an address they can reach.

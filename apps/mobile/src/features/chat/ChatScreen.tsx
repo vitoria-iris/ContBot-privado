@@ -35,6 +35,7 @@ import {
   useDms,
   useHeldMessages,
   useHeldPlaces,
+  useHiddenApprovals,
   useJoinChannel,
   useMarkChannelRead,
   useMarkThreadRead,
@@ -227,7 +228,7 @@ import { useDmStatusLine, usePresenceOf, usePresenceWord } from "../status/hooks
 import { PersonStatusCard } from "../status/StatusCard";
 import { retryVoice, type VoiceRefusal } from "../voice/outbox";
 import { type PreparedVoiceSend, useDictation } from "../voice/useDictation";
-import { AgentReceiptLine, EveryoneLine } from "./AgentReceipts";
+import { AgentReceiptLine, EveryoneLine, KeptAnswers } from "./AgentReceipts";
 import type { ReplyAnswers } from "./Answers";
 import { ApprovalSkipLine, useApprovalSkipAction } from "./ApprovalSkip";
 import { AttachmentStrip, MAX_PENDING, type PendingFile } from "./AttachmentStrip";
@@ -855,6 +856,8 @@ function Chat({
   );
   // The messages' rows, built again only when the messages (or the thread's head) change: an agent's run events, many a
   // second while it works, touch only the live rows after them.
+  // Approvals with nothing left to see or do leave the conversation (doug-0046, addendum 2026-12-24).
+  const hiddenApprovals = useHiddenApprovals(orgId, org, list);
   const messageRows = useMemo<Row[]>(() => {
     const withRelays = (rows: Row[]): Row[] =>
       relays.relays.size === 0 && relays.standIns.size === 0
@@ -903,14 +906,33 @@ function Chat({
               },
             ]
           : [];
-      return withRelays([...head, ...buildRows(replies, (m) => superseded.has(m.id) || folded(m))]);
+      return withRelays([
+        ...head,
+        ...buildRows(replies, (m) => superseded.has(m.id) || folded(m) || hiddenApprovals.has(m.id)),
+      ]);
     }
     // A thread's replies live in the thread; the channel shows its link. A background work's own anchor with nothing
-    // left to say (`silentWorkAnchor`) is not a row, unless its thread's link hangs from it.
+    // left to say (`silentWorkAnchor`) or a settled approval is not a row, unless its thread's link hangs from it.
     const hidden = (m: Message) =>
-      superseded.has(m.id) || Boolean(m.threadId) || folded(m) || (silentWorkAnchor(org, m) && !linkThreads.has(m.id));
+      superseded.has(m.id) ||
+      Boolean(m.threadId) ||
+      folded(m) ||
+      ((silentWorkAnchor(org, m) || hiddenApprovals.has(m.id)) && !linkThreads.has(m.id));
     return withRelays(buildRows(list, hidden));
-  }, [isThread, threadId, list, thread.data, channel?.name, dm, superseded, relays, t, org, linkThreads]);
+  }, [
+    isThread,
+    threadId,
+    list,
+    thread.data,
+    channel?.name,
+    dm,
+    superseded,
+    relays,
+    t,
+    org,
+    linkThreads,
+    hiddenApprovals,
+  ]);
   // Replies being written here, where their messages will land (docs/adr/doug-0054-rich-answers.md). Their runs are
   // kept (`draftedRuns`): the message that ends one takes its place without rising in, nothing moves.
   const draftedRuns = useRef(new Set<string>());
@@ -1763,7 +1785,10 @@ function Chat({
       />,
     );
   const openPlus = () => openPopover("plus");
-  const onPlus = async (pick: PlusPick) => {
+  /** The camera and the pickers throw what the system couldn't hand over (a video it failed to convert): said, not lost. */
+  const onPlus = (pick: PlusPick) =>
+    runPlus(pick).catch(() => toast({ title: t("mobile.files.loadFailed"), icon: "x" }));
+  const runPlus = async (pick: PlusPick) => {
     // What opens next opens once the sheet is gone (`sheet.close` says when): the library, the camera and the files
     // picker presented over it while it slid out were taken away with it, and the app waited for an answer that never
     // came; the next sheet (GIFs, a mission, a reminder, a mission's summary) takes its place the same way. Only the
@@ -1882,6 +1907,15 @@ function Chat({
       setFlashId(seek);
       return;
     }
+    // An approval that left the conversation (`useHiddenApprovals`) opens on its own sheet.
+    const left = hiddenApprovals.get(seek);
+    if (left?.reading) return;
+    if (left) {
+      setSeek(null);
+      seekPressed.current = false;
+      router.push(`/approval/${left.approvalId}`);
+      return;
+    }
     // A page that failed before this search is asked for again (the search is an explicit ask); one that fails while
     // it looks ends it.
     const pageFailed = olderFailed && seekPages.current > 0;
@@ -1902,6 +1936,7 @@ function Chat({
     seekReady,
     seekRefreshing,
     shownRows,
+    hiddenApprovals,
     isThread,
     olderDone,
     olderFailed,
@@ -2554,7 +2589,7 @@ function Chat({
   const receipts: ReceiptsState = useMemo(() => Object.fromEntries(fanNow.filter(([, r]) => r)), [fanKey]);
   // Above the box: an agent here without an AI, or the whole workspace without one (as on the web).
   const aiStatus = useAiStatus(orgId);
-  const planHeld = usePlanHold(orgId, org) !== null;
+  const planHeld = usePlanHold(org) !== null;
   // The right hand's greeting says it itself (its Connect AI card).
   const banner =
     member && !rightHand && !planHeld && !setupIntro
@@ -3270,8 +3305,8 @@ function Chat({
     holdAt(id ?? undefined, 0, false);
   }, [showList, top.data, top.isFetching, rows, list, meId, holdAt]);
 
-  // Opened with something unread that isn't at its end: a reply in a thread, one link under its root, maybe far
-  // above. That root comes into view, flashed, instead of an end with nothing new (as on the web). Once, with what
+  // Opened with something unread that isn't at its end: a reply in a thread, one link under its root in the latest
+  // page. That root comes into view, flashed, instead of an end with nothing new (as on the web). Once, with what
   // was unread on opening; never over a message the screen was asked to open at.
   const openedUnread = useRef<{ count: number; at: string | null | undefined } | undefined>(undefined);
   if (openedUnread.current === undefined && (channel || dm))
@@ -3287,8 +3322,10 @@ function Chat({
     if (opened.count > 0 && (!channelThreads.isSuccess || channelThreads.isFetching)) return;
     threadLanded.current = true;
     if (opened.count === 0) return;
+    // The latest page alone: older pages kept from an earlier visit would let a long-read root qualify.
+    const latestStart = top.data?.[0]?.createdAt;
     const root = unreadThreadRootId(
-      list.filter((m) => !m.threadId),
+      list.filter((m) => !m.threadId && (!latestStart || m.createdAt >= latestStart)),
       // A thread made from a range has no root in the conversation (its marker stands there).
       (channelThreads.data?.threads ?? []).filter((x) => !x.context),
       opened.at,
@@ -3305,6 +3342,7 @@ function Chat({
     channelThreads.isSuccess,
     channelThreads.isFetching,
     channelThreads.data,
+    top.data,
     list,
     meId,
   ]);
@@ -3632,6 +3670,7 @@ function Chat({
     <AskStoreProvider store={asks}>
       <WorkLineContext.Provider value={workLine}>
         <AskProbes messages={shownMessages} />
+        {member ? <KeptAnswers messages={list} receipts={live.receipts} /> : null}
         <View style={[styles.screen, { backgroundColor: c.bg }]}>
           {/* The redesign's stage under everything: its soft lights, no texture. */}
           <ChatBackdrop accent={accent} />

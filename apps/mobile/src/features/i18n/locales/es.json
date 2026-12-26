@@ -1583,6 +1583,7 @@
       "todo": "Por hacer",
       "doneToday": "Completadas hoy"
     },
+    "unreadElsewhere": "Sin leer, fuera de la lista de abajo",
     "filters": "Filtrar tareas",
     "section": {
       "todo": "Por hacer",
@@ -3848,7 +3849,7 @@
     "meHint": "Tu foto la ven las personas de tus espacios de trabajo."
   },
   "brand": {
-    "basedOn": "Basado en DougBot de Codari Global, LLC · AGPL-3.0",
+    "basedOn": "Basado en agentes.chat de Codari Global, LLC · AGPL-3.0",
     "source": "Código fuente de ContoBot"
   },
   "live": {

@@ -126,14 +126,33 @@ describe("every old address opens its new home", () => {
     expect(screen().getByRole("heading", { level: 2, name: "Notificações" })).toBeTruthy();
   });
 
-  test("billing stands under IA e plano, and its own address marks that entry", async () => {
-    const state = seedState({ authConfig: { cloud: true, billingUrl: "https://billing.example.com" } });
-    await go("settings/usage", state);
-    expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
-    cleanup();
-    await go("settings/billing", state);
-    expect(marked()).toBe("IA e plano");
-  });
+  for (const dev of [true, false])
+    test(`billing is an entry right under IA e plano, Modo Dev ${dev ? "on" : "off"}; its address marks it`, async () => {
+      const state = seedState({ authConfig: { cloud: true, billingUrl: "https://billing.example.com" } });
+      if (state.me?.organizations[0]) state.me.organizations[0].chatPrefs = { advanced: dev };
+      const { router } = await go("settings/billing", state);
+      expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/billing`);
+      expect(rows()).toEqual([
+        "Geral",
+        "Pessoas e agentes",
+        "Governança",
+        "Apps conectados",
+        "IA e plano",
+        "Plano e cobrança",
+        "Dispositivos",
+        "Sua conta",
+        ...(dev ? ["Desenvolvedor"] : []),
+      ]);
+      expect(marked()).toBe("Plano e cobrança");
+      expect(tabs()).toEqual([]);
+      expect(screen().getAllByRole("heading", { level: 2, name: "Plano e cobrança" })).toHaveLength(1);
+      cleanup();
+      // IA e plano no longer repeats it at its foot.
+      await go("settings/usage", state);
+      expect(marked()).toBe("IA e plano");
+      expect(screen().queryByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeNull();
+      expect(screen().queryByRole("button", { name: "Abrir plano e cobrança" })).toBeNull();
+    });
 
   test("AI accounts and Computers still open where they moved", async () => {
     for (const [old, now] of [

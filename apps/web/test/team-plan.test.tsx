@@ -6,7 +6,7 @@ setupDom();
 import type { FormerAgent, TeamProposalCard } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
-  createFakeApi,
+  createFakeApiWithComputer,
   ENG_ID,
   type FakeState,
   fakeMachinesOf,
@@ -122,7 +122,7 @@ function lodiDm(chips = false) {
 }
 
 const openDm = async (state: FakeState) => {
-  const r = await renderApp(`/org/${ORG_ID}/dm/agent/${LODI_ID}`, { api: createFakeApi(state) });
+  const r = await renderApp(`/org/${ORG_ID}/dm/agent/${LODI_ID}`, { api: createFakeApiWithComputer(state) });
   await settle(10);
   return r;
 };
@@ -316,7 +316,7 @@ describe("team templates", () => {
       },
       createdAt: new Date().toISOString(),
     });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // agentes.chat Cloud, where each workspace's own computer waits for the plan: only there is a hold.
     fakeMachinesOf.get(api)?.setSetup({ state: null });
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
@@ -383,7 +383,7 @@ describe("team templates", () => {
       members: [],
       needsComputer: [],
     };
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     // agentes.chat Cloud, where each workspace's own computer waits for the plan: only there is a hold.
     fakeMachinesOf.get(api)?.setSetup({ state: null });
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
@@ -410,7 +410,7 @@ describe("team templates", () => {
       members: [],
       needsComputer: [],
     };
-    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApiWithComputer(state) });
     await settle(10);
     await click(button("Ver modelos de time"), 10);
     expect(screen().getByRole("dialog", { name: "Modelos de time" }).textContent).toContain("Time Doug");
@@ -434,7 +434,7 @@ describe("the ready-made teams in a company that has agents", () => {
     made,
   });
   const open = async (state: FakeState) => {
-    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApiWithComputer(state) });
     await settle(10);
     await click(screen().getByRole("button", { name: "Criar agente" }), 10);
     const maker = screen().getByRole("dialog", { name: "Novo agente" });
@@ -502,7 +502,7 @@ describe("the ready-made teams in a company that has agents", () => {
   test("who may not create agents has no way in", async () => {
     const state = withRightHand(seedState(), { setup: { role: null, done: [] } });
     meWithRole(state, []);
-    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApiWithComputer(state) });
     await settle(10);
     expect(screen().queryByRole("button", { name: "Criar agente" })).toBeNull();
     expect(screen().queryByRole("button", { name: "Ver modelos de time" })).toBeNull();

@@ -22,6 +22,7 @@ import type { ZimMedia } from "./zim-media";
 export * from "./agent-mail";
 export * from "./agent-mail-relay";
 export * from "./approval-portal";
+export * from "./argument-limit";
 export * from "./audio-length";
 export * from "./avatar-gif";
 export * from "./blob";
@@ -141,8 +142,8 @@ export interface Adapters {
   gifs?: GifProvider | null;
   /**
    * The approval portal (ADR 9001), reached through the installation's bridge (`APPROVAL_PORTAL_URL`);
-   * null/absent = no portal: no page, no tools. On a server with no bridge, the portal kept in this server's own
-   * database takes its place (docs/adr/doug-0031-embedded-approval-portal.md): `approvalPortal` is that one there, and
+   * null/absent = no portal: no page, no tools. On a server with no bridge and `APPROVAL_PORTAL_EMBEDDED` on,
+   * the portal kept in its own database takes its place (docs/adr/doug-0031-embedded-approval-portal.md): `approvalPortal` is that one there, and
    * `approvalPortalEmbedded` says so, so the client links and their notices are wired.
    */
   approvalPortal?: ApprovalPortal | null;

@@ -66,11 +66,14 @@ no person behind it, and explicit channel permissions configured by workspace ad
 - **Public API** `/api/v1/*`: `Authorization: Bearer agi_...` only (no cookies/CSRF, CORS `*` without credentials),
   64 KB max body, OpenAPI documented under `integrationToken`: `GET /channels`, `POST /messages` (`channel_id`,
   `text` up to 8,000 chars, optional `thread_id`, `sender`, `idempotency_key`), `GET /messages?after=<id>&channel_id=&limit=`
-  (oldest first; replies carry `in_reply_to`; notices, confidential threads, and deleted messages excluded).
+  (oldest first; replies carry `in_reply_to`; notices, confidential threads, deleted messages and what is for the team only, below, excluded).
 - **`/mcp`**: exposes three app-only tools (`list_channels`, `post_message`, `read_messages`) with external text fenced as
   `untrusted_text`.
 - **Rate limits**: per app 120 calls/min and 10,000/day, 30 posts/min and 2,000/day; unknown tokens 30/min per IP.
   Paused, suspended, or deleting workspaces reject all calls.
+- **For the team only** (never read or delivered to an app): a card that asks someone for an approval, a secret or an
+  action, or that waits for a computer or phone, and what an app's run says as it pauses to wait for the team or a
+  device, unless it leads to a question (`meta.pauseLead`).
 - **Webhooks**: agent replies in channels the app reads enqueue `integration_app.deliver` in the message transaction
   (transactional outbox). Payloads (`{ type: "message.created", app_id, message }`) are signed with Standard Webhooks
   headers and sent via SSRF-checked `outboundFetch` (with 8 retries on network/408/429/5xx; `assertPublicHttpsUrl` at

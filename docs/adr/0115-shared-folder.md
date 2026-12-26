@@ -43,3 +43,12 @@ The default ACL covers only what is created in the folder. A file moved in keeps
 - Each listed agent then fixes its own entries as itself (`runuser`), at the lowest priority: `chgrp -h` to the group, `g+rwxs` and the default ACL on folders, `g+rwX` on files. Root still never changes anything inside the folder.
 - The `find` walk costs a little CPU each minute. When nothing needs fixing, the runner starts no agent process.
 - Computers that already exist are fixed at the first pass after their runner updates.
+
+## Addendum (2026-12-23): an organization's folder is named by the random end of its machine id
+
+Replaces the names on the server's own computer in decision 1. Machine ids are UUIDv7, whose first 8 characters are only the time they were made: organizations created within about a minute of each other got one folder and one group, and their agents read and wrote each other's files.
+
+- The folder is `/srv/agentes/shared-<last 12 of the machine id>` and the group `agentes-sh-<the same 12>` (`orgShared`). An old name has 8, so the two never meet.
+- A runner keeps its old folder and group only when that folder is there, the new one isn't, and every other organization's home beside its own says another first 8. A home that can't be read means the new name.
+- Otherwise each agent's user leaves the old group at its first request after the runner starts, and `~/shared` is made again, as the agent, where it is exactly the link to the old folder.
+- Nothing in the old folder is deleted, moved or copied: it may hold several organizations' files, so what goes where is the administrator's to say. An organization whose home was removed by hand before the update can't be seen, and the one it shared with keeps the old folder.

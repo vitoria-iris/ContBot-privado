@@ -3,6 +3,7 @@ import { ACCOUNTS_PROTOCOL, BRAIN_PROTOCOL } from "@contobot/adapters";
 import { accountUnavailable, claudeCodeAvailability } from "../src/brains/claude-code";
 import type { MachineStatus } from "../src/machine-hub";
 import { RunnerOutdatedError } from "../src/machine-tasks";
+import { noteUpdateWay } from "../src/runner-update";
 
 const status = (over: Partial<MachineStatus> = {}): MachineStatus => ({
   id: "m1",
@@ -47,4 +48,17 @@ describe("a computer too old for something says how it gets its update", () => {
     );
     expect(new RunnerOutdatedError("MacBook", false, null).message).toContain("`dougbot-runner update`");
   });
+});
+
+test("the note of an agent waiting for the update says the way that computer has", () => {
+  const way = (over: Partial<Parameters<typeof noteUpdateWay>[0]> = {}) =>
+    noteUpdateWay({ kind: "connected", os: "windows", protocol: 80, executors: { app: true }, ...over });
+  expect(way()).toBe("app");
+  // Connected from the terminal.
+  expect(way({ os: "linux", executors: {} })).toBe("command");
+  // One that runs every agent as its own user, and this server's own.
+  expect(way({ os: "linux", executors: { mode: "system" } })).toBe("installer");
+  expect(way({ kind: "host", os: "linux", executors: {} })).toBe("installer");
+  // The workspace's own computer updates by itself: nothing for a person to do.
+  expect(way({ kind: "managed", os: "linux", executors: { mode: "system" } })).toBeNull();
 });

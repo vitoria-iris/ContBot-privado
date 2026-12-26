@@ -126,7 +126,7 @@ Runner protocol 5 (`MISSION_PROTOCOL`, runner 0.5.0) lets a task work for a miss
 
 - **`task.start { …, mission: { id, rules } }`.** For an executor task the runner makes a random per-task token (in the journal and `tasks/<taskId>/mcp-token`, mode 600) and gives the executor our MCP server. Claude Code: `--mcp-config tasks/<taskId>/mcp.json` (one stdio server `agentes`: this runtime running `agentes-runner mcp --task <taskId>`, with `AGENTES_MCP_TOKEN` and `AGENTES_MCP_SOCKET` in its env), `--allowedTools mcp__agentes` (`-p` can't ask for permission) and `--append-system-prompt <rules>`. No `--strict-mcp-config`: the person's own MCP servers stay. Codex: repeatable `-c mcp_servers.agenteschat_agentes.*` overrides (token, socket and runner home passed by name through `env_vars`, never on the command line), and the rules as `developer_instructions` on the first turn (ADR 0029, "Codex"). The rules and paths are single shell arguments (plain characters only for the rules).
 - **`agentes-runner mcp --task <id>`**: a small stdio MCP server (JSON-RPC lines; `initialize`, `tools/list`, `tools/call`, `ping`; no SDK). Each call goes over a local endpoint of the running daemon: `<runner home>/mcp.sock` (a named pipe `\\.\pipe\agentes-runner-<hash>` on Windows), one JSON line per request with `{ taskId, token, tool, args }`. The daemon checks the token against the task (constant-time), that the task still runs, and the tool name, then relays.
-- **Frames.** Runner → server `mcp.call { callId, taskId, tool, args }` (args ≤ 64 KB); server → runner `mcp.result { callId, ok, text | error }`. Calls in flight fail when the connection drops (the executor may retry); a call waits at most 6 minutes (uploads).
+- **Frames.** Runner → server `mcp.call { callId, taskId, tool, args }` (args ≤ 64 KB); server → runner `mcp.result { callId, ok, text | error }`. Calls in flight fail when the connection drops (the executor may retry); a call waits at most 6 minutes (uploads), plus the command's own `timeout_seconds` when it runs one (`toolCallTimeoutMs`: an hour at most; 10 minutes when it gives none), and its turn isn't taken for a silent one meanwhile.
 - **Server.** The replica holding the socket runs the call without blocking other frames: the task must be this machine's and belong to an open mission on this machine; the input is validated against the tool's JSON Schema (`MISSION_MCP_TOOLS` in `machine-protocol.ts`, shared). Older runners get no mission features ("run agentes-runner update").
 
 ### 5c. Protocol 6: a task's output
@@ -171,3 +171,32 @@ Runner protocol 7 (`EXECUTORS_PROTOCOL`, runner 0.7.0):
 - Every cloud with an API can become a provider with only a lifecycle adapter.
 - Shell commands on a connected machine are as powerful as that OS user; isolation is the machine owner's choice (dedicated user, container, VM).
 - A pending upload that never completes expires; the tool times out with a clear message and nothing is stored.
+
+## Amendment (2026-12-25): a computer's details are for who manages it
+
+Every member still sees each computer: its name, drawing (`os`), owner, state, who may use it and its
+room for tasks. The rest goes only to whoever connected it and whoever holds `configure`: host name, architecture,
+model, system version, processor, memory, toolchains, the OS permissions it waits on, its runner's, browser's and Codex
+sandbox's facts, and when it was last seen; the same for the model, version and last seen of the phones it reaches. The
+server leaves them out of `GET …/machines` and `GET …/devices` (`withoutDetails`), so no app has to hide them; the
+fields stay, empty or null, for the apps already installed.
+
+- The workspace's own computer is left as it was: nobody owns it, and its size is the plan's.
+- An agent still picks a computer by its tools: `computer_status` (`listDevices` with `forAgent`) says the details of a
+  computer or phone the person it works for may use, so it can name them. Of any other it says what that person reads
+  in the apps.
+- Where work waits on a computer or phone that is away, those the wait concerns still read since when: the card in the
+  conversation where an agent waits for it (`meta.deviceWait`, never on one that waits for its owner's yes), the notice
+  of a task it was running, the outages of whoever may move an agent that thinks there (`offlineSince`), and the check
+  of an agent's setup, for who may see that setup.
+- Whoever may use only a phone of a computer isn't told when the computer was last seen: not by `computer_status`, nor
+  by a phone tool that finds the computer offline. A card that waits for the phone says when the phone was.
+- The activity log keeps, for good, what a computer said as it connected: host name, system, processor, IP address and
+  approximate location (`machine.connected`, `machine.reconnected`), host name and system (`machine.paired`), host
+  name and IP address of one refused (`device.join_denied`); and the system and IP address of a device a person signed
+  in on from another (`auth.signed_in_other_device`). `view_audit` alone reads those rows without them: they are for
+  whoever holds `configure`, the row's actor and the computer's owner. `listAudit` leaves them out as it reads, so the
+  rows from before are covered, on the log's page and in its export. The
+  row of an agent's refused call still quotes the answer the agent got, which may say since when a computer is offline.
+- The iPhone guide lists only the Macs the person may manage: its first steps read the Mac's Xcode and Apple Account,
+  and the iPhone becomes the Mac's owner's.

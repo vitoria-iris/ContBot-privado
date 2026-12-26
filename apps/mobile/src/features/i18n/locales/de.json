@@ -1497,6 +1497,7 @@
       "todo": "Zu erledigen",
       "doneToday": "Heute erledigt"
     },
+    "unreadElsewhere": "Ungelesen, unten nicht angezeigt",
     "filters": "Aufgaben filtern",
     "section": {
       "todo": "Zu erledigen",
@@ -3711,7 +3712,7 @@
     "meHint": "Dein Foto sehen die Personen in deinen Workspaces."
   },
   "brand": {
-    "basedOn": "Basiert auf DougBot von Codari Global, LLC · AGPL-3.0",
+    "basedOn": "Basiert auf agentes.chat von Codari Global, LLC · AGPL-3.0",
     "source": "Quellcode von ContoBot"
   },
   "live": {

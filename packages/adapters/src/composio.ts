@@ -110,7 +110,10 @@ const unwrap = (data: unknown): Obj => {
   return inner && typeof inner === "object" && !Array.isArray(inner) ? (inner as Obj) : outer;
 };
 
-/** A connection that needs reconnecting (expired, revoked, deleted, refused by the provider). */
+/**
+ * Words that say a connection needs reconnecting (expired, revoked, deleted, refused). Read only where no provider
+ * answered with a status of its own: Composio's refusal, or a failed run without one.
+ */
 const AUTH_BROKEN =
   /\b401\b|invalid_grant|unauthori[sz]ed|unauthenticated|invalid[_ ]credentials|token (has been |is )?(expired|revoked)|auth(entication)? refresh required|re-?auth|connected ?account[^.]*?(not active|inactive|expired|disabled|deleted|not found|revoked|failed)|no (active )?connected account|session has been invalidated|error validating access token|OAuthException, code 190/i;
 const RETRYABLE =
@@ -121,10 +124,17 @@ function cut(message: string): string {
   return flat.length > 300 ? `${flat.slice(0, 299)}…` : flat;
 }
 
-/** A failed tool run (`successful: false`) as our error types. */
-function toolError(slug: string, message: string): Error {
+/**
+ * A failed tool run (`successful: false`) as our error types. With the provider's HTTP status (`data.status_code`)
+ * only a 401 is the sign-in's: the words of any other answer (a file not shared, a stale page token, an inactive
+ * mailbox) can say "expired" or "connected account" about anything.
+ */
+function toolError(slug: string, result: Obj | null): Error {
+  const data = obj(result?.data);
+  const status = typeof data.status_code === "number" ? data.status_code : undefined;
+  const message = str(result?.error) ?? str(data.message) ?? str(data.http_error) ?? "unknown error";
   const text = `Composio ${slug} failed: ${cut(message)}`;
-  if (AUTH_BROKEN.test(message)) return new MailAuthError(text);
+  if (status === 401 || (status === undefined && AUTH_BROKEN.test(message))) return new MailAuthError(text);
   return new ComposioActionError(text, RETRYABLE.test(message));
 }
 
@@ -309,7 +319,7 @@ export function createComposioClient(options: ComposioClientOptions): ComposioCl
       if (answered) executed(slug, account, result !== null && result.successful !== false);
     }
     if (!result || result.successful === false) {
-      throw toolError(slug, str(result?.error) ?? "unknown error");
+      throw toolError(slug, result);
     }
     return withoutTokens(result.data ?? {});
   }

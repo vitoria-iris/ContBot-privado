@@ -91,6 +91,7 @@ export interface DeviceWaitCard {
   reason: DeviceWaitReason;
   /** With `needs_you` or `preparing`: the phone's reason code (`PhoneReason`: `locked`, `unauthorized`…). */
   detail: string | null;
+  /** With `offline` or `missing` only: why the work waits. A device the person may not use says nothing of it. */
   lastSeenAt: string | null;
   /** With `busy`: who holds the phone. */
   holder: { agentId: string | null; userId: string | null; label: string | null; since: string } | null;
@@ -154,8 +155,9 @@ export async function startDeviceWait(
     reason: input.reason,
     detail: input.detail ?? null,
     lastSeenAt:
-      (target.kind === "phone" ? (target.phone.lastSeenAt ?? host?.lastSeenAt) : host?.lastSeenAt)?.toISOString() ??
-      null,
+      input.reason === "offline" || input.reason === "missing"
+        ? ((target.kind === "phone" ? target.phone : target.computer).lastSeenAt?.toISOString() ?? null)
+        : null,
     holder: input.holder ?? null,
     note: input.note?.trim() || null,
     since: now.toISOString(),

@@ -40,6 +40,7 @@ import { rolePicksInSight } from "@contobot/client/lib/personal-view";
 import { memoryLine } from "@contobot/client/lib/proposals";
 import { isRightHand, rightHandOf } from "@contobot/client/lib/right-hand";
 import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -141,9 +142,9 @@ function AgentSettingsBody({ agent }: { agent: Agent }) {
   const edits = rightHand ? can(org, "manage_agents") : mine || manages || editsAgent(agent);
   const { removing, chooseRemove } = useRemoveAgent(id, name);
 
-  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
+  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
   useEffect(() => {
-    setBudget(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
+    setBudget(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
   }, [agent.monthlyBudgetUsd]);
 
   const [audienceOpen, setAudienceOpen] = useState(false);
@@ -156,8 +157,8 @@ function AgentSettingsBody({ agent }: { agent: Agent }) {
   const editorsLine = useEditorsSummary();
 
   const saveBudget = () => {
-    const typed = budget.trim().replace(",", ".");
-    const amount = typed === "" ? null : Number(typed);
+    const typed = budget.trim();
+    const amount = typed === "" ? null : parseAmount(typed);
     if (amount !== null && (!Number.isFinite(amount) || amount <= 0)) {
       toast({ title: t("agent.budgetInvalid"), icon: "x" });
       return;

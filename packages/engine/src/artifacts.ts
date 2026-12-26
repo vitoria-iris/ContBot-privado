@@ -76,6 +76,7 @@ import { archiveReviewsForRemovedArtifacts, reopenReviewsForRestoredArtifacts } 
 export { tableToCsv };
 
 import { assertStorageRoom } from "./limits";
+import { fileLinkLine } from "./message-links";
 import { can, getMembership, requireActiveMembership } from "./organizations";
 import { runItselfReadOutside } from "./outside";
 import { markdownToPdf } from "./pdf";
@@ -84,7 +85,7 @@ import { isTeamWorkAttachment, teamWorkAttachmentSql, teamWorkScope } from "./po
 import { routineCreatorOf } from "./requester";
 import { agentSearchChannels, enqueueIndex, isRightHandAgent } from "./search";
 import { registerDocumentBuilder } from "./search-sources";
-import { accountInUse, closedRefusal, readRefusal } from "./standing";
+import { closedRefusal, memberInUse, readRefusal } from "./standing";
 import {
   AUDIENCE_MAX,
   adminChannelSql,
@@ -96,6 +97,7 @@ import {
   fileSharedSql,
   taskReaderSql,
 } from "./task-access";
+import { hasScope } from "./tools/scopes";
 
 const { artifacts, artifactVersions, channels, channelMembers, driveFolders } = schema;
 
@@ -1775,6 +1777,7 @@ export async function addFileVersion(
   } & FileBytes,
 ): Promise<ArtifactDetailView> {
   const current = await writable(deps, actor, orgId, artifactId);
+  if (isLiveArtifactKind(current.kind)) throw liveOnly(current.kind);
   if (current.kind !== "file") {
     throw new ValidationError(`this artifact is a ${current.kind}, not an uploaded file`);
   }
@@ -1815,6 +1818,7 @@ async function sharedDriveRefusal(
     .select({ kind: channels.kind, visibility: channels.visibility })
     .from(channels)
     .where(eq(channels.id, a.channelId as string));
+  if (!(await hasScope(db, orgId, actor.agentId, null, "drive:write"))) return "this agent may not add to the Drive";
   if (here?.kind === "channel" && here.visibility === "public") return null;
   const runId = actor.runId ?? "";
   if (runId && (await answersAgentsOnly(db, orgId, runId))) {
@@ -1882,8 +1886,12 @@ export async function moveToSharedDrive(
 
 const SHARED_DRIVE_HINT = "To put it there: update_artifact with shared_drive: true.";
 
-/** Where a file is and who sees it, for an agent to tell people (what `withPersonFacts` shows them). */
+/** Where a file is, who sees it and its link, for an agent to tell people (what `withPersonFacts` shows them). */
 export async function fileReach(db: Database, orgId: string, artifactId: string, hint = SHARED_DRIVE_HINT) {
+  return `${await whoSeesFile(db, orgId, artifactId, hint)} ${fileLinkLine(orgId, artifactId)}`;
+}
+
+async function whoSeesFile(db: Database, orgId: string, artifactId: string, hint: string) {
   const [a] = await db
     .select({
       channelId: artifacts.channelId,
@@ -2898,7 +2906,7 @@ export async function withPersonFacts<T extends Pick<ArtifactView, "id" | "chann
             and(
               eq(schema.organizationMembers.orgId, orgId),
               inArray(schema.organizationMembers.userId, otherPeople),
-              accountInUse,
+              memberInUse,
             ),
           )
       : Promise.resolve([]),
@@ -2971,7 +2979,7 @@ async function cleanSharing(db: Database, orgId: string, input: Partial<FileShar
             and(
               eq(schema.organizationMembers.orgId, orgId),
               inArray(schema.organizationMembers.userId, askedPeople),
-              accountInUse,
+              memberInUse,
             ),
           )
       : Promise.resolve([]),

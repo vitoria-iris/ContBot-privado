@@ -1,7 +1,7 @@
 import { useVideoReviews } from "@contobot/client";
 import { labShape } from "@contobot/client/lib/simple-mode";
 import { useTranslation } from "react-i18next";
-import { usePortalOn, useToSchedule } from "@/features/portal/hooks";
+import { usePortalOn, usePortalPlaced, useToSchedule } from "@/features/portal/hooks";
 import { pendingBadge } from "@/features/portal/schedule";
 import { useUnreadConversations, useUnreadThreads, useWaitingCount } from "@/features/shared/queries";
 import { useOrg } from "@/providers/org";
@@ -18,7 +18,13 @@ export function useTabPlaces(): ResolvedPlace[] {
   const toSchedule = useToSchedule().items.length;
   const toReview = (useVideoReviews(useOrg().orgId).data ?? []).filter((r) => r.status === "in_review").length;
   const portalOn = usePortalOn();
-  return resolvedPlaces(t, { home: 0, chats: unread, portal: toSchedule, review: toReview, tools: 0 }, portalOn);
+  const portalPlaced = usePortalPlaced();
+  return resolvedPlaces(
+    t,
+    { home: 0, chats: unread, portal: toSchedule, review: toReview, tools: 0 },
+    portalOn,
+    portalPlaced,
+  );
 }
 
 /**

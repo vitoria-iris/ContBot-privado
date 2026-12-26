@@ -6,6 +6,7 @@ import {
   iosCompactTabLabel,
   iosTabLabelSize,
   nativeTabBarChrome,
+  PLACES,
   SEARCH_TAB_ROUTE,
   searchTabShown,
   TAB_INDICATOR,
@@ -31,7 +32,7 @@ import { tabGlyphFamily } from "@/ui/tabIcons";
  * Android our own glyphs (`tabGlyphFamily`, drawn once with Skia), so nothing new is linked. A badge counts what waits:
  * unread conversations, what the portal's clients sent back or what is ready to schedule, videos to review. Settings
  * left the bar for the person's face at the top (a sheet); its old tab (`you`) stays reachable by address for links,
- * hidden from the bar. Gestão is in every workspace: where the approval portal isn't this one's it opens "Em breve"
+ * hidden from the bar. Gestão is in every workspace of a server with an approval portal: where it isn't this one's it opens "Em breve"
  * (`PortalSoon`), with no badge.
  * Web uses `_layout.web.tsx` (sharing `useTabPlaces`) so the native iOS/Android bar stays completely unchanged.
  */
@@ -125,15 +126,18 @@ export default function TabsLayout() {
           contentStyle={{ backgroundColor: stage }}
         />
       )}
-      {HIDDEN_TAB_ROUTES.map((route) => (
-        <NativeTabs.Trigger
-          key={route}
-          name={route}
-          hidden
-          disableAutomaticContentInsets
-          contentStyle={{ backgroundColor: stage }}
-        />
-      ))}
+      {/* Gestão's route on a server with no approval portal: not in the bar, declared all the same. */}
+      {[...PLACES.map((p) => p.route).filter((r) => !tabs.some((tab) => tab.route === r)), ...HIDDEN_TAB_ROUTES].map(
+        (route) => (
+          <NativeTabs.Trigger
+            key={route}
+            name={route}
+            hidden
+            disableAutomaticContentInsets
+            contentStyle={{ backgroundColor: stage }}
+          />
+        ),
+      )}
     </NativeTabs>
   );
 }

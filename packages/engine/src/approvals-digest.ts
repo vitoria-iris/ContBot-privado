@@ -10,7 +10,7 @@ import { defineLodiLane } from "./right-hand-lane";
 import { readLodiPrefs } from "./right-hand-prefs";
 import { lodiFor, postFromLodi, saidOnce, setCardOnMessage } from "./right-hand-proactive";
 import { localDate } from "./rrule";
-import { accountInUse } from "./standing";
+import { memberInUse } from "./standing";
 import { REQUEST_PERMISSION_TOOL } from "./tools/permission";
 
 /**
@@ -70,7 +70,7 @@ const toldSomeoneElse = (userId: string) => sql`(${approvals.approvers} is null
   and ${approvals.ownerUserId} <> ${userId}
   and exists (select 1 from ${organizationMembers} join ${users} on ${users.id} = ${organizationMembers.userId}
     where ${organizationMembers.orgId} = ${approvals.orgId} and ${organizationMembers.userId} = ${approvals.ownerUserId}
-      and ${accountInUse}))`;
+      and ${memberInUse}))`;
 
 /** The approvals waiting that this person was told about and may decide, oldest first: what the digest sums up. */
 export async function digestWaitingOn(db: Database, orgId: string, userId: string, now: Date): Promise<string[]> {

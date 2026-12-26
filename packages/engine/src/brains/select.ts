@@ -1624,7 +1624,7 @@ async function sessionFor(
       }
     }
     const sessionId = binding?.sessionId ?? brainSessionId(agent.id, `${conversation}:${run.id}`, kind);
-    await bindSession(db, key, { sessionId, machineId, accountId }, now);
+    await bindSession(db, key, { sessionId, machineId, accountId, delivered: binding?.delivered }, now);
     await db.update(schema.agentRuns).set({ brainSessionId: sessionId }).where(eq(schema.agentRuns.id, run.id));
     const resume = binding ? binding.delivered !== null || (await sessionUsed(db, run, kind, sessionId)) : false;
     if (!resume) recordSessionStart(kind, startReason, { agentId: agent.id, sessionId });

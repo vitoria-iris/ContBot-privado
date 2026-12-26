@@ -16,7 +16,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-const line = (reason: string): Message => ({
+const line = (reason: string, why?: string): Message => ({
   id: "m-line",
   channelId: `dm-${LODI_ID}`,
   threadId: null,
@@ -26,18 +26,18 @@ const line = (reason: string): Message => ({
   agentRunId: "r-line",
   meta: {
     bodyCode: "no_ai",
-    noAi: { agentId: LODI_ID, forUserId: "u-walter", reason, intent: "task", runId: "r-line" },
+    noAi: { agentId: LODI_ID, forUserId: "u-walter", reason, ...(why ? { why } : {}), intent: "task", runId: "r-line" },
   },
   createdAt: NOW.toISOString(),
 });
 
-const lodiOnPlan = (reason: string) => {
+const lodiOnPlan = (reason: string, why?: string) => {
   const state = withRightHand(
     seedState({ aiStatus: { any: true, agents: [{ agentId: LODI_ID, state: "waiting" }] } }),
     { brain: { kind: "claude_code", model: "Sonnet" } },
   );
   seedDm(state, { type: "agent", id: LODI_ID });
-  state.messages.push(line(reason));
+  state.messages.push(line(reason, why));
   return state;
 };
 

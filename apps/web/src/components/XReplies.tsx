@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { ConnectedRow } from "@/components/ConnectedRow";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { FlowTitle } from "@/components/FlowTitle";
@@ -57,6 +58,7 @@ export function XRepliesFlow({ open, onClose }: { open: boolean; onClose: () => 
   const { org } = useOrg();
   const view = useXReplies(org.id, open);
   const set = useSetXReplies(org.id);
+  const chooseComputer = useChooseComputer();
   const toast = useToast();
   const navigate = useNavigate();
   const [step, setStep] = useState<0 | 1>(0);
@@ -71,14 +73,20 @@ export function XRepliesFlow({ open, onClose }: { open: boolean; onClose: () => 
     close();
     void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
   };
-  const add = () =>
-    set.mutate(true, {
-      onSuccess: (next) => {
-        toast.show(t("connectors.xReplies.added", { handle }), "success");
-        if (next.agent) openChat(next.agent.id);
+  const add = async () => {
+    const on = await chooseComputer(org.id);
+    if (!on) return;
+    set.mutate(
+      { on: true, ...on },
+      {
+        onSuccess: (next) => {
+          toast.show(t("connectors.xReplies.added", { handle }), "success");
+          if (next.agent) openChat(next.agent.id);
+        },
+        onError: (e) => toast.show(errorText(t, e, i18n.language), "error"),
       },
-      onError: (e) => toast.show(errorText(t, e, i18n.language), "error"),
-    });
+    );
+  };
 
   if (agent) {
     return (
@@ -110,7 +118,7 @@ export function XRepliesFlow({ open, onClose }: { open: boolean; onClose: () => 
         </DialogBody>
         <DialogFooter>
           {view.data?.canSetUp && (
-            <Button variant="ghost" loading={set.isPending} onClick={() => set.mutate(false)}>
+            <Button variant="ghost" loading={set.isPending} onClick={() => set.mutate({ on: false })}>
               {t("connectors.xReplies.turnOff")}
             </Button>
           )}

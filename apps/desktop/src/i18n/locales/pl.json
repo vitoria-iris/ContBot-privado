@@ -531,9 +531,7 @@
     "body": "{{host}} o to poprosił. Agenci dostaną polecenia, przeglądarkę i narzędzia do kodu. Foldery dodasz w Preferencjach.",
     "allow": "Zezwól",
     "notNow": "Nie teraz",
-    "offerTitle": "Pozwolić agentom z {{org}} używać tego urządzenia ({{device}})?",
-    "keepReady": "Trzymaj w gotowości: otwieraj DougBot po zalogowaniu",
-    "offerOnlyIf": "Tylko jeśli chcesz, żeby to urządzenie ({{device}}) też wykonywało pracę agentów. Po wybraniu Nie teraz nadal korzystasz tu z {{org}} jak zwykle.",
+    "autoBody": "Twoi agenci stamtąd mogą już używać tego urządzenia ({{device}}). Zmienisz to w Preferencjach.",
     "canDo": "Co agenci mogą tu robić",
     "foldersLater": "Na razie bez Twoich folderów. Dodasz je później w Preferencje › Foldery.",
     "linkTitle": "Połączyć to urządzenie ({{device}}) z {{org}}?",
@@ -542,6 +540,7 @@
     "linkBody": "Jeśli to nie Ty prosisz, wybierz Nie teraz.",
     "waiting": "Czekam na zgodę od {{by}}…",
     "done": "Połączono z {{org}}",
+    "already": "To urządzenie ({{device}}) jest już połączone z {{org}}",
     "internet": "Agenci korzystają z internetu tego komputera",
     "internetOn": "Strony otwierane przez agentów widzą Twoją lokalizację",
     "internetOff": "Wyłączone: agenci korzystają ze zwykłego połączenia",
@@ -552,8 +551,7 @@
     "denied": "Brak zgody od {{by}}. Nic się nie zmieniło.",
     "letOrg": "Pozwól agentom z {{org}} używać tego urządzenia ({{device}})",
     "canUse": "Agenci mogą go używać",
-    "notUsing": "Agenci tej przestrzeni roboczej nie używają tego urządzenia ({{device}})",
-    "already": "To urządzenie ({{device}}) jest już połączone z {{org}}"
+    "notUsing": "Agenci tej przestrzeni roboczej nie używają tego urządzenia ({{device}})"
   },
   "prepare": {
     "title": "Przygotuj to urządzenie ({{device}})",

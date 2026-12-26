@@ -32,6 +32,7 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { fullLook } from "../agents/edit";
+import { chooseComputer } from "../computer/NewAgentComputer";
 import { useOpenDm } from "../new/useOpenDm";
 import { ContoUnavailable } from "../onboarding/ContoUnavailable";
 import { LoadFailed } from "../shared/FirstUse";
@@ -163,10 +164,12 @@ function ContoSection({ query, canAdd }: { query: string; canAdd: boolean }) {
     );
   const missing = dougFound(missingDougAgents(doug.data), query);
   if (missing.length === 0) return null;
-  const add = (m: (typeof missing)[number]) => {
+  const add = async (m: (typeof missing)[number]) => {
+    const on = await chooseComputer(orgId);
+    if (!on) return;
     setAdding(m.handle);
     apply.mutate(
-      { templateId: "doug", locale: i18n.language, handles: m.adds, add: true },
+      { templateId: "doug", locale: i18n.language, handles: m.adds, add: true, ...on },
       {
         onSuccess: (out) =>
           out.state === "created"
@@ -277,11 +280,14 @@ function BotCard({ bot, canImport }: { bot: MarketplaceBotView; canImport: boole
   const toast = useToast();
   const imported = useBotImported();
   const importBot = useImportMarketplaceBot(orgId);
-  const go = () =>
+  const go = async () => {
+    const on = await chooseComputer(orgId);
+    if (!on) return;
     importBot.mutate(
-      { itemId: bot.id, input: { locale: i18n.language } },
+      { itemId: bot.id, input: { locale: i18n.language, ...on } },
       { onSuccess: imported, onError: (e) => toast({ title: say(e), icon: "x" }) },
     );
+  };
   const installedId = bot.installed ? bot.installedAgentId : null;
   return (
     <Item>

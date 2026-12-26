@@ -54,6 +54,9 @@ describe("the places (rule 3)", () => {
     const off = placeItems(t, { home: 0, chats: 0, portal: 2, review: 0, tools: 0 }, false);
     expect(off.map((i) => i.key)).toEqual(["(home)", "chats", "portal", "reviews", "tools"]);
     expect(off[2]).toEqual({ key: "portal", label: "Gestão" });
+    // A server with no approval portal at all has no such tab (doug-0031, off by default).
+    const none = placeItems(t, { home: 0, chats: 0, portal: 2, review: 0, tools: 0 }, false, false);
+    expect(none.map((i) => i.key)).toEqual(["(home)", "chats", "reviews", "tools"]);
   });
 
   test("Portal without the approval portal: 'Em breve' in one glass card, no data, nothing to press", async () => {

@@ -56,7 +56,7 @@ test("a page that never goes quiet is waited on once after an action, not once p
     .filter((c) => c.command === "eval" && c.args[0] === "-b")
     .map((c) => Buffer.from(c.args[1] as string, "base64").toString("utf8"))
     // The one that also clears cookie walls needs a page.
-    .filter((js) => js.startsWith("(() => {"));
+    .filter((js) => js.includes("new MutationObserver"));
   expect(settles).toHaveLength(2);
 
   /** A document that changes every `everyMs`, on a clock that only the waits move. */

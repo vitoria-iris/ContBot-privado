@@ -69,6 +69,7 @@ import {
   watchesOf,
 } from "./mail/watches";
 import { getOrgSettings } from "./management";
+import { memberHold } from "./member-access";
 import { getMessage, insertMessageWithRuns, messageView, replyExcerpt } from "./messages";
 import { notifyRoutineFailed, resolveRoutinePaused } from "./notification-producers";
 import { deliverOnceExact, type OnceDelivery, type OnceRecipient } from "./once-tasks";
@@ -140,6 +141,7 @@ import { providerFailure } from "./runs";
 import { describeWhen, parseSchedule, parseScheduleOrOnce, readSchedule, type ScheduleOrOnceParse } from "./schedule";
 import { deliverSectorCards, type SectorCardDeps } from "./sector-cards/cards";
 import { assertCanWork, closedRefusal, deletionPending, orgStanding, standingRefusal } from "./standing";
+import { maskCredentials } from "./tool-detail";
 import { alwaysAsks } from "./tools/gateway";
 import { checkUsageCap } from "./usage-caps";
 import {
@@ -2778,7 +2780,7 @@ export async function fireRoutineEvent(
     payloadFor?: (routine: { agentId: string | null }) => Promise<{ summary: string; [key: string]: unknown }>;
     /** The routine whose own work made the event: it never starts itself. */
     exceptRoutineId?: string | null;
-    /** At most this many runs a day of each routine from it (`queueEventRun`'s `dailyCap`). */
+    /** Another routine's work made it: at most this many runs a day of each routine from such events (`queueEventRun`). */
     dailyCap?: number;
   } = {},
 ) {
@@ -2802,8 +2804,9 @@ export async function fireRoutineEvent(
     const { outcome } = await queueEventRun(deps, r, {
       event: { ...own, type: event },
       dedupeKey: options.dedupeKey ?? null,
+      dailyCap: options.dailyCap,
     });
-    if (outcome !== "duplicate") fired++;
+    if (outcome !== "duplicate" && outcome !== "capped") fired++;
   }
   return fired;
 }
@@ -2922,6 +2925,10 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   const membership = creator ? await getMembership(db, creator, routine.orgId) : null;
   // Their account waits for its deletion and may come back: the slot passes, the routine keeps its schedule.
   if (creator && !membership && (await deletionPending(db, creator))) return skip("creator_left");
+  // The same for a suspended creator (docs/adr/doug-0226-suspend-a-member.md).
+  if (creator && !membership && (await memberHold(db, creator, routine.orgId)).suspended) {
+    return skip("creator_suspended");
+  }
   if (!creator || !membership) return paused("creator_left");
   const agent = await getAgent(db, routine.orgId, routine.agentId);
   if (!agent || agent.archivedAt) return paused("agent_archived");
@@ -2950,6 +2957,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       .from(schema.organizationMembers)
       .where(and(eq(schema.organizationMembers.orgId, routine.orgId), eq(schema.organizationMembers.userId, who)));
     const mention = member?.handle ? `@${member.handle} ` : "";
+    const reminderText = maskCredentials(routine.prompt);
     const message = await db.transaction(async (tx) => {
       const written = await insertMessageWithRuns(
         tx,
@@ -2958,10 +2966,10 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
           channelId: target.channelId,
           threadId: target.threadId,
           author: { type: "agent", agentId: agent.id, runId: null, hop: 0, stretchId: null },
-          body: `${mention}Reminder: ${routine.prompt}`,
+          body: `${mention}Reminder: ${reminderText}`,
           meta: {
             // The app shows its own "Reminder" label (translated) with this text, without the body's prefix.
-            reminderText: routine.prompt,
+            reminderText,
             reminderFor: who,
             routineId: routine.id,
             routineRunId: run.id,
@@ -3104,6 +3112,9 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       : rondaModel.model
         ? "model"
         : brainOf(agent.brain);
+  const ownReport = routineReportOf(routine.report);
+  // A widget speaks only through `update_widget`: a report asked of it would be a stray message.
+  const report = run.trigger === "manual" && !widget ? "always" : ownReport;
   const brief: RoutineBrief = {
     routineId: routine.id,
     routineRunId: run.id,
@@ -3112,7 +3123,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     deliverTo,
     ...(target.type === "artifact" ? { toDrive: true } : {}),
     access: routineAccessOf(routine.access),
-    report: routineReportOf(routine.report),
+    report,
     trigger: run.trigger,
     dueAt: run.at.toISOString(),
     ...(widget ? { widget } : {}),
@@ -3120,7 +3131,14 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     // The day's opening thinks with the agent's own AI, not the ronda's or routine's lighter model (ADR 9005 §4, doug-0085).
     ...(opening ? {} : ownBrain ? { brain: ownBrain } : rondaModel),
   };
-  if (routine.triggerType === "schedule" && !widget && !isRondaTarget(routine.target) && !run.event) {
+  // Never where this firing must speak and the routine's own needn't: its proved script knows the routine's own rule.
+  if (
+    report === ownReport &&
+    routine.triggerType === "schedule" &&
+    !widget &&
+    !isRondaTarget(routine.target) &&
+    !run.event
+  ) {
     brief.scriptKey = scriptKey(routine, brief);
   }
   // The widget shows it is being redone (its last data stays on screen).

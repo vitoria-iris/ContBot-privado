@@ -1,5 +1,5 @@
-import { instanceQuery } from "@contobot/client";
-import { FIRECRAWL_SOURCE_URL, LICENSE_URL, PUBLIC_SOURCE_URL } from "@contobot/client/lib/about";
+import { instanceQuery, useAuthConfig } from "@contobot/client";
+import { aboutSource, FIRECRAWL_SOURCE_URL, LICENSE_URL } from "@contobot/client/lib/about";
 import { shownAddress } from "@contobot/client/lib/sites";
 import { DOCS_SITE } from "@contobot/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
@@ -19,14 +19,13 @@ function Out({ href, children }: { href: string; children?: ReactNode }) {
 
 /**
  * Configurações › Sobre: AGPL-3.0's Appropriate Legal Notices and the attribution the 7(b) term in NOTICE
- * requires. Shown to everyone on every self-hosted server, with no setting that hides it (`showsAbout`). A quiet
+ * requires. Shown to everyone on every server, with no setting that hides it (`showsAbout`). A quiet
  * footnote, not a card (the owner, 2026-11-27: it drew too much attention): every part and link still there.
  */
 export function AboutSection() {
   const { t } = useTranslation();
   const instance = useQuery(instanceQuery(useApi()));
-  // Before the server answers there is no address to show: the public repository's is by invitation.
-  const source = instance.data ? (instance.data.sourceUrl ?? PUBLIC_SOURCE_URL) : null;
+  const source = aboutSource(instance.data, useAuthConfig().data, instance.isError);
   return (
     <section className="about-foot" aria-label={t("settings.section.about")}>
       <p>

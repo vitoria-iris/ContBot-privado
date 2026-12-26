@@ -1,7 +1,8 @@
 import type { PubSub } from "@contobot/adapters";
 import { eq, schema } from "@contobot/db";
+import { withdrawApproval } from "./approvals";
 import { withdrawHandoff } from "./browser/handoff";
-import { hasOpenRequest, openRequestsOf, WITHDRAW_REQUEST_TOOL, WITHDRAW_RULE } from "./open-requests";
+import { hasOpenRequest, openRequestHere, WITHDRAW_REQUEST_TOOL, WITHDRAW_RULE } from "./open-requests";
 import { quietEnd, withdrawMoot } from "./parked-asks";
 import { withdrawQuestion } from "./questions";
 import { withdrawSecretRequest } from "./secrets";
@@ -11,13 +12,13 @@ const { agentRuns } = schema;
 
 /**
  * `withdraw_request`: the agent takes back one of its own open requests (asked help on its screens, a secret, a
- * question) once it no longer needs it. Its card says so and the people asked stop waiting. Offered only while
+ * question, an approval) once it no longer needs it. Its card says so and the people asked stop waiting. Offered only while
  * the agent has one open in this conversation; only its own there (another agent's, or another conversation's, id is not found).
  */
 export function createWithdrawRequestToolSource(deps: { pubsub?: PubSub } = {}): ToolSource {
   const tool: ToolDefinition = {
     name: WITHDRAW_REQUEST_TOOL,
-    description: `Withdraw one of your own open requests (help in your browser or desktop, a secret, a question) by its id from "# Your open requests". ${WITHDRAW_RULE}`,
+    description: `Withdraw one of your own open requests (help in your browser or desktop, a secret, a question, an approval asked here) by its id from "# Your open requests". ${WITHDRAW_RULE}`,
     scope: "",
     inputSchema: {
       type: "object",
@@ -31,7 +32,7 @@ export function createWithdrawRequestToolSource(deps: { pubsub?: PubSub } = {}):
     describe: () => ({ title: "Withdraw a request" }),
     async execute(input, ctx) {
       const id = String(input.id ?? "").trim();
-      const open = (await openRequestsOf(ctx.db, ctx.orgId, ctx.agentId, ctx.channelId)).find((r) => r.id === id);
+      const open = await openRequestHere(ctx.db, ctx.orgId, ctx.agentId, ctx.channelId, id);
       if (!open)
         return {
           content:
@@ -39,6 +40,10 @@ export function createWithdrawRequestToolSource(deps: { pubsub?: PubSub } = {}):
         };
       const reason = typeof input.reason === "string" && input.reason.trim() ? input.reason.trim().slice(0, 300) : null;
       const d = { db: ctx.db, pubsub: deps.pubsub };
+      if (open.kind === "approval")
+        return (await withdrawApproval(d, ctx, id, reason))
+          ? { content: "Withdrawn: it will not be done, and nobody waits on it." }
+          : { content: "It was just decided or expired: nothing to withdraw." };
       // Another of its runs still waits on it: nobody answered, so that run owes nobody for it and may stay quiet.
       const [waiting] =
         open.runId && open.runId !== ctx.runId
@@ -49,7 +54,7 @@ export function createWithdrawRequestToolSource(deps: { pubsub?: PubSub } = {}):
         (await withdrawMoot(
           d,
           waiting,
-          open,
+          { ...open, kind: open.kind },
           `You withdrew this ${open.kind === "question" ? "question" : "request"} yourself${reason ? ` (${reason})` : ""}, in your newer turn here, which answers the person: nobody will answer it, and nobody waits on it. Go on without it only with work left to do; otherwise ${quietEnd(waiting)}.`,
           reason,
           // That newer turn has what the person said since: this one only answers them again if it does more.

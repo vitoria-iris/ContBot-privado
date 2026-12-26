@@ -145,6 +145,13 @@ const Computer = z
       description:
         "The OS permissions its agents' work waits on there (macOS's Full Disk Access, Screen Recording…): what asked, which agent, since when. The ContoBot app on it asks the person; the wait ends when they allow it there.",
     }),
+    workFailed: z
+      .object({ agentIds: z.array(z.string()), since: z.string(), error: z.string().nullable() })
+      .nullable()
+      .openapi({
+        description:
+          "The agents that can't run anything there, though it is online (their isolation can't be set up, or their process won't start), since when, and what it said (only for who manages the computer). Null: none, or offline.",
+      }),
     opensXcode: z.boolean().openapi({
       description: "A Mac whose ContoBot opens Xcode and looks at its iPhone again for the iPhone guide.",
     }),
@@ -282,7 +289,7 @@ export function deviceAppRoutes(deps: AppDeps) {
       summary:
         "The workspace's devices: computers (the workspace's own first) with their phones, and computers asking to join",
       description:
-        "Every member sees every device; `requests` only the maker of their link and admins. Changes come as the `devices.changed` org event and the `machine.*` ones: refetch.",
+        "Every member sees every device. A connected computer's details (`hostname`, `arch`, `cpus`, `cpuModel`, `cores`, `system`, `model`, `memoryGb`, `toolchains`, `permissions`, `lastSeenAt`), and its phones' (`model`, `osVersion`, `lastSeenAt`), come empty or null unless you may manage it (`mayManage`); `toolchains` keeps the coding apps for whoever may run commands there. `requests` only the maker of their link and admins. Changes come as the `devices.changed` org event and the `machine.*` ones: refetch.",
       request: { params: OrgParams },
       responses: {
         200: json(

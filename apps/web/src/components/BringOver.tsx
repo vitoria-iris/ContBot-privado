@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { useChooseComputer } from "@/components/ChooseComputer";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { PersonalChip } from "@/components/OwnerScope";
 import { lookOf } from "@/lib/look";
@@ -82,6 +83,7 @@ function BringOverDialog({ orgId, sources, onClose }: { orgId: string; sources: 
   const toast = useToast();
   const catalog = useCatalog();
   const carry = useCarry(orgId);
+  const chooseComputer = useChooseComputer();
   const [agents, setAgents] = useState<ReadonlySet<string>>(new Set());
   const [connections, setConnections] = useState<ReadonlySet<string>>(new Set());
   const [keys, setKeys] = useState<ReadonlySet<string>>(new Set());
@@ -102,12 +104,16 @@ function BringOverDialog({ orgId, sources, onClose }: { orgId: string; sources: 
         ? d.kind === "remote_mcp" && sameServer(d.serverUrl, c.serverUrl)
         : d.id === c.connector,
     ) ?? null;
-  const bring = () =>
+  const bring = async () => {
+    // Only agents work on a computer: connections and keys come without asking.
+    const on = agents.size > 0 ? await chooseComputer(orgId) : {};
+    if (!on) return;
     carry.mutate(
       {
         agentIds: [...agents],
         connectionIds: [...connections],
         ...(keys.size > 0 ? { credentialIds: [...keys] } : {}),
+        ...on,
       },
       {
         onSuccess: (out) => {
@@ -123,6 +129,7 @@ function BringOverDialog({ orgId, sources, onClose }: { orgId: string; sources: 
         onError: () => toast.show(t("carry.failed"), "error"),
       },
     );
+  };
   return (
     <Dialog
       open

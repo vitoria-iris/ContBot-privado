@@ -54,7 +54,7 @@ export function RightHandIntro({ agent, channelId }: { agent: Agent; channelId: 
   const held = usePlanHold() !== null;
   const setup = useComputerSetup(org.id);
   const checklist = useFirstRun(agent).state;
-  // A hold is known with the edition: until then no card, so Connect doesn't flash before the checklist.
+  // Until the computer's setup is known too, no card: Connect doesn't flash before the checklist.
   const noAi = aiStateOf(status.data, agent.id) === "no_ai";
   const aiKnown = Boolean(status.data) && !setup.isPending;
   const createsAgents = can(org, "create_agents");

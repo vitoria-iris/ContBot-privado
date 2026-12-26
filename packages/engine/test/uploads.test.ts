@@ -430,7 +430,7 @@ describe("upload_file", () => {
     const [a] = await f.db.select().from(schema.artifacts);
     expect(a).toMatchObject({ kind: "file", title: "Gráfico", channelId: f.general.id, untrusted: true });
     expect(out.content).toBe(
-      `Uploaded out/chart.png as "Gráfico" (file, ${PNG.byteLength} bytes), artifact ${a?.id}, version 1. It is in the shared Drive, from #general: everyone in the workspace sees it.`,
+      `Uploaded out/chart.png as "Gráfico" (file, ${PNG.byteLength} bytes), artifact ${a?.id}, version 1. It is in the shared Drive, from #general: everyone in the workspace sees it. Its link, if you write one: http://localhost:3000/org/${f.org.id}/drive?artifact=${a?.id} (never another address).`,
     );
     expect(out.data).toEqual({ artifact: { id: a?.id, version: 1, title: "Gráfico" } });
     const [up] = await f.db.select().from(schema.artifactUploads);
@@ -465,6 +465,21 @@ describe("upload_file", () => {
     expect((await call(ctx, "upload_file", { path: "../etc/passwd" })).isError).toBe(true);
     // create_artifact can't make a file.
     expect((await call(ctx, "create_artifact", { title: "X", kind: "file" })).isError).toBe(true);
+  });
+
+  test("a .txt over a document says which tools change one", async () => {
+    f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
+    await grantScopes(f.db, f.org.id, f.agent.id, DRIVE);
+    const { runner } = await connectedComputer(f);
+    const ctx = await runCtx();
+    const { id } = await createArtifact(f.artifactDeps, person(), f.org.id, {
+      title: "Notes",
+      content: { kind: "document", markdown: "first" },
+    });
+    runner.files.set("out/notes.txt", bytesOf("second"));
+    const out = await call(ctx, "export_file", { path: "out/notes.txt", artifact_id: id });
+    expect(out.isError).toBe(true);
+    expect(out.content).toContain("edit_document");
   });
 
   test("a channel that pushes: the bytes go to the upload URL, never through the tool result", async () => {

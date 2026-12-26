@@ -54,6 +54,7 @@ import {
   setupRow,
   suggestedChannels,
 } from "@contobot/client/lib/setup-checklist";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   AffixInput,
@@ -1119,11 +1120,11 @@ function HowDialog({ agent, onClose, onSaved }: { agent: Agent; onClose: () => v
   const seesBudget = onApi && manages && agent.monthlyBudgetUsd !== undefined;
   const picksModel = onApi && (manages || agent.ownerUserId === me.user.id);
   const [instructions, setInstructions] = useState(agent.instructions);
-  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
+  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
   const [model, setModel] = useState(agent.model);
   const { busy, run } = useStepSave(agent, "how", onSaved);
-  const typed = budget.trim().replace(",", ".");
-  const amount = typed === "" ? null : Number(typed);
+  const typed = budget.trim();
+  const amount = typed === "" ? null : parseAmount(typed);
   const budgetOk = amount === null || (Number.isFinite(amount) && amount >= 0);
   const list = modelOptions(
     t,

@@ -22,7 +22,7 @@ async function fireRoutine(w: World, handle: string, prompt: string, access: "re
     trigger: { type: "schedule", phrase: "a cada hora" },
     access,
   });
-  const queued = await queueRoutineRun({ db: w.db }, await routineRow(w.f, routine.id), new Date(), "manual");
+  const queued = await queueRoutineRun({ db: w.db }, await routineRow(w.f, routine.id), new Date(), "schedule");
   if (!queued) throw new Error("not queued");
   await executeRoutineRun(routineDeps(w.f), queued.id);
   await w.settle();
@@ -192,7 +192,7 @@ scenario("S26", "a routine says whose reach it works within, and its report run 
   await fireRoutine(w, "otto", "Checa os erros novos do checkout.", "read");
   const background = w.prompts("otto")[0] ?? "";
   // The run is told whose rooms and agents it reaches (I7).
-  expect(/What it may do: [^\n]*\bana\b/i.test(background)).toBe(true);
+  expect(/What it may do:[\s\S]*only agents ana can talk to/.test(background)).toBe(true);
   const asks = (await w.calls("otto")).filter((c) => c.name === "ask_user");
   expect(asks.map((c) => [c.isError, c.result])).toEqual([[false, expect.any(String)]]);
   await assertInvariants(w);

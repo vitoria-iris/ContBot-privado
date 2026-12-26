@@ -83,9 +83,10 @@ export function InviteDialog({
   const navigate = useNavigate();
   const dir = useDirectory(org.id);
   const again = useInviteDialog();
-  const held = usePlanHold() !== null;
+  const hold = usePlanHold();
+  const authConfig = useAuthConfig().data;
   // A server that sends no email invites through the link only.
-  const byLink = !sendsEmail(useAuthConfig().data);
+  const byLink = !sendsEmail(authConfig);
   const [how, setHow] = useState<"mail" | "link">("mail");
   const mode = byLink ? "link" : how;
   const invitations = useAllInvitations(org.id);
@@ -220,7 +221,7 @@ export function InviteDialog({
     };
   });
 
-  if (held) {
+  if (hold) {
     return (
       <Dialog
         open={open}
@@ -234,9 +235,9 @@ export function InviteDialog({
         </DialogBody>
         <DialogFooter>
           <Button onClick={onClose}>{t("common.close")}</Button>
-          {can(org, "manage_billing") && (
+          {can(org, "manage_billing") && authConfig?.billingUrl && (
             <BillingLinkButton orgId={org.id} from="hold" variant="primary">
-              {t("standing.billing.cta.payment")}
+              {t(`standing.billing.cta.${hold}`)}
             </BillingLinkButton>
           )}
         </DialogFooter>

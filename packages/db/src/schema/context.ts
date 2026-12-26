@@ -60,6 +60,10 @@ export const searchDocuments = pgTable(
     index().on(t.orgId, t.kind, t.sourceCreatedAt),
     index("search_documents_tsv_idx").using("gin", t.tsv),
     index("search_documents_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops")),
+    // A workspace's newest documents of every kind: a search listed by date.
+    index().on(t.orgId, t.sourceCreatedAt).concurrently(),
+    // A workspace's documents that have a vector, few beside all of its messages.
+    index("search_documents_org_embedded_idx").on(t.orgId).where(sql`${t.embedding} is not null`).concurrently(),
   ],
 );
 

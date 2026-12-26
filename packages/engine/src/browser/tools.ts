@@ -48,6 +48,8 @@ import type { Judge } from "../judge";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
 import { requestMadePassword, requestVaultKey, vaultUpdateText } from "../machine-provider";
 import { MachineOfflineError, MachinePausedError } from "../machines";
+import { isMeetingPage, MEETING_IN_BROWSER_REFUSAL } from "../meetings";
+import { fileLinkLine } from "../message-links";
 import { missionOfRun } from "../mission-context";
 import { isRightHand } from "../right-hand";
 import { machineScope, screenKey } from "../right-hand-seats";
@@ -351,6 +353,11 @@ export interface BrowserToolDeps {
 
 /** One report per computer and kind of Chrome failure this often, at most: an agent may try again and again. */
 const CHROME_REPORT_EVERY_MS = 10 * 60_000;
+/**
+ * From this protocol on, a person taking control ends a batch of commands at once: several keys go as one only there
+ * (`ScreenSurface.bursts`). An older runner would press them all first, so it gets one step at a time.
+ */
+const BROWSER_BURST_PROTOCOL = 67;
 const chromeReported = new Map<string, number>();
 const ids = (ctx: ToolContext) => ({ orgId: ctx.orgId, agentId: ctx.agentId, runId: ctx.runId });
 
@@ -520,6 +527,12 @@ function pageOrigin(url: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/** Why a page isn't opened. */
+async function openRefusal(ctx: ToolContext, url: string): Promise<ToolOutput | null> {
+  if (!isMeetingPage(url)) return outboundRefusal(ctx, url);
+  return { content: MEETING_IN_BROWSER_REFUSAL, isError: true, data: { code: "browser.meeting" } };
 }
 
 /** A login id the run can't use: the same words whether it exists or not (ADR 0144). */
@@ -1362,7 +1375,7 @@ export function createBrowserToolSource(
     options: { trail?: boolean; made?: boolean; computer?: string; onReport?: (report: PlanReport) => void } = {},
   ): Promise<ToolOutput> {
     for (const s of steps) {
-      const refused = s.do === "open" && s.url ? await outboundRefusal(ctx, s.url) : null;
+      const refused = s.do === "open" && s.url ? await openRefusal(ctx, s.url) : null;
       if (refused) return refused;
     }
     const linked = await linkFor(ctx, { computer: options.computer });
@@ -1420,6 +1433,7 @@ export function createBrowserToolSource(
           link: linked.link,
           secretSite: (name) => sites.get(name) ?? null,
           vaultLogin: (login, field, url) => vaultLogin(ctx, linked.status, linked.profile, login, field, url),
+          bursts: linked.status.protocol >= BROWSER_BURST_PROTOCOL,
           onLook: (o) => {
             seen.remember(key, o);
             screened.look(o);
@@ -1841,7 +1855,7 @@ export function createBrowserToolSource(
           if (url && !/^https?:\/\//i.test(url)) {
             return Promise.resolve({ content: "Give a full web address starting with https://.", isError: true });
           }
-          const refused = url ? await outboundRefusal(ctx, url) : null;
+          const refused = url ? await openRefusal(ctx, url) : null;
           if (refused) return refused;
           args = ["new", ...(url ? [url] : [])];
         } else if (action === "switch") {
@@ -2294,7 +2308,7 @@ export function createBrowserToolSource(
           return {
             content:
               made.channelId === ctx.channelId
-                ? `${captured.content} It is shown in this conversation: its card goes with your reply ("${made.title}" in the Drive, ${formatBytes(bytes.byteLength)}, artifact ${made.id}).`
+                ? `${captured.content} It is shown in this conversation: its card goes with your reply ("${made.title}" in the Drive, ${formatBytes(bytes.byteLength)}, artifact ${made.id}). ${fileLinkLine(ctx.orgId, made.id)}`
                 : `${captured.content} Saved as "${made.title}" (${formatBytes(bytes.byteLength)}), artifact ${made.id}. ${await fileReach(ctx.db, ctx.orgId, made.id)}`,
             data: {
               ...captured.data,

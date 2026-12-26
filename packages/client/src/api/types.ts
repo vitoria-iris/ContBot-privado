@@ -793,6 +793,11 @@ export interface OrgOnboarding {
 export interface Me {
   user: User;
   organizations: OrgSummary[];
+  /**
+   * Workspaces the person belongs to that this session can't open, left out of `organizations`: their access there is
+   * suspended, or the session was ended there (docs/adr/doug-0226-suspend-a-member.md). Absent: none.
+   */
+  heldWorkspaces?: { id: string; name: string; reason: "suspended" | "signed_out" }[];
   /** This installation's client code (`DOUG_CLIENT_CODE`), shown in Support; null or absent: none. Sign-in doesn't
    * carry it: only a signed-in person reads it. */
   clientCode?: string | null;
@@ -860,6 +865,8 @@ export interface Member {
   joinedAt: string;
   /** `@ana`: unique in the organization; mentions resolve by it. */
   handle: string;
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   /** IANA zone (the organization's if the person didn't pick one). */
   timezone: string;
 }
@@ -1525,6 +1532,8 @@ export interface AgentLookInput {
 export interface AgentInput {
   name: string;
   handle: string;
+  /** The computer it works on (docs/adr/doug-0228-new-agent-computer.md); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   role?: string;
   instructions?: string;
   /** Opt out of workspace-wide common instructions. */
@@ -2212,6 +2221,8 @@ export interface MessageReceipts {
     status: RunStatus | "waiting_input" | "canceled";
     /** `no_ai`: it couldn't answer, it has no AI connected. */
     reason?: string;
+    /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+    kept?: boolean;
     /** `failed` for another reason: why, as a run's error is worded (`runErrorText`). */
     errorCode?: string;
     errorParams?: Record<string, string>;
@@ -2814,6 +2825,8 @@ export type ChannelEvent =
        * up its platform AI for the month, so only a mention gets one.
        */
       reason?: string;
+      /** With `no_ai`: it came in on a billing hold, to be routed once the hold lifts. */
+      kept?: boolean;
       /** Who picked (ADR 0074). */
       decidedBy?: DecidedBy;
       /** With `no_ai`: the Connect step the message asked for, and whether it opens by itself (Jev ≥ 0.9). */
@@ -2833,6 +2846,8 @@ export type ChannelEvent =
       status?: "done" | "failed" | "waiting_approval" | "waiting_input" | "canceled";
       /** `no_ai`: the agent has no AI to think with. */
       reason?: string;
+      /** With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts. */
+      kept?: boolean;
       /** `failed`: why, as a run's error is worded (`runErrorText`). */
       errorCode?: string;
       errorParams?: Record<string, string>;
@@ -3713,6 +3728,8 @@ export interface OrgOverview {
 }
 
 export interface Person {
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   userId: string;
   name: string;
   email: string;
@@ -6514,6 +6531,8 @@ export type MachineOfflineCause = "unresponsive" | "stopped" | "dropped";
 
 export interface Machine {
   id: string;
+  /** The runner's machine protocol; 1 until a runner said it. */
+  protocol?: number;
   /** The public address measured through an agent process, absent on older runners. */
   egress?: { ip: string; country?: string; at: string } | null;
   networkTransition?: { state: "draining" | "restart_required"; deadline: string; agents: string[] } | null;
@@ -7236,6 +7255,8 @@ export interface ImportItemResult {
 }
 
 export interface ImportInput {
+  /** The computer the new agents work on (docs/adr/doug-0228-new-agent-computer.md); null: the workspace's own, still on its way. */
+  machineId?: string | null;
   bundle: MigrationBundle;
   dryRun: boolean;
   /**
@@ -7397,6 +7418,9 @@ export interface ThreadContext {
 /** A task's conversation with something I haven't read (`GET …/unread-tasks`, ADR 0145). */
 export interface UnreadTask {
   issueId: string;
+  /** What names and opens it where the task isn't loaded; a server from before it sends neither. */
+  number?: number;
+  title?: string;
   /** Replies I haven't read: every one where I follow the conversation, else only those that mention me. */
   unread: number;
   mentions: number;
@@ -9041,8 +9065,12 @@ export interface NotificationLatest {
   created?: Record<string, number>;
   /** `run_failed`: every run the row stands for, failed for one cause close together (`latest.reason`). */
   failures?: RunFailure[];
-  /** `run_failed` on a computer brain: the plan's name its cause names ("Claude"). */
+  /** `run_failed` on a computer brain: the plan's name its cause names ("Claude"); `routine_waiting_plan`: the plan's. */
   plan?: string;
+  /** `routine_waiting_plan`: when the plan's limit resets (ISO), when the plan said. */
+  resetsAt?: string;
+  /** `routine_waiting_plan`: the routines that wait, which `count` counts. */
+  routineIds?: string[];
   /** `plan_model_dropped`: the model the agent's turns run now. */
   nowModel?: string;
   /** `usage_limit`: the share of the person's limit used. */
@@ -11036,6 +11064,11 @@ export interface ComputerDevice {
   toolchains: Record<string, string>;
   /** The OS permissions its agents' work waits on there, asked in its ContoBot app; absent from an older server. */
   permissions?: PermissionNeed[];
+  /**
+   * The agents that can't run anything there, though it is online: since when and, for who manages the computer, what it
+   * said. Null: none. Absent from an older server.
+   */
+  workFailed?: { agentIds: string[]; since: string; error: string | null } | null;
   /** A Mac whose app opens Xcode and looks at its iPhone again for the iPhone guide; absent from an older server. */
   opensXcode?: boolean;
   lastSeenAt: string | null;

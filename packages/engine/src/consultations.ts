@@ -31,7 +31,7 @@ import { publishDelivery } from "./delivery";
 import { INBOX_JOB, startOrJoinRun } from "./dispatch";
 import { isAgentOnlyDm, openAgentDm } from "./dms";
 import { publishChannelEvent } from "./events";
-import { cutText } from "./format";
+import { cutMarked, cutText } from "./format";
 import { checkGuardrailPause, formatGuardrailPauseMessage } from "./guardrails";
 import type { Judge } from "./judge";
 import { agentMachines, machineWords, type TeamMachine } from "./machine-channels";
@@ -255,6 +255,12 @@ export function createAskAgentToolSource(
       properties: {
         agent: { type: "string", minLength: 2, maxLength: 33, description: "The agent's handle, e.g. @infra." },
         question: { type: "string", minLength: 1, maxLength: 16000 },
+        optional_contribution: {
+          type: "string",
+          minLength: 1,
+          maxLength: 320,
+          description: "Only for optional advice, once per run: the evidence or check it adds. Omit for required work.",
+        },
         artifact_ids: { type: "array", items: { type: "string" }, maxItems: 10 },
       },
       required: ["agent", "question"],
@@ -265,7 +271,16 @@ export function createAskAgentToolSource(
       const rawQuestion = String(input.question).trim();
       if (!rawQuestion) return refuse("Write the question.");
       const { db } = ctx;
-      const question = await appendArtifacts(db, ctx.orgId, rawQuestion, input.artifact_ids);
+      const optional = typeof input.optional_contribution === "string";
+      const gain = optional ? String(input.optional_contribution).trim() : "";
+      if (optional && (!gain || gain === rawQuestion))
+        return refuse("Name a distinct contribution or proceed without the optional consultation.");
+      const question = await appendArtifacts(
+        db,
+        ctx.orgId,
+        optional ? rawQuestion + "\nRequested contribution: " + gain : rawQuestion,
+        input.artifact_ids,
+      );
       const reached = await reachableAgent(ctx, input.agent, deps.ai, deps.pubsub);
       if (reached.refused) return reached.refused;
       const { target, handle } = reached;
@@ -276,6 +291,8 @@ export function createAskAgentToolSource(
       if (same) return same;
       // This run may itself answer a consultation: the chain goes on from there.
       const parentChain = await chainInfoOf(db, ctx);
+      if (optional && parentChain.chain.length)
+        return refuse("Skip optional follow-ups while answering a consultation. Use your own evidence.");
       const chain = [...parentChain.chain, ctx.agentId];
       if (chain.includes(target.id)) {
         return refuse(`@${handle} is already part of this consultation (it asked you). Answer with what you know.`);
@@ -308,6 +325,30 @@ export function createAskAgentToolSource(
       const laneKey = `${ctx.channelId}:${ctx.threadRootId}`;
       const relays = await runReadOutsideById(db, ctx.orgId, ctx.runId);
       const created = await db.transaction(async (tx) => {
+        // Serialize the discretionary allowance with other asks from this run.
+        await tx
+          .select({ id: agentRuns.id })
+          .from(agentRuns)
+          .where(and(eq(agentRuns.orgId, ctx.orgId), eq(agentRuns.id, ctx.runId)))
+          .for("update");
+        const [prior] = await tx
+          .select({ id: agentConsultations.id })
+          .from(agentConsultations)
+          .where(
+            and(
+              eq(agentConsultations.orgId, ctx.orgId),
+              eq(agentConsultations.askerRunId, ctx.runId),
+              optional
+                ? undefined
+                : and(
+                    eq(agentConsultations.targetAgentId, target.id),
+                    eq(agentConsultations.question, question),
+                    eq(agentConsultations.status, "open"),
+                  ),
+            ),
+          )
+          .limit(1);
+        if (prior) return optional ? ("budget" as const) : ("duplicate" as const);
         const channel = await openAgentDm(tx, ctx.orgId, ctx.agentId, target.id);
         const message = await insertMessage(tx, {
           orgId: ctx.orgId,
@@ -340,6 +381,12 @@ export function createAskAgentToolSource(
           .returning();
         return row;
       });
+      if (created === "budget")
+        return refuse("This run already consulted a teammate. Finish without further optional advice.");
+      if (created === "duplicate")
+        return refuse(
+          "This question is already pending with that agent. Continue your part and use the reply when it arrives.",
+        );
       if (!created) return refuse(`Could not reach @${handle}. Go on without it.`);
       await publishChannelEvent(deps.pubsub, {
         type: "agent.consulting",
@@ -960,7 +1007,7 @@ async function sameRequestRun(
         .where(and(eq(messages.orgId, ctx.orgId), eq(messages.id, run.replyMessageId)))
     : [];
   return {
-    content: `@${run.handle} already answered this person's request here (run ${run.id})${reply?.body ? `:\n\n${cutText(reply.body, 4000)}` : "."}\n\nDon't ask it again; build on its answer.`,
+    content: `@${run.handle} already answered this person's request here (run ${run.id})${reply?.body ? `:\n\n${cutMarked(reply.body, 4000)}` : "."}\n\nDon't ask it again; build on its answer.`,
     data,
   };
 }
@@ -1440,10 +1487,11 @@ async function handBack(tx: Executor, asker: AgentRun, closed: AgentConsultation
         ? closed.answer
         : `couldn't: ${closed.status === "expired" ? "it never got to it" : (closed.answer ?? "its run failed")}`,
     );
+    const joined = sql`concat_ws(${"\n\n"}::text, ${agentConsultations.answer}, ${line}::text)`;
     await tx
       .update(agentConsultations)
       .set({
-        answer: sql`left(concat_ws(${"\n\n"}::text, ${agentConsultations.answer}, ${line}::text), ${ANSWER_MAX}::int)`,
+        answer: sql`case when length(${joined}) > ${ANSWER_MAX}::int then left(${joined}, ${ANSWER_MAX - 1}::int) || '…' else ${joined} end`,
       })
       .where(
         and(
@@ -1532,7 +1580,7 @@ async function settleOwed(
   // Read again: what came back meanwhile joined them.
   const { rows, reply } = await owed();
   for (const row of rows) {
-    const text = cutText([reply, row.answer].filter(Boolean).join("\n\n"), ANSWER_MAX) || null;
+    const text = cutMarked([reply, row.answer].filter(Boolean).join("\n\n"), ANSWER_MAX) || null;
     if (!text) {
       const c = await closeConsultation(deps, row, "failed", "no reply");
       if (c) closed.push(c);
@@ -1886,7 +1934,7 @@ async function noteReply(
   const delivered = await deps.db.transaction((tx) =>
     deliverNoticeToRun(tx, sender, {
       kind: "agent_note",
-      text: cutText(reply, 16_000),
+      text: cutMarked(reply, 16_000),
       from: `@${handle}`,
       refs: { runId: run.id },
     }),

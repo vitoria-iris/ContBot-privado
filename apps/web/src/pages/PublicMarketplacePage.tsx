@@ -129,10 +129,10 @@ export function PublicMarketplaceItemPage({ itemId }: { itemId: string }) {
   const add = useImportPublicMarketplace();
   const adder: ItemAdder = {
     pending: add.isPending,
-    add: (orgId, done, fail) =>
+    add: (orgId, on, done, fail) =>
       item.data &&
       add.mutate(
-        { orgId, itemId, kind: item.data.kind, locale: i18n.language },
+        { orgId, itemId, kind: item.data.kind, locale: i18n.language, ...on },
         { onSuccess: (result) => done(addedHref(orgId, result)), onError: fail },
       ),
   };

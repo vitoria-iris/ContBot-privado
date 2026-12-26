@@ -95,6 +95,29 @@ const Decision = z
   })
   .strict();
 
+const notFound = () => new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+
+/**
+ * A server with no approval portal (`APPROVAL_PORTAL_EMBEDDED` off): a link a client was sent before still opens the
+ * page that says the link wasn't found, answered as a 404 like the data behind it. Without this the web app's fallback
+ * would answer both with its page and a 200, and the client would see an error instead.
+ */
+function refusePortalLinks(app: OpenAPIHono) {
+  app.all("/p/api/*", notFound);
+  app.use("/p/*", async (c, next) => {
+    await next();
+    // An app page the browser already keeps opens from there; its data still answers not found.
+    if (c.res.status === 404 || c.res.status === 304) return;
+    const headers = new Headers(c.res.headers);
+    headers.set("cache-control", "no-store");
+    for (const name of ["etag", "last-modified", "content-length"]) headers.delete(name);
+    const page = new Response(c.res.body, { status: 404, headers });
+    // Cleared first: setting `c.res` over another answer keeps that one's headers.
+    c.res = undefined;
+    c.res = page;
+  });
+}
+
 /**
  * The client's side of the approval portal (docs/adr/doug-0031-embedded-approval-portal.md): a page with no account,
  * opened by the client's own link (`/p/<token>`), whose data is read at `/p/api/<token>`. The token is the
@@ -106,6 +129,7 @@ const Decision = z
  * client's link and the page loads no session.
  */
 export function registerPortalPublicRoutes(app: OpenAPIHono, deps: AppDeps) {
+  if (!deps.adapters.approvalPortal) return refusePortalLinks(app);
   // A server given a bridge keeps that portal's page: this one is this server's own only.
   if (!deps.adapters.approvalPortalEmbedded || !deps.adapters.approvalPortal) return;
   const { db, adapters, config } = deps;
@@ -114,8 +138,6 @@ export function registerPortalPublicRoutes(app: OpenAPIHono, deps: AppDeps) {
     const ip = requestLimitIp(c.req.raw.headers, config.TRUSTED_PROXIES);
     return !(await adapters.rateLimiter.consume(`portal-public:${key}:${ip}`, rule)).allowed;
   };
-  const notFound = () => new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
-
   /**
    * A decision's body, read in a stream and stopped at `PORTAL_DECIDE_BYTES`: a body past the cap is refused before it
    * is all in memory (`too large`), and the reading never buffers more than the cap for a body that says no length (a

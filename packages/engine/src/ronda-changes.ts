@@ -1,4 +1,5 @@
 import { and, asc, type Database, eq, gte, inArray, isNull, lt, lte, or, rowsOf, schema, sql } from "@contobot/db";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { listApprovals } from "./approvals";
 import { seesAgentDetails } from "./audience";
 import { readsOrMayJoin } from "./channels";
@@ -179,7 +180,7 @@ export async function rondaChanges(
             googleCalendar: input.googleCalendar,
           })
         : Promise.resolve(nothing),
-      sectorEnabled(sectors, "portal", "review")
+      approvalPortalOn() && sectorEnabled(sectors, "portal", "review")
         ? portalChanges(db, {
             orgId,
             since,

@@ -1,6 +1,7 @@
 import {
   ASK_AGAIN,
   commandKind,
+  heldCommandKind,
   heldForPerson as heldMessage,
   loneMerge,
   type MergeDone,
@@ -106,7 +107,7 @@ import {
   summarizeCall,
   type TeamCheck,
 } from "../team-actions";
-import { carriesCredential, promptAnswer, toolCommand, toolDetail } from "../tool-detail";
+import { carriesCredential, promptAnswer, redactCredentials, toolCommand, toolDetail } from "../tool-detail";
 import { reuseUnchangedRead } from "../unchanged-read";
 import { untrustedBlock } from "../untrusted";
 import { isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../whatsapp/web-first";
@@ -238,7 +239,8 @@ export const highRisk = (tool: string, scope: string) =>
  *
  * - A mailbox's tools are never kept: a rule belongs to a connector's connection and theirs is the mail account, and
  *   whether a send asks is the mailbox's own setting, with its owner the one who decides.
- * - A tool that names one exact target per call (`rememberTarget`) is kept by that target alone.
+ * - A tool that names one exact target per call (`rememberTarget`) is kept by that target alone; one whose call names
+ *   none (null: a script for a Mac, a Mac's screen) is never kept.
  * - Our tools whose job is asking (`asksByChoice`) are never kept: the agent chose to ask.
  * - A tool that runs one shell command on the agent's computer (`rememberCommand`) is kept by the command's kind
  *   (`commandKind`: `gh pr merge`), for that agent alone. Only a command with no kind (a script, a pipeline) is kept
@@ -256,7 +258,7 @@ export async function rememberKinds(
   if (!authority || level !== "risky" || tool.scope.startsWith("mail:")) return [];
   if (tool.rememberTarget) {
     const target = tool.rememberTarget(input);
-    return target ? [{ tool: tool.name, actions: [target] }] : [];
+    if (target !== undefined) return target ? [{ tool: tool.name, actions: [target] }] : [];
   }
   if (asksByChoice(tool)) return [];
   const kinds: RememberedKind[] = [];
@@ -275,6 +277,24 @@ export async function rememberKinds(
   }
   kinds.push({ tool: tool.rememberAs ?? tool.name, actions: tool.actions?.(input) ?? [] });
   return kinds;
+}
+
+/**
+ * What a saved rule must name to cover a call whose command the computer held (a merge, a deploy, a delete), and what
+ * its card offers: that command's kind alone. The whole-tool rule kept on a script's card never covers it, however the
+ * command is wrapped (ADR 0173 §11). A tool that runs no command (`browser_solve`) keeps its own kind.
+ */
+async function heldKinds(
+  tool: ToolDefinition,
+  input: Record<string, unknown>,
+  authority: RunAuthority | null,
+  level: ApprovalsLevel,
+): Promise<RememberedKind[]> {
+  if (!tool.rememberCommand) return rememberKinds(tool, input, authority, level);
+  if (!authority || level !== "risky" || tool.scope.startsWith("mail:") || asksByChoice(tool)) return [];
+  const command = tool.rememberCommand(input);
+  const kind = command ? heldCommandKind(command) : null;
+  return kind ? [{ tool: COMMAND_RULE_TOOL, actions: [kind] }] : [];
 }
 
 /**
@@ -482,6 +502,13 @@ const shown = (text: string) => {
   const own = text.endsWith(cue) ? text.slice(0, -cue.length) : text;
   return cutText(own.replace(/^<external_data source="[^"]*">\n([\s\S]*)\n<\/external_data>$/, "$1"), 4000);
 };
+
+/**
+ * What they keep of a connected app's answer, which people read under the run: without the keys and passwords in it. The
+ * model reads it whole: it may have asked for one to use it.
+ */
+const shownOf = (tool: Pick<ToolDefinition, "external"> | null | undefined, text: string) =>
+  shown(tool?.external ? redactCredentials(text) : text);
 
 /**
  * How big a tool's whole result was, in characters and UTF-8 bytes, as the model got it: the step keeps only its first
@@ -1305,9 +1332,37 @@ export function createToolGateway(deps: {
     if (carriesCredential(input)) return no(CREDENTIAL_REFUSAL);
     const check = await checkToolCall(tool, input, ctx);
     if (!check.ok) return no(check.message);
-    // A one-off send meets the workspace's guardrails now, as the person sets it up, and again when it goes out.
-    const forced = oneOffSend ? await oneOffGuardrails(ctx, tool, input) : null;
-    if (forced && "refused" in forced) return no(forced.refused);
+    const hash = actionHash({
+      tool: tool.name,
+      scope: tool.scope,
+      connectionId: tool.connectionId ?? null,
+      params: input,
+    });
+    if (request.once) {
+      const [set] = await ctx.db
+        .select({ id: approvals.id, runAt: approvals.runAt, timezone: routines.timezone })
+        .from(approvals)
+        .leftJoin(routines, eq(routines.id, approvals.routineId))
+        .where(
+          and(
+            eq(approvals.orgId, ctx.orgId),
+            eq(approvals.agentId, ctx.agentId),
+            eq(approvals.actionHash, hash),
+            inArray(approvals.status, ["pending", "approved"]),
+            isNull(approvals.executedAt),
+            gt(approvals.runAt, now()),
+          ),
+        )
+        .limit(1);
+      if (set?.runAt) {
+        return no(
+          `This exact action is already set for ${describeWhen(set.runAt, set.timezone ?? "UTC")} (id ${set.id}), and goes out once then. To change its time, pass replaces: ${set.id}. If the person wants it done at both times, pass again: true.`,
+        );
+      }
+    }
+    // It meets the workspace's guardrails now, as the person sets it up, and again when it goes out.
+    const forced = await aheadGuardrails(ctx, tool, input, oneOffSend);
+    if ("refused" in forced) return no(forced.refused);
     const slot = await request.slot();
     const [owner, origin, workOrigin, level] = await Promise.all([
       ownerOf(ctx),
@@ -1316,8 +1371,8 @@ export function createToolGateway(deps: {
       effectiveApprovalsLevel(ctx.db, ctx, authority),
     ]);
     // An agent that never asks: nothing waits for approval, so the stored call is the run's to do at its time. Not
-    // when the workspace says a person approves it (DLP, a mandatory approval): then a card, now.
-    const unasked = unaskedAtNever(level, tool, authority) && !forced?.asks;
+    // when the workspace says a person approves it (DLP, a mandatory approval, a sensitive source): then a card, now.
+    const unasked = unaskedAtNever(level, tool, authority) && !forced.asks;
     const described = tool.describe?.(input) ?? { title: tool.name, detail: canonicalJson(input) };
     const connectionId = tool.connectionId ?? null;
     const [approval] = await ctx.db
@@ -1335,7 +1390,7 @@ export function createToolGateway(deps: {
         scope: tool.scope,
         connectionId,
         params: input,
-        actionHash: actionHash({ tool: tool.name, scope: tool.scope, connectionId, params: input }),
+        actionHash: hash,
         title: cutMarked(described.title, 300),
         detail: cutMarked(described.detail ?? "", APPROVAL_DETAIL_CHARS),
         why: request.why,
@@ -1392,18 +1447,20 @@ export function createToolGateway(deps: {
   }
 
   /**
-   * The workspace's guardrails for a one-off send approved ahead (docs/adr/doug-0153-one-off-scheduled-tasks.md),
-   * checked as the person sets it up: the kill switch, the recipients it allows and DLP refuse it then, not silently
-   * at its time; DLP set to ask and a mandatory approval make a card even for an agent that never asks. `asks`: null
-   * when nothing does.
+   * The workspace's guardrails for a call approved ahead, checked as the person sets it up: the recipients it allows
+   * and DLP refuse it then, not silently at its time; `asks`: DLP set to ask, a mandatory approval and a source the
+   * data catalog classifies sensitive make a card even for an agent that never asks, by the rule its run reads at that
+   * time. `oneOff`: a one-off send (docs/adr/doug-0153-one-off-scheduled-tasks.md) also meets the kill switch, asks for
+   * any mandatory approval, and is refused where DLP would redact it.
    */
-  async function oneOffGuardrails(
+  async function aheadGuardrails(
     ctx: ToolContext,
     tool: ToolDefinition,
     input: Record<string, unknown>,
+    oneOff: boolean,
   ): Promise<{ refused: string } | { asks: boolean }> {
     const guardrails = await getGuardrailsConfig(ctx.db, ctx.orgId);
-    const pause = guardrailPauseOf(guardrails, { agentId: ctx.agentId, personWaiting: false });
+    const pause = oneOff ? guardrailPauseOf(guardrails, { agentId: ctx.agentId, personWaiting: false }) : null;
     if (pause) return { refused: `${formatGuardrailPauseMessage(pause)} ${GUARDRAIL_NOTE}` };
     if (guardrails.outbound.emailDomainsMode !== "off" || guardrails.outbound.whatsappMode !== "off") {
       const verdict = checkOutboundPolicy(tool.name, tool.scope, input, guardrails.outbound);
@@ -1419,12 +1476,12 @@ export function createToolGateway(deps: {
       if (scan.matched) {
         const found = scan.findings.map((f) => `${f.detector}(${f.count})`).join(", ");
         // Redacting would change the words the person approves: a one-off send is refused instead.
-        if (guardrails.dlp.mode === "block" || guardrails.dlp.mode === "redact") {
+        if (guardrails.dlp.mode === "block" || (oneOff && guardrails.dlp.mode === "redact")) {
           return {
             refused: `Blocked by the workspace's DLP policy: sensitive data detected (${found}). Remove it and try again. ${GUARDRAIL_NOTE}`,
           };
         }
-        asks = true;
+        asks = guardrails.dlp.mode === "approve";
       }
     }
     const mandatory = matchesMandatoryApproval(
@@ -1432,24 +1489,27 @@ export function createToolGateway(deps: {
         name: tool.name,
         scope: tool.scope,
         connectionId: tool.connectionId ?? null,
-        connector: null,
+        connector: tool.connector ? { slug: tool.connector.key, tool: tool.connector.tool } : null,
         sensitive: tool.sensitive,
         opensPullRequest: tool.opensPullRequest,
       },
       input,
       guardrails.requireApproval,
     );
-    return { asks: asks || mandatory.matched };
+    // An agent that asks makes its card anyway: only what "Nunca perguntar" doesn't lift counts here.
+    if (mandatory.matched && (oneOff || guardrails.requireApproval.overrideNeverAsk)) asks = true;
+    const source = catalogEntryOf(await getDataCatalog(ctx.db, ctx.orgId), tool.connectionId);
+    return { asks: asks || asksForAccess(source) };
   }
 
   /**
    * What a person last decided ahead about this exact call (its hash) for this routine run's slot, while that slot
    * is within its grace: approved and not run yet, or refused. The latest decision wins: the same post refused and
    * then prepared again and approved goes out, and one approved and then refused on another card doesn't. One the
-   * agent set by itself while it never asked (approved, with nobody deciding) counts only while it still never asks:
-   * narrowed since, the call asks.
+   * agent set by itself while it never asked (approved, with nobody deciding) counts only while it still never asks
+   * and the workspace holds no such call for a person (`forced`): narrowed since, the call asks.
    */
-  async function aheadFor(ctx: ToolContext, brief: RoutineBrief, hash: string, level: ApprovalsLevel) {
+  async function aheadFor(ctx: ToolContext, brief: RoutineBrief, hash: string, level: ApprovalsLevel, forced = false) {
     const slot = new Date(brief.dueAt);
     if (!UUID.test(brief.routineId) || Number.isNaN(slot.getTime())) return null;
     if (slot.getTime() < now().getTime() - AHEAD_GRACE_MS) return null;
@@ -1464,7 +1524,9 @@ export function createToolGateway(deps: {
           eq(approvals.runAt, slot),
           eq(approvals.actionHash, hash),
           inArray(approvals.status, ["approved", "refused"]),
-          level === "never" ? undefined : or(eq(approvals.status, "refused"), isNotNull(approvals.decidedByUserId)),
+          level === "never" && !forced
+            ? undefined
+            : or(eq(approvals.status, "refused"), isNotNull(approvals.decidedByUserId)),
           isNull(approvals.executedAt),
         ),
       )
@@ -1775,7 +1837,9 @@ export function createToolGateway(deps: {
     }
     await ctx.db
       .update(approvals)
-      .set({ result: { content: shown(output.shownContent ?? output.content), isError: output.isError === true } })
+      .set({
+        result: { content: shownOf(tool, output.shownContent ?? output.content), isError: output.isError === true },
+      })
       .where(sql`${approvals.id} = ${approval.id}`);
     recordRead(ctx.runId, approval.tool, output.content, output.data, approval.params);
     await addRunStep(ctx.db, { id: ctx.runId, orgId: ctx.orgId }, "tool_result", {
@@ -1783,7 +1847,7 @@ export function createToolGateway(deps: {
       name: approval.tool,
       approvalId: approval.id,
       isError: output.isError === true,
-      content: shown(output.shownContent ?? output.content),
+      content: shownOf(tool, output.shownContent ?? output.content),
       ...resultSize(output.content),
       ...(tool?.external ? { external: true } : {}),
       ...(output.data || outside ? { data: { ...output.data, ...(outside ? { outside: true } : {}) } } : {}),
@@ -1805,7 +1869,7 @@ export function createToolGateway(deps: {
           title: approval.title,
           input: approval.params,
           outcome,
-          reason: outcome === "done" ? null : shown(output.shownContent ?? output.content),
+          reason: outcome === "done" ? null : shownOf(tool, output.shownContent ?? output.content),
           approvalId: approval.id,
           personalOf: tool.ownerUserId ?? null,
           data: catalogLineage(catalogEntryOf(await getDataCatalog(ctx.db, ctx.orgId), tool.connectionId)),
@@ -2007,7 +2071,7 @@ export function createToolGateway(deps: {
           toolUseId: call.toolUseId,
           name: call.name,
           isError: output.isError === true,
-          content: shown(output.shownContent ?? output.content),
+          content: shownOf(tool, output.shownContent ?? output.content),
           ...resultSize(output.content),
           ...(routineRead && ran && !dlpFound && !seen.isError && !seen.images?.length
             ? { routineRead, routineDigest: sha256(seen.content) }
@@ -2044,7 +2108,7 @@ export function createToolGateway(deps: {
             outcome,
             outcome === "done"
               ? { about: callSubject(output) }
-              : { reason: shown(output.shownContent ?? output.content), refusal },
+              : { reason: shownOf(tool, output.shownContent ?? output.content), refusal },
           );
         return { type: "result" as const, output, ...(autoApproved ? { autoApproved } : {}) };
       };
@@ -2442,6 +2506,7 @@ export function createToolGateway(deps: {
                 params: call.input,
               }),
               level,
+              forced !== null,
             )
           : null;
       if (ahead?.status === "refused") {
@@ -2673,15 +2738,16 @@ export function createToolGateway(deps: {
         // An agent that never asks, or a kind someone approved for good ("Aprovar sempre"): the computer ran nothing
         // when it held the command, so running it again the approved way does it once. What it never runs (a push
         // our git proxy refuses) comes back refused again.
-        const heldKinds = never ? [] : await rememberKinds(tool, call.input, authority, level);
-        if (never || (await coveredBy(heldKinds))) {
+        const kept = never ? [] : await heldKinds(tool, call.input, authority, level);
+        if (never || (await coveredBy(kept))) {
           output = withRepo(await run(tool, call.input, { ...runCtx, approved: true }));
           unasked = never;
-        } else if (held || stillAsks) {
-          return askPerson(why || (held ?? ""), heldKinds[0] ?? null);
+        } else if (held || stillAsks || (why && ctx.runId)) {
+          // With `why` given, a saved whole-tool rule let the call reach the computer, which held it: ask now.
+          return askPerson(why || (held ?? ""), kept[0] ?? null);
         }
       } else if (held || stillAsks) {
-        return askPerson(why || (held ?? ""), (await rememberKinds(tool, call.input, authority, level))[0] ?? null);
+        return askPerson(why || (held ?? ""), (await heldKinds(tool, call.input, authority, level))[0] ?? null);
       }
       const merged = mergeAlone ?? (tool.whyAsks ? (output.data?.merge as MergeDone | undefined) : null);
       if (merged && !output.isError) await recordMergeDone(ctx, merged, tool.name).catch(() => {});

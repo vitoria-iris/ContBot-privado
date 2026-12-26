@@ -29,6 +29,7 @@ import {
   triggerChoices,
   zoneDisplayName,
 } from "@contobot/client/lib/routines";
+import { eventsHere } from "@contobot/client/lib/sidebar-items";
 import { WEEKDAYS } from "@contobot/ui/recurrence";
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,6 +57,7 @@ import { boldRuns } from "../chat/actions";
 import { AllowTalkAction } from "../chat/ReachLines";
 import { routineHref } from "../links/logic";
 import { ZoneList } from "../me/AccountPage";
+import { usePortalPlaced } from "../portal/hooks";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useEdition, useMeId, useNamesComputers, useOrgId } from "../shared/hooks";
 import { pickOne } from "../shared/PickerSheet";
@@ -159,6 +161,7 @@ function Form({ routine, initialAgentId }: { routine: Routine | undefined; initi
   const insets = useSafeAreaInsets();
   const orgId = useOrgId();
   const { org } = useOrg();
+  const portalPlaced = usePortalPlaced();
   const toast = useToast();
   const failed = useFailed();
   const say = useSay();
@@ -821,7 +824,7 @@ function Form({ routine, initialAgentId }: { routine: Routine | undefined; initi
                 {t("routines.form.event")}
               </GroupedHeader>
               <GroupedList>
-                {ROUTINE_EVENTS.map((e) => (
+                {eventsHere(ROUTINE_EVENTS, portalPlaced, d.event).map((e) => (
                   <GroupedRow
                     key={e}
                     icon="bolt"

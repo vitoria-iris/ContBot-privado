@@ -1674,6 +1674,10 @@ const agentRunsOf = (fx: Fixture) =>
     .where(eq(schema.agentRuns.agentId, fx.agent.id))
     .orderBy(schema.agentRuns.createdAt);
 
+/** The owner's rows about routines waiting on a plan. */
+const planWaitRows = (fx: Fixture) =>
+  fx.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "routine_waiting_plan"));
+
 const runById = async (fx: Fixture, id: string) =>
   (await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, id)))[0];
 
@@ -1703,4 +1707,6 @@ test("a member's routine parked on its plan's limit goes on with an account that
   await drainOutbox(fx.db, handlers);
   expect(seen.map((t) => t.account?.id)).toEqual([WALTER_ONLY]);
   expect((await runById(fx, run?.id ?? ""))?.status).toBe("done");
+  // Walter's row and the agent's owner's: nothing waits on that plan any more.
+  expect((await planWaitRows(fx)).map((r) => r.doneAt)).toEqual([expect.any(Date), expect.any(Date)]);
 });

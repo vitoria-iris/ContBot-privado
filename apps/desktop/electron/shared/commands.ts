@@ -84,6 +84,7 @@ export const WINDOW_COMMANDS: Readonly<Record<WindowLabel, readonly string[]>> =
     // "New window" on the server in front (docs/adr/doug-0156-desktop-multi-server-windows.md).
     "server_choose",
     "workspaces_get",
+    "pair_confirm",
     "autostart_set",
     "show_window",
     "hide_window",

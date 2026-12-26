@@ -7,6 +7,7 @@ import { publishRoutineRuns } from "./events";
 import { deliverRoutineReport, routineDeliveryBlock } from "./hand-off";
 import { releaseRoutineEmails } from "./mail/inbound";
 import { notifyRoutineFailed, notifyRoutineFinished, resolveRoutineTrouble } from "./notification-producers";
+import { settleRoutinePlanWaits } from "./notifications";
 import { enqueue } from "./outbox";
 import { lodiFor, lodiSwitches, saidKey, saidOnce } from "./right-hand-proactive";
 import { startGatheredRun, startGatheredRuns } from "./routine-events";
@@ -18,7 +19,7 @@ import {
   routineJobAlive,
   tellRoutineFinished,
 } from "./routine-state";
-import { type AgentRun, canceledBy, runErrorDetail } from "./runs";
+import { type AgentRun, canceledBy, runErrorDetail, STALLED_ERROR } from "./runs";
 import { USAGE_CAP_ERROR } from "./usage-caps";
 
 const { routineRuns, routines, agentRuns, outbox } = schema;
@@ -182,20 +183,28 @@ async function retryOutsideFailure(
  * Whether a routine's failure is told now. The first of a streak is, unless the right hand tries it once more first
  * (`retryOutsideFailure`). A failure held back so is told at the streak's next one, whichever run that is (the
  * retry, the run a person started in its place, the next slot when the retry never ran), once. A good run in
- * between leaves nothing to tell.
+ * between leaves nothing to tell. A run a person started by hand is told every time and never tried again by itself:
+ * they are waiting for its answer.
  */
 async function tellsRoutineFailure(
   deps: LedgerDeps,
   ended: RoutineRunRef & { code: string | null },
   failures: number,
   active: boolean,
+  /** A widget's failure is its widget's to say, and its refresh is tried again whoever started it. */
+  widget: boolean,
 ): Promise<boolean> {
+  const [run] = await deps.db
+    .select({ trigger: routineRuns.trigger })
+    .from(routineRuns)
+    .where(and(eq(routineRuns.id, ended.routineRunId), eq(routineRuns.orgId, ended.orgId)));
+  const byHand = !widget && run?.trigger === "manual";
   const lastGood = await lastGoodRun(deps.db, ended.routineId);
-  if (failures === 1) return !(active && (await retryOutsideFailure(deps, ended, lastGood)));
-  return (
+  if (failures === 1) return byHand || !(active && (await retryOutsideFailure(deps, ended, lastGood)));
+  const held =
     (await wasSaid(deps.db, ended.orgId, routineRetryKey(ended.routineId, lastGood))) &&
-    (await saidOnce(deps.db, ended.orgId, heldToldKey(ended.routineId, lastGood)))
-  );
+    (await saidOnce(deps.db, ended.orgId, heldToldKey(ended.routineId, lastGood)));
+  return byHand || held;
 }
 
 /**
@@ -360,8 +369,8 @@ export async function endRoutineRun(
  * What follows a routine run's end (ADR 0053 §6): a good run (reported or silent) resets the failure
  * streak and resolves its failure and outage notifications; a failure counts in `failures_in_row`
  * (the first after a good run notifies once, with its coded reason for the app to say, unless the right hand tries
- * it once more first: `tellsRoutineFailure`; the fifth in a row pauses the routine: `failing`); the emails of an email run that didn't finish are released to
- * the next run (§6.8); and the event run gathered while it worked starts (§6.3). A widget's routine (ADR 0135 §5)
+ * it once more first, and every one of a run started by hand: `tellsRoutineFailure`; the fifth in a row pauses the routine: `failing`); the emails of an email run that didn't finish are released to
+ * the next run (§6.8), a webhook run's calls go back to its line (`releaseHookCalls`); and the event run gathered while it worked starts (§6.3). A widget's routine (ADR 0135 §5)
  * tells its widget first (`widgetRoutineEnded`): an end without data counts as a failure, and its widget's own
  * `widget_failed` replaces the routine's notification. Never throws into the ending.
  */
@@ -405,7 +414,7 @@ export async function afterRoutineRunEnded(
         });
       // A widget's routine is retried the same way: its own notice is its widget's, done by its next good update.
       const tell = r
-        ? await tellsRoutineFailure(deps, ended, r.failures, r.active).catch(() => r.failures === 1)
+        ? await tellsRoutineFailure(deps, ended, r.failures, r.active, widget !== null).catch(() => r.failures === 1)
         : false;
       if (tell && !widget) {
         await notifyRoutineFailed(deps, {
@@ -434,7 +443,8 @@ export async function afterRoutineRunEnded(
             routineId: r.id,
             routineRunId: ended.routineRunId,
             routineName: r.name,
-            kind: "routine_failed",
+            // A run the sweep let go of stays "stalled": this is the first report of it, and the only one kept.
+            kind: ended.code === STALLED_ERROR ? "stalled" : "routine_failed",
             error: runInfo?.error ?? ended.code ?? "routine_failed",
             cause: ended.code ? { code: ended.code } : undefined,
             preferredUserId: r.createdByUserId,
@@ -442,6 +452,14 @@ export async function afterRoutineRunEnded(
         }
       }
       if (r?.active && r.failures >= ROUTINE_FATIGUE_LIMIT) await pauseRoutine(deps, r, "failing");
+    } else if (status === "missed" && ended.code === "waiting_plan_late" && !widget) {
+      // Its plan reset too late for its slot: told once, where its wait on the plan stayed in the inbox.
+      await notifyRoutineFailed(deps, {
+        orgId: ended.orgId,
+        routineId: ended.routineId,
+        streakKey: ended.routineRunId,
+        reason: ended.code,
+      }).catch(() => {});
     }
     // The run that finished its own routine and told nobody, however it ended (silent, failed, let go): its people
     // still hear that it stopped.
@@ -454,6 +472,15 @@ export async function afterRoutineRunEnded(
       await releaseRoutineEmails(deps, ended.routineRunId);
     }
   } finally {
+    // One that gave way to the next slot leaves its routine waiting: that slot's run goes on from there.
+    if (ended.status !== "superseded") {
+      // Its agent run may not have ended yet: its own wait is over all the same.
+      const [over] = await db
+        .select({ agentRunId: routineRuns.agentRunId })
+        .from(routineRuns)
+        .where(eq(routineRuns.id, ended.routineRunId));
+      await settleRoutinePlanWaits(deps, ended.orgId, ended.routineId, over?.agentRunId).catch(() => {});
+    }
     await startGatheredRun(deps, ended.routineId).catch(() => false);
     await publishRoutineRuns(deps.pubsub, ended.orgId, ended.routineId);
   }

@@ -69,6 +69,20 @@ Tailscale (This machine only, and by hand), a public domain (Caddy) or your own 
 
 </details>
 
+### Optional parts, off by default
+
+Set these in `.env` and run `docker compose up -d`. Off, the part doesn't show anywhere in the app and its addresses
+answer "not found". Nothing is deleted: turned on again, what was there is back.
+
+| Variable | What it turns on |
+|---|---|
+| `APPROVAL_PORTAL_EMBEDDED=true` | The approval portal kept in this server's database: **Gestão**, the clients' settings and each client's own page at `/p/<token>`. Not needed with a bridge (`APPROVAL_PORTAL_URL` and `APPROVAL_PORTAL_TOKEN`), which works the same with or without it. |
+| `COMPANY_REQUESTS=true` | The company requests: the routes that take, confirm and erase one, and the owner's list in **Settings › Company requests**. Requests already kept are still deleted after `COMPANY_REQUESTS_RETENTION_DAYS`, on or off. |
+
+**Updating a server that already used one of them:** both were always on before. Set the variable before you update,
+or the part goes away until you do (its data stays). While `COMPANY_REQUESTS` is off, the link in the emails that lets
+a person erase their request answers "not found" too, so erase by hand what someone asks you to.
+
 ### Updating
 
 The product lives in the server: the desktop app loads your server's own site and the phone app reads its API, so new
@@ -1078,6 +1092,11 @@ then a second listener on `OPERATOR_API_PORT` (3001) serves `/api/operator/v1`, 
 `Authorization: Bearer <token>`, and its OpenAPI document is at `/api/operator/v1/openapi.json`. That
 port reaches every workspace, so never publish it or put it behind your proxy: the compose file
 doesn't publish it, and containers on the same Docker network reach it as `http://dougbot:3001`.
+Where the host forwards one port per service and 3001 can't be reached, `OPERATOR_API_INTERNAL_HOST` (the private
+name and port the caller uses, e.g. `contobot:3000`) also serves it on the main port, for that name alone and never
+through a proxy. Prefer the port of its own wherever you can
+([doug-0226](docs/adr/doug-0226-operator-api-internal-host.md)).
+
 For a caller that only looks things up, set `OPERATOR_API_READ_TOKEN` too (a different value, same
 length): it is accepted for `GET` requests alone and never for `GET /review/...`, and anything else
 it asks for is refused (403). It still reads names, emails and IP addresses, so keep it as private.
@@ -1905,6 +1924,10 @@ written for), so each worker adds as many jobs at once as the app runs. Each pro
 where it can reach them (`S3_*`, or Postgres without `FILES_DIR`), and one on the app's computer
 outside Docker a `PORT` of its own. The built-in database (on this computer, without Docker) belongs
 to one process and takes no worker.
+
+A worker whose memory keeps it from taking the runs that wait, for two minutes, stops on its own as for a
+deploy (its log says `starts over`) and hands its work back: `restart: unless-stopped`, as above, starts
+it again. Elsewhere, have your supervisor start it again after any exit, a clean one too.
 
 </details>
 

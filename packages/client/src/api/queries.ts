@@ -890,6 +890,17 @@ export const useRemovalPreview = (orgId: string, userId: string | null) => {
 };
 
 /** Removes a member, or leaves: the row goes at once; their agents' new owner and the counts follow. */
+/** Suspending, reactivating and signing a member out of this workspace (docs/adr/doug-0226-suspend-a-member.md). */
+export function useMemberAccess(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, action }: { userId: string; action: "suspend" | "reactivate" | "signOut" }) =>
+      api.orgs[`${action}Member`](orgId, userId),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.people(orgId) }),
+  });
+}
+
 export function useRemoveMember(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
@@ -1126,11 +1137,23 @@ export function useCreateProposedAgent(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ messageId, test, edits }: { messageId: string; test?: boolean; edits?: ProposalEdits }) =>
+    mutationFn: ({
+      messageId,
+      test,
+      edits,
+      machineId,
+    }: {
+      messageId: string;
+      test?: boolean;
+      edits?: ProposalEdits;
+      machineId?: string | null;
+    }) =>
       api.agents.createProposed(
         orgId,
         messageId,
-        test || edits ? { ...(test ? { test } : {}), ...(edits ? { edits } : {}) } : undefined,
+        test || edits || machineId
+          ? { ...(test ? { test } : {}), ...(edits ? { edits } : {}), ...(machineId ? { machineId } : {}) }
+          : undefined,
       ),
     onSuccess: ({ proposal }) => {
       cacheAgentProposal(qc, orgId, proposal, proposal);
@@ -1166,7 +1189,10 @@ export function useTeamCard(orgId: string, where: { channelId: string; messageId
   };
   const { messageId } = where;
   return {
-    create: useMutation({ mutationFn: () => api.agents.createTeam(orgId, messageId), onSuccess: settle }),
+    create: useMutation({
+      mutationFn: (machineId?: string | null) => api.agents.createTeam(orgId, messageId, machineId),
+      onSuccess: settle,
+    }),
     deny: useMutation({ mutationFn: () => api.agents.denyTeam(orgId, messageId), onSuccess: settle }),
     undo: useMutation({ mutationFn: () => api.agents.undoTeam(orgId, messageId), onSuccess: settle }),
     adjust: useMutation({
@@ -1294,6 +1320,7 @@ export function useApplyTeamTemplate(orgId: string) {
       handles,
       basic,
       add,
+      machineId,
     }: {
       templateId: string;
       locale?: string;
@@ -1301,7 +1328,8 @@ export function useApplyTeamTemplate(orgId: string) {
       basic?: boolean | undefined;
       /** ContoBot team only: add the chosen agents its team here lacks. */
       add?: boolean | undefined;
-    }) => api.agents.applyTeamTemplate(orgId, templateId, locale, handles, basic, add),
+      machineId?: string | null;
+    }) => api.agents.applyTeamTemplate(orgId, templateId, locale, handles, basic, add, machineId),
     onSuccess: async ({ channelId, state }) => {
       void qc.invalidateQueries({ queryKey: keys.messages(orgId, channelId) });
       if (state === "created")
@@ -2052,7 +2080,7 @@ export function usePrefetchMessages(orgId: string) {
 }
 
 /** Conversations loaded when the workspace opens (no hover on a phone, nor before the first click). */
-export const RECENT_PREFETCH = 5;
+export const RECENT_PREFETCH = 20;
 
 /** Prefetches a conversation's latest page (or thread) along with its thread summaries and consultations. */
 export function prefetchConversation(
@@ -6453,16 +6481,26 @@ function clearThreadUnread(qc: QueryClient, orgId: string, threadId: string) {
   qc.setQueryData<ThreadInfo>(keys.threadInfo(orgId, threadId), (t) => (t ? { ...t, unread: 0 } : t));
 }
 
+/** Longer than the server's `thread.read` takes to come back to the app that marked the thread read. */
+export const THREAD_READ_REFRESH_MS = 150;
+
 /**
  * The thread lists, the Threads mark, the channels and DMs (a thread's replies count there too) and the tasks read
- * again.
+ * again. Asked for twice by one reading of a thread, by its answer and by its `thread.read` on my own topic: one round
+ * serves both.
  */
 function refreshThreadUnread(qc: QueryClient, orgId: string) {
-  void qc.invalidateQueries({ queryKey: keys.threads(orgId), predicate: (q) => q.queryKey[3] !== "one" });
-  void qc.invalidateQueries({ queryKey: keys.channels(orgId) });
-  void qc.invalidateQueries({ queryKey: keys.dms(orgId) });
-  void qc.invalidateQueries({ queryKey: keys.unreadTasks(orgId) });
-  void qc.invalidateQueries({ queryKey: keys.unreadFiles(orgId) });
+  readOncePerBurst(
+    `${orgId}:thread-read`,
+    () => {
+      void qc.invalidateQueries({ queryKey: keys.threads(orgId), predicate: (q) => q.queryKey[3] !== "one" });
+      void qc.invalidateQueries({ queryKey: keys.channels(orgId), exact: true });
+      void qc.invalidateQueries({ queryKey: keys.dms(orgId) });
+      void qc.invalidateQueries({ queryKey: keys.unreadTasks(orgId) });
+      void qc.invalidateQueries({ queryKey: keys.unreadFiles(orgId) });
+    },
+    THREAD_READ_REFRESH_MS,
+  );
 }
 
 /**
@@ -6558,18 +6596,15 @@ function markStaleOncePerBurst(qc: QueryClient, orgId: string, channelId: string
   void qc.invalidateQueries({ queryKey: ["org", orgId, "channel", channelId], refetchType: "none" });
 }
 
-/** Runs `read` once, `UNREAD_REFRESH_MS` plus some of `UNREAD_SPREAD_MS` after the first call for `key`; calls meanwhile join it. */
-function readOncePerBurst(key: string, read: () => void) {
+/** Runs `read` once, `wait` after the first call for `key`; calls meanwhile join it. */
+function readOncePerBurst(key: string, read: () => void, wait = UNREAD_REFRESH_MS + Math.random() * UNREAD_SPREAD_MS) {
   if (activityTimers.has(key)) return;
   activityTimers.set(
     key,
-    setTimeout(
-      () => {
-        activityTimers.delete(key);
-        read();
-      },
-      UNREAD_REFRESH_MS + Math.random() * UNREAD_SPREAD_MS,
-    ),
+    setTimeout(() => {
+      activityTimers.delete(key);
+      read();
+    }, wait),
   );
 }
 
@@ -6622,7 +6657,11 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
     // conversation reads again when it is shown.
     if (!openScreens.get(qc)?.has(`${orgId}:${e.channelId}`)) markStaleOncePerBurst(qc, orgId, e.channelId);
     if (e.dm) readOncePerBurst(`${orgId}:dms`, () => void qc.invalidateQueries({ queryKey: keys.dms(orgId) }));
-    else readOncePerBurst(`${orgId}:channels`, () => void qc.invalidateQueries({ queryKey: keys.channels(orgId) }));
+    else
+      readOncePerBurst(
+        `${orgId}:channels`,
+        () => void qc.invalidateQueries({ queryKey: keys.channels(orgId), exact: true }),
+      );
     if (e.threadId) {
       const store = threadActivityOf(qc);
       const key = `${orgId}:${e.channelId}`;
@@ -6637,7 +6676,7 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
     clearUnread(qc, orgId, e.channelId);
     const markedAt = recentlyMarkedRead.get(`${orgId}:${e.channelId}`) ?? 0;
     if (Date.now() - markedAt >= 5_000) {
-      void qc.invalidateQueries({ queryKey: keys.channels(orgId) });
+      void qc.invalidateQueries({ queryKey: keys.channels(orgId), exact: true });
       void qc.invalidateQueries({ queryKey: keys.dms(orgId) });
       void qc.invalidateQueries({ queryKey: keys.unreadThreads(orgId) });
     }
@@ -6790,6 +6829,18 @@ export function useWorkingRuns(orgId: string, enabled = true, pollMs: number | f
 /** How often the task manager asks again while it's open (ADR 0128): it follows every conversation at once. */
 export const TASK_MANAGER_POLL_MS = 3_000;
 
+/** With no task there is nothing to follow second by second (ADR doug-0223): only whether one started. */
+export const TASK_MANAGER_IDLE_POLL_MS = 15_000;
+
+/** The wait before the next ask: `asked` while a task is listed, never under the idle wait while none is. */
+export function taskManagerPoll(
+  asked: number | false,
+  view: Pick<TaskManagerView, "tasks"> | undefined,
+): number | false {
+  if (asked === false) return false;
+  return view && view.tasks.length === 0 ? Math.max(asked, TASK_MANAGER_IDLE_POLL_MS) : asked;
+}
+
 /**
  * The task manager (ADR 0128): what the agents are doing now, what each one uses, each agent's last hour and what
  * ended since `since` (default: the last 24 h). Asked again every `pollMs` while shown. `doneToday` also asks the
@@ -6816,7 +6867,7 @@ export function useTaskManager(
       : () => qc.getQueryData<TaskManagerView>([...keys.taskManager(orgId), since, true]),
     enabled: (options.enabled ?? true) && Boolean(api.working?.taskManager),
     staleTime: 1_000,
-    refetchInterval: options.pollMs ?? TASK_MANAGER_POLL_MS,
+    refetchInterval: (query) => taskManagerPoll(options.pollMs ?? TASK_MANAGER_POLL_MS, query.state.data),
   });
 }
 

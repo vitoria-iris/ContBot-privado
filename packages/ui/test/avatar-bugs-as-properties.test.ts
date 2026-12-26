@@ -152,16 +152,27 @@ describe("plain text of a message", () => {
     p.join(""),
   );
 
+  /** Code inside bold reads as code, so those two asterisks don't come back from the parts. */
+  const boldedCode = (text: string) => /\*\*[^*\n]*`[^`\n]+`[^*\n]*\*\*/.test(text);
+
+  test("code inside bold is code, the rest of the span stays bold", () => {
+    expect(codeAndBoldParts("**run `rm` now**")).toEqual([
+      { mark: "bold", text: "run " },
+      { mark: "code", text: "rm" },
+      { mark: "bold", text: " now" },
+    ]);
+  });
+
   test("8cf88b77c0: a name someone typed lost its backticks or asterisks to the line's marks", () => {
     // Before the fix a name like "a*b" or "`rm`" put in a title paired its marks with the line's and showed bold or
     // code, not as typed.
     holds(line, (text) => {
-      expect(rebuild(codeAndBoldParts(text))).toBe(text);
+      if (!boldedCode(text)) expect(rebuild(codeAndBoldParts(text))).toBe(text);
     });
     holds(tuple(line, pick(["`rm -rf`", "**Ana**", "a*b", "x`y", "Zé", "**"]), line), ([before, name, after]) => {
       const text = `${before}${name}${after}`;
       const parts = codeAndBoldParts(text, [name]);
-      expect(rebuild(parts)).toBe(text);
+      if (!boldedCode(before) && !boldedCode(after)) expect(rebuild(parts)).toBe(text);
       expect(parts.some((p) => p.text === name && p.mark === undefined)).toBe(true);
       for (const p of parts) if (p.mark) expect(p.text.includes(name)).toBe(false);
     });

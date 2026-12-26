@@ -1,4 +1,5 @@
 import { EVERYONE_WORDS } from "@contobot/i18n/everyone";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { type AnswerDirective, parseAnswerDirective, withoutStrayDirectives } from "./answer/cards";
 import { codeAndBoldParts } from "./code-words-parts";
 
@@ -17,7 +18,8 @@ export type MdBlock =
   | { type: "paragraph"; text: string }
   | { type: "code"; lang: string; text: string }
   /** `start`: an ordered list's first number when it isn't 1 (items split by paragraphs: "2." after a paragraph). */
-  | { type: "list"; ordered: boolean; items: string[]; start?: number }
+  /** `nest`: where each item sits, only when some item is nested in another. */
+  | { type: "list"; ordered: boolean; items: string[]; start?: number; nest?: ListNest[] }
   | { type: "quote"; text: string; lines: string[] }
   | { type: "embed"; target: string }
   | { type: "rule" }
@@ -26,6 +28,23 @@ export type MdBlock =
   | { type: "details"; summary: string; body: string }
   /** With `answers`: a line `::card[w1]`, `::map[p1,p2]` or `::images[i1]` (docs/adr/doug-0054-rich-answers.md). */
   | { type: "answer"; kind: AnswerDirective["kind"]; refs: string[] };
+
+/** Where a list item sits in a nested list (`nest` on a list block). */
+export type ListNest = { level: number; ordered: boolean; start?: number };
+
+/** A line's indent in columns, a tab as four. */
+export const indentOf = (line: string) => (/^[ \t]*/.exec(line)?.[0] ?? "").replace(/\t/g, "    ").length;
+
+/**
+ * A list item's depth from its indent, given the indents of the levels open above it (`open`, updated in place): two
+ * columns past its parent's nest it, as "- " and "1. " are wide; less goes back to the level it reaches.
+ */
+export function nestLevel(indent: number, open: number[]): number {
+  while (open.length > 1 && indent < (open[open.length - 1] as number)) open.pop();
+  const top = open[open.length - 1];
+  if (top === undefined || indent >= top + 2) open.push(indent);
+  return open.length - 1;
+}
 
 /** A column's alignment: from the separator (`:---`, `:---:`, `---:`), else right when every cell is a number. */
 export type TableAlign = "left" | "center" | "right";
@@ -126,6 +145,13 @@ const SUMMARY = /^\s*<summary>(.*?)<\/summary>(.*)$/i;
 export const DETAILS_CLOSE = /<\/details>\s*$/i;
 const FENCE = /^\s*```/;
 
+/** The line that opens a code block and its language, or null: a backtick after the fence makes it plain text. */
+function fenceOf(line: string): { lang: string } | null {
+  // Two steps, each one pass: one rule for the whole line goes back over every space when a backtick ends it.
+  const open = line.match(/^\s*```\s*([\w+#.-]*)/);
+  return open && !line.includes("`", open[0].length) ? { lang: open[1] ?? "" } : null;
+}
+
 /**
  * A collapsed block starting at `lines[i]`, written as HTML's `<details>` (ADR 0147: agents put what only some want
  * to read there): `<details>`, a `<summary>…</summary>` (on that line or the next), the body in Markdown, and
@@ -203,13 +229,13 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
     start = i;
     const line = lines[i] as string;
     // An info string may follow the language ("```ts title=a.ts", "```c#", "```ts:src/a.ts"), never a backtick.
-    const fence = line.match(/^\s*```\s*([\w+#.-]*)[^`]*$/);
+    const fence = fenceOf(line);
     if (fence) {
       const body: string[] = [];
       i++;
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i] as string)) body.push(lines[i++] as string);
       i = Math.min(i + 1, lines.length);
-      push({ type: "code", lang: fence[1] ?? "", text: body.join("\n") });
+      push({ type: "code", lang: fence.lang, text: body.join("\n") });
       continue;
     }
     if (!line.trim()) {
@@ -264,9 +290,19 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
       const ordered = /\d/.test(item[1] as string);
       const first = ordered ? Number.parseInt(item[1] as string, 10) : 1;
       const items: string[] = [];
+      const nest: ListNest[] = [];
+      const open: number[] = [];
+      // An item indented under another nests, whatever its marker; one at the list's own depth goes on only as its kind.
+      const nests = (l: string) => open.length > 0 && indentOf(l) >= (open[0] as number) + 2;
       while (i < lines.length) {
-        const m = (lines[i] as string).match(LIST);
-        if (m && /\d/.test(m[1] as string) === ordered) {
+        const l = lines[i] as string;
+        const m = l.match(LIST);
+        if (m && (nests(l) || /\d/.test(m[1] as string) === ordered)) {
+          const level = nestLevel(indentOf(l), open);
+          const numbered = /\d/.test(m[1] as string);
+          // A nested numbered list starts where its first item says.
+          const from = numbered && level > (nest.at(-1)?.level ?? 0) ? Number.parseInt(m[1] as string, 10) : 1;
+          nest.push({ level, ordered: numbered, ...(from !== 1 && { start: from }) });
           items.push(m[2] ?? "");
           i++;
         } else if (items.length && /^\s{2,}\S/.test(lines[i] as string)) {
@@ -280,7 +316,13 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
         push({ type: "paragraph", text: written.join(join) });
         continue;
       }
-      push({ type: "list", ordered, items, ...(first > 1 ? { start: first } : {}) });
+      push({
+        type: "list",
+        ordered,
+        items,
+        ...(first > 1 ? { start: first } : {}),
+        ...(nest.some((n) => n.level > 0) && { nest }),
+      });
       continue;
     }
     const para: string[] = [];
@@ -319,7 +361,7 @@ const OTHER_SCRIPT_EVERYONE = EVERYONE_WORDS.filter((w) => !/^[a-z0-9_-]+$/.test
  * script (`@全員`), as the backend reads it (`mentionsEveryone`).
  */
 export const MENTION = new RegExp(
-  `(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31}(?![\\w@-])|(?:${OTHER_SCRIPT_EVERYONE.join("|")})(?![\\p{L}\\p{N}_@-]))`,
+  `(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31}${HANDLE_END}|(?:${OTHER_SCRIPT_EVERYONE.join("|")})(?![\\p{L}\\p{N}_@-]))`,
   "giu",
 );
 
@@ -458,10 +500,11 @@ export function plainLines(source: string): string[] {
 const rowCells = (line: string) => splitRow(line).filter((cell) => cell && !/^:?-+:?$/.test(cell));
 
 /**
- * Marks left unpaired where a text was cut, and the tags of a collapsed block. `**` between spaces is a word ("2 ** 3").
+ * Marks left unpaired where a text was cut, the tags of a collapsed block, and the envelope outside content reaches an
+ * agent in (`untrustedBlock` in the engine), cut or whole. `**` between spaces is a word ("2 ** 3").
  */
 const looseMarks = (text: string) =>
-  text.replace(/(?<=\S)(?:\*\*|~~)|(?:\*\*|~~)(?=\S)|`|<\/?(?:details|summary)>/gi, "");
+  text.replace(/(?<=\S)(?:\*\*|~~)|(?:\*\*|~~)(?=\S)|`|<\/?(?:details|summary)>|<\/?external_data\b[^>]*>?/gi, "");
 
 const plainProse = (text: string) =>
   looseMarks(

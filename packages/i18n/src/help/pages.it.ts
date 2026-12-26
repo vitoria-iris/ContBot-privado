@@ -344,6 +344,8 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Esporta uno spazio di lavoro",
         blocks: [
+          "Prima di creare il file, scegli cosa ci va: competenze, gruppi, routine, memoria e quali agenti. All'inizio è tutto selezionato.",
+          "I **file del Drive** sono un’opzione a parte, inizialmente disattivata: si scaricano in un .zip, nelle loro cartelle, con tutti i file che vedi nel Drive. L’importazione non li riporta.",
           "**Impostazioni › Importa ed esporta › Esporta** scarica un file .json, per portare i tuoi agenti in un altro spazio di lavoro o per tenerne una copia. Nel file:",
           {
             list: [

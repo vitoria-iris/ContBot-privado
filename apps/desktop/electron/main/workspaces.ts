@@ -37,7 +37,7 @@ const MAX_ACCOUNTS = 8;
 /** A request body's size (a device's rule with its people). */
 const SITE_BODY_MAX = 64 * 1024;
 
-/** The windows hear that the list changed (the popover offers this computer to a workspace it doesn't work for yet). */
+/** The windows hear that the list changed (the popover connects this computer to a workspace it doesn't work for yet). */
 export const CHANGED_EVENT = "workspaces://changed";
 
 // ───────────────────────────── reading the answers ─────────────────────────────
@@ -593,6 +593,24 @@ export async function withSession(
   } catch (error) {
     throw error instanceof Error ? error.message : String(error);
   }
+}
+
+/**
+ * Confirms this computer's own pairing code for a workspace, with the main window's session. The popover pairs on its
+ * own after sign-in (docs/adr/doug-0227-computer-connects-on-sign-in.md) and gets this one request, not `withSession`. Resolves with the computer's id.
+ */
+export async function confirmPair(server: string, orgId: string, userCode: string): Promise<string> {
+  if (!goodId(orgId) || !/^[A-Za-z0-9-]{4,16}$/.test(userCode)) throw "not allowed";
+  const answer = await withSession(
+    server,
+    "POST",
+    `/api/app/organizations/${orgId}/machines/device/${userCode}/confirm`,
+    "{}",
+  );
+  if (answer.status < 200 || answer.status > 299) throw `refused (${answer.status})`;
+  const machine: unknown = JSON.parse(answer.body);
+  if (!isRecord(machine) || typeof machine.id !== "string") throw "bad answer";
+  return machine.id;
 }
 
 // ───────────────────────────── the welcome window's way in ─────────────────────────────

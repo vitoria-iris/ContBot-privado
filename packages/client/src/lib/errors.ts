@@ -68,6 +68,10 @@ const KNOWN = {
   "live_room.bad_audio": "liveVoice.errors.badAudio",
   "live_room.not_in": "liveVoice.errors.notIn",
   "live_room.too_many_agents": "liveVoice.errors.tooManyAgents",
+  // A member suspended or signed out of one workspace (docs/adr/doug-0226-suspend-a-member.md).
+  "membership.suspended": "members.hold.errorSuspended",
+  "membership.signed_out": "members.hold.errorSignedOut",
+  "member.self": "members.hold.errorSelf",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",
@@ -84,6 +88,8 @@ const KNOWN = {
   "session.not_allowed": "places.session.notAllowed",
   "channel.permission_forbidden": "channel.perms.forbidden",
   "agent.handle_taken": "newAgent.errors.handleTaken",
+  "agent.computer_required": "newAgent.computer.choose",
+  "agent.no_computer": "newAgent.computer.none",
   "agent.right_hand_permanent": "errors.rightHand.permanent",
   "agent.not_owner": "errors.agent.ownerOrAdmin",
   "usage_queue.cancel_forbidden": "errors.agent.ownerOrAdmin",
@@ -220,6 +226,7 @@ const KNOWN = {
   // A computer that can't take the request now (`MachineOfflineError`, `MachinePausedError`: `name`), or its own
   // refusal (`MachineRequestError`, as `machine.<code>`).
   "machine.offline": "errors.machine.offline",
+  "browser.sites_empty": "browser.agent.sitesEmpty",
   "machine.paused": "errors.machine.paused",
   "machine.timeout": "errors.machine.timeout",
   "machine.mcp_invalid": "errors.machine.mcpInvalid",
@@ -1175,6 +1182,8 @@ function untranslatedText(t: TFunction, error: ApiError): string {
   if (!told || !error.message) return t("common.ourSide");
   if (isGone(error)) return t("errors.said.gone");
   if (readsEnglish(t)) return error.message;
+  // An agent's card (`cardRefusal`): the person filled nothing in there.
+  if (error.code === "card.not_applicable") return t("errors.said.card");
   if (error.status >= 500) return t("errors.said.computer");
   return t(error.status === 409 ? "errors.said.conflict" : "errors.said.input");
 }
@@ -1384,8 +1393,10 @@ export const planLinkOf = (failure: { code?: string | null; params?: Record<stri
 export function failedRunFix(
   code: string | null | undefined,
   who: { keys: boolean; admin: boolean; owner: boolean },
+  params?: Record<string, unknown>,
 ): "useKey" | "changeModel" | "changeAccount" | null {
   if (
+    params?.why === "small_context" ||
     code === "run.model_unlisted" ||
     code === "run.provider_model_unavailable" ||
     code === "run.provider_daily_quota" ||
@@ -1407,7 +1418,10 @@ export function runErrorText(t: TFunction, code: string | null | undefined, para
   const key = code?.replace(/^run\./, "");
   if (!key || key === "failed") return null;
   const say = t as unknown as (key: string, options: Record<string, unknown>) => string;
-  return say(`agentPage.activity.errors.${key}`, { ...params, defaultValue: "" }) || null;
+  // `provider_said` with the cause its words name, where that has a line of its own.
+  const why = typeof params?.why === "string" ? params.why : "";
+  const own = why ? say(`agentPage.activity.errors.${key}_${why}`, { ...params, defaultValue: "" }) : "";
+  return own || say(`agentPage.activity.errors.${key}`, { ...params, defaultValue: "" }) || null;
 }
 
 /**

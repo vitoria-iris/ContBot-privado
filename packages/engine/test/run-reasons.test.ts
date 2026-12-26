@@ -343,3 +343,15 @@ test("a failure the provider explained nothing about is never read in our techni
     errorParams: { provider: "Gemini", detail: "bad schema" },
   });
 });
+
+test("a model server's window too small for an agent keeps the server's words, with why for the apps that word it", () => {
+  const said = "request (9000 tokens) exceeds the available context size (4096 tokens), try increasing it";
+  const stored = providerFailureText(
+    "provider_error",
+    failure(`provider rejected the request (400): ${said}`, 400, said),
+  );
+  expect(runErrorDetail(stored)).toEqual({
+    errorCode: "run.provider_said",
+    errorParams: { provider: "OpenRouter", detail: said, why: "small_context" },
+  });
+});

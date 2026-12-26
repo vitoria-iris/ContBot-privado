@@ -5,7 +5,7 @@ setupDom();
 
 import type { PublicMarketplaceCard, PublicMarketplaceItem } from "@contobot/client";
 import { cleanup, fireEvent } from "@testing-library/react";
-import { createFakeApi, fakeMarketplaceOf, ORG_ID, seedState } from "./fake-api";
+import { createFakeApiWithComputer, fakeMarketplaceOf, ORG_ID, seedState } from "./fake-api";
 import type { FakeMarketplace } from "./fakes/marketplace";
 import { renderApp, screen, settle } from "./render";
 
@@ -63,7 +63,7 @@ const garimpo: PublicMarketplaceItem = {
 test("signed out, the grid sends the person to sign in first", async () => {
   const state = seedState();
   state.me = null;
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const { router } = await renderApp("/marketplace", { api });
   await settle(8);
   expect(router.state.location.pathname).toBe("/login");
@@ -73,7 +73,7 @@ test("signed out, the grid sends the person to sign in first", async () => {
 test("signed out, an item's page shows only the start and a way to read it all", async () => {
   const state = seedState();
   state.me = null;
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   let catalogRead = false;
   fake.client.publicCatalog = async () => {
@@ -98,7 +98,7 @@ test("signed out, an item's page shows only the start and a way to read it all",
 });
 
 test("the grid lists every item, filters by kind and search, and each card opens its page", async () => {
-  const api = createFakeApi(seedState());
+  const api = createFakeApiWithComputer(seedState());
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   fake.client.publicCatalog = async () => ({ items: cards });
   await renderApp("/marketplace", { api });
@@ -119,7 +119,7 @@ test("the grid lists every item, filters by kind and search, and each card opens
 });
 
 test("an item's page adds it to the person's workspace through the Marketplace's own import", async () => {
-  const api = createFakeApi(seedState());
+  const api = createFakeApiWithComputer(seedState());
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   const added: unknown[] = [];
   fake.client.publicItem = async () => garimpo;
@@ -137,7 +137,7 @@ test("an item's page adds it to the person's workspace through the Marketplace's
 });
 
 test("an item no longer there says so and leads back to the grid", async () => {
-  const api = createFakeApi(seedState());
+  const api = createFakeApiWithComputer(seedState());
   await renderApp("/marketplace/builtin-bot-sumiu", { api });
   await settle(8);
   expect(screen().getByRole("heading", { level: 1, name: "Isto não está no Marketplace" })).toBeTruthy();
@@ -147,7 +147,7 @@ test("an item no longer there says so and leads back to the grid", async () => {
 test("a listing of this server's opens on another by its public link, which that server can read", async () => {
   const state = seedState();
   state.me = null;
-  const api = createFakeApi(state);
+  const api = createFakeApiWithComputer(state);
   const fake = fakeMarketplaceOf.get(api) as FakeMarketplace;
   const id = "listing-01a26241-a3a6-7618-9b95-f61a1d7b4d85";
   fake.client.publicItem = async () => ({ ...garimpo, id, shareId: "AbCdEfGhIjKlMnOpQrStUv" });

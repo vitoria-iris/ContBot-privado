@@ -3641,6 +3641,9 @@
   "issues.list.doneToday": {
     "value": "Done today"
   },
+  "issues.unreadElsewhere": {
+    "value": "Unread, not shown below"
+  },
   "issues.filters": {
     "value": "Filter tasks"
   },
@@ -9120,7 +9123,7 @@
     "value": "Your photo shows to the people in your workspaces."
   },
   "brand.basedOn": {
-    "value": "Based on DougBot by Codari Global, LLC · AGPL-3.0"
+    "value": "Based on agentes.chat by Codari Global, LLC · AGPL-3.0"
   },
   "brand.source": {
     "value": "ContoBot source code"

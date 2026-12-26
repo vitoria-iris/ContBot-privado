@@ -377,6 +377,7 @@ import type {
   MessageCard,
   MessageCards,
   MessagePin,
+  MigrationBundle,
   Mission,
   MissionBrain,
   MissionCommand,
@@ -1316,6 +1317,11 @@ export interface ApiClient {
     /** What removing them (or leaving) does; refused as the removal would be. */
     removal(orgId: string, userId: string): Promise<RemovalPreview>;
     removeMember(orgId: string, userId: string, via?: string): Promise<void>;
+    /** Pauses a member's access to this workspace, deleting nothing (docs/adr/doug-0226-suspend-a-member.md). */
+    suspendMember(orgId: string, userId: string): Promise<void>;
+    reactivateMember(orgId: string, userId: string): Promise<void>;
+    /** Ends their sessions in this workspace; their other workspaces stay signed in. */
+    signOutMember(orgId: string, userId: string): Promise<void>;
     /**
      * A one-time new-password link for a member, on a server that sends no email (owners only, ADR 0158): it works
      * once, for an hour, and ends the earlier one. Refused (403) for oneself, the server's owner and someone in a
@@ -1378,7 +1384,7 @@ export interface ApiClient {
     /** Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
     xReplies(orgId: string): Promise<XReplies>;
     /** Makes the X agent (or keeps the one there is): `create_agents`. */
-    setUpXReplies(orgId: string): Promise<XReplies>;
+    setUpXReplies(orgId: string, machineId?: string | null): Promise<XReplies>;
     /** Stops answering replies on X here; the agent stays. */
     turnOffXReplies(orgId: string): Promise<XReplies>;
     /** Standing instructions shared across every agent in the workspace. */
@@ -1590,7 +1596,7 @@ export interface ApiClient {
     createProposed(
       orgId: string,
       messageId: string,
-      options?: { test?: boolean; edits?: ProposalEdits },
+      options?: { test?: boolean; edits?: ProposalEdits; machineId?: string | null },
     ): Promise<{ agent: Agent; proposal: AgentProposal; ai: SuggestedAi["kind"]; testChannelId?: string | null }>;
     /** "Pedir a um admin" on a card the person it is for can't create (ADR 0137): to whoever may, once. */
     askProposal(orgId: string, messageId: string): Promise<AgentProposal>;
@@ -1599,7 +1605,11 @@ export interface ApiClient {
     /** Says no to it (who may create agents): the card stays, marked denied. */
     denyProposal(orgId: string, messageId: string): Promise<AgentProposal>;
     /** "Criar o time" on the right hand's team card: everything at once, or nothing and the card's `error`. */
-    createTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard; noAi?: string[] }>;
+    createTeam(
+      orgId: string,
+      messageId: string,
+      machineId?: string | null,
+    ): Promise<{ card: TeamProposalCard; noAi?: string[] }>;
     denyTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard }>;
     /** "Desfazer" on the team's receipt, within a day. */
     undoTeam(orgId: string, messageId: string): Promise<{ card: TeamProposalCard }>;
@@ -1630,6 +1640,7 @@ export interface ApiClient {
       basic?: boolean,
       /** ContoBot team only: add the chosen agents its team here lacks (a team made already otherwise refuses). */
       add?: boolean,
+      machineId?: string | null,
     ): Promise<{
       channelId: string;
       messageId: string;
@@ -1825,6 +1836,12 @@ export interface ApiClient {
     copyFile(orgId: string, input: ImportFileInput): Promise<ImportedFile>;
     /** Same-origin URL that downloads this workspace as a bundle (`.json`). */
     exportUrl(orgId: string): string;
+    /** That bundle, to cut to what the person chose before it is saved (`lib/export-choice.ts`). */
+    exportBundle(orgId: string): Promise<MigrationBundle>;
+    /** The Drive's files the person sees: how many, their size, and whether one zip holds them. */
+    driveExportSummary(orgId: string): Promise<{ files: number; bytes: number; tooLarge: boolean }>;
+    /** The zip of those files, a download. */
+    driveExportUrl(orgId: string): string;
   };
   chat: {
     channels(orgId: string): Promise<Channel[]>;
@@ -2084,7 +2101,7 @@ export interface ApiClient {
     /** Brings them: an agent's own connections come with it. */
     bring(
       orgId: string,
-      input: { connectionIds?: string[]; agentIds?: string[]; credentialIds?: string[] },
+      input: { connectionIds?: string[]; agentIds?: string[]; credentialIds?: string[]; machineId?: string | null },
     ): Promise<CarryResult>;
     /** The same agent in the person's other workspaces, trained as one (ADR doug-0013). */
     twins(orgId: string, agentId: string): Promise<AgentTwins>;
@@ -2970,11 +2987,11 @@ export interface ApiClient {
       slug: string,
       access: Partial<WikiAccess> & Pick<WikiAccess, "audience">,
     ): Promise<WikiPage>;
-    /** A folder's audience, and the closest limited folder above it. */
+    /** A folder's audience, the closest limited folder above it and the agent that wrote most of its pages. */
     folderAudience(
       orgId: string,
       folder: string,
-    ): Promise<{ own: WikiFolderAudience | null; above: WikiFolderAudience | null }>;
+    ): Promise<{ own: WikiFolderAudience | null; above: WikiFolderAudience | null; writerAgentId?: string | null }>;
     /** Reaches the pages in it and its subfolders, and the pages that land in it later. */
     setFolderAudience(orgId: string, folder: string, access: WikiAccess): Promise<{ folder: string; pages: number }>;
     /** To the trash (restored from the Lixeira for 30 days). */

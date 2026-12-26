@@ -50,6 +50,10 @@ export const WEB_CRAWL_TOOL = "web_crawl";
  * shows the model the first ones' thumbnails, fetched through the same guard as a picture.
  */
 export const IMAGE_SEARCH_TOOL = "image_search";
+/** The tools here that only read the public web: an agent may call several of them at the same time. */
+export const WEB_READ_TOOLS: ReadonlySet<string> = new Set([WEB_SEARCH_TOOL, WEB_FETCH_TOOL, IMAGE_SEARCH_TOOL]);
+/** How many of them one turn runs at once: each page is another site's (ADR 0109, addendum of 2026-12-24). */
+export const PARALLEL_WEB_READS = 10;
 
 export interface SearchResult {
   title: string;
@@ -143,6 +147,53 @@ const MAX_BYTES = 2 * 1024 * 1024;
 /** The most of a rendered page's Markdown that is screened and kept, far past what a result shows. */
 const MAX_MARKDOWN_CHARS = 200_000;
 const MAX_PAGE_CHARS = 20_000;
+/** Pages one `web_fetch` opens at the same time, and the text they share: a result holds `MAX_RESULT_CHARS`. */
+const PAGES_PER_CALL = 10;
+const PAGES_CHARS = 44_000;
+/** Searches one run makes at once on DuckDuckGo's page: a burst from one address gets a bot check. */
+const DUCKDUCKGO_AT_ONCE = 4;
+
+/** Runs at most `size` works at once for each key; the others wait their turn, and one canceled meanwhile never starts. */
+function atMost(size: number) {
+  const lines = new Map<string, { running: number; waiting: (() => void)[] }>();
+  return async <T>(key: string, signal: AbortSignal | undefined, work: () => Promise<T>): Promise<T> => {
+    const line = lines.get(key) ?? { running: 0, waiting: [] };
+    lines.set(key, line);
+    if (line.running < size) line.running++;
+    // Whoever ends hands its place over, so `running` stays as it is.
+    else await new Promise<void>((go) => line.waiting.push(go));
+    try {
+      signal?.throwIfAborted();
+      return await work();
+    } finally {
+      const next = line.waiting.shift();
+      if (next) next();
+      else if (--line.running === 0) lines.delete(key);
+    }
+  };
+}
+
+/** What each of several texts gets of `total` characters: the short ones whole, the long ones an equal part of the rest. */
+export function fairShares(lengths: readonly number[], total: number): number[] {
+  const shares = lengths.map(() => 0);
+  let left = total;
+  const shortest = lengths.map((length, i) => ({ length, i })).sort((a, b) => a.length - b.length);
+  for (const [n, { length, i }] of shortest.entries()) {
+    const share = Math.min(length, Math.floor(left / (lengths.length - n)));
+    shares[i] = share;
+    left -= share;
+  }
+  return shares;
+}
+
+/** The addresses a `web_fetch` call asks for, each once. */
+const askedPages = (input: Record<string, unknown>): string[] => [
+  ...new Set(
+    [input.url, ...(Array.isArray(input.urls) ? input.urls : [])]
+      .map((u) => (typeof u === "string" ? u.trim().replace(/^http:\/\//i, "https://") : ""))
+      .filter(Boolean),
+  ),
+];
 const MAX_REDIRECTS = 5;
 const USER_AGENT = "Mozilla/5.0 (compatible; ContoBot; +https://contobot.com.br)";
 /** Firecrawl renders the page in a browser of its own: slower than one GET. */
@@ -359,37 +410,42 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
   }
   const browser = deps.browser;
   if (browser) {
+    // One tab, watched by people: two searches at once would open over each other.
+    const browserLine = atMost(1);
     providers.push({
       id: "browser",
-      async search(query, _limit, ctx) {
-        const q = encodeURIComponent(query);
-        for (const engine of [
-          `https://www.google.com/search?q=${q}`,
-          `https://www.bing.com/search?q=${q}`,
-          `https://html.duckduckgo.com/html/?q=${q}`,
-        ]) {
-          const page = await browser(ctx, engine);
-          if (!page) throw new Error("no browser for this agent");
-          if (page.text.trim() && !blockedPage(page.text) && !/\/sorry\//.test(page.url ?? "")) {
-            return { page: page.text, url: page.url ?? engine };
+      search: (query, _limit, ctx) =>
+        browserLine(ctx.agentId, ctx.signal, async () => {
+          const q = encodeURIComponent(query);
+          for (const engine of [
+            `https://www.google.com/search?q=${q}`,
+            `https://www.bing.com/search?q=${q}`,
+            `https://html.duckduckgo.com/html/?q=${q}`,
+          ]) {
+            const page = await browser(ctx, engine);
+            if (!page) throw new Error("no browser for this agent");
+            if (page.text.trim() && !blockedPage(page.text) && !/\/sorry\//.test(page.url ?? "")) {
+              return { page: page.text, url: page.url ?? engine };
+            }
           }
-        }
-        throw new Error("no search engine opened in the browser without a captcha or a block");
-      },
+          throw new Error("no search engine opened in the browser without a captcha or a block");
+        }),
     });
   }
+  const duckDuckGoLine = atMost(DUCKDUCKGO_AT_ONCE);
   providers.push({
     id: "duckduckgo",
-    async search(query, _limit, ctx) {
-      const open = await lentFirst(ctx.orgId, http);
-      const res = await open(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
-        headers: { "user-agent": USER_AGENT, accept: "text/html" },
-        signal: timeout(ctx.signal),
-      });
-      const html = await res.text();
-      if (!res.ok || blockedPage(html)) throw new Error(res.ok ? "showed a bot check" : `answered ${res.status}`);
-      return { results: parseDuckDuckGoHtml(html) };
-    },
+    search: (query, _limit, ctx) =>
+      duckDuckGoLine(ctx.runId, ctx.signal, async () => {
+        const open = await lentFirst(ctx.orgId, http);
+        const res = await open(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+          headers: { "user-agent": USER_AGENT, accept: "text/html" },
+          signal: timeout(ctx.signal),
+        });
+        const html = await res.text();
+        if (!res.ok || blockedPage(html)) throw new Error(res.ok ? "showed a bot check" : `answered ${res.status}`);
+        return { results: parseDuckDuckGoHtml(html) };
+      }),
   });
 
   const record = (ctx: ToolContext, model: string, costNanoUsd = 0, billedTo?: "wallet") =>
@@ -416,7 +472,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
     scope: "",
     external: true,
     description:
-      "Search the public web: titles, links and snippets. Read a result with web_fetch (or your browser). When it finds nothing useful, change the words (shorter, other terms, another language) or the source before concluding.",
+      "Search the public web: titles, links and snippets. Use a web search of your own first (WebSearch, loaded with ToolSearch `select:WebSearch` when deferred, or your model's web_search); this one is for when it fails. Read results with web_fetch (or your browser), never an address you guess. When nothing useful comes, change the words (shorter, another language) or the source.",
     inputSchema: {
       type: "object",
       properties: {
@@ -477,7 +533,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
         };
       }
       return {
-        content: `Nothing found for "${query}" (${failed.join("; ")}). Change the words or the language, open a site you know with web_fetch, or search in your browser if you have one.`,
+        content: `Nothing found for "${query}" (${failed.join("; ")}). Use your own web search (WebSearch, loaded with ToolSearch when it is deferred) if you have one; otherwise change the words or the language, open a site you know with web_fetch, or search in your browser. Guessed page addresses mostly don't exist.`,
         data: { provider: null, failed },
       };
     },
@@ -495,37 +551,111 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
     name: WEB_FETCH_TOOL,
     scope: "",
     external: true,
-    description: fetchDescription(Boolean(deps.firecrawl)),
+    description: `${fetchDescription(Boolean(deps.firecrawl))} Up to ${PAGES_PER_CALL} pages at once as \`urls\`.`,
     inputSchema: {
       type: "object",
       properties: {
         url: { type: "string", minLength: 1, maxLength: 2048, description: "Full address (https://…)." },
+        urls: {
+          type: "array",
+          items: { type: "string", maxLength: 2048 },
+          maxItems: PAGES_PER_CALL,
+          description: "Several addresses, instead of `url`.",
+        },
         // How to use them is said by the answer that shows a long page's map (`longPageText`).
         section: { type: "string" },
         find: { type: "string" },
         lines: { type: "string", description: '"120-180"' },
       },
-      required: ["url"],
+      // One of `url` and `urls`, checked below: not every provider takes a schema that says "either".
       additionalProperties: false,
     },
     async execute(input, ctx) {
-      const asked = String(input.url ?? "")
-        .trim()
-        .replace(/^http:\/\//i, "https://");
-      const refused = await outboundRefusal(ctx, asked);
-      if (refused) return refused;
+      const asked = askedPages(input);
+      if (asked.length === 0)
+        return { content: "Give the page's address as `url`, or several as `urls`.", isError: true };
+      if (asked.length > PAGES_PER_CALL) {
+        return { content: `At most ${PAGES_PER_CALL} pages a call: ask for the rest in the next one.`, isError: true };
+      }
       const pick = pickOf(input);
-      // A part of a page read moments ago is read from it: no second request, no second Firecrawl credit.
-      const kept = picksPart(pick) ? readPages.get(ctx.orgId, asked) : null;
-      if (kept) return keptAnswer(kept, pick);
-      const answer = await readPage(asked, ctx);
-      const read = answer.data?.read as KeptPage | undefined;
-      if (!read) return answer;
-      const { read: _kept, ...data } = answer.data ?? {};
-      readPages.set(ctx.orgId, [asked, read.url], read);
-      return { ...answer, content: pageAnswer(read, pick).text, data };
+      if (asked.length > 1 && (pick.section || pick.lines)) {
+        return { content: "section and lines read one page: give that page alone as `url`.", isError: true };
+      }
+      const pages = await Promise.all(
+        asked.map((url) =>
+          openPage(url, ctx, pick).catch((error): OpenedPage => {
+            ctx.signal?.throwIfAborted();
+            return {
+              url,
+              answer: { content: `Couldn't read it (${errorText(error)}).`, isError: true, data: { url } },
+            };
+          }),
+        ),
+      );
+      const [first] = pages;
+      if (pages.length === 1 && first) {
+        if (first.refused || !first.page) return first.answer;
+        return { ...first.answer, content: pageAnswer(first.page, pick).text };
+      }
+      return severalPages(pages, pick);
     },
   };
+
+  /**
+   * One page of a `web_fetch`: its outbound check, then the read (or the part kept of one). `page` is the text to answer
+   * from; without it, `answer` says why it wasn't read.
+   */
+  async function openPage(asked: string, ctx: ToolContext, pick: PagePick): Promise<OpenedPage> {
+    const refused = await outboundRefusal(ctx, asked);
+    if (refused) return { url: asked, answer: refused, refused: true };
+    // A part of a page read moments ago is read from it: no second request, no second Firecrawl credit.
+    const kept = picksPart(pick) ? readPages.get(ctx.orgId, asked) : null;
+    if (kept) return { url: asked, answer: keptAnswer(kept, pick), page: kept };
+    const answer = await readPage(asked, ctx);
+    const read = answer.data?.read as KeptPage | undefined;
+    if (!read) return { url: asked, answer };
+    const { read: _kept, ...data } = answer.data ?? {};
+    readPages.set(ctx.orgId, [asked, read.url], read);
+    return { url: asked, answer: { ...answer, data }, page: read };
+  }
+
+  /**
+   * `web_fetch`'s answer for several pages: each under its address, sharing `PAGES_CHARS`; a failed one says why and the
+   * others stand. A refused address is told by its place alone: an address in a web result counts as seen, and the
+   * agent could open it next.
+   */
+  function severalPages(pages: readonly OpenedPage[], pick: PagePick): ToolOutput {
+    const refused = pages.filter((p) => p.refused);
+    if (refused.length === pages.length) return (refused[0] as OpenedPage).answer;
+    const shares = fairShares(
+      pages.map((p) => p.page?.body.length ?? 0),
+      PAGES_CHARS,
+    );
+    const urls: string[] = [];
+    const hidden: string[] = [];
+    const parts = pages.map((p, i) => {
+      if (p.refused) return `Page ${i + 1} of the list was not opened: ${p.answer.content}`;
+      const found = [p.answer.data?.hiddenInstructions ?? []].flat() as { host: string }[];
+      hidden.push(...found.map((h) => h.host));
+      if (!p.page) return `Not read: ${p.url}\n${p.answer.content}`;
+      urls.push(p.url, p.page.url);
+      const budget = Math.min(shares[i] ?? 0, MAX_PAGE_CHARS);
+      return picksPart(pick)
+        ? pagePart({ url: p.page.url, text: p.page.body, headings: p.page.headings, pick, budget }).text
+        : longPageText({ url: p.page.url, text: p.page.body, headings: p.page.headings, budget, extra: p.page.media });
+    });
+    const read = pages.filter((p) => p.page).length;
+    return {
+      content: parts.join("\n\n---\n\n"),
+      ...(read === 0 ? { isError: true } : {}),
+      data: {
+        pages: pages.length,
+        read,
+        urls: [...new Set(urls)],
+        ...hiddenData(hidden.map((host) => ({ detected: true, host }) as HiddenInstructions)),
+      },
+    };
+  }
 
   /** A page as `web_fetch` answers it: whole when it fits, else its start and its map, or the part asked for. */
   function pageAnswer(read: KeptPage, pick: PagePick): { text: string; found: boolean } {
@@ -1234,6 +1364,13 @@ type PageRead =
   | { ok: false; text: string; guarded?: true };
 
 /** A page read whole, kept a while for its parts (ADR 0109, addendum 2026-12-09). */
+interface OpenedPage {
+  url: string;
+  answer: ToolOutput;
+  page?: KeptPage;
+  refused?: boolean;
+}
+
 interface KeptPage {
   url: string;
   status: number;

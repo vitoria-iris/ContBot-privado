@@ -4,6 +4,8 @@ import {
   applyImport,
   attachmentDisposition,
   copyImportedFile,
+  driveExport,
+  driveExportSummary,
   exportBundle,
   IMPORT_KINDS,
   IMPORT_LIMITS,
@@ -12,6 +14,7 @@ import {
   NOTE_KINDS,
   readGithubImport,
   ValidationError,
+  withAgentComputer,
 } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
@@ -24,6 +27,7 @@ import {
   errors,
   json,
   MULTIPART_SLACK_BYTES,
+  newAgentMachineId,
   OrgParams,
   requireSession,
   routineConnectorDeps,
@@ -319,6 +323,7 @@ export function agentImportRoutes(deps: AppDeps) {
               .max(20_000)
               .optional()
               .openapi({ description: "`kind:key` of the items to apply; default every item." }),
+            machineId: newAgentMachineId,
           }),
         ),
       },
@@ -327,12 +332,14 @@ export function agentImportRoutes(deps: AppDeps) {
     async (c) => {
       const blobs = deps.extras?.artifacts?.blobs;
       if (!blobs) throw new Error("storage is not configured on this server");
-      const plan = await applyImport(
-        { db: deps.db, blobs, pubsub: deps.adapters.pubsub, connectors: routineConnectorDeps(deps) },
-        c.get("user").id,
-        c.req.valid("param").orgId,
-        c.req.valid("json") as unknown as Parameters<typeof applyImport>[3],
-        NEW_AGENT_DEFAULTS,
+      const plan = await withAgentComputer(c.req.valid("json").machineId, () =>
+        applyImport(
+          { db: deps.db, blobs, pubsub: deps.adapters.pubsub, connectors: routineConnectorDeps(deps) },
+          c.get("user").id,
+          c.req.valid("param").orgId,
+          c.req.valid("json") as unknown as Parameters<typeof applyImport>[3],
+          NEW_AGENT_DEFAULTS,
+        ),
       );
       return c.json(plan, 200);
     },
@@ -432,6 +439,42 @@ export function agentImportRoutes(deps: AppDeps) {
       });
     },
   );
+
+  const driveDeps = () => {
+    const a = deps.extras?.artifacts;
+    if (!a) throw new Error("storage is not configured on this server");
+    return a;
+  };
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/export/drive/summary",
+      tags,
+      security,
+      summary: "How many Drive files the export's zip holds, and their size (admins)",
+      request: { params: OrgParams },
+      responses: {
+        200: json(z.object({ files: z.number(), bytes: z.number(), tooLarge: z.boolean() })),
+        ...errors,
+      },
+    }),
+    async (c) => c.json(await driveExportSummary(driveDeps(), c.get("user").id, c.req.valid("param").orgId), 200),
+  );
+
+  // The Drive's files the person sees, as one zip streamed as it is read (ADR 0055 addendum).
+  app.get("/organizations/:orgId/export/drive", async (c) => {
+    const body = await driveExport(driveDeps(), c.get("user").id, c.req.param("orgId"));
+    const day = new Date().toISOString().slice(0, 10);
+    return new Response(body, {
+      headers: {
+        "content-type": "application/zip",
+        "content-disposition": attachmentDisposition(`dougbot-drive-${day}.zip`),
+        "x-content-type-options": "nosniff",
+        "cache-control": "private, no-store, no-transform",
+      },
+    });
+  });
 
   return app;
 }

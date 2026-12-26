@@ -2604,6 +2604,17 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.members = state.members.filter((m) => m.userId !== userId);
         for (const a of state.agents) if (a.ownerUserId === userId) a.ownerUserId = state.me?.user.id ?? null;
       },
+      suspendMember: async (orgId, userId) => {
+        log("orgs.suspendMember", orgId, userId);
+        state.members = state.members.map((m) => (m.userId === userId ? { ...m, suspended: true } : m));
+      },
+      reactivateMember: async (orgId, userId) => {
+        log("orgs.reactivateMember", orgId, userId);
+        state.members = state.members.map((m) => (m.userId === userId ? { ...m, suspended: false } : m));
+      },
+      signOutMember: async (orgId, userId) => {
+        log("orgs.signOutMember", orgId, userId);
+      },
       passwordLink: async (orgId, userId) => {
         log("orgs.passwordLink", orgId, userId);
         return {
@@ -2676,8 +2687,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return structuredClone({ purchaseLimitCents: null, ...state.instinct });
       },
       xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["dougbotapp"], canSetUp: true }),
-      setUpXReplies: async (orgId) => {
-        log("orgs.setUpXReplies", orgId);
+      setUpXReplies: async (orgId, machineId) => {
+        log("orgs.setUpXReplies", orgId, ...(machineId ? [machineId] : []));
         state.xReplies = {
           agent: { id: "agent-x", name: "X", handle: "x-agent" },
           handles: ["dougbotapp"],
@@ -3462,8 +3473,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       proposal: async (_orgId, messageId) => proposalView(messageId),
       // The right hand's team card (ADR 0137 §10): the card in its message changes as the server's does.
-      createTeam: async (orgId, messageId) => {
-        log("agents.createTeam", orgId, messageId);
+      createTeam: async (orgId, messageId, machineId) => {
+        log("agents.createTeam", orgId, messageId, ...(machineId ? [machineId] : []));
         const m = state.messages.find((x) => x.id === messageId);
         const card = m?.meta?.actionCard as TeamProposalCard | undefined;
         if (!m || !card) throw new ApiError(404, "team_proposal.not_found", "Not found");
@@ -4438,6 +4449,23 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return sources;
       },
       exportUrl: (orgId) => `/api/app/organizations/${orgId}/export`,
+      driveExportSummary: async () => ({ files: 2, bytes: 2048, tooLarge: false }),
+      driveExportUrl: (orgId) => `/api/app/organizations/${orgId}/export/drive`,
+      exportBundle: async (orgId) => {
+        log("imports.exportBundle", orgId);
+        return {
+          format: "agenteschat.bundle",
+          version: 1,
+          source: { app: "agenteschat", ref: orgId, name: "Acme", files: [] },
+          agents: [],
+          skills: [],
+          channels: [],
+          routines: [],
+          notes: [],
+          todo: [],
+          leftOut: [],
+        };
+      },
       // Like the backend: `<agent's name>/<path>` in the Drive, never over a name already there, never a key file.
       copyFile: async (orgId, { file, ...input }) => {
         log("imports.copyFile", orgId, input);
@@ -5069,6 +5097,12 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("connectors.takeOffAgent", orgId, connectionId, agentId);
         state.scopes[agentId] = (state.scopes[agentId] ?? []).filter((g) => g.connectionId !== connectionId);
       },
+      driveScope: async () => [],
+      setDriveScope: async (orgId, connectionId, folderIds) => {
+        log("connectors.setDriveScope", orgId, connectionId, folderIds);
+        return (folderIds ?? []).map((id) => ({ id, name: id, ancestorIds: [] }));
+      },
+      driveFolders: async () => ({ folders: [], truncated: false }),
       moveToTeam: async (orgId, connectionId) => {
         log("connectors.moveToTeam", orgId, connectionId);
         const conn = state.connections.find((c) => c.id === connectionId);
@@ -6170,3 +6204,17 @@ export function rightHandOff(state: FakeState): RightHandApprovals {
     used: { decisionsToday: 0, newAgentsToday: 0, monthNanoUsd: 0 },
   };
 }
+
+/**
+ * `createFakeApi` in a workspace with one connected computer, where an agent can be made at all
+ * (docs/adr/doug-0228-new-agent-computer.md): the ones that think in `state.brainMachines`, else `NEW_AGENT_COMPUTER`.
+ */
+export function createFakeApiWithComputer(...args: Parameters<typeof createFakeApi>): ApiClient {
+  const api = createFakeApi(...args);
+  const thinking = (args[0]?.brainMachines ?? []).map((m) => ({ id: m.machineId, name: m.name, online: m.online }));
+  const computers = thinking.length ? thinking : [{ id: NEW_AGENT_COMPUTER, name: "Servidor do escritório" }];
+  for (const computer of computers) fakeMachinesOf.get(api)?.pair(computer);
+  return api;
+}
+
+export const NEW_AGENT_COMPUTER = "mac-office";

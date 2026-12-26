@@ -5,13 +5,15 @@ import {
   consentView,
   createPersonalToken,
   decideConsent,
+  holdReason,
   listApps,
+  memberHold,
   reachableFromInternet,
   revokeGrant,
   TOKEN_EXPIRY_DAYS,
 } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
-import { signedInLately } from "../../auth";
+import { sessionOf, signedInLately } from "../../auth";
 import { apiError, errorResponse } from "../../http/errors";
 import {
   type AppDeps,
@@ -19,6 +21,7 @@ import {
   createAppRouter,
   errors,
   json,
+  MEMBER_HELD_MESSAGES,
   noContent,
   OrgParams,
   requireSession,
@@ -164,6 +167,13 @@ export function appRoutes(deps: AppDeps) {
       responses: { 200: json(z.object({ redirectTo: z.string() })), 410: errorResponse("Expired"), ...errors },
     }),
     async (c) => {
+      const { decision, orgId } = c.req.valid("json");
+      // This route names the workspace in its body, so the gate under `/organizations` doesn't see it.
+      const session = decision === "allow" && orgId ? await sessionOf(deps.auth, c.req.raw.headers) : null;
+      if (session && orgId) {
+        const held = holdReason(await memberHold(db, session.user.id, orgId), session.session.createdAt);
+        if (held) return apiError(c, 403, `membership.${held}`, MEMBER_HELD_MESSAGES[held]);
+      }
       try {
         const { redirectTo } = await decideConsent(
           oauth,

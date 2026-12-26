@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import {
   APPS_LIMITS,
   type AppsCommand,
@@ -9,6 +10,7 @@ import type { Database } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import { MAX_PAGE_TEXT } from "../browser/tools";
 import { DESKTOP_SCOPE } from "../browser/types";
+import { TtlCache } from "../cache";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
 import { REMOVED_COMPUTER_MESSAGE } from "../machines";
 import { machineScope, toolMachineId } from "../right-hand-seats";
@@ -17,6 +19,7 @@ import type { JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
 import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
+import { AppChanges } from "./app-changes";
 
 /**
  * The person's own apps on their connected computer (ADR 0258): `apps_list`, `apps_read` and `apps_act`, through
@@ -146,8 +149,41 @@ function elementLine(n: Record<string, unknown>, depth: number): string {
   }${states.length ? ` (${states.join(", ")})` : ""}${ref ? ` [${ref}]` : ""}`;
 }
 
+const buttonKey = (name: string) => name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+
+const hidden = (n: Record<string, unknown>) =>
+  n.hidden === true ||
+  n.visible === false ||
+  (Array.isArray(n.states) && n.states.some((state) => /^(?:hidden|invisible)$/i.test(str(state))));
+const disabled = (n: Record<string, unknown>) =>
+  n.disabled === true ||
+  n.enabled === false ||
+  (Array.isArray(n.states) && n.states.some((state) => /^(?:disabled|unavailable|insensitive)$/i.test(str(state))));
+
+/** The visible buttons of a whole tree, by name: the ref of the one, or null when it is disabled or not the only one. */
+function enabledButtons(tree: unknown): Map<string, string | null> {
+  const found = new Map<string, string | null>();
+  const walk = (n: unknown, parentDisabled: boolean) => {
+    if (!isRecord(n) || hidden(n)) return;
+    const inactive = parentDisabled || disabled(n);
+    if (/^(?:ax|push[ _-]?)?button$/i.test(str(n.role))) {
+      const key = buttonKey(str(n.name));
+      found.set(key, inactive || found.has(key) ? null : str(n.ref_id));
+    }
+    if (Array.isArray(n.children)) for (const c of n.children) walk(c, inactive);
+  };
+  walk(tree, false);
+  return found;
+}
+
 /** A snapshot's tree, or a find's matches, as screen text, and the refs in it. */
-export function appsText(data: unknown): { text: string; refs: Map<string, Element>; complete: boolean } {
+export function appsText(data: unknown): {
+  text: string;
+  refs: Map<string, Element>;
+  complete: boolean;
+  /** Every element of one window's tree, none cut off. */
+  wholeTree: boolean;
+} {
   const refs = new Map<string, Element>();
   const lines: string[] = [];
   let size = 0;
@@ -169,7 +205,8 @@ export function appsText(data: unknown): { text: string; refs: Map<string, Eleme
   const matches = Array.isArray(d.matches) ? d.matches : isRecord(d.match) ? [d.match] : [];
   for (const m of matches) if (isRecord(m)) add(m, 0);
   const cut = size > MAX_PAGE_TEXT;
-  return { text: lines.join("\n"), refs, complete: d.complete !== false && !cut };
+  const wholeTree = d.complete === true && !cut && isRecord(d.tree) && !matches.length;
+  return { text: lines.join("\n"), refs, wholeTree, complete: d.complete !== false && !cut };
 }
 
 /** Screen text is untrusted: any app or page can put words in its windows. */
@@ -281,6 +318,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
   const enabled = deps.enabled === true;
   /** Ref -> what it names, for whether acting on it asks a person. */
   const refs = new Map<string, Element>();
+  const changes = new AppChanges();
   /** Snapshot -> the app it read, so an action's answer can read that app again. */
   const snapshotApps = new Map<string, string>();
   const remember = (found: Map<string, Element>, app: string) => {
@@ -334,46 +372,104 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     return { approvals: settings.requireApproval };
   }
 
+  // A dropped acknowledgement must not turn a fresh approval into a second send.
+  // Keep only a digest, never typed text or a key. Scope to the run and paired computer.
+  const unresolved = new TtlCache<true>(30 * 60_000, 1024);
+  /** Whole reads of an app in a run: an action named without a ref may repeat after the app was looked at again. */
+  const reads = new TtlCache<number>(30 * 60_000, 1024);
+  const pending = new Set<string>();
+  const readKey = (ctx: ToolContext, machineId: string, app: string) =>
+    JSON.stringify([ctx.orgId, ctx.agentId, ctx.runId, machineId, app]);
+  const uncertain =
+    "Delivery unknown. Inspect the app with apps_read and confirm the result before retrying. Never replay the previous action automatically.";
+
   /** Runs one command on the agent's computer, or says why it can't. */
   async function run(
     ctx: ToolContext,
     command: AppsCommand,
     args: string[],
     text?: string,
-  ): Promise<{ reply: AppsRunReply; machineName: string } | { refused: string }> {
+    action?: Record<string, unknown>,
+  ): Promise<{ reply: AppsRunReply; machineName: string; machineId: string } | { refused: string; uncertain?: true }> {
     const g = await gate(ctx);
     if ("refused" in g) return { refused: g.refused };
     if (!hub) return { refused: "Connected computers are not available on this server." };
     const status = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
     if (!status.available) return { refused: status.text };
     const caller = hub;
+    const receiptKey = action
+      ? [
+          ctx.orgId,
+          ctx.agentId,
+          ctx.runId,
+          status.machineId,
+          action.ref ? 0 : (reads.get(readKey(ctx, status.machineId, str(action.app))) ?? 0),
+          new Bun.CryptoHasher("sha256").update(JSON.stringify([command, args, text])).digest("hex"),
+        ].join(":")
+      : null;
+    if (receiptKey && unresolved.get(receiptKey)) return { refused: uncertain, uncertain: true };
+    if (receiptKey && pending.has(receiptKey))
+      return { refused: "This action is already pending. Wait for its result." };
+    if (receiptKey) pending.add(receiptKey);
+    let dispatched = false;
     try {
       const agent = await machineScope(caller, ctx, status.machineId);
       const reply = await callWhenBack(
         caller,
         status.machineId,
-        () =>
-          caller.call<"apps.run">(
+        () => {
+          dispatched = true;
+          return caller.call<"apps.run">(
             status.machineId,
             { op: "apps.run", agent, command, args, ...(text !== undefined ? { text } : {}) },
             { signal: ctx.signal, timeoutMs: RUN_MS },
-          ),
+          );
+        },
         ctx.signal,
       );
-      return { reply, machineName: status.machineName };
+      if (receiptKey && !reply.ok && reply.error.retry === "unsafe") unresolved.set(receiptKey, true);
+      return { reply, machineName: status.machineName, machineId: status.machineId };
     } catch (error) {
+      if (
+        receiptKey &&
+        dispatched &&
+        (!(error instanceof MachineRequestError) || error.code === "timeout" || error.code === "canceled") &&
+        !(error instanceof SandboxUnavailableError)
+      ) {
+        unresolved.set(receiptKey, true);
+        return { refused: uncertain, uncertain: true };
+      }
       if (error instanceof SandboxUnavailableError) return { refused: error.message };
       return { refused: explain(error, status.machineName) };
+    } finally {
+      if (receiptKey) pending.delete(receiptKey);
     }
   }
 
   /** An app read (`snapshot` or `find`) as the agent's screen text, its refs remembered. */
-  async function read(ctx: ToolContext, app: string, args: string[], find: boolean): Promise<ToolOutput> {
+  async function read(
+    ctx: ToolContext,
+    app: string,
+    args: string[],
+    find: boolean,
+    changesOnly = false,
+  ): Promise<ToolOutput> {
     const done = await run(ctx, find ? "find" : "snapshot", ["--app", app, ...args]);
     if ("refused" in done) return { content: done.refused, isError: true };
     if (!done.reply.ok) return { content: failureText(done.reply.error, done.machineName), isError: true };
     const seen = appsText(done.reply.data);
     remember(seen.refs, app);
+    if (!find && !args.includes("--root") && seen.wholeTree && seen.text) {
+      const counted = readKey(ctx, done.machineId, app);
+      reads.set(counted, (reads.get(counted) ?? 0) + 1);
+    }
+    const key = JSON.stringify([ctx.orgId, ctx.agentId, ctx.runId, done.machineId, app]);
+    const text = changes.render(
+      key,
+      done.reply.data,
+      seen.text,
+      changesOnly && !find && !args.includes("--root") && seen.wholeTree,
+    );
     if (!seen.text) {
       return {
         content: find
@@ -382,7 +478,70 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
       };
     }
     const partial = seen.complete ? "" : "\nThis is only part of it: name a region with `root` to read inside it.";
-    return { content: `${app} on ${done.machineName}:${partial}\n${screenBlock(seen.text)}` };
+    return { content: `${app} on ${done.machineName}:${partial}\n${screenBlock(text)}` };
+  }
+
+  /** `wait_for_button`: reads until one enabled button shows in the named window. Never acts. */
+  async function waitForButton(ctx: ToolContext, app: string, input: Record<string, unknown>): Promise<ToolOutput> {
+    const spec = input.wait_for_button;
+    if (
+      !isRecord(spec) ||
+      !str(spec.window).trim() ||
+      !str(spec.name).trim() ||
+      input.find !== undefined ||
+      input.root !== undefined
+    )
+      return { content: "Give an exact window and button on a whole app read.", isError: true };
+    const signal = AbortSignal.any([AbortSignal.timeout(3000), ...(ctx.signal ? [ctx.signal] : [])]);
+    const stopped = { content: "Stopped waiting for the button. Nothing clicked.", isError: true };
+    const scoped = { ...ctx, signal };
+    const computer = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
+    const machineId = computer.available ? computer.machineId : null;
+    let windowId: string | undefined;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (signal.aborted) return stopped;
+      const res = await run(scoped, "snapshot", ["--app", app]);
+      if (signal.aborted) return stopped;
+      if ("refused" in res) return { content: res.refused, isError: true };
+      if (!res.reply.ok) return { content: failureText(res.reply.error, res.machineName), isError: true };
+      const data = res.reply.data;
+      if (
+        !isRecord(data) ||
+        data.complete !== true ||
+        appsText(data).text.length > MAX_PAGE_TEXT ||
+        !isRecord(data.window) ||
+        !str(data.window.id) ||
+        !isRecord(data.tree) ||
+        !str(data.tree.name) ||
+        !/^(ax)?window$/i.test(str(data.tree.role))
+      )
+        return { content: "Incomplete window read. The button may still be present.", isError: true };
+      if (data.tree.name !== spec.window || (windowId && windowId !== data.window.id))
+        return { content: "Window changed. Read the app again.", isError: true };
+      windowId = str(data.window.id);
+      const buttons = enabledButtons(data.tree);
+      const key = buttonKey(str(spec.name));
+      if (buttons.has(key)) {
+        const ref = buttons.get(key);
+        if (!ref || !snapshotOf(ref))
+          return { content: "Button ambiguous, disabled or unavailable. Nothing clicked.", isError: true };
+        // Still the same computer, and still allowed, when the answer goes out.
+        const gated = await gate(scoped);
+        const current = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
+        if (signal.aborted) return stopped;
+        if ("refused" in gated || !current.available || current.machineId !== machineId)
+          return { content: "The computer changed. Read the app again.", isError: true };
+        return {
+          content: "One enabled button found. Nothing clicked. Read the app for a current reference before acting.",
+          data: { buttonReady: true },
+        };
+      }
+      if (attempt < 2) await delay(400, undefined, { signal }).catch(() => {});
+    }
+    return {
+      content: "No matching button in three complete window reads. Nothing clicked.",
+      data: { buttonReady: false },
+    };
   }
 
   const tool = (
@@ -437,6 +596,22 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
             description: "Only the elements whose name, value or text has these words.",
             maxLength: 200,
           },
+          wait_for_button: {
+            type: "object",
+            description:
+              "Read only. Wait up to three seconds for one enabled button in the exact named window. Use a fresh read before deciding what to do. No click.",
+            properties: {
+              window: { type: "string", minLength: 1, maxLength: 200 },
+              name: { type: "string", minLength: 1, maxLength: 100 },
+            },
+            required: ["window", "name"],
+            additionalProperties: false,
+          },
+          changes_only: {
+            type: "boolean",
+            description:
+              "Opt in on consecutive whole app reads. Omit unchanged table rows after the first. Old refs expire. Omit this option to see all current refs.",
+          },
           root: { type: "string", description: "A ref of a region (a list, a pane) to read inside.", maxLength: 60 },
         },
         required: ["app"],
@@ -446,9 +621,16 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
         const app = str(input.app).trim();
         if (!app) return { content: "Give `app`.", isError: true };
         const find = str(input.find).trim();
+        if (input.wait_for_button !== undefined) return waitForButton(ctx, app, input);
         if (find) return read(ctx, app, ["--text", find, "--limit", "40"], true);
         const root = str(input.root).trim();
-        return read(ctx, app, ["-i", "--compact", ...(root ? ["--root", root] : [])], false);
+        return read(
+          ctx,
+          app,
+          ["-i", "--compact", ...(root ? ["--root", root] : [])],
+          false,
+          input.changes_only === true,
+        );
       },
     ),
     tool(
@@ -458,15 +640,29 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
       async (input, ctx) => {
         const shaped = actArgs(input);
         if (typeof shaped === "string") return { content: shaped, isError: true };
-        const done = await run(ctx, shaped.command, shaped.args, shaped.text);
-        if ("refused" in done) return { content: done.refused, isError: true };
-        if (!done.reply.ok) return { content: failureText(done.reply.error, done.machineName), isError: true };
+        const done = await run(ctx, shaped.command, shaped.args, shaped.text, input);
+        if ("refused" in done)
+          return {
+            content: done.refused,
+            isError: true,
+            ...(done.uncertain ? { data: { appDelivery: "unknown" } } : {}),
+          };
+        if (!done.reply.ok)
+          return {
+            content: failureText(done.reply.error, done.machineName),
+            isError: true,
+            data: { appDelivery: done.reply.error.retry === "unsafe" ? "unknown" : "rejected" },
+          };
         const snap = snapshotOf(str(input.ref).trim());
         const app = (snap && snapshotApps.get(snap)) || str(input.app).trim();
-        const did = `Done: ${input.do}${app ? ` in ${app}` : ""}. Nothing proves it worked until you see it.`;
-        if (!app || input.do === "quit") return { content: did };
+        const info = done.reply.data;
+        const unverified =
+          isRecord(info) && isRecord(info.disposition) && info.disposition.delivery === "delivered_unverified";
+        const data = { appDelivery: unverified ? "delivered_unverified" : "acknowledged" };
+        const did = `${unverified ? "Sent" : "Done"}: ${input.do}${app ? ` in ${app}` : ""}. Nothing proves it worked until you see it.`;
+        if (!app || input.do === "quit") return { content: did, data };
         const after = await read(ctx, app, ["-i", "--compact"], false);
-        return { content: `${did}\nThe app now:\n${after.content}` };
+        return { content: `${did}\nThe app now:\n${after.content}`, data };
       },
       { sensitive: true, asksNobody },
     ),

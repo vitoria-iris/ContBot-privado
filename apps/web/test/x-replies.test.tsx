@@ -6,7 +6,7 @@ setupDom();
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { CHROME_EXTENSION_URL } from "@/components/XReplies";
 import { openConnected, service } from "./catalog";
-import { createFakeApi, ORG_ID, seedState } from "./fake-api";
+import { createFakeApiWithComputer, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 /** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the catalog's entry, its two steps, its row. */
@@ -18,7 +18,7 @@ const click = (el: Element) => act(async () => fireEvent.click(el));
 describe("Respostas no X", () => {
   test("how it works, the extension, then the X agent added and its conversation opened", async () => {
     const state = seedState({ connections: [] });
-    const api = createFakeApi(state);
+    const api = createFakeApiWithComputer(state);
     const { router } = await renderApp(`/org/${ORG_ID}/settings/connectors`, { api });
     await settle(8);
     await click(screen().getByRole("button", { name: "Conectar um app" }));
@@ -63,7 +63,7 @@ describe("Respostas no X", () => {
       handles: ["dougbotapp"],
       canSetUp: true,
     };
-    await renderApp(`/org/${ORG_ID}/settings/connectors`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/settings/connectors`, { api: createFakeApiWithComputer(state) });
     await settle(8);
     await openConnected();
     const row = [...document.querySelectorAll(".connected-row")].find((r) => r.textContent?.includes("Respostas no X"));

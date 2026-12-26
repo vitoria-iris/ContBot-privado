@@ -2122,7 +2122,8 @@
       "liveVoice.settings.elevenFast",
       "liveVoice.settings.elevenQuality",
       "liveVoice.settings.gptLive",
-      "approval.askedIn.inChannel"
+      "approval.askedIn.inChannel",
+      "newAgent.computer.label"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -2643,7 +2644,8 @@
       "liveVoice.settings.elevenFast",
       "liveVoice.settings.elevenQuality",
       "liveVoice.settings.gptLive",
-      "approval.askedIn.inChannel"
+      "approval.askedIn.inChannel",
+      "newAgent.computer.label"
     ],
     "nl": [
       "aiAccounts.agentList.open",
@@ -3466,7 +3468,8 @@
       "liveVoice.settings.elevenFast",
       "liveVoice.settings.elevenQuality",
       "liveVoice.settings.gptLive",
-      "approval.askedIn.inChannel"
+      "approval.askedIn.inChannel",
+      "newAgent.computer.label"
     ],
     "ja": [
       "photo.studio.styles.animated",

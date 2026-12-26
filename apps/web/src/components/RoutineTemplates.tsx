@@ -13,6 +13,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { useOrg } from "@/components/org-context";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 
 const AREA_ICON: Record<RoutineTemplateArea, IconName> = {
   team: "members",
@@ -43,9 +44,10 @@ export function RoutineTemplateSelect({
   const { t } = useTranslation();
   const { org } = useOrg();
   const catalog = useCatalog().data?.connectors;
+  const portalPlaced = usePortalPlaced();
   const options = useMemo<Row[]>(
     () =>
-      routineTemplateOptions(t, catalog).map((o) => {
+      routineTemplateOptions(t, catalog, portalPlaced).map((o) => {
         const app = o.apps[0];
         return {
           ...o,
@@ -64,7 +66,7 @@ export function RoutineTemplateSelect({
           ),
         };
       }),
-    [t, catalog],
+    [t, catalog, portalPlaced],
   );
   const chosen = options.find((o) => o.value === value);
   const needsApps = Boolean(chosen?.apps.length);

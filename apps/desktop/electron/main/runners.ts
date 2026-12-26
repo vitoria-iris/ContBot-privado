@@ -381,6 +381,8 @@ export class Runners {
     const child = spawn(binary, ["app", "--home", runner.dir], {
       stdio: ["pipe", "pipe", "ignore"],
       windowsHide: true,
+      // The system's certificates too, as the runner's own services have it (`runnerService`).
+      env: { ...process.env, NODE_USE_SYSTEM_CA: "1" },
     });
     runner.generation += 1;
     runner.child = child;

@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, isNull, or, schema, sql } from "@contobot/
 import { type AgentActionParams, recordAgentActions } from "./agent-actions";
 import { routineRow, routineSnapshot } from "./agent-undo";
 import { agentsByHandle, currentHandles, getAgentCached } from "./agents";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { decidesAgentApprovals } from "./approval-rules";
 import { cancelAheadApproval, cancelableAhead } from "./approvals";
 import { canTalkTo, speakerFor } from "./audience";
@@ -277,10 +278,16 @@ const cancelIds = (input: Record<string, unknown>) =>
  * Events a routine can wait for instead of polling (mail comes through an email trigger, it needs a mailbox; a
  * webhook call through a webhook trigger, it needs an address).
  */
-const TOOL_EVENTS: readonly RoutineEvent[] = ROUTINE_EVENTS.filter(
-  // An MCP server's notifications need a subscription that names the server (docs/adr/doug-0159-mcp-events.md).
-  (e) => e !== "email.received" && e !== "webhook.received" && e !== "mcp.event",
-);
+const toolEvents = (): readonly RoutineEvent[] =>
+  ROUTINE_EVENTS.filter(
+    // An MCP server's notifications need a subscription that names the server (docs/adr/doug-0159-mcp-events.md).
+    (e) =>
+      e !== "email.received" &&
+      e !== "webhook.received" &&
+      e !== "mcp.event" &&
+      // The approval portal's own events never come on a server without one.
+      (approvalPortalOn() || !e.startsWith("portal.")),
+  );
 
 /** What each event means, for the model and its answers (English). */
 const EVENT_WORDS: Record<RoutineEvent, string> = {
@@ -552,7 +559,7 @@ async function triggerOf(ctx: ToolContext, raw: Record<string, unknown>): Promis
     };
   }
   const event = str(raw.event) as RoutineEvent;
-  if (!TOOL_EVENTS.includes(event)) throw new Error(`Say which event (event): one of ${TOOL_EVENTS.join(", ")}.`);
+  if (!toolEvents().includes(event)) throw new Error(`Say which event (event): one of ${toolEvents().join(", ")}.`);
   return { type: "event", event };
 }
 
@@ -711,7 +718,7 @@ const ONCE_RECIPIENT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const TRIGGER_SCHEMA = {
+const triggerSchema = () => ({
   type: "object",
   description:
     'Instead of a schedule: run when something happens. `type: "email"` with `mailbox` (its address; left out, the only one you can read), `folder` (default the inbox) and optional filters `from` (addresses or @domains), `subject` and `text` (words). `type: "webhook"`: the routine gets an address of its own that another service calls to start it, with what it sends as the run\'s data; `methods` the HTTP methods it answers (default POST; with GET the query string is the data). `type: "event"` with `event`.',
@@ -719,8 +726,10 @@ const TRIGGER_SCHEMA = {
     type: { type: "string", enum: ["email", "webhook", "event"] },
     event: {
       type: "string",
-      enum: TOOL_EVENTS,
-      description: TOOL_EVENTS.map((e) => `${e}: ${EVENT_WORDS[e]}`).join("; "),
+      enum: toolEvents(),
+      description: toolEvents()
+        .map((e) => `${e}: ${EVENT_WORDS[e]}`)
+        .join("; "),
     },
     mailbox: { type: "string", maxLength: 320 },
     folder: { type: "string", maxLength: 300 },
@@ -736,7 +745,7 @@ const TRIGGER_SCHEMA = {
   },
   required: ["type"],
   additionalProperties: false,
-};
+});
 export const REPORT_SCHEMA = {
   type: "string",
   enum: ROUTINE_REPORT,
@@ -1092,7 +1101,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
         type: "object",
         properties: {
           schedule: SCHEDULE_INPUT,
-          trigger: TRIGGER_SCHEMA,
+          trigger: triggerSchema(),
           prompt: { type: "string", minLength: 1, maxLength: 10_000 },
           title: ROUTINE_TITLE_SCHEMA,
           channel: { type: "string", maxLength: 100, description: "Report in this channel instead of here" },
@@ -1307,7 +1316,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
           channel: { type: "string", maxLength: 100 },
           prompt: { type: "string", minLength: 1, maxLength: 10_000 },
           schedule: SCHEDULE_INPUT,
-          trigger: TRIGGER_SCHEMA,
+          trigger: triggerSchema(),
           title: { type: "string", minLength: 1, maxLength: 120 },
           report: REPORT_SCHEMA,
           own_actions: OWN_ACTIONS_SCHEMA,
@@ -1481,7 +1490,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
     {
       name: "run_routine_now",
       description:
-        "Run one of your routines now (id from list_routines), when the person asks to try it or wants a fresh run: it works in the background as on its schedule and speaks as its report setting says. It runs once at a time: if a run is still going, this one is skipped.",
+        "Run one of your routines now (id from list_routines), when the person asks to try it or wants a fresh run: it works in the background as on its schedule, and its answer is posted where it reports even when nothing is new. It runs once at a time: if a run is still going, this one is skipped.",
       scope: SCHEDULE_SCOPE,
       inputSchema: {
         type: "object",
@@ -1499,7 +1508,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
           if (!own.row) return { content: own.error, isError: true };
           const routine = await runRoutineNow(routineDeps(ctx), requester, ctx.orgId, id);
           return {
-            content: `Started a run of routine ${id} "${routine.name}": it works in the background and ${reportText(routine)}, in ${await whereOf(ctx, routine)}. Tell the person it's running; don't wait for it.`,
+            content: `Started a run of routine ${id} "${routine.name}": it works in the background and posts its answer in ${await whereOf(ctx, routine)}, even when nothing is new. Tell the person it's running; don't wait for it.`,
             data: { routine: { id } },
           };
         } catch (error) {
@@ -1628,6 +1637,10 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
             maxLength: 36,
             description: "The id of one you prepared before: it is canceled (its time stays unless you give another)",
           },
+          again: {
+            type: "boolean",
+            description: "True only when the person wants this same action done more than once, at different times",
+          },
           title: { type: "string", minLength: 1, maxLength: 120 },
           why: {
             type: "string",
@@ -1696,7 +1709,13 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
               isError: true,
             };
           }
-          const prepared = await prepare({ tool: str(input.tool), input: args, why: str(input.why), slot });
+          const prepared = await prepare({
+            tool: str(input.tool),
+            input: args,
+            why: str(input.why),
+            slot,
+            once: !routineId && !replaced && input.again !== true,
+          });
           if (!prepared.ok) return { content: prepared.message, isError: true };
           // Changed content or time: the earlier approval covers nothing any more.
           if (replaced) await cancelAheadApproval(routineDeps(ctx), requester, ctx.orgId, replaced.id);

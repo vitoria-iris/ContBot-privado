@@ -1,5 +1,6 @@
 import type { DecidedBy, Message, SteerState } from "@contobot/client";
 import {
+  keptRunsOf,
   type MessageReceipt,
   quotaText,
   type ReceiptPhase,
@@ -9,12 +10,14 @@ import {
   steerWords,
   useAiStatus,
   useApi,
+  useAuthConfig,
   useReactions,
   useSteerState,
 } from "@contobot/client";
+import type { BillingHold } from "@contobot/client/lib/billing";
 import { errorText, PLAN_NO_ACCESS, planLinkOf, runErrorText, runFailureLine } from "@contobot/client/lib/errors";
 import { joinNames, sentAtLine } from "@contobot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
+import { aiStateOf, mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { retryAnswer } from "@contobot/client/lib/retry-answer";
 import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
@@ -70,14 +73,14 @@ function ReceiptAction({ children }: { children: ReactNode }) {
 }
 
 /** The hold's way to the plans, on a kept message's line. */
-function ReceiptPlanAction() {
+function ReceiptPlanAction({ hold }: { hold: BillingHold }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const open = useOpenBilling(org.id, "hold");
   return (
     <ReceiptAction>
       <button type="button" className="ac-receipt__action" disabled={open.isPending} onClick={() => open.mutate()}>
-        {t("standing.billing.cta.payment")}
+        {t(`standing.billing.cta.${hold}`)}
       </button>
     </ReceiptAction>
   );
@@ -221,7 +224,9 @@ function MessageReceiptsInner({
   const api = useApi();
   const toast = useToast();
   const connect = useConnectAi();
-  const held = usePlanHold() !== null;
+  const hold = usePlanHold();
+  const held = hold !== null;
+  const billingUrl = useAuthConfig().data?.billingUrl;
   const steerId = useId();
   const [retrying, setRetrying] = useState(false);
   // The pills' list (live through `message.reactions`), else the message's: an agent's reaction is its answer.
@@ -289,6 +294,14 @@ function MessageReceiptsInner({
   const mayConnect = mayConnectAi(only ? dir.agentById.get(only) : null, me.user.id, org);
   // Every plan here serves only someone else: the agent's card has the way out, so the line only says whose.
   const notYours = plansNotYoursOf(aiStatus, only);
+  // The hold lifted and an AI is there: the message it kept is about to be answered (`useKeptAnswers`).
+  const keptBy = keptRunsOf(receipt).map(([id]) => id);
+  const waitsAnswer =
+    !held &&
+    keptBy.some((id) => {
+      const state = aiStateOf(aiStatus, id);
+      return state !== undefined && state !== "no_ai";
+    });
   const mentionNeeded = status?.kind === "nobody" && status.mentionNeeded === true;
   const statusText =
     status === null
@@ -296,7 +309,7 @@ function MessageReceiptsInner({
       : status.kind === "nobody"
         ? t(mentionNeeded ? "receipts.mentionNeeded" : "receipts.nobody")
         : status.kind === "no_ai"
-          ? held
+          ? held || waitsAnswer
             ? t("noAi.kept.receipt")
             : t("noAi.receipt")
           : status.kind === "platform_cap"
@@ -315,7 +328,7 @@ function MessageReceiptsInner({
   const reacted = new Set(reactions?.flatMap((r) => r.agentIds ?? []));
   const phaseText = (id: string) => {
     const phase = phases.get(id) ?? "seen";
-    if (phase === "no_ai") return t(held ? "noAi.kept.receipt" : "noAi.chip");
+    if (phase === "no_ai") return t(held || (waitsAnswer && keptBy.includes(id)) ? "noAi.kept.receipt" : "noAi.chip");
     // A reaction was its answer, whatever its run's state says.
     if (reacted.has(id)) return t("receipts.status.reacted");
     const quota = phase === "outage" ? receipt?.quota?.[id] : undefined;
@@ -343,7 +356,7 @@ function MessageReceiptsInner({
             // the plain check (smaller in a bubble), so the two never differ.
             <SteerMark key={steered.steer.state} steer={steered.steer} />
           ) : (
-            <Icon name={held && status?.kind === "no_ai" ? "waiting" : receiptIcon(view, receipt)} />
+            <Icon name={(held || waitsAnswer) && status?.kind === "no_ai" ? "waiting" : receiptIcon(view, receipt)} />
           )}
         </button>
       }
@@ -460,6 +473,7 @@ function MessageReceiptsInner({
             <Suspense fallback={null}>
               <LazyFailedRunFix
                 code={failure.code}
+                params={failure.params}
                 agentId={failedAgent}
                 line={(control) => <ReceiptAction>{control}</ReceiptAction>}
               />
@@ -493,14 +507,19 @@ function MessageReceiptsInner({
         </span>
       )}
       {/* On a billing hold the message is kept: the agent's card says so, or with none, this line does. */}
+      {status?.kind === "no_ai" && waitsAnswer && (
+        <span className="ac-receipt__words">
+          <span>{t("noAi.kept.receipt")}</span>
+        </span>
+      )}
       {status?.kind === "no_ai" && held && (
         <span className="ac-receipt__words">
           <span>{t(status.agents.length > 0 ? "noAi.kept.receipt" : "noAi.kept.channel")}</span>
-          {status.agents.length === 0 && can(org, "manage_billing") && <ReceiptPlanAction />}
+          {status.agents.length === 0 && can(org, "manage_billing") && billingUrl && <ReceiptPlanAction hold={hold} />}
         </span>
       )}
-      {status?.kind === "no_ai" && !held && (
-        <KeptAnswer message={message} kept={receipt?.server?.kept === true}>
+      {status?.kind === "no_ai" && !held && !waitsAnswer && (
+        <KeptAnswer message={message} kept={receipt?.kept === true}>
           <span className="ac-receipt__words">
             <span>{notYours ? t("noAi.notYours.receipt", notYours) : t("noAi.receipt")}</span>
             {connect && mayConnect && !notYours && (

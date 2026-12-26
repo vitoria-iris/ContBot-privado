@@ -132,7 +132,10 @@ describe("where the ⓘ is plugged in", () => {
     const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
     // A tag that spreads its props forwards its caller's name, which is checked where the caller writes it.
     const names = files.flatMap((f) =>
-      [...source(f).matchAll(/<InfoHint\b(?![^>]*\{\.\.\.)[\s\S]*?\bname=\{([^}]*)\}/g)].map((m) => m[1]),
+      [...source(f).matchAll(/<InfoHint\b(?![^>]*\{\.\.\.)[\s\S]*?\bname=\{([^}]*)\}/g)].map(
+        // A name kept in a constant of the file reads as what it was given.
+        (m) => (/^\w+$/.test(m[1] ?? "") && source(f).match(new RegExp(`const ${m[1]} = (.*)`))?.[1]) || m[1],
+      ),
     );
     const fields = files.flatMap((f) =>
       [...source(f).matchAll(/\bhint=\{[^}]*?\{\s*name:\s*([^,]*),/g)].map((m) => m[1]),

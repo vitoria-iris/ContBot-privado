@@ -210,7 +210,7 @@ export function maySql(orgId: unknown, userId: unknown, permission: RolePermissi
   );
   return sql<boolean>`exists (
     select 1 from organization_members pm
-    where pm.org_id = ${qualified(orgId)} and pm.user_id = ${qualified(userId)}
+    where pm.org_id = ${qualified(orgId)} and pm.user_id = ${qualified(userId)} and pm.suspended_at is null
       and (pm.role = 'owner' or exists (
         select 1 from org_roles pr
         where pr.org_id = pm.org_id
@@ -289,7 +289,7 @@ export function channelMaySql(orgId: unknown, channelId: unknown, userId: unknow
             and pr.permissions && ${keys})`;
   return sql<boolean>`exists (
     select 1 from organization_members pm
-    where pm.org_id = ${qualified(orgId)} and pm.user_id = ${qualified(userId)}
+    where pm.org_id = ${qualified(orgId)} and pm.user_id = ${qualified(userId)} and pm.suspended_at is null
       and (pm.role = 'owner' or ${holds(sql`array['administrator']::text[]`)}
         ${key === "manage_channels" ? sql`or ${holds(sql`array['manage_channels']::text[]`)}` : sql``}
         or coalesce(

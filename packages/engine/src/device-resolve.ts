@@ -182,6 +182,24 @@ export type UseCheck =
   | { ok: true; requester: string | null }
   | { ok: false; requester: string | null; message: string; requestId?: string };
 
+/** The device's rule, or an access the owner granted this person; with no person, only what anyone may use. */
+const useAllowed = async (ctx: ToolContext, rule: DeviceRule, requester: string | null) =>
+  requester
+    ? mayUseDevice(ctx.db, ctx.orgId, requester, rule, { runId: ctx.runId })
+    : rule.audience.mode === "everyone" || (rule.ownerUserId === null && rule.belongsToWorkspace);
+
+/** `checkDeviceUse` for a computer already in use, asking nobody: false once its access is gone, or it is. */
+export async function mayStillUseComputer(ctx: ToolContext, machineId: string): Promise<boolean> {
+  if ((await getAgentCached(ctx.db, ctx.orgId, ctx.agentId))?.machineId === machineId) return true;
+  const [computer] = await ctx.db
+    .select()
+    .from(schema.machines)
+    .where(
+      and(eq(schema.machines.orgId, ctx.orgId), eq(schema.machines.id, machineId), isNull(schema.machines.deletedAt)),
+    );
+  return computer !== undefined && (await useAllowed(ctx, machineRule(computer), await deviceRequester(ctx)));
+}
+
 /**
  * Whether the run's agent may use this device for its requester: always on its own computer (its home), else the
  * device's rule (an iPhone's is its host's) or an access the owner granted. Not allowed: the owner is asked once
@@ -197,10 +215,7 @@ export async function checkDeviceUse(
   const agent = await getAgentCached(ctx.db, ctx.orgId, ctx.agentId);
   if (target.kind === "computer" && agent?.machineId === target.computer.id) return { ok: true, requester };
   const rule = targetRule(target);
-  const allowed = requester
-    ? await mayUseDevice(ctx.db, ctx.orgId, requester, rule, { runId: ctx.runId })
-    : rule.audience.mode === "everyone" || (rule.ownerUserId === null && rule.belongsToWorkspace);
-  if (allowed) return { ok: true, requester };
+  if (await useAllowed(ctx, rule, requester)) return { ok: true, requester };
   const owner = rule.ownerUserId;
   const names = await firstNames(ctx.db, [owner, requester]);
   const ownerName = owner ? (names.get(owner) ?? "its owner") : null;
@@ -555,7 +570,7 @@ function statusWords(s: DeviceStatus, people: Map<string, string>) {
     case "paused":
       return `paused by its owner${s.until ? ` until ${s.until}` : ""}`;
     case "offline":
-      return `${s.withHost ? "offline with its computer" : "offline"} (${seenAgo(s.lastSeenAt)})`;
+      return `${s.withHost ? "offline with its computer" : "offline"}${s.lastSeenAt ? ` (${seenAgo(s.lastSeenAt)})` : ""}`;
     case "unsupported":
       return `can't be used (${s.reason})`;
   }
@@ -652,7 +667,7 @@ export async function devicesForRequester(
   const requester = await deviceRequester(ctx);
   if (!requester) return { text: "" };
   // Someone no longer in the workspace sees no devices.
-  const all = await listDevices(ctx.db, ctx.orgId, requester).catch(() => null);
+  const all = await listDevices(ctx.db, ctx.orgId, requester, undefined, { forAgent: true }).catch(() => null);
   if (!all) return { text: "" };
   const { devices } = all;
   const people = await firstNames(ctx.db, [

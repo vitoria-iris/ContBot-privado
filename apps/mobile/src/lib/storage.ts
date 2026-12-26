@@ -45,6 +45,8 @@ export async function writeValue(name: string, value: string | null): Promise<vo
 /** Names of the remembered values (one place, so sign-out can clear them all). */
 export const STORED = {
   theme: "theme",
+  /** The last server that said it has no approval portal (`usePortalPlaced`): its tab bar starts without Gestão. */
+  noPortalServer: "no-portal-server",
   org: "org",
   pushToken: "push-token",
   pushAsked: "push-asked",

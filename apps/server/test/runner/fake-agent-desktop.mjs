@@ -25,6 +25,14 @@ const state =
     : {};
 const command = argv[0];
 const print = (v) => process.stdout.write(`${JSON.stringify({ version: "2.6", command, ...v })}\n`);
+if (command === "snapshot" && argv.includes("--root") && state.recheck) {
+  print({ ok: true, data: state.recheck });
+  process.exit(0);
+}
+if (state.reply) {
+  print(state.reply);
+  process.exit(state.exit ?? 0);
+}
 const failure = state.fail?.[command];
 if (failure) {
   print({

@@ -28,10 +28,13 @@ import {
   fileConversationReaderSql,
   getMembership,
   HOUSE_RELAY_PATH,
+  holdReason,
   houseRelayWaiting,
   isConnected,
   type LiveVoiceDeps,
   type LiveWatch,
+  type MemberHoldReason,
+  memberHold,
   NotFoundError,
   type OrgEvent,
   openHouseRelay,
@@ -128,6 +131,8 @@ export interface BrowserSocketData {
   connectionId: string;
   user: SessionUser;
   sessionToken: string;
+  /** When that session signed in: a workspace can end it (docs/adr/doug-0226-suspend-a-member.md). */
+  signedInAt: Date;
   sessionValidatedAt: number;
   sessionCheckInFlight: Promise<boolean> | null;
   sessionTimer: ReturnType<typeof setInterval> | null;
@@ -249,7 +254,7 @@ export async function personUpgrade(
   origins: Set<string>,
   req: Request,
   orgId: string,
-): Promise<(SessionUser & { sessionToken: string }) | Response> {
+): Promise<(SessionUser & { sessionToken: string; signedInAt: Date }) | Response> {
   if (!socketOriginAllowed(origins, req.headers)) {
     return new Response("Cross-origin WebSocket refused", { status: 403 });
   }
@@ -265,7 +270,11 @@ export async function personUpgrade(
   if (!membership || readRefusal(membership.standing)) {
     return new Response("Not a member of this organization", { status: 403 });
   }
-  return { ...user, sessionToken: session.session.token };
+  const signedInAt = new Date(session.session.createdAt);
+  if (holdReason(await memberHold(deps.db, user.id, orgId), signedInAt)) {
+    return new Response("Your session can't open this organization", { status: 403 });
+  }
+  return { ...user, sessionToken: session.session.token, signedInAt };
 }
 
 /**
@@ -277,7 +286,7 @@ async function ticketSession(
   deps: Pick<RealtimeDeps, "auth" | "db">,
   req: Request,
   orgId: string,
-): Promise<{ user: SessionUser; session: { token: string } } | null> {
+): Promise<{ user: SessionUser; session: { token: string; createdAt: Date } } | null> {
   const ticket = new URL(req.url).searchParams.get("ticket");
   if (!ticket) return null;
   const token = await redeemSocketTicket(deps.db, ticket, orgId);
@@ -286,7 +295,7 @@ async function ticketSession(
   const found = await internalAdapter.findSession(token);
   if (!found || found.session.expiresAt <= new Date()) return null;
   const { id, name, email, image } = found.user;
-  return { user: { id, name, email, image }, session: { token } };
+  return { user: { id, name, email, image }, session: { token, createdAt: found.session.createdAt } };
 }
 
 export function parseClientFrame(raw: string | Buffer): ClientFrame | null {
@@ -446,6 +455,14 @@ export function createRealtime(deps: RealtimeDeps) {
     for (const ws of browsers) if (ws.readyState === 1) ws.close(1012, "events were missed");
   });
 
+  /** Suspended (4405) or signed out of this workspace (4401), saying which first: the app reads `me` again. */
+  const closeHeld = (ws: BrowserSocket, reason: MemberHoldReason) => {
+    if (ws.readyState !== 1) return;
+    send(ws, { type: "error", code: reason === "suspended" ? "membership_suspended" : "session_ended" });
+    if (reason === "suspended") ws.close(4405, "membership suspended");
+    else ws.close(4401, "session ended");
+  };
+
   async function liveSession(ws: BrowserSocket, force = false): Promise<boolean> {
     if (ws.readyState !== 1) return false;
     if (!force && Date.now() - ws.data.sessionValidatedAt < SESSION_FRAME_RECHECK_MS) return true;
@@ -456,6 +473,12 @@ export function createRealtime(deps: RealtimeDeps) {
         const found = await internalAdapter.findSession(ws.data.sessionToken);
         if (!found || found.session.userId !== ws.data.user.id || found.session.expiresAt <= new Date()) {
           if (ws.readyState === 1) ws.close(4401, "session revoked");
+          return false;
+        }
+        const { user, orgId, signedInAt } = ws.data;
+        const held = holdReason(await memberHold(deps.db, user.id, orgId), signedInAt);
+        if (held) {
+          closeHeld(ws, held);
           return false;
         }
         ws.data.sessionValidatedAt = Date.now();
@@ -898,12 +921,13 @@ export function createRealtime(deps: RealtimeDeps) {
       const orgId = new URL(req.url).searchParams.get("orgId") ?? "";
       const user = await personUpgrade(deps, origins, req, orgId);
       if (user instanceof Response) return user;
-      const { sessionToken, ...person } = user;
+      const { sessionToken, signedInAt, ...person } = user;
       const data: BrowserSocketData = {
         kind: "browser",
         connectionId: crypto.randomUUID(),
         user: person,
         sessionToken,
+        signedInAt,
         sessionValidatedAt: 0,
         sessionCheckInFlight: null,
         sessionTimer: null,
@@ -999,6 +1023,10 @@ export function createRealtime(deps: RealtimeDeps) {
             if (event.channelId) return drop(event.channelId, "revoked");
             for (const channelId of [...ws.data.subscriptions.keys(), ...ws.data.pending.keys()])
               drop(channelId, "revoked");
+            const { reason } = event;
+            // Closed outside the publisher's call stack, as below. Every socket of theirs here: one signed in since
+            // connects again.
+            if (reason) return queueMicrotask(() => closeHeld(ws, reason));
             if (ws.readyState === 1) {
               send(ws, { type: "error", code: event.quiet ? "membership_ended" : "membership_revoked" });
               // Closed outside the publisher's call stack (in-memory pub/sub delivers synchronously).

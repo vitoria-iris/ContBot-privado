@@ -186,8 +186,14 @@ function needsText(t: TFunction, template: RoutineTemplateItem, apps: ConnectorD
  * The select's options, in the person's language. One whose apps can't connect on this server (a self-host without
  * Composio) leaves the list: nothing there could make it work.
  */
-export function routineTemplateOptions(t: TFunction, catalog: ConnectorDef[] | undefined): RoutineTemplateOption[] {
+export function routineTemplateOptions(
+  t: TFunction,
+  catalog: ConnectorDef[] | undefined,
+  portal = true,
+): RoutineTemplateOption[] {
   return ROUTINE_TEMPLATES.flatMap((template) => {
+    // One that waits for the approval portal's answers has nothing to wait for on a server without it.
+    if (!portal && "event" in template && template.event.startsWith("portal.")) return [];
     const wanted: readonly string[] = "apps" in template ? template.apps : [];
     const apps = wanted.flatMap((id) => catalog?.find((d) => d.id === id && d.available) ?? []);
     if (catalog && wanted.length > 0 && apps.length === 0) return [];

@@ -413,6 +413,28 @@ export function agentComputerPick(input: {
 
 export type AgentComputerPick = ReturnType<typeof agentComputerPick>;
 
+/**
+ * The computers a person may put an agent they are about to make on (docs/adr/doug-0228-new-agent-computer.md), by the
+ * rule that moves one (`agentComputerPick`). `machineId` null: the workspace's own, still on its way, which takes the
+ * agents with none once it is ready. Empty: they connect one first.
+ */
+export function newAgentComputers(input: {
+  meId: string | null;
+  managesAgents: boolean;
+  administrator: boolean;
+  edition: Edition | null;
+  machines: readonly Machine[];
+  setup: SetupView | null;
+}): { machineId: string | null; machine: Machine | null }[] {
+  const { meId, managesAgents, ...rest } = input;
+  const agent = { id: "", ownerUserId: meId, canManage: managesAgents, builtin: null };
+  const { choices } = agentComputerPick({ ...rest, meId, agent });
+  return [
+    ...(setupPending(input.setup) ? [{ machineId: null, machine: null }] : []),
+    ...choices.map((machine) => ({ machineId: machine.id, machine })),
+  ];
+}
+
 export interface ComputerBatch {
   machine: Machine;
   agents: { id: string; name: string; from?: Machine }[];

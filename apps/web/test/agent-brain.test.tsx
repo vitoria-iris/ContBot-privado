@@ -191,6 +191,64 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
     expect(document.body.textContent).toContain("A Ada agora trabalha no MacBook.");
   });
 
+  test("Só alguns sites needs a site: with none on the list nothing is saved, and any site stays a choice of its own", async () => {
+    const state = seedState();
+    state.scopes[ADA_ID] = [...(state.scopes[ADA_ID] ?? []), { connectionId: null, scope: "browser:use" }];
+    const api = createFakeApi(state);
+    pairMac(api, true);
+    await api.sandbox.setTarget(ORG_ID, ADA_ID, "machine_1");
+    fakeBrowserOf.get(api)?.settings.set(ADA_ID, {
+      allowedDomains: ["loja.example.com"],
+      available: true,
+      reason: null,
+      detail: null,
+      machine: { id: "machine_1", name: "MacBook" },
+    });
+    await open(state, api);
+    const d = await dialog("Mudar o navegador", "A Ada pode navegar em sites?");
+    const use = () => within(d).getByRole("button", { name: "Usar" }) as HTMLButtonElement;
+    const saved = () => state.calls.filter((c) => c.method === "browser.setDomains").map((c) => c.args[2]);
+    await click(within(d).getByRole("button", { name: "Tirar loja.example.com" }));
+    expect(d.textContent).toContain("Adicione pelo menos um site.");
+    expect(use().disabled).toBe(true);
+    const field = within(d).getByRole("textbox", { name: "Adicionar site" });
+    await act(async () => {
+      fireEvent.change(field, { target: { value: "não é um site" } });
+      fireEvent.keyDown(field, { key: "Enter" });
+    });
+    await settle(2);
+    expect(d.textContent).toContain("Isso não parece um site.");
+    expect(d.textContent).not.toContain("Adicione pelo menos um site.");
+    expect(use().disabled).toBe(true);
+    expect(saved()).toEqual([]);
+    await click(within(d).getByRole("radio", { name: /^Qualquer site/ }));
+    await click(use());
+    await settle(6);
+    expect(saved()).toEqual([null]);
+  });
+
+  test("turning the browser on with a list saves the list before it is on", async () => {
+    const state = seedState();
+    const api = createFakeApi(state);
+    pairMac(api, true);
+    await api.sandbox.setTarget(ORG_ID, ADA_ID, "machine_1");
+    await open(state, api);
+    const d = await dialog("Mudar o navegador", "A Ada pode navegar em sites?");
+    await click(within(d).getByRole("radio", { name: /^Só alguns sites/ }));
+    const field = within(d).getByRole("textbox", { name: "Adicionar site" });
+    await act(async () => {
+      fireEvent.change(field, { target: { value: "loja.example.com" } });
+      fireEvent.keyDown(field, { key: "Enter" });
+    });
+    await settle(2);
+    await click(within(d).getByRole("button", { name: "Usar" }));
+    await settle(6);
+    expect(state.calls.map((c) => c.method).filter((m) => ["browser.setDomains", "access.set"].includes(m))).toEqual([
+      "browser.setDomains",
+      "access.set",
+    ]);
+  });
+
   test("the browser with no computer: the agent moves to the MacBook, and the steps there show before it's allowed", async () => {
     const state = seedState();
     const api = createFakeApi(state);

@@ -38,6 +38,7 @@ import { can } from "@contobot/client/lib/permissions";
 import { setupRow } from "@contobot/client/lib/setup-checklist";
 import {
   addressesIn,
+  amountText,
   emailsFrom,
   handleFrom,
   isEmail,
@@ -240,6 +241,26 @@ describe("text", () => {
     expect(parseAmount("40,5")).toBe(40.5);
     expect(Number.isNaN(parseAmount("abc"))).toBe(true);
     expect(Number.isNaN(parseAmount("-3"))).toBe(true);
+  });
+
+  test("an amount with its thousands reads whole, however it is written", () => {
+    for (const typed of ["1.000", "1,000", "1 000", "1\u202f000", "1\u00a0000"]) expect(parseAmount(typed)).toBe(1000);
+    expect(parseAmount("1.234,56")).toBe(1234.56);
+    expect(parseAmount("1,234.56")).toBe(1234.56);
+    expect(parseAmount("12.500.000")).toBe(12_500_000);
+    expect(parseAmount("0.125")).toBe(0.125);
+    expect(parseAmount("0,125")).toBe(0.125);
+    for (const typed of ["1.00.000", "1,2,3", "1.0000,5"]) expect(Number.isNaN(parseAmount(typed))).toBe(true);
+  });
+
+  test("a saved amount written into a field reads back as itself in every language", () => {
+    expect(amountText(1000, "pt-BR")).toBe("1000");
+    expect(amountText(1500.5, "pt-BR")).toBe("1500,5");
+    expect(amountText(1500.5, "en")).toBe("1500.5");
+    expect(amountText(12.5)).toBe("12.5");
+    for (const locale of [undefined, "pt-BR", "en", "fr", "de", "pl", "ru", "ja"])
+      for (const n of [0, 0.125, 1, 1.125, 40.5, 999.99, 1000, 1500, 12_345.678, 1_000_000])
+        expect(parseAmount(amountText(n, locale))).toBe(n);
   });
 });
 

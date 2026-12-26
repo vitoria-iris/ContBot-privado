@@ -169,6 +169,42 @@ describe("web_search", () => {
 });
 
 describe("web_fetch", () => {
+  test("several addresses in one call open together: short pages whole, long ones share the rest, a failure alone", async () => {
+    let open = 0;
+    let most = 0;
+    const slow =
+      (body: string, status = 200) =>
+      async () => {
+        most = Math.max(most, ++open);
+        await Bun.sleep(5);
+        open--;
+        return new Response(body, { status });
+      };
+    const w = web(
+      {},
+      {
+        fetch: (url) =>
+          (url.endsWith("/short")
+            ? slow("a short page")
+            : url.endsWith("/gone")
+              ? slow("nope", 404)
+              : slow("lorem ipsum\n".repeat(9_000)))(),
+      },
+    );
+    const at = (path: string) => `https://site.example.com/${path}`;
+    const out = await w.run("web_fetch", { urls: [at("long1"), at("short"), at("gone"), at("long2"), at("long1")] });
+    expect(most).toBe(4);
+    expect(out.isError).toBeUndefined();
+    expect(out.content.length).toBeLessThan(50_000);
+    expect(out.content).toContain(`Page: ${at("short")}\na short page`);
+    expect(out.content).toContain(`Not read: ${at("gone")}`);
+    expect(out.content.match(/This page is long/g)).toHaveLength(2);
+    expect(out.data).toEqual({ pages: 4, read: 3, urls: [at("long1"), at("short"), at("long2")] });
+    expect((await w.run("web_fetch", { urls: [at("gone"), at("also/gone")] })).isError).toBe(true);
+    expect((await w.run("web_fetch", {})).isError).toBe(true);
+    expect((await w.run("web_fetch", { urls: [at("a"), at("b")], lines: "1-2" })).isError).toBe(true);
+  });
+
   test("a GET through the public-URL guard on every hop: text out, private addresses never", async () => {
     const w = web({
       "https://site.example.com/a": () =>
@@ -964,12 +1000,16 @@ describe("web_fetch on a long page (ADR 0109, addendum 2026-12-09)", () => {
     expect(asked).toHaveLength(2);
   });
 
-  test("the schema offers the parts and keeps the address required", async () => {
+  test("the schema offers the parts, and one address or several", async () => {
     const source = createWebToolSource({});
     const fetchTool = (await source.tools(ctx)).find((t) => t.name === "web_fetch");
     expect(fetchTool?.inputSchema).toMatchObject({
-      required: ["url"],
-      properties: { section: { type: "string" }, find: { type: "string" }, lines: { type: "string" } },
+      properties: {
+        urls: { type: "array", maxItems: 10 },
+        section: { type: "string" },
+        find: { type: "string" },
+        lines: { type: "string" },
+      },
     });
   });
 });

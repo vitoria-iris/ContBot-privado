@@ -1038,6 +1038,8 @@ export async function accessMatrix(db: Database, actorId: string, orgId: string)
 export interface PendingConnector {
   label: string;
   reason: string;
+  /** Given to the agent and only its listing hasn't come (yet): nothing is missing from the agent's access. */
+  loading?: true;
 }
 
 /**
@@ -1098,6 +1100,7 @@ export async function pendingConnectors(
           : tools.some((t) => heldBack.has(t.name))
             ? "connected and yours, but this run may not use them: a routine, a widget's refresh or a message from outside the team started it (never say it needs a permission)"
             : "connected and yours, but its tools didn't load just now: search for them again when you need them, and if they still don't come, say its server isn't answering (never that it needs a permission)",
+        ...(!noApp && !tools.some((t) => heldBack.has(t.name)) ? { loading: true as const } : {}),
       });
     } else if (!reached) {
       out.push({

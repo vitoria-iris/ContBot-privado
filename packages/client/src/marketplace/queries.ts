@@ -348,14 +348,16 @@ export function useImportPublicMarketplace() {
       itemId,
       kind,
       locale,
+      machineId,
     }: {
       orgId: string;
       itemId: string;
       kind: "bot" | "skill";
       locale?: string;
+      machineId?: string | null;
     }): Promise<{ kind: "bot"; agentId: string } | { kind: "skill" }> => {
       if (kind === "bot") {
-        const done = await api.marketplace.importBot(orgId, itemId, { locale });
+        const done = await api.marketplace.importBot(orgId, itemId, { locale, machineId });
         return { kind: "bot", agentId: done.agent.id };
       }
       await api.marketplace.importSkill(orgId, itemId, { locale });

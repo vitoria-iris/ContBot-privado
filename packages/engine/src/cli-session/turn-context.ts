@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, type Executor, eq, schema } from "@contobot/db";
+import type { Executor } from "@contobot/db";
 import type { BrainSession } from "../brains/types";
 import {
   defaultKnowledgeCliSkills,
@@ -8,9 +8,20 @@ import {
   standingWordsOf,
 } from "../default-knowledge";
 import { PartLoads } from "../part-loads";
-import { type AgentCliSession, bindingOfSession, countTurn } from "./bindings";
-import { DELIVERY_RULE, essentialMemory, jobSkills, leanSystem } from "./lean";
+import { type AgentCliSession, bindingOfSession, countTurn, keepDelivered } from "./bindings";
+import {
+  currentMemoryLines,
+  type HeldMemory,
+  heldIn,
+  holding,
+  type MemoryLine,
+  memoryHash,
+  memoryNews,
+  savedHere,
+} from "./held-memory";
+import { DELIVERY_RULE, ESSENTIAL_HEADING, essentialMemory, jobSkills, leanSystem } from "./lean";
 import { queueReviewIfDue } from "./review";
+import { type StandingText, unsaid } from "./said";
 
 /**
  * A stable system prompt, and what changed sent in the turn (docs/adr/doug-0068-agent-as-cli-session.md §3). A CLI
@@ -77,6 +88,8 @@ export function planTurnContext(
   delivered: CliSessionDelivered | null | undefined,
   current: string,
   resume: boolean,
+  /** Sections the session is told apart, whatever their hash: what it hears in the section's place ("": nothing). */
+  instead: ReadonlyMap<string, string> = new Map(),
 ): TurnContextPlan {
   if (!delivered || !resume) {
     return { system: current, update: "", delivered: { system: current, sections: sectionHashes(current) } };
@@ -87,6 +100,11 @@ export function planTurnContext(
   for (const [heading, text] of now) {
     const hash = hashOf(text);
     hashes[heading] = hash;
+    const news = instead.get(heading);
+    if (news !== undefined) {
+      if (news) changed.push(news);
+      continue;
+    }
     if (delivered.sections[heading] !== hash) changed.push(text);
   }
   const gone = Object.keys(delivered.sections).filter((heading) => heading !== PREAMBLE && !now.has(heading));
@@ -106,6 +124,59 @@ export const resendContext = (delivered: CliSessionDelivered): CliSessionDeliver
   system: delivered.system,
   sections: sectionHashes(delivered.system),
 });
+
+/**
+ * The brains whose compaction the engine hears of (`forgetSaid`). Another may fold its history without saying so and
+ * lose what an earlier turn said: it reads all of it.
+ */
+const SAYS_COMPACTION: ReadonlySet<string> = new Set(["claude_code", "codex"]);
+
+/**
+ * The session compacted its history: what its turns told it may be gone, so the next one says the changes, the memory
+ * and the standing blocks whole again. Its system text stays.
+ */
+export async function forgetSaid(db: Executor, orgId: string, agentId: string, sessionId: string): Promise<void> {
+  const binding = await bindingOfSession(db, orgId, agentId, sessionId);
+  if (binding?.delivered) await keepDelivered(db, binding, resendContext(binding.delivered));
+}
+
+/** A function: `lean.ts` and this file load each other. */
+const essentialSection = () => ESSENTIAL_HEADING.slice(2);
+
+/**
+ * What the session holds of the agent's memory after this turn, and what to say in the essential block's place
+ * (`news` undefined: the block goes as any section does, whole when it changed).
+ */
+async function memoryTold(
+  db: Executor,
+  turn: { orgId: string; agentId: string; channelId: string },
+  binding: { conversation: string },
+  before: CliSessionDelivered | null,
+  resume: boolean,
+  essential: readonly MemoryLine[],
+  text: string,
+): Promise<{ held?: HeldMemory; news?: string }> {
+  const heading = essentialSection();
+  const section = contextSections(text).get(heading);
+  const lines = section ? essential.filter((l) => section.includes(l.line)) : [];
+  if (!before || !resume) return { held: heldIn(lines, section ?? "") };
+  // Withheld on this turn: the session is told to leave it, and hears it whole when it is back.
+  if (!section && before.sections[heading]) return {};
+  const had = before.memory;
+  if (!had) return section ? { held: heldIn(lines, section) } : {};
+  const mine = await savedHere(db, { ...turn, conversation: binding.conversation }, new Date(had.at));
+  const current = await currentMemoryLines(db, turn.orgId, [...Object.keys(had.held), ...mine]);
+  const holds = holding(had.held, mine, current);
+  // With no essential block there is nowhere to say what changed: the next recall of the item says it.
+  if (!section)
+    return {
+      held: Object.fromEntries(
+        Object.entries(holds).filter(([id, item]) => item.hash === memoryHash(current.get(id) ?? "")),
+      ),
+    };
+  const { text: news, held } = memoryNews(holds, lines, current);
+  return { held, news };
+}
 
 /** A computer brain's turn as the CLI session sends it, with how to close it. */
 export interface CliSessionTurn<T> {
@@ -136,6 +207,8 @@ type TurnText = {
   system: string;
   thisTurn?: string;
   thisTurnFound?: string;
+  /** The blocks of the fixed part that hold until they change (`ContextBlock.standing`). */
+  thisTurnStanding?: readonly StandingText[];
   session?: BrainSession;
   orgId: string;
   agentId: string;
@@ -155,6 +228,10 @@ export async function cliSessionTurn<T extends TurnText>(
   on: boolean,
   turn: T,
   loads = new PartLoads(),
+  options: {
+    /** The CLI compacts before it reads this turn: what earlier turns told it may be gone. */
+    compactFirst?: boolean;
+  } = {},
 ): Promise<CliSessionTurn<T>> {
   const none: CliSessionTurn<T> = { turn, bound: false, ended: async () => {}, failed: async () => {} };
   const session = turn.session;
@@ -170,19 +247,30 @@ export async function cliSessionTurn<T extends TurnText>(
     ),
     loads.read("skills", () => jobSkills(db, turn.orgId, turn.agentId), []),
   ]);
-  const lean = leanSystem([turn.system, memory, DELIVERY_RULE].filter(Boolean).join("\n\n"));
-  const plan = planTurnContext(binding.delivered, lean.text, session.resume);
-  const keep = (delivered: CliSessionDelivered | null) =>
-    db
-      .update(schema.agentCliSessions)
-      .set({ delivered })
-      .where(and(eq(schema.agentCliSessions.id, binding.id), eq(schema.agentCliSessions.orgId, binding.orgId)));
-  await keep(plan.delivered);
+  const lean = leanSystem([turn.system, memory?.text, DELIVERY_RULE].filter(Boolean).join("\n\n"));
+  const held = binding.delivered && options.compactFirst ? resendContext(binding.delivered) : binding.delivered;
+  const saysCompaction = SAYS_COMPACTION.has(binding.brain);
+  const at = new Date();
+  const known = saysCompaction
+    ? await memoryTold(db, turn, binding, held, session.resume, memory?.lines ?? [], lean.text)
+    : null;
+  const plan = planTurnContext(
+    held,
+    lean.text,
+    session.resume,
+    known?.news === undefined ? undefined : new Map([[essentialSection(), known.news]]),
+  );
+  if (known?.held) plan.delivered.memory = { at: at.toISOString(), held: known.held };
+  const keep = (delivered: CliSessionDelivered | null) => keepDelivered(db, binding, delivered);
   // "# This turn" keeps the time, the place and why it was called: what a search on the trigger found is left to the
   // agent's own search_context (its essentials are in its system text).
   const found = turn.thisTurnFound?.trim() ?? "";
   const now = turn.thisTurn?.trim() ?? "";
-  const head = found && now.endsWith(found) ? now.slice(0, -found.length).trim() : now;
+  const whole = found && now.endsWith(found) ? now.slice(0, -found.length).trim() : now;
+  const told = session.resume ? held?.said : undefined;
+  const { head, said } = saysCompaction
+    ? unsaid(whole, turn.thisTurnStanding ?? [], told)
+    : { head: whole, said: undefined };
   // Built-in knowledge (docs/adr/doug-0162-default-agent-knowledge.md): a skill folder for Claude Code, and for the
   // other CLIs a line in this turn when its words call for one. A workspace skill of the same slug takes its place.
   const canLoadSkill = turn.tools?.some((t) => t.name === "load_skill") === true;
@@ -190,12 +278,17 @@ export async function cliSessionTurn<T extends TurnText>(
   const standing = standingWordsOf(turn.system);
   const skills = canLoadSkill ? [...dbSkills, ...defaultKnowledgeCliSkills(dbSlugs, standing)] : dbSkills;
   const matchedKnowledge = canLoadSkill
-    ? matchingDefaultKnowledge([turn.trigger, head].filter(Boolean).join("\n"), standing).filter(
+    ? matchingDefaultKnowledge([turn.trigger, whole].filter(Boolean).join("\n"), standing).filter(
         (k) => !dbSlugs.has(k.slug),
       )
     : [];
-  const thisTurn = [plan.update, head, defaultKnowledgeTurnHint(matchedKnowledge)].filter(Boolean).join("\n\n");
-  const { thisTurnFound: _found, ...rest } = turn;
+  // A guide the workspace itself calls for matches every message: named once, the session has it.
+  const guides = matchedKnowledge.map((k) => k.slug).join(",");
+  const knowledge = guides && told?.guides === guides ? "" : defaultKnowledgeTurnHint(matchedKnowledge);
+  if (said) plan.delivered.said = { ...said, ...(guides || told?.guides ? { guides: guides || told?.guides } : {}) };
+  await keep(plan.delivered);
+  const thisTurn = [plan.update, head, knowledge].filter(Boolean).join("\n\n");
+  const { thisTurnFound: _found, thisTurnStanding: _standing, ...rest } = turn;
   const weight: CliTurnWeight = {
     systemChars: plan.system.length,
     sections: Object.fromEntries([...contextSections(plan.system)].map(([h, text]) => [h, text.length])),
@@ -221,6 +314,10 @@ export async function cliSessionTurn<T extends TurnText>(
         return;
       }
       if (plan.update) await keep(resendContext(plan.delivered));
+      else if (plan.delivered.said) {
+        const { said: _unread, ...delivered } = plan.delivered;
+        await keep(told ? { ...delivered, said: told } : delivered);
+      }
     },
   };
 }

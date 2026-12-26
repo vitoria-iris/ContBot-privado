@@ -24,6 +24,8 @@ export interface AheadRequest {
    * workspace's guardrails.
    */
   oneOff?: boolean;
+  /** Refused while the same call is already set and waiting: set twice, it would go out twice. */
+  once?: boolean;
 }
 
 /** `scheduled`: the agent never asks (ADR 0173), so nobody approves it: what the agent reads instead of waiting. */
@@ -243,9 +245,9 @@ export interface ToolDefinition {
   /**
    * A tool whose every call names one exact target (`request_branch_push`: `owner/repo:branch`): "Aprovar sempre"
    * keeps the tool's name and that target, and only a call naming the same target runs without asking. Null: this
-   * call names none and can't be remembered.
+   * call names none and can't be remembered. Undefined: this call is kept as any other tool's (`rememberKinds`).
    */
-  rememberTarget?(input: Record<string, unknown>): string | null;
+  rememberTarget?(input: Record<string, unknown>): string | null | undefined;
   /**
    * A tool that runs one shell command on the agent's computer (`run_code` in bash, a shell task): the command, so
    * "Aprovar sempre" keeps its kind for the agent (`commandKind`, no connection). Null: this call runs no plain

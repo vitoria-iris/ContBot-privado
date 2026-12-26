@@ -1482,7 +1482,7 @@ const realActions: BridgeActions = {
   },
   orgs: (orgs, serverHere, source) => {
     // A new organization on the server here: this computer works for it within seconds. Signed in or a new workspace
-    // anywhere: the workspaces are read again, so the app offers this computer to it at once.
+    // anywhere: the workspaces are read again, so the app connects this computer to it at once.
     if (menus.setOrgs(orgs, source)) {
       if (serverHere) hostSync.trigger();
       workspaces.trigger();

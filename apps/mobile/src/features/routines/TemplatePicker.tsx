@@ -12,6 +12,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, GroupedHeader, GroupedList, GroupedRow, type IconName, Sheet, Text } from "@/ui";
 import { router } from "@/ui/navigation";
 import { ConnectorIcon } from "../connectors/ConnectorIcon";
+import { usePortalPlaced } from "../portal/hooks";
 import { useOrgId } from "../shared/hooks";
 import { PickList } from "../shared/PickList";
 import { SheetTitle } from "../shared/PromptForm";
@@ -42,9 +43,10 @@ export function TemplatePicker({
   const orgId = useOrgId();
   const [open, setOpen] = useState(false);
   const catalog = useCatalog().data?.connectors;
+  const portalPlaced = usePortalPlaced();
   const options = useMemo(
     () =>
-      routineTemplateOptions(t, catalog).map((o) => {
+      routineTemplateOptions(t, catalog, portalPlaced).map((o) => {
         const app = o.apps[0];
         return {
           ...o,
@@ -55,7 +57,7 @@ export function TemplatePicker({
             : { icon: o.template.kind === "email" ? ("mail" as const) : AREA_ICON[o.template.area] }),
         };
       }),
-    [t, catalog],
+    [t, catalog, portalPlaced],
   );
   const chosen = options.find((o) => o.value === value);
   const needsApps = Boolean(chosen?.apps.length);

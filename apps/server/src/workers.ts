@@ -21,12 +21,14 @@ import {
   type CarryDeps,
   type ConnectorDeps,
   type ContextDeps,
+  claimStartOver,
   claimStuckPhoneSetups,
   clearOldOutboxPayloads,
   consolidateRunAt,
   createMcpEventManager,
   createOutboxPump,
   type DesktopControl,
+  drainJobs,
   dropMissingAccounts,
   enqueue,
   enqueueAccountContacts,
@@ -55,6 +57,7 @@ import {
   forgetUnusedWalletRelayRegistrations,
   type HouseAi,
   hasAgentMailboxes,
+  heldByMemory,
   isHandback,
   type JobHandlers,
   LANE_SLOW_FOR_MS,
@@ -104,7 +107,6 @@ import {
   refreshNativeTokens,
   refreshPlanModels,
   refreshTunedBars,
-  releaseJobs,
   renewGoogleMailWatches,
   revisitOpenWork,
   runAutomatically,
@@ -247,6 +249,11 @@ export interface WorkerDeps {
     memoryHeld?: () => number | null;
     skipKinds?: string[];
   };
+  /**
+   * Stops this process as a deploy does, for its supervisor to start it again: a worker that memory keeps from taking
+   * runs (`heldByMemory`). Absent: a process that serves people, too, never does.
+   */
+  startOver?: () => void;
   /** While true, no long job is claimed here: a restart was announced (ADR doug-0005). */
   holdLong?: () => boolean;
   /** Error reports (ADR 0104): phones whose setup stays stuck on one step go there, one each. */
@@ -313,6 +320,9 @@ export function idlePace(ms: number, idleMs: number) {
 
 /** Pub/sub topic that wakes every instance's outbox worker (cross-replica, over LISTEN/NOTIFY). */
 export const WAKE_TOPIC = "system:outbox-wake";
+
+/** Workers that memory holds start over this far apart, and none sooner after its own start (`WorkerDeps.startOver`). */
+const WORKER_START_OVER_GAP_MS = 10 * 60_000;
 
 /** How often each background job runs. */
 export const WORKER_INTERVALS_MS = {
@@ -534,6 +544,7 @@ export function startWorkers(deps: WorkerDeps) {
       beat = now;
     }, WORKER_INTERVALS_MS.loopBeat),
   );
+  const held = heldByMemory(deps.outbox?.memoryBytes);
   every("outboxTune", WORKER_INTERVALS_MS.outboxTune, async () => {
     const t = await outboxPump.tune({ lateBeats });
     const lanes = { quick: t.quick, long: t.long, waits: t.waits, braked: t.braked, lateBeats };
@@ -545,6 +556,22 @@ export function startWorkers(deps: WorkerDeps) {
     for (const lane of t.slow) {
       const message = slowLaneMessage(lane, deps.builtInDatabase);
       log.error(message, { job: "outbox", lane, ...lanes, error: new Error(message) });
+    }
+    // One at a time across the workers, so the others take the runs meanwhile. Not one just started: its memory fills
+    // with the runs themselves, and starting over would only put them off.
+    if (
+      held(t) &&
+      deps.startOver &&
+      // A restart announced ahead (ADR doug-0005) is already on its way.
+      deps.holdLong?.() !== true &&
+      process.uptime() * 1000 > WORKER_START_OVER_GAP_MS &&
+      (await claimStartOver(db, WORKER_START_OVER_GAP_MS))
+    ) {
+      log.warn(
+        "memory keeps this worker from taking the runs that wait: it hands its work back and starts over",
+        lanes,
+      );
+      deps.startOver();
     }
   });
 
@@ -1155,9 +1182,6 @@ export function startWorkers(deps: WorkerDeps) {
      * After `stop`: waits for the jobs running here to finish, until `until` settles, then hands the rest back to
      * the queue, due at once for the next instance. Returns how many went back.
      */
-    async drain(until: Promise<unknown>) {
-      await Promise.race([outboxPump.idle(), until]);
-      return releaseJobs(db, workerId);
-    },
+    drain: (until: Promise<unknown>) => drainJobs(db, outboxPump, workerId, until),
   };
 }

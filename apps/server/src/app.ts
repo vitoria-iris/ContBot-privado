@@ -56,7 +56,7 @@ import { commonInstructionsRoutes } from "./routes/app/common-instructions";
 import { companyRequestRoutes, registerCompanyRequests } from "./routes/app/companies";
 import { connectorRoutes } from "./routes/app/connectors";
 import { customConnectorRoutes } from "./routes/app/connectors-custom";
-import { type AppDeps, agentDetailsGate, readOnlyWhileDeleting } from "./routes/app/context";
+import { type AppDeps, agentDetailsGate, memberAccessGate, readOnlyWhileDeleting } from "./routes/app/context";
 import { crmRoutes } from "./routes/app/crm";
 import { dashboardRoutes } from "./routes/app/dashboards";
 import { databaseRoutes } from "./routes/app/databases";
@@ -376,7 +376,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", safetyRoutes(deps));
     api.route("/app", bugReportRoutes(deps));
     api.route("/app", gifKeyRoutes(deps));
-    api.route("/app", companyRequestRoutes(deps));
+    if (deps.config.COMPANY_REQUESTS) api.route("/app", companyRequestRoutes(deps));
     api.route("/app", speechKeyRoutes(deps));
     api.route("/app", voiceRoutes(deps));
     api.route("/app", whatsappRoutes(deps));
@@ -434,7 +434,8 @@ export function createApp(options: AppOptions) {
     // The waiting list answers the landing's own site (`LANDING_URL`) and, on a server that shows its landing at `/`
     // and `/empresas`, that page's email field (`registerWaitlist`).
     registerWaitlist(api, deps);
-    registerCompanyRequests(api, deps);
+    // Off by default (`COMPANY_REQUESTS`, docs/adr/doug-0033-company-requests.md): then the paths answer not found.
+    if (deps.config.COMPANY_REQUESTS) registerCompanyRequests(api, deps);
     // The push relay for other installations' phone pushes (ADR 0152, ADR 0178), with this server's Firebase
     // account and APNs key.
     if (deps.config.PUSH_RELAY_SERVE === "on") {
@@ -636,6 +637,8 @@ export function createApp(options: AppOptions) {
     registerPortalPublicRoutes(app, { ...options.services, sourceDownload: sourceOffer?.url ?? null });
   // A link a person opens in a browser that the API refuses: our page, never the JSON on screen (ADR 0157).
   app.use("/api/*", errorPages(options.services?.config.PUBLIC_URL));
+  // Ahead of the read cache: a suspended member or an ended session gets no kept answer either.
+  if (options.services) app.use("/api/app/organizations/:orgId/*", memberAccessGate(options.services));
   // The hottest reads kept in memory per person and workspace, ended by every write and event that changes them
   // (`http/read-cache.ts`). Last before the routes: the headers above are set on a kept answer as on a fresh one.
   if (options.services && options.services.config.READ_CACHE === "on") {

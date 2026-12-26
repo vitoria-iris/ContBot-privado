@@ -527,9 +527,7 @@
     "body": "{{host}} l'ha chiesto. Gli agenti avranno comandi, browser e strumenti di codice di qui. Le cartelle dopo, in Preferenze.",
     "allow": "Consenti",
     "notNow": "Non ora",
-    "offerTitle": "Lasciare che gli agenti di {{org}} usino questo {{device}}?",
-    "keepReady": "Tienilo pronto: apri DougBot all'accesso",
-    "offerOnlyIf": "Solo se vuoi che questo {{device}} faccia anche il lavoro degli agenti. Con Non ora continui a usare {{org}} qui come sempre.",
+    "autoBody": "I tuoi agenti di lì ora possono usare questo {{device}}. Puoi cambiarlo nelle Preferenze.",
     "canDo": "Cosa possono fare gli agenti qui",
     "foldersLater": "Ancora nessuna tua cartella. Aggiungile più tardi in Preferenze › Cartelle.",
     "linkTitle": "Connettere questo {{device}} a {{org}}?",
@@ -538,6 +536,7 @@
     "linkBody": "Se non l'hai chiesto tu, scegli Non ora.",
     "waiting": "In attesa che {{by}} lo faccia entrare…",
     "done": "Connesso a {{org}}",
+    "already": "Questo {{device}} è già connesso a {{org}}",
     "internet": "Gli agenti usano la connessione internet di questo computer",
     "internetOn": "I siti che gli agenti aprono vedono la tua posizione",
     "internetOff": "Disattivato: gli agenti usano la connessione abituale",
@@ -548,8 +547,7 @@
     "denied": "{{by}} non l'ha fatto entrare. Non è cambiato nulla.",
     "letOrg": "Lascia che gli agenti di {{org}} usino questo {{device}}",
     "canUse": "Gli agenti possono usarlo",
-    "notUsing": "I suoi agenti non usano questo {{device}}",
-    "already": "Questo {{device}} è già connesso a {{org}}"
+    "notUsing": "I suoi agenti non usano questo {{device}}"
   },
   "prepare": {
     "title": "Prepara questo {{device}}",

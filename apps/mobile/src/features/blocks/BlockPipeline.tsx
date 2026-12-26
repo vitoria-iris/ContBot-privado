@@ -20,6 +20,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Button, Chip, fieldText, haptics, Icon, IconButton, Text, Toggle, useToast } from "@/ui";
+import { usePortalPlaced } from "../portal/hooks";
 import { portalWords } from "../portal/words";
 import { useColors, useOrgId } from "../shared/hooks";
 import { tapHaptic } from "../shared/parts";
@@ -134,13 +135,16 @@ export function BlockPipeline({
   const cardOpen = applicable && (shown ?? persisted?.awaitingNextStep === true);
   // Never read while an approval is on its way: its answer carries the plan, and a read started before it would
   // bring back the step before the approval.
+  const placed = usePortalPlaced();
   const plan = useBlockPipelinePlan(orgId, id, version, cardOpen && !approving, rev);
   if (!applicable || !content) return null;
 
   const data = plan.data?.applicable === false ? null : plan.data;
-  const steps: BlockPipelineStepView[] =
+  // A server with no approval portal has no board: no step there and no card, whatever the block's state kept.
+  const allSteps: BlockPipelineStepView[] =
     data?.steps ?? buildPipelineSteps(content.contentKind, content.initialStage, false, i18n.language, null, persisted);
-  const linked = linkedOf(data ?? null, persisted);
+  const steps = placed ? allSteps : allSteps.filter((s) => s.id !== "portal");
+  const linked = placed ? linkedOf(data ?? null, persisted) : null;
   const close = () => {
     tapHaptic();
     closed.set(key, true);

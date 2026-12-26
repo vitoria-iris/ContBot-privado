@@ -4,7 +4,9 @@ import { linkRunActions, publishMessageActions } from "./agent-actions";
 import { announceAgentStatus, followWork } from "./agent-status";
 import { openApprovalCard, publishApproval, supersedeApprovals } from "./approvals";
 import { runAuthorityById } from "./authority";
+import { SESSION_PLACEHOLDER } from "./brains/prompt";
 import type { BrainTool, ToolResult } from "./brains/types";
+import { withCallSignal } from "./cancel";
 import { toolGroupLabel } from "./capabilities";
 import { readableChannelIds } from "./channels";
 import { AWAIT_EVENT, awaitedEvents, SEND_MESSAGE, sendMessageCall } from "./cli-session/delegation";
@@ -893,10 +895,18 @@ async function listBridgeTools(
   // behind a computer brain's tool search.
   // Each with its group, for a CLI session's catalog (`withToolGroup`).
   const grouped = (t: ToolDefinition, tool: BrainTool) => withToolGroup(tool, toolGroupLabel(t));
+  // The conversation's id would make every conversation's tools differ, and they come before everything else the
+  // provider caches: `run_code` fills it in as it runs (`SESSION_PLACEHOLDER`, doug-0068 addendum 2026-12-24).
+  const listedTool = (t: ToolDefinition): BrainTool => {
+    const tool = brainToolOf(t);
+    if (run && !id.taskId && t.name === "run_code" && ctx.threadRootId)
+      tool.description = tool.description.replaceAll(ctx.threadRootId, SESSION_PLACEHOLDER);
+    return tool;
+  };
   if (!(authority?.kind === "routine" && authority.brief?.widget))
     return {
       tools: ordered.map((t) =>
-        grouped(t, isSayNow(t.name) || isSetGoal(t.name) ? { ...brainToolOf(t), upFront: true } : brainToolOf(t)),
+        grouped(t, isSayNow(t.name) || isSetGoal(t.name) ? { ...listedTool(t), upFront: true } : listedTool(t)),
       ),
       ...lacks,
     };
@@ -904,7 +914,7 @@ async function listBridgeTools(
   let room = WIDGET_UP_FRONT_MAX;
   return {
     tools: ordered.map((t) =>
-      grouped(t, widgetUpFront(t) && room-- > 0 ? { ...brainToolOf(t), upFront: true } : brainToolOf(t)),
+      grouped(t, widgetUpFront(t) && room-- > 0 ? { ...listedTool(t), upFront: true } : listedTool(t)),
     ),
     ...lacks,
   };
@@ -988,7 +998,9 @@ export async function invokeToolForRun(
   const where = run ? runWhere(run) : null;
   const use = { id: call.id, name: call.name, input };
   const outcome = where
-    ? await invokeWithChip({ deps, tools, ctx, where, turnTools: null }, use)
+    ? await withCallSignal(where.runId, (signal) =>
+        invokeWithChip({ deps, tools, ctx: { ...ctx, signal }, where, turnTools: null }, use),
+      )
     : await tools.invoke(ctx, { toolUseId: call.id, name: call.name, input });
   if (run && where) await recordBridgeEffects(deps, run, where, use, outcome);
   const wait = outcome.type === "result" && !outcome.output.isError ? waitOf(outcome.output.data) : null;

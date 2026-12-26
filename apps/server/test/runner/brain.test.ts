@@ -51,6 +51,7 @@ import {
   cliMcpOf,
   type DelegatedFrame,
   type DelegatedTurn,
+  EVERYDAY_BUILTIN_TOOLS,
   fallbackModelFor,
   neutralizeCliInput,
   neutralizeFileMentions,
@@ -76,7 +77,15 @@ import { agentWorkspace } from "../../runner/paths";
 import { secretsEnvHash } from "../../runner/secrets";
 import { claudeSessionFile } from "../../runner/tasks";
 import { WORK_HOLD_LOW_MEM_QUIET_MS, WORK_HOLD_QUIET_MS } from "../../runner/work-hold";
-import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
+import {
+  errorCode,
+  LINUX_ARGUMENT_BYTES,
+  LONG_INSTRUCTIONS,
+  longestArgument,
+  removeDirs,
+  tempDir,
+  waitFor,
+} from "./helpers";
 
 const dirs: string[] = [];
 const managers: BrainManager[] = [];
@@ -3875,7 +3884,7 @@ test.if(posix)(
     expect(r.final).toMatchObject({ type: "done" });
     const spawn = s.spawns()[0] as { args: string[]; pluginDirs?: string[] } | undefined;
     const tools = spawn?.args[spawn.args.indexOf("--tools") + 1]?.split(",") ?? [];
-    expect(tools).toEqual([...BRAIN_BUILTIN_TOOLS]);
+    expect(tools).toEqual([...EVERYDAY_BUILTIN_TOOLS]);
     expect(tools.filter((t) => t === "Skill")).toHaveLength(1);
     expect(spawn?.args).toContain("--plugin-dir");
     expect(spawn?.args).not.toContain("--disable-slash-commands");
@@ -3991,4 +4000,26 @@ test.if(posix)("turn.context: when git answers nothing in time, the agent is tol
   } finally {
     process.env.PATH = PATH;
   }
+});
+
+test.if(posix)("only a turn that programs gets Claude Code's helper agents and file searches", async () => {
+  const { spawns, turn } = setup();
+  const permissions = { mode: "work", branchPrefix: "agentes/dev/" } as const;
+  const requests: Partial<BrainTurnRequest>[] = [{}, { idleTier: "default" }, { idleTier: "coding" }];
+  for (const [i, request] of requests.entries()) {
+    const r = await turn(i + 1, "work", { session: { id: SESSION(i + 1), resume: false }, permissions, ...request });
+    expect(r.final.type).toBe("done");
+  }
+  const tools = spawns().map(({ args }) => args[args.indexOf("--tools") + 1]);
+  const everyday = "Bash,Read,Edit,Write,ToolSearch,TodoWrite,Skill";
+  expect(tools).toEqual([everyday, everyday, BRAIN_BUILTIN_TOOLS.join(",")]);
+});
+
+test.if(posix)("200 KB of instructions reach Claude Code whole, in its file, never in an argument", async () => {
+  const { spawns, turn } = setup();
+  const { final } = await turn(1, "first", { system: LONG_INSTRUCTIONS });
+  expect(final).toMatchObject({ type: "done", text: "echo 1: first" });
+  const [started] = spawns();
+  expect(longestArgument(started?.args)).toBeLessThan(LINUX_ARGUMENT_BYTES);
+  expect(started?.system).toContain(LONG_INSTRUCTIONS);
 });

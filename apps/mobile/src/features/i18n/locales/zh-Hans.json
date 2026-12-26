@@ -1407,6 +1407,7 @@
       "todo": "待办",
       "doneToday": "今天完成"
     },
+    "unreadElsewhere": "未读，未在下方显示",
     "filters": "筛选任务",
     "section": {
       "todo": "待办",
@@ -3559,7 +3560,7 @@
     "meHint": "你的照片会向你所在工作区的成员显示。"
   },
   "brand": {
-    "basedOn": "基于 Codari Global, LLC 的 DougBot · AGPL-3.0",
+    "basedOn": "基于 Codari Global, LLC 的 agentes.chat · AGPL-3.0",
     "source": "ContoBot 源代码"
   },
   "live": {

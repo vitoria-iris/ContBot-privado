@@ -25,6 +25,7 @@ export const strings: Partial<PushStrings> = {
   agentUnreachedBody: "Solo le persone con cui l’agente lavora possono parlargli. Tocca per permetterlo.",
   routineStalledTitle: "Una routine aspetta il suo computer",
   routineStalledBody: (c) => `Partirà quando ${c} sarà di nuovo attivo.`,
+  routinesWaitingPlanTitle: (n) => `${n} routine aspettano il rinnovo del loro piano`,
   routineWaitingPlanTitle: "Una routine aspetta il rinnovo del suo piano",
   routineWaitingPlanBody: "Partirà quando il piano si rinnova.",
   planResetUnknownTitle: (p) => `${p} non ha detto quando si azzera il limite`,

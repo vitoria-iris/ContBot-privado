@@ -9,7 +9,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useNavDrawer } from "./NavDrawer";
 import { useOrg } from "./org-context";
-import { useHiddenTools, usePortalOn } from "./sidebar-setup-hooks";
+import { useHiddenTools, usePortalOn, usePortalPlaced } from "./sidebar-setup-hooks";
 import { WhatsAppMark } from "./whatsapp/WhatsAppMark";
 
 type NavPlace = Place | "issues" | "whatsapp";
@@ -51,6 +51,7 @@ export function PlacesNav({ waiting }: { waiting: number }) {
   const rawHere = placeOfPath(pathname);
   const isIssues = /^\/org\/[^/]+\/issues(?:\/|$)/.test(pathname);
   const portalOn = usePortalOn();
+  const portalPlaced = usePortalPlaced();
   const hidden = useHiddenTools();
   const whatsapp = useWhatsApp(org.id).data;
   const whatsappHere = whatsappShown(whatsapp) && !hidden.includes("whatsapp");
@@ -82,7 +83,7 @@ export function PlacesNav({ waiting }: { waiting: number }) {
     : places;
   const shown = source.filter(
     (p) =>
-      (p !== "portal" || !hidden.includes("portal")) &&
+      (p !== "portal" || (portalPlaced && !hidden.includes("portal"))) &&
       (p !== "issues" || !hidden.includes("issues")) &&
       (p !== "review" || (!hidden.includes("review") && (reviews.isSuccess || (lab && waiting > 0)))),
   );

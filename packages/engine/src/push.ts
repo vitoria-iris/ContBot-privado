@@ -12,12 +12,14 @@ import type { ArtifactDeps } from "./artifacts";
 import { earlierSessionOf } from "./conversation-sessions";
 import { errorNumber } from "./errors";
 import { mediaOf } from "./media";
+import { holdReason, memberHold } from "./member-access";
 import { type PreviewMediaKind, previewMediaKind, voiceOf } from "./message-preview";
 import { NOTICE_KINDS, type NoticePrefs, noticeOn, readNoticePrefs } from "./notice-prefs";
 import type { NotificationActor, NotificationLatest, NotificationSource } from "./notifications";
 import { enqueue } from "./outbox";
 import type { PushBlock } from "./push-actions";
 import { type PushTextInput, pushLocale, pushStrings, renderPush } from "./push-messages";
+import { routinePlanWaits, routineRunsOpen } from "./routine-plan-waits";
 import { accountClosed } from "./standing";
 import { isPersonalWorkspace } from "./workspace-mode";
 
@@ -44,6 +46,52 @@ export const MAX_PUSH_DEVICES = 10;
 
 /** How long a push that isn't waiting on the person holds while they have the app open (ADR 0071 §7). */
 export const PUSH_ACTIVE_DELAY_MS = 45_000;
+
+/**
+ * Routines waiting on a plan whose reset is known stay in the inbox: the push waits for the reset and this margin, and
+ * goes only when the wait outlived it (a plan that answers again closes the row first).
+ */
+export const ROUTINE_PLAN_LATE_MS = 30 * 60_000;
+
+type Waiting = Pick<NotificationRow, "kind" | "latest">;
+const planResetOf = (row: Waiting) =>
+  row.kind === "routine_waiting_plan" ? Date.parse((row.latest as NotificationLatest).resetsAt ?? "") : Number.NaN;
+
+/** When that reset is overdue (NaN: the plan never said). */
+const planLateAt = (row: Waiting) => planResetOf(row) + ROUTINE_PLAN_LATE_MS;
+
+/** Routines wait on a plan that said when it comes back, still ahead: the inbox alone says so, on no device yet. */
+export const planResetAhead = (row: Waiting, now: Date) => planResetOf(row) > now.getTime();
+
+/** When a row's push may go: a known plan reset's once it is overdue, any other at once. */
+function pushRunAt(row: NotificationRow, now: Date): Date | undefined {
+  return planLateAt(row) > now.getTime() ? new Date(planLateAt(row)) : undefined;
+}
+
+/**
+ * Whether the push of routines waiting on a plan goes now. Not while its reset isn't overdue (the row may name a later
+ * one since the push was queued) nor while the ones it lists are asking the plan again, or their next slot is about to:
+ * it is queued once more, and their row's end drops it. With no run of theirs open it never goes.
+ */
+async function planPushDue(db: Database, row: NotificationRow, now: Date): Promise<boolean> {
+  const listed = (row.latest as NotificationLatest).routineIds ?? [];
+  const waits = (await routinePlanWaits(db, row.orgId)).filter(
+    (w) => listed.includes(w.routineId) && (w.group === null || w.group === row.groupKey),
+  );
+  if (waits.length === 0 && !(await routineRunsOpen(db, row.orgId, listed))) return false;
+  const notYet = planLateAt(row) > now.getTime();
+  if (!notYet && waits.some((w) => w.group !== null)) return true;
+  const at = notYet ? planLateAt(row) : now.getTime() + ROUTINE_PLAN_LATE_MS;
+  await enqueue(db, {
+    orgId: row.orgId,
+    kind: "push.send",
+    payload: { notificationId: row.id },
+    dedupeKey: `push.send:${row.id}:late:${at}`,
+    runAt: new Date(at),
+    maxAttempts: 4,
+  });
+  return false;
+}
 
 /** How long a browser's push service keeps a push while the browser is away. */
 export const WEB_PUSH_TTL_SECONDS = 86_400;
@@ -73,6 +121,8 @@ export type PushDeviceInput =
       /** An iPhone development build: its token is the APNs sandbox's. */
       sandbox?: boolean;
       sharedWith?: readonly string[];
+      /** When the registering session signed in (docs/adr/doug-0226-suspend-a-member.md). */
+      signedInAt?: Date;
     }
   | {
       platform: "web";
@@ -161,6 +211,7 @@ export async function enqueuePush(
     kind: "push.send",
     payload: { notificationId: row.id },
     dedupeKey,
+    runAt: pushRunAt(row, now),
     maxAttempts: 4,
   });
   return true;
@@ -231,8 +282,10 @@ export async function registerPushDevice(
     locale: device.locale,
     appId: device.appId,
     apnsSandbox: device.apnsSandbox,
+    ...(input.platform !== "web" && input.signedInAt ? { signedInAt: input.signedInAt } : {}),
     lastSeenAt: now,
   };
+  const signedInAt = input.platform !== "web" ? input.signedInAt : undefined;
   await db.transaction(async (tx) => {
     // The device changed hands: whoever isn't signed in on it any more stops hearing it.
     await tx.delete(pushDevices).where(and(eq(pushDevices.token, device.token), notInArray(pushDevices.userId, stays)));
@@ -244,14 +297,14 @@ export async function registerPushDevice(
     if (mine.length > 0) return;
     const made = await tx
       .insert(pushDevices)
-      .values({ userId, ...device, lastSeenAt: now })
+      .values({ userId, ...device, signedInAt, lastSeenAt: now })
       .onConflictDoNothing()
       .returning({ id: pushDevices.id });
     if (made.length > 0) return;
     // A database where a token is still one person's (its own unique constraint, until the migration that makes
     // it one row per account): the token moves to whoever registered last, as it always did.
     await tx.delete(pushDevices).where(eq(pushDevices.token, device.token));
-    await tx.insert(pushDevices).values({ userId, ...device, lastSeenAt: now });
+    await tx.insert(pushDevices).values({ userId, ...device, signedInAt, lastSeenAt: now });
   });
   const devices = await db
     .select({ id: pushDevices.id })
@@ -280,16 +333,27 @@ export async function listPushDevices(db: Database, userId: string) {
  * Where a person's pushes go: every phone, and each browser whose session is still on. `ended`: browsers
  * whose session is over (signed out elsewhere, run out), to forget; a sign-in again subscribes them anew.
  */
-async function pushTargets(db: Database, userId: string, now: Date) {
+async function pushTargets(db: Database, orgId: string, userId: string, now: Date) {
+  const hold = await memberHold(db, userId, orgId);
   const rows = await db
-    .select({ device: pushDevices, sessionEndsAt: sessions.expiresAt, userLocale: users.locale })
+    .select({
+      device: pushDevices,
+      sessionEndsAt: sessions.expiresAt,
+      sessionSignedInAt: sessions.createdAt,
+      userLocale: users.locale,
+    })
     .from(pushDevices)
     .leftJoin(sessions, eq(sessions.id, pushDevices.sessionId))
     .innerJoin(users, eq(users.id, pushDevices.userId))
     .where(eq(pushDevices.userId, userId))
     .orderBy(asc(pushDevices.createdAt));
   // The person's language (ADR 0122), else the one the device registered: a change in the app reaches every push.
+  // Nothing of a workspace goes to a suspended member, or to a device whose session it ended
+  // (docs/adr/doug-0226-suspend-a-member.md).
+  const reaches = (r: (typeof rows)[number]) =>
+    !holdReason(hold, r.sessionSignedInAt ?? r.device.signedInAt ?? r.device.createdAt);
   const phones = rows
+    .filter(reaches)
     .filter((r) => r.device.platform !== "web")
     .map((r) => ({ ...r.device, locale: r.userLocale ?? r.device.locale }));
   const web = rows.filter((r) => r.device.platform === "web");
@@ -297,7 +361,7 @@ async function pushTargets(db: Database, userId: string, now: Date) {
   return {
     phones,
     browsers: web
-      .filter((r) => on(r) && r.device.webKeys)
+      .filter((r) => on(r) && reaches(r) && r.device.webKeys)
       .map((r) => ({ ...r.device, locale: r.userLocale ?? r.device.locale })),
     ended: web.filter((r) => !on(r)).map((r) => r.device.token),
   };
@@ -497,7 +561,8 @@ export async function deliverPush(
   const now = deps.now?.() ?? new Date();
   const [row] = await db.select().from(notifications).where(eq(notifications.id, notificationId));
   if (!row || !pushWorthy(row, now, await readNoticePrefs(db, row.orgId, row.userId))) return none;
-  const targets = await pushTargets(db, row.userId, now);
+  if (row.kind === "routine_waiting_plan" && !(await planPushDue(db, row, now))) return none;
+  const targets = await pushTargets(db, row.orgId, row.userId, now);
   // A browser whose session is over hears nothing more (ADR 0071); signing in there again subscribes it anew.
   if (targets.ended.length > 0) {
     await db
@@ -590,6 +655,8 @@ export async function deliverPush(
     reason: typeof latest.reason === "string" ? latest.reason : null,
     // Read once for every device: only the words change (ADR 0159), never who is told or when.
     personal: await isPersonalWorkspace(db, row.orgId),
+    routines: row.kind === "routine_waiting_plan" ? row.count : null,
+    overdue: Boolean(latest.resetsAt),
   };
 
   let sent = 0;

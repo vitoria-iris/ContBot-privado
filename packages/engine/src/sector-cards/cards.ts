@@ -23,11 +23,11 @@ import {
   isSector,
   readSector,
   readSectors,
-  SECTORS,
   type Sector,
   type SectorCard,
   type SectorInput,
   sectorDay,
+  sectorsHere,
 } from "./sectors";
 import { cardLang, cardWords } from "./words";
 
@@ -239,7 +239,7 @@ export async function deliverSectorCards(
     const cards = (
       await readSectors(
         q,
-        SECTORS.filter((s) => s !== "calendar"),
+        sectorsHere().filter((s) => s !== "calendar"),
       )
     ).filter((c) => c.urgent && fresh(c));
     if (cards.length === 0) return [];
@@ -277,7 +277,7 @@ export async function sectorPills(deps: SectorCardDeps, userId: string, orgId: s
   const q = await inputFor(deps, { orgId, agentId, personId: userId, withCalendar: false });
   const cards = await readSectors(
     q,
-    SECTORS.filter((s) => s !== "calendar"),
+    sectorsHere().filter((s) => s !== "calendar"),
   );
   const calendar =
     deps.calendar !== undefined
@@ -451,11 +451,11 @@ export async function runBlockAct(
 export function createSectorCardToolSource(deps: SectorCardDeps): ToolSource {
   const tool: ToolDefinition = {
     name: SHOW_SECTOR_CARD_TOOL,
-    description: `Show the person a sector's card in your reply, with its live numbers and buttons: ${SECTORS.join(", ")} (calendar is their Google Calendar for today). Use it when they ask how a sector is ("how's WhatsApp?", "my agenda", "what needs me?") instead of describing it: the card is read live and its buttons act. One call per sector. Write at most one short line around it.`,
+    description: `Show the person a sector's card in your reply, with its live numbers and buttons: ${sectorsHere().join(", ")} (calendar is their Google Calendar for today). Use it when they ask how a sector is ("how's WhatsApp?", "my agenda", "what needs me?") instead of describing it: the card is read live and its buttons act. One call per sector. Write at most one short line around it.`,
     scope: "",
     inputSchema: {
       type: "object",
-      properties: { sector: { type: "string", enum: [...SECTORS] } },
+      properties: { sector: { type: "string", enum: [...sectorsHere()] } },
       required: ["sector"],
       additionalProperties: false,
     },
@@ -464,7 +464,7 @@ export function createSectorCardToolSource(deps: SectorCardDeps): ToolSource {
       const person = await rightHandReader(ctx);
       if (!person) return { content: "Only in your private conversation with a person.", isError: true };
       const sector = input.sector;
-      if (!isSector(sector)) return { content: `sector is one of ${SECTORS.join(", ")}`, isError: true };
+      if (!isSector(sector)) return { content: `sector is one of ${sectorsHere().join(", ")}`, isError: true };
       const q = await inputFor(deps, {
         orgId: ctx.orgId,
         agentId: ctx.agentId,

@@ -1497,6 +1497,7 @@
       "todo": "Yapılacak",
       "doneToday": "Bugün tamamlananlar"
     },
+    "unreadElsewhere": "Okunmamış, aşağıda görünmeyenler",
     "filters": "Görevleri filtrele",
     "section": {
       "todo": "Yapılacak",
@@ -3711,7 +3712,7 @@
     "meHint": "Fotoğrafın, çalışma alanlarındaki kişilere görünür."
   },
   "brand": {
-    "basedOn": "Codari Global, LLC'nin DougBot projesine dayanır · AGPL-3.0",
+    "basedOn": "Codari Global, LLC'nin agentes.chat projesine dayanır · AGPL-3.0",
     "source": "ContoBot kaynak kodu"
   },
   "live": {

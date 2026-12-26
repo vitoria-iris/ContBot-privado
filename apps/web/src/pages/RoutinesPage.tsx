@@ -90,6 +90,7 @@ import {
   timezoneName,
 } from "@contobot/client/lib/routines";
 import { shownNamesIn } from "@contobot/client/lib/shown-name";
+import { eventsHere } from "@contobot/client/lib/sidebar-items";
 import { catalogLabel } from "@contobot/client/lib/tool-labels";
 import { toolLabel } from "@contobot/client/lib/work";
 import {
@@ -167,6 +168,7 @@ import { useOrg } from "@/components/org-context";
 import { RoutineReachWarnings } from "@/components/RoutineReachWarnings";
 import { RoutineTemplateSelect } from "@/components/RoutineTemplates";
 import { SleepsNotice } from "@/components/SleepsNotice";
+import { usePortalPlaced } from "@/components/sidebar-setup-hooks";
 import { useComputerEdition, useNamesComputers } from "@/components/WorkspaceComputer";
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -2755,6 +2757,7 @@ export function RoutineDialog({
   const hasMail = kind === "email" || (mailboxes.data?.length ?? 0) > 0;
   // What the person typed, in any language: the server reads it (never the browser) and fills the picker.
   const [phrase, setPhrase] = useState(phraseOf(routine));
+  const portalPlaced = usePortalPlaced();
   const [event, setEvent] = useState<RoutineEvent>(
     routine?.trigger.type === "event" ? routine.trigger.event : "sentry.issue_created",
   );
@@ -3274,7 +3277,10 @@ export function RoutineDialog({
                     <Select
                       value={event}
                       onValueChange={(v) => setEvent(v as RoutineEvent)}
-                      options={ROUTINE_EVENTS.map((e) => ({ value: e, label: t(`routines.event.${e}`) }))}
+                      options={eventsHere(ROUTINE_EVENTS, portalPlaced, event).map((e) => ({
+                        value: e,
+                        label: t(`routines.event.${e}`),
+                      }))}
                     />
                   </Field>
                 )}

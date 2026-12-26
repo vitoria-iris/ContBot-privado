@@ -82,3 +82,14 @@ test("a language without a word says it in English", () => {
   expect(pushStrings("ru").questionBody).not.toBe(pushStrings("en").questionBody);
   expect(pushStrings("pt-BR").questionBody).not.toBe(pushStrings("en").questionBody);
 });
+
+test("routines waiting on a plan: how many, and no promise of a reset already past", () => {
+  const push = (more: object) =>
+    renderPush("en", { kind: "routine_waiting_plan", waiting: false, title: "Deploys", ...more });
+  expect(push({ routines: 1 }).body).toBe("Deploys · It runs when the plan resets.");
+  expect(push({ routines: 1, overdue: true }).body).toBe("Deploys");
+  expect(push({ routines: 3, overdue: true })).toEqual({
+    title: "3 routines are waiting for their plan to reset",
+    body: "Tap to open.",
+  });
+});

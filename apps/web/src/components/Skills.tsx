@@ -433,7 +433,7 @@ function OthersPersonal({ skills }: { skills: Skill[] }) {
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
         title={t("skills.removeTitle", { name: removing?.name ?? "" })}
-        description={skillRemovalText(t, [])}
+        description={skillRemovalText(t, [], { theirs: true })}
         closeLabel={t("common.close")}
         width={440}
       >
@@ -1847,7 +1847,10 @@ export function SkillSheet({
                     { type: "remove", id: s.id },
                     {
                       onSuccess: () => {
-                        toast.show(t("skills.removed", { name: s.name }));
+                        toast.show(t("skills.removed", { name: s.name }), "info", {
+                          label: t("skills.undo"),
+                          run: () => action.mutate({ type: "restore", id: s.id }),
+                        });
                         onClose();
                       },
                     },

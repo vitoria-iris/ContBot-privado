@@ -14,6 +14,7 @@ import {
   acpProblem,
   githubConfigDir,
   OPENCODE_CHAT_PERMISSION,
+  OPENCODE_MCP_SERVER,
   OpencodeTurnReader,
   opencodeBridge,
   opencodeConfig,
@@ -30,9 +31,8 @@ import {
 import { accessToStore, effectiveAccess } from "../../runner/config";
 import { detectExecutors, opencodeModelsArgs, parseOpencodeModels } from "../../runner/executors";
 import { handleRequest } from "../../runner/handlers";
-import { CODEX_MCP_SERVER } from "../../runner/mcp";
 import type { Spawn } from "../../runner/scope-gate";
-import { removeDirs, tempDir } from "./helpers";
+import { LINUX_ARGUMENT_BYTES, LONG_INSTRUCTIONS, longestArgument, removeDirs, tempDir } from "./helpers";
 
 const dirs: string[] = [];
 const managers: AccountManager[] = [];
@@ -54,7 +54,7 @@ const AGENT = { id: "0193aaaa-bbbb-7ccc-8ddd-eeeeffff00f1", handle: "dev" };
 const ACCOUNT = "0193eeee-0000-7000-8000-0000000000f1";
 const ORG = "0193dddd-0000-7000-8000-000000000001";
 const KEY = "oc_sk_fake0000000000000000";
-const BRIDGE = `${CODEX_MCP_SERVER}_`;
+const BRIDGE = `${OPENCODE_MCP_SERVER}_`;
 const run = (n: number) => RUN.replace(/1$/, String(n));
 const VERSIONS = ["1", "2"] as const;
 
@@ -138,7 +138,7 @@ test("our bridge goes with the session: stdio with the run's token, socket and h
       runnerHome: "/h",
     }),
   ).toEqual({
-    name: CODEX_MCP_SERVER,
+    name: OPENCODE_MCP_SERVER,
     command: "/opt/agentes-runner",
     args: ["--x", "mcp", "--run", RUN],
     env: [
@@ -149,12 +149,18 @@ test("our bridge goes with the session: stdio with the run's token, socket and h
   });
   expect(opencodeBridge({ runId: RUN, token: "tok", url: "https://x/mcp", runnerHome: "/h" })).toEqual({
     type: "http",
-    name: CODEX_MCP_SERVER,
+    name: OPENCODE_MCP_SERVER,
     url: "https://x/mcp",
     headers: [{ name: "Authorization", value: "Bearer tok" }],
   });
   expect(opencodePrompt("You are Dev.", "hi", true)).toBe("You are Dev.\n\nhi");
   expect(opencodePrompt("You are Dev.", "hi", false)).toBe("hi");
+});
+
+test("long connector tool names stay within the 64-character provider limit behind OpenCode's bridge prefix", () => {
+  const bridge = opencodeBridge({ runId: RUN, token: "tok", runnerHome: "/h" });
+  expect(`${bridge.name}_scrape_creators_v1_facebook_marketplace_search`.length).toBeLessThanOrEqual(64);
+  expect(`${bridge.name}_${"a".repeat(54)}`.length).toBeLessThanOrEqual(64);
 });
 
 test("the env: the turn's folder as PWD, gh where it was (AppData on Windows), no inherited OpenCode config, the free tier keyless", () => {
@@ -208,9 +214,11 @@ test("the env: the turn's folder as PWD, gh where it was (AppData on Windows), n
   expect(githubConfigDir({ GH_CONFIG_DIR: "/gh" }, "/h", "linux")).toBe("/gh");
 });
 
-test("sessions are kept per account and folder", () => {
-  expect(opencodeSessionKey(SESSION, undefined, "/w/dev")).toBe(`${SESSION}|/w/dev`);
-  expect(opencodeSessionKey(SESSION, ACCOUNT, "/w/dev/repo")).toBe(`${ACCOUNT}:${SESSION}|/w/dev/repo`);
+test("sessions are kept per account, folder and bridge name", () => {
+  expect(opencodeSessionKey(SESSION, undefined, "/w/dev")).toBe(`${SESSION}|/w/dev|${OPENCODE_MCP_SERVER}`);
+  expect(opencodeSessionKey(SESSION, ACCOUNT, "/w/dev/repo")).toBe(
+    `${ACCOUNT}:${SESSION}|/w/dev/repo|${OPENCODE_MCP_SERVER}`,
+  );
 });
 
 // ── What a turn reads ──────────────────────────────────────────────────────────
@@ -522,7 +530,7 @@ for (const version of VERSIONS) {
         cwd: expect.stringContaining(`dev-${AGENT.id.slice(0, 8)}`),
         mcpServers: [
           {
-            name: CODEX_MCP_SERVER,
+            name: OPENCODE_MCP_SERVER,
             args: ["mcp", "--run", RUN],
             env: expect.arrayContaining([{ name: "AGENTES_MCP_TOKEN", value: "tok_run" }]),
           },
@@ -574,6 +582,26 @@ for (const version of VERSIONS) {
       expect(methods(log)).toEqual(["initialize", "session/resume", "session/new", "session/prompt"]);
       expect(prompts(log)).toEqual(["You are Dev, the team's developer.\n\nand now?"]);
       expect(JSON.parse(readFileSync(opencodeSessionsFile(home), "utf8"))).toEqual({ [key]: "ses_fake0001" });
+    },
+    20_000,
+  );
+
+  test.skipIf(!posix)(
+    `OpenCode ${version}: a session from before the bridge's name changed isn't resumed: a new one starts, with the instructions`,
+    async () => {
+      process.env.FAKE_OPENCODE_VERSION = version;
+      const root = tempDir("brain-opencode-");
+      dirs.push(root);
+      const { ctx, home, ws } = turnContext(root);
+      const log = path.join(root, "opencode.log");
+      process.env.FAKE_OPENCODE_LOG = log;
+      const before = `${SESSION}|${path.join(ws, `dev-${AGENT.id.slice(0, 8)}`)}`;
+      mkdirSync(path.join(home, "brain"), { recursive: true });
+      writeFileSync(opencodeSessionsFile(home), JSON.stringify({ [before]: "ses_fake0001" }));
+      const req = turn({ session: { id: SESSION, resume: true }, prompt: "and now?" });
+      expect((await runTurn(ctx, req)).final).toMatchObject({ type: "done" });
+      expect(methods(log)).toEqual(["initialize", "session/new", "session/prompt"]);
+      expect(prompts(log)).toEqual(["You are Dev, the team's developer.\n\nand now?"]);
     },
     20_000,
   );
@@ -1135,7 +1163,7 @@ test.skipIf(!posix)(
             .at(-1)?.params?.mcpServers ?? []) as { name: string }[]
         ).map((s) => s.name);
       await runTurn(ctx, turn({ cliMcp: { enabled: true, disabled: ["cut"] } }));
-      expect(names()).toEqual([CODEX_MCP_SERVER, "fs"]);
+      expect(names()).toEqual([OPENCODE_MCP_SERVER, "fs"]);
       // A plan turn, and a turn that doesn't ask: our bridge alone, as before.
       await runTurn(
         ctx,
@@ -1146,9 +1174,9 @@ test.skipIf(!posix)(
           cliMcp: { enabled: true, disabled: [] },
         }),
       );
-      expect(names()).toEqual([CODEX_MCP_SERVER]);
+      expect(names()).toEqual([OPENCODE_MCP_SERVER]);
       await runTurn(ctx, turn({ runId: run(3), session: { id: "ses-none", resume: false } }));
-      expect(names()).toEqual([CODEX_MCP_SERVER]);
+      expect(names()).toEqual([OPENCODE_MCP_SERVER]);
     } finally {
       if (realXdg === undefined) delete process.env.XDG_CONFIG_HOME;
       else process.env.XDG_CONFIG_HOME = realXdg;
@@ -1156,3 +1184,22 @@ test.skipIf(!posix)(
   },
   20_000,
 );
+
+for (const version of VERSIONS) {
+  test.skipIf(!posix)(
+    `OpenCode ${version}: 200 KB of instructions reach it whole, never in an argument`,
+    async () => {
+      process.env.FAKE_OPENCODE_VERSION = version;
+      const root = tempDir("brain-opencode-");
+      dirs.push(root);
+      const { ctx } = turnContext(root);
+      const log = path.join(root, "opencode.log");
+      process.env.FAKE_OPENCODE_LOG = log;
+      const { final } = await runTurn(ctx, turn({ system: LONG_INSTRUCTIONS }));
+      expect(final).toMatchObject({ type: "done", text: "All good." });
+      expect(longestArgument(logOf(log)[0]?.args)).toBeLessThan(LINUX_ARGUMENT_BYTES);
+      expect(prompts(log)).toEqual([`${LONG_INSTRUCTIONS}\n\nrun the tests`]);
+    },
+    20_000,
+  );
+}

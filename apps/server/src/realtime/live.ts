@@ -19,6 +19,7 @@ import {
   NotFoundError,
   type OrgEvent,
   readRefusal,
+  sessionHoldReason,
 } from "@contobot/engine";
 import { LIVE_LIMITS } from "@contobot/live";
 import { isLivePing, LIVE_CLOSE, LIVE_PONG, LIVE_PONG_UNSAVED, type LiveMode } from "@contobot/live/protocol";
@@ -248,6 +249,11 @@ export function createLiveSockets(deps: LiveSocketDeps) {
           shut(ws, LIVE_CLOSE.forbidden, "session revoked");
           return false;
         }
+        const held = await sessionHoldReason(deps.db, d.userId, d.orgId, d.sessionToken);
+        if (held) {
+          shut(ws, held === "suspended" ? LIVE_CLOSE.suspended : LIVE_CLOSE.goingAway, held);
+          return false;
+        }
         d.sessionValidatedAt = Date.now();
         return !d.ended;
       } catch {
@@ -411,7 +417,16 @@ export function createLiveSockets(deps: LiveSocketDeps) {
           if (event.userId !== d.userId) return;
           // Out of the workspace: closed at once, outside the publisher's call stack (in-memory pub/sub delivers
           // synchronously). Out of a conversation: the file may still be theirs to read some other way.
-          if (!event.channelId) return queueMicrotask(() => shut(ws, LIVE_CLOSE.forbidden, "membership revoked"));
+          if (!event.channelId) {
+            const code =
+              event.reason === "suspended"
+                ? LIVE_CLOSE.suspended
+                : event.reason === "signed_out"
+                  ? // Not final: one signed in since opens it again; an ended session is refused at the upgrade.
+                    LIVE_CLOSE.goingAway
+                  : LIVE_CLOSE.forbidden;
+            return queueMicrotask(() => shut(ws, code, event.reason ?? "membership revoked"));
+          }
           if (event.channelId === d.channelId) soon(ws);
           return;
         }
